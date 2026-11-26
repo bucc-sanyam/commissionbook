@@ -453,5 +453,10 @@
     "mtime": 1795624477.8677533,
     "ast_hash": "ff0f9ddef17948309ef2f11bbc0c2972",
     "semantic_hash": ""
+  },
+  "supabase/migrations/015_restore_row_security.sql": {
+    "mtime": 1795717819.0675685,
+    "ast_hash": "b4e2098c3d70b3adce63f2f8b96bb12a",
+    "semantic_hash": ""
   }
 }
