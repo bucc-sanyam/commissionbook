@@ -9,11 +9,10 @@
 {% else %}
   <header class="portal-header"><div class="brand" aria-label="Alder &amp; Vane">{{ brand() }}</div><span class="portal-header-label">{{ icon('shield', 12) }}Client submission portal</span></header>
   <main class="portal-main" id="main">
-    <div class="portal-intro">{% if business_name %}<p>{{ business_name }}</p>{% endif %}<h1>Submit trades</h1><p>Upload broker screenshots, review the extracted trades, and submit.</p></div>
-    <div class="portal-steps" aria-label="Submission steps"><span class="portal-step active" id="step-nav-1" onclick="window.wizardGoto(1)" role="button" tabindex="0"><b>1</b>Your details</span><span class="portal-step-line"></span><span class="portal-step" id="step-nav-2" onclick="window.wizardGoto(2)" role="button" tabindex="0"><b>2</b>Screenshots</span><span class="portal-step-line"></span><span class="portal-step" id="step-nav-3" onclick="window.wizardGoto(3)" role="button" tabindex="0"><b>3</b>Trades</span></div>
+    <div class="portal-intro">{% if business_name %}<p>{{ business_name }}</p>{% endif %}<h1>Submit trades</h1><p>Attach broker screenshots and review your trade details. {% if not upload_client %}Your administrator checks submissions before adding them to a ledger.{% endif %}</p></div>
+    <div class="portal-steps" aria-label="Submission steps"><button type="button" class="portal-step active" id="step-nav-1" data-step="1" aria-current="step"><b>1</b>Your details</button><span class="portal-step-line"></span><button type="button" class="portal-step" id="step-nav-2" data-step="2"><b>2</b>Screenshots</button><span class="portal-step-line"></span><button type="button" class="portal-step" id="step-nav-3" data-step="3"><b>3</b>Trades</button></div>
     {% include "_flashes.html" %}
     {{ self.upload_workspace() }}
-    <div class="portal-safety"><span>{{ icon('lock', 12) }}Private submission</span><span>{{ icon('image', 12) }}Proof stored securely</span><span>{{ icon('shield', 12) }}Verified in your private ledger</span></div>
   </main>
   <footer class="portal-footer">Alder &amp; Vane</footer>
 {% endif %}
@@ -29,12 +28,12 @@
     <section class="card upload-card upload-identity wizard-step" id="step-1">
       <div class="upload-identity-label"><span>{{ icon('users', 18) }}</span><div><h2>{{ 'The client' if admin else 'First, who is this for?' }}</h2><p>So every trade finds the right home.</p></div></div>
       <div class="form-grid{{ ' single' if not need_code }}">
-        <label class="field" for="name"><span>{{ 'Client name' if admin else 'Your full name' }}</span><input id="name" required maxlength="120" placeholder="{{ 'Enter the client name' if admin else 'The name your administrator knows you by' }}" autocomplete="name"></label>
-        <label class="field" for="phone"><span>Phone Number</span><input id="phone" value="{{ request.args.get('phone', '') }}" required maxlength="80" type="tel" placeholder="10-digit mobile number, e.g. 9876543210" autocomplete="tel"></label>
+        <label class="field" for="name"><span>{{ 'Client name' if admin else 'Your full name' }}</span><input id="name" {% if upload_client %}value="{{ upload_client.name }}" readonly{% endif %} required maxlength="120" placeholder="{{ 'Enter the client name' if admin else 'The name your administrator knows you by' }}" autocomplete="name"></label>
+        <label class="field" for="phone"><span>Phone Number</span><input id="phone" {% if upload_client %}value="{{ upload_client.phone or '' }}" readonly{% else %}required{% endif %} maxlength="80" type="tel" placeholder="10-digit mobile number, e.g. 9876543210" autocomplete="tel"></label>
         {% if need_code %}<label class="field" for="code"><span>Upload code</span><input id="code" required maxlength="100" placeholder="The code shared with you" autocomplete="off"></label>{% endif %}
       </div>
       <div class="wizard-actions">
-        <button type="button" class="btn btn-primary" onclick="window.wizardGoto(2)">Next step {{ icon('arrow-right', 14) }}</button>
+        <button type="button" class="btn btn-primary" data-step="2">Next step {{ icon('arrow-right', 14) }}</button>
       </div>
     </section>
     <section class="card upload-card wizard-step" id="step-2" hidden>
@@ -48,13 +47,22 @@
       <input type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple hidden>
       <div class="thumbs" id="thumbs"></div>
       <div class="upload-status" id="scan-status" role="status" aria-live="polite"></div>
-      <div class="upload-instructions">{{ icon('image', 14) }}<span>Screenshots are kept securely for verification. Enter your trade details on the next step.</span></div>
+      <div class="actions">
+        <button class="btn btn-secondary" type="button" id="scan-images">{{ icon('scan', 15) }}Read screenshots</button>
+      </div>
+      <details class="upload-text-entry">
+        <summary>Use text from a trade confirmation</summary>
+        <label class="field" for="ocr-source">Broker order text<textarea rows="5" id="ocr-source" maxlength="50000" placeholder="Paste the order details or review text read from screenshots"></textarea></label>
+        <button class="btn btn-secondary btn-sm" type="button" id="parse-text">Extract trade rows</button>
+      </details>
+      <div class="upload-instructions">{{ icon('image', 14) }}<span>Check extracted rows against your screenshots, or continue to enter trades manually.</span></div>
       <div class="wizard-actions">
-        <button type="button" class="btn btn-ghost" onclick="window.wizardGoto(1)">{{ icon('arrow-left', 14) }} Back</button>
-        <button type="button" class="btn btn-primary" onclick="window.wizardGoto(3)">Next: Enter trades {{ icon('arrow-right', 14) }}</button>
+        <button type="button" class="btn btn-ghost" data-step="1">{{ icon('arrow-left', 14) }} Back</button>
+        <button type="button" class="btn btn-primary" data-step="3">Next: Enter trades {{ icon('arrow-right', 14) }}</button>
       </div>
     </section>
     <section class="card upload-card wizard-step" id="step-3" hidden>
+      <p id="parse-feedback" role="status" hidden></p>
       <div class="upload-section-header"><div><h2>02 &nbsp; Enter your trade details</h2><p>Enter the stock, quantity, and buy/sell prices directly.</p></div><button class="btn btn-sm" id="add-row" type="button">{{ icon('plus', 14) }}Add row</button></div>
       <div class="review-intro"><p>Enter your trades below. Leave sell details blank for an open holding.</p></div>
       <div class="sheet-wrap"><table class="sheet" aria-label="Trades, editable spreadsheet">
@@ -63,36 +71,21 @@
       </table></div>
       <div class="review-footer"><span id="row-summary">Enter your first trade.</span><div class="actions"><button class="btn btn-ghost btn-sm" id="download-rows" type="button">{{ icon('download', 13) }}Download CSV</button></div></div>
       <div class="wizard-actions">
-        <button type="button" class="btn btn-ghost" onclick="window.wizardGoto(2)">{{ icon('arrow-left', 14) }} Back</button>
+        <button type="button" class="btn btn-ghost" data-step="2">{{ icon('arrow-left', 14) }} Back</button>
       </div>
     </section>
-    <div class="submit-bar wizard-step" id="step-3-submit" hidden><label class="review-consent"><input id="reviewed" type="checkbox" required><span>I have verified every row against my actual trades. I understand that these details and attached proof screenshots will be saved in this workspace.</span></label><button class="btn btn-primary" id="submit-trades" type="submit">{{ icon('arrow-right', 16) }}{{ 'Save to ledger' if admin else 'Send my trades' }}</button></div>
+    <div class="submit-bar wizard-step" id="step-3-submit" hidden><label class="review-consent"><input id="reviewed" type="checkbox" required><span>I have checked the stock, quantity, prices and dates against the original trades.</span></label><button class="btn btn-primary" id="submit-trades" type="submit">{{ icon('arrow-right', 16) }}{{ 'Save to ledger' if admin else 'Send my trades' }}</button></div>
   </fieldset>
   <div class="submission-result" id="submission-result" role="alert" aria-live="assertive"></div>
   <button class="btn btn-primary" id="retry-submit" type="button" hidden>{{ icon('repeat', 15) }}Retry save safely</button>
 </form>
 <section class="card submission-success" id="submission-success" hidden tabindex="-1">
-  <div class="success-mark">{{ icon('check', 37) }}</div><h2>Trades submitted</h2><p id="success-message"></p><div class="success-receipt">{{ icon('check-circle', 14) }}<span id="success-reference"></span></div><div class="actions" style="justify-content:center"><button class="btn btn-primary" type="button" id="send-another">{{ icon('plus', 15) }}Send another trade</button>{% if admin %}<a class="btn" href="{{ url_for('trades_list') }}">Open ledger{{ icon('arrow-right', 15) }}</a>{% endif %}</div>
+  <div class="success-mark">{{ icon('check', 37) }}</div><h2 id="success-title">Trades submitted</h2><p id="success-message"></p><div class="success-receipt">{{ icon('check-circle', 14) }}<span id="success-reference"></span></div><div class="actions" style="justify-content:center"><button class="btn btn-primary" type="button" id="send-another">{{ icon('plus', 15) }}Send another trade</button>{% if admin %}<a class="btn" href="{{ url_for('trades_list') }}">Open ledger{{ icon('arrow-right', 15) }}</a>{% endif %}</div>
 </section>
 {% endblock %}
 {% block scripts %}
 <script id="upload-config" type="application/json">{{ {'needCode': need_code, 'admin': admin, 'portalToken': portal_token|default(''), 'parseUrl': url_for('api_parse'), 'submitUrl': url_for('api_submit'), 'signUrl': '/api/uploads/sign'}|tojson }}</script>
-<script src="{{ url_for('static', filename='upload.js') }}" defer></script>
-<script>
-window.wizardGoto = function(step) {
-  const nav = document.getElementById('step-nav-' + step);
-  if (nav && nav.classList.contains('active')) return;
-  
-  document.querySelectorAll('.wizard-step').forEach(el => el.hidden = true);
-  const target = document.getElementById('step-' + step);
-  if (target) target.hidden = false;
-  if (step === 3) {
-    const submit = document.getElementById('step-3-submit');
-    if (submit) submit.hidden = false;
-  }
-  document.querySelectorAll('.portal-step').forEach(el => el.classList.remove('active'));
-  if (nav) nav.classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
-</script>
+<script src="{{ url_for('static', filename='ocr/tesseract.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='upload.js') }}?v=20261126" defer></script>
+
 {% endblock %}

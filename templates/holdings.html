@@ -98,7 +98,7 @@
     </div>
     
     <div class="card-actions" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('manage-stocks-dialog').showModal()" title="Map multiple stock names/aliases into a single term across all portals">
+      <button type="button" class="btn btn-primary btn-sm" data-dialog="manage-stocks-dialog" title="Map multiple stock names/aliases into a single term across all portals">
         {{ icon('trend', 14) }}<span>Stock Names &amp; Aliases</span>
       </button>
 
@@ -333,7 +333,7 @@
         <span style="display: flex; align-items: center; gap: 6px;">
           {{ icon('plus', 14) }} Add or Update Stock Mapping
         </span>
-        <button type="button" class="btn btn-ghost btn-xs" onclick="resetStockAliasForm()" style="font-size: 10.5px; padding: 2px 7px;">
+        <button type="button" class="btn btn-ghost btn-xs" data-reset-alias style="font-size: 10.5px; padding: 2px 7px;">
           Clear Form
         </button>
       </div>
@@ -394,7 +394,7 @@
                     </span>
                   {% endif %}
                 </label>
-                <button type="button" class="btn btn-ghost btn-xs" onclick="setCanonicalStock('{{ s.stock }}')" style="font-size: 10px; padding: 2px 6px; color: #245c4d; border: 1px solid #d4e5d0; white-space: nowrap; flex-shrink: 0;" title="Set as Single Standard Term">
+                <button type="button" class="btn btn-ghost btn-xs" data-set-canonical="{{ s.stock }}" style="font-size: 10px; padding: 2px 6px; color: #245c4d; border: 1px solid #d4e5d0; white-space: nowrap; flex-shrink: 0;" title="Set as Single Standard Term">
                   Set as Standard
                 </button>
               </div>
@@ -451,10 +451,10 @@
           </div>
 
           <div style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">
-            <button type="button" class="btn btn-ghost btn-xs" onclick="prefillStockAlias('{{ s.canonical_name }}', '{{ s.aliases }}')" title="Edit this stock mapping" style="font-size: 11px; padding: 2px 7px;">
+            <button type="button" class="btn btn-ghost btn-xs" data-edit-alias="{{ s.canonical_name }}" data-aliases="{{ s.aliases }}" title="Edit this stock mapping" style="font-size: 11px; padding: 2px 7px;">
               {{ icon('edit', 12) }} Edit
             </button>
-            <form method="post" action="{{ url_for('admin_delete_stock_alias') }}" style="margin: 0;" onsubmit="return confirm('Remove all alias mappings for {{ s.canonical_name }}?');">
+            <form method="post" action="{{ url_for('admin_delete_stock_alias') }}" style="margin: 0;" data-confirm="Remove all alias mappings for {{ s.canonical_name }}?">
               {{ csrf() }}
               <input type="hidden" name="canonical_name" value="{{ s.canonical_name }}">
               <input type="hidden" name="redirect_to" value="{{ url_for('holdings_list') }}">
@@ -479,7 +479,7 @@
   </div>
 </dialog>
 
-<script>
+<script nonce="{{ g.csp_nonce }}">
 function updateSelectedCount() {
   const checked = document.querySelectorAll('.alias-stock-checkbox:checked');
   const badge = document.getElementById('selected-aliases-count');
@@ -487,6 +487,12 @@ function updateSelectedCount() {
     badge.textContent = `${checked.length} selected`;
   }
 }
+
+document.querySelectorAll('[data-set-canonical]').forEach(button =>
+  button.addEventListener('click', () => setCanonicalStock(button.dataset.setCanonical)));
+document.querySelectorAll('[data-edit-alias]').forEach(button =>
+  button.addEventListener('click', () => prefillStockAlias(button.dataset.editAlias, button.dataset.aliases)));
+document.querySelector('[data-reset-alias]')?.addEventListener('click', resetStockAliasForm);
 
 function setCanonicalStock(stockName) {
   const cInput = document.getElementById('alias-canonical-input');
@@ -614,7 +620,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
       try {
         if (liveTicker && typeof liveTicker.pollNow === 'function') {
-          await liveTicker.pollNow();
+          if (!await liveTicker.pollNow()) throw new Error("A price refresh is already running.");
           updatePricesBtn.innerHTML = `✓ <span>Updated</span>`;
           updatePricesBtn.classList.remove('btn-secondary');
           updatePricesBtn.classList.add('btn-primary');
@@ -636,7 +642,7 @@ document.addEventListener('DOMContentLoaded', function() {
           });
           const data = await resp.json();
           if (data.ok) {
-            updatePricesBtn.innerHTML = `✓ <span>Updated (${data.updated_count || data.total || 0})</span>`;
+            updatePricesBtn.textContent = `Updated (${Number(data.updated_count || data.total || 0)})`;
             updatePricesBtn.classList.remove('btn-secondary');
             updatePricesBtn.classList.add('btn-primary');
             setTimeout(() => { window.location.reload(); }, 600);
@@ -648,7 +654,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       } catch (err) {
         console.error('Update prices error:', err);
-        updatePricesForm.submit();
+        updatePricesBtn.disabled = false;
+        updatePricesBtn.innerHTML = origHtml;
+        window.BookUI.notify(err.message || 'Prices could not be refreshed.', true);
       }
     });
   }

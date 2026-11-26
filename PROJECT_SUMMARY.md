@@ -16,7 +16,7 @@
 - **Backend Framework:** Python 3.10+ / Flask (`backend/web.py`, `app.py`)
 - **Database:**
   - Local/Dev: SQLite (`commission.db`) via `sqlite3`
-  - Production: Supabase (PostgreSQL) via `psycopg2` / `supabase-py`
+  - Production: Supabase (PostgreSQL) via `psycopg` with one transaction connection per request
   - Unified Database Abstraction: `backend/database.py` with automatic dialect translation (`?` vs `%s`, schemas, constraints)
 - **Frontend / UI:**
   - Jinja2 server-rendered templates (`templates/`)
@@ -24,7 +24,7 @@
   - Charts: TradingView Lightweight Charts (`static/lightweight-charts.js`)
   - CSS: Warm ivory and aubergine visual system with statement-style summaries and ruled ledgers (`static/style.css`) with airport departure-board (Solari flap) live number animations
 - **Market Data & Prices:**
-  - Real-time stock prices fetched from Yahoo Finance via `yfinance` (`backend/prices.py`, `update_prices.py`) with caching and NSE ticker normalization
+  - Real-time stock prices fetched from Yahoo Finance via the Yahoo chart HTTP endpoint (`backend/prices.py`, `update_prices.py`) with caching and NSE ticker normalization
 - **Deployment:**
   - Serverless on Vercel (`api/index.py`, `vercel.json`)
   - Scheduled market data sync via GitHub Actions (`.github/workflows/market-hours-sync.yml`)
@@ -121,8 +121,8 @@ Comprehensive transaction cost breakup for client demat sales:
 
 ## 5. Security & Authentication
 - **Admin Authentication:** Password protected with secure session cookies and CSRF tokens.
-- **Client Portal Authentication:** Distinct client login via phone/username and bcrypt-hashed passwords. Enforces 8+ character passwords, password change tracking, and session isolation.
-- **Web Push Notifications:** Implements RFC 8292 VAPID Web Push notifications (`Urgency: high`) to alert clients on newly opened trades, closed positions, or statement updates.
+- **Client Portal Authentication:** Distinct client login via phone/username and Werkzeug password hashes. Enforces 8+ character passwords, password change tracking and server-side session revocation. Shared-link submissions and reported payments enter administrator review before posting.
+- **Web Push Notifications:** Implements RFC 8292 VAPID Web Push notifications with generic lock-screen previews for active subscribed clients.
 
 ---
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, brand, csrf, empty_state %}
+{% from "_macros.html" import icon, brand, csrf, empty_state with context %}
 {% block title %}Payment for {{ client.name }}{% endblock %}
 {% block body_class %}portal-body{% endblock %}
 {% block shell %}
@@ -66,10 +66,15 @@
       </div>
       {% endif %}
 
+      {% if pending_report %}
+      <p role="status">Payment reported. Your administrator will verify it and update this balance.</p>
+      {% else %}
+      <p>Already sent your payment? Report it here for your administrator to verify.</p>
       <form method="post" action="{{ url_for('client_pay', token=request.view_args['token']) }}">
           {{ csrf() }}
-          <button type="submit" class="btn btn-primary" style="width:100%; height: 48px; font-size: 16px;">{{ icon('check', 18) }} Mark as Paid</button>
+          <button type="submit" class="btn btn-primary" style="width:100%; height: 48px; font-size: 16px;">{{ icon('check', 18) }} Report payment</button>
       </form>
+      {% endif %}
     {% endif %}
   </div>
   {% include "_flashes.html" %}

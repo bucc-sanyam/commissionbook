@@ -298,7 +298,7 @@
     }
     nameInput.setCustomValidity("");
     const phoneInput = $("phone");
-    if (!phoneInput.value.trim()) {
+    if (phoneInput.required && !phoneInput.value.trim()) {
       phoneInput.setCustomValidity("Please enter the client's phone number.");
       phoneInput.reportValidity();
       return false;
@@ -315,6 +315,119 @@
   $("name")?.addEventListener("input", () => { $("name").setCustomValidity(""); markEdited(); });
   $("phone")?.addEventListener("input", () => { $("phone").setCustomValidity(""); markEdited(); });
   $("code")?.addEventListener("input", () => $("code").setCustomValidity(""));
+
+  function goToStep(step) {
+    if (state.busy || state.pendingPayload) return;
+    if (step > 1 && !validateIdentity()) {
+      goToStep(1);
+      $("name").reportValidity();
+      return;
+    }
+    document.querySelectorAll(".wizard-step").forEach(section => {
+      section.hidden = section.id !== `step-${step}` && !(step === 3 && section.id === "step-3-submit");
+    });
+    document.querySelectorAll(".portal-step").forEach(button => {
+      const active = Number(button.dataset.step) === step;
+      button.classList.toggle("active", active);
+      if (active) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    document.getElementById(`step-${step}`).scrollIntoView({block: "start"});
+  }
+  document.querySelectorAll("[data-step]").forEach(button =>
+    button.addEventListener("click", () => goToStep(Number(button.dataset.step))));
+
+  async function parseSource(content) {
+    if (!content.trim()) throw new Error("Enter trade confirmation text or add a readable screenshot.");
+    if (content.length > 50000) throw new Error("Use up to 50,000 characters. Split longer confirmations into smaller submissions.");
+    const result = await requestJSON(config.parseUrl, { ...authorization(), text: content });
+    if (!result.trades?.length) throw new Error(result.warnings?.join(" ") || "No trades were found. Review the text or enter the trade manually.");
+    if (result.trades.length > 500) throw new Error("Split this confirmation into submissions of up to 500 rows.");
+    if ([...$("trade-rows").children].some(row => populated(rowData(row))) &&
+        !window.confirm("Replace the current rows with the extracted trades?")) return false;
+    $("trade-rows").replaceChildren();
+    result.trades.forEach(row => addRow(row));
+    state.ocrText = content;
+    state.platform = result.platform || "OCR";
+    markEdited();
+    const feedback = $("parse-feedback");
+    feedback.textContent = [`Extracted ${result.trades.length} trade rows. Check each value before submitting.`, ...(result.warnings || [])].join(" ");
+    feedback.hidden = false;
+    return true;
+  }
+
+  async function recognizeProof() {
+    if (!window.Tesseract) throw new Error("The screenshot reader could not load. Reload the page or paste the order text.");
+    status("Loading the screenshot reader…");
+    const directory = new URL("/static/ocr/", window.location.origin);
+    const worker = await window.Tesseract.createWorker("eng", 1, {
+      workerPath: new URL("worker.min.js", directory).href,
+      workerBlobURL: false,
+      corePath: directory.href.slice(0, -1),
+      langPath: directory.href.slice(0, -1),
+    });
+    const readings = [];
+    try {
+      for (const [index, item] of state.images.entries()) {
+        status(`Reading screenshot ${index + 1} of ${state.images.length}…`);
+        const source = await loadImage(item.file);
+        const scale = Math.min(2, 2800 / Math.max(source.width, source.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(source.width * scale));
+        canvas.height = Math.max(1, Math.round(source.height * scale));
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.fillStyle = "white";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        // Normalize light and dark broker screens to dark text on a light background.
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        const rgba = pixels.data;
+        let dark = 0;
+        for (let i = 0; i < rgba.length; i += 4) {
+          const gray = Math.round(0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2]);
+          rgba[i] = rgba[i + 1] = rgba[i + 2] = gray;
+          if (gray < 100) dark++;
+        }
+        if (dark > canvas.width * canvas.height / 2) {
+          for (let i = 0; i < rgba.length; i += 4) {
+            rgba[i] = rgba[i + 1] = rgba[i + 2] = 255 - rgba[i];
+          }
+        }
+        context.putImageData(pixels, 0, 0);
+        const { data } = await worker.recognize(canvas);
+        readings.push(data.text);
+        canvas.width = canvas.height = 1;
+      }
+    } finally {
+      await worker.terminate();
+    }
+    return readings.join("\n---\n");
+  }
+
+  async function extractTrades(readImages) {
+    if (state.busy || state.pendingPayload || !validateIdentity()) return;
+    let review = false;
+    setBusy(true);
+    try {
+      let content = $("ocr-source").value;
+      if (readImages) {
+        if (!state.images.length) throw new Error("Attach at least one screenshot first.");
+        content = await recognizeProof();
+        $("ocr-source").value = content;
+      }
+      status("Extracting trade rows…");
+      review = await parseSource(content);
+      if (review) status("Trade details are ready for review.");
+      else status("Kept the current trade rows.");
+    } catch (error) {
+      status(error.message || "Could not read these trades. Enter the rows manually.", true);
+    } finally {
+      setBusy(false);
+      if (review) goToStep(3);
+    }
+  }
+  $("parse-text").addEventListener("click", () => extractTrades(false));
+  $("scan-images").addEventListener("click", () => extractTrades(true));
 
   function handleFiles(fileList) {
     if (state.busy || state.pendingPayload) {
@@ -354,7 +467,7 @@
       state.images.push(item);
       makeThumbnail(item);
     });
-    status(`${state.images.length} screenshot${state.images.length === 1 ? "" : "s"} attached as proof. Click 'Next: Enter trades' to enter your trade details.`);
+    status(`${state.images.length} screenshot${state.images.length === 1 ? "" : "s"} attached as proof. Choose Read screenshots or enter your trades manually.`);
     const rev = $("reviewed");
     if (rev) rev.checked = false;
     $("files").value = "";
@@ -479,13 +592,16 @@
     $("retry-submit").hidden = true;
     try {
       const result = await requestJSON(config.submitUrl, state.pendingPayload);
-      if (!result.ok || !Number.isInteger(result.saved)) {
+      if (!result.ok || (!result.pending_review && !Number.isInteger(result.saved))) {
         throw new RequestError("We couldn't confirm the save. Retry safely to verify the same submission.");
       }
       state.complete = true;
       $("upload-form").hidden = true;
       $("submission-success").hidden = false;
-      $("success-message").textContent = `${result.saved} trade${result.saved === 1 ? "" : "s"} for ${state.pendingPayload.name} ${result.saved === 1 ? "has" : "have"} been saved. Proof screenshots have been attached for verification.`;
+      $("success-title").textContent = result.pending_review ? "Submitted for review" : "Trades saved";
+      $("success-message").textContent = result.pending_review
+        ? "Your administrator will check the submitted trades and attach them to the correct ledger."
+        : `${result.saved} trade${result.saved === 1 ? "" : "s"} saved for ${state.pendingPayload.name}.`;
       $("success-reference").textContent = `Reference: ${result.submission_id || state.submissionId}`;
       $("submission-success").focus();
     } catch (error) {
@@ -521,8 +637,8 @@
       await storeImages();
       state.pendingPayload = {
         ...authorization(), name: $("name").value.trim(), phone: $("phone").value.trim(), rows,
-        platform: "manual",
-        ocr_text: state.images.length ? "Screenshots attached as proof" : "",
+        platform: state.platform,
+        ocr_text: state.ocrText || "",
         images: state.images.map((item) => item.receipt).filter(Boolean),
         submission_id: state.submissionId,
       };
@@ -556,7 +672,12 @@
     status("");
     addRow();
     setBusy(false);
-    if (window.wizardGoto) window.wizardGoto(1);
+    state.ocrText = "";
+    state.platform = "manual";
+    $("ocr-source").value = "";
+    $("parse-feedback").hidden = true;
+    $("reviewed").checked = false;
+    goToStep(1);
   });
 
   $("download-rows")?.addEventListener("click", () => {

@@ -2,43 +2,32 @@ name: Sync Main and Master (Auto-deploy to Prod)
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-deployment-branches
+  cancel-in-progress: false
+
 jobs:
   sync-branches:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    if: "!contains(github.event.head_commit.message, '[skip sync]')"
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Configure Git
+      - name: Fast-forward the deployment branches
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: Sync branches
-        run: |
-          REF_NAME="${{ github.ref_name }}"
-          echo "Triggered by push to: $REF_NAME"
-
-          if [ "$REF_NAME" = "main" ]; then
-            echo "Syncing master with main..."
-            git checkout master
-            git merge --ff-only main || git merge -X theirs main -m "sync: merge main into master [skip sync]"
-            git push origin master
-          elif [ "$REF_NAME" = "master" ]; then
-            echo "Syncing main with master..."
-            git checkout main
-            git merge --ff-only master || git merge -X theirs master -m "sync: merge master into main [skip sync]"
-            git push origin main
+          git fetch origin main master
+          if git merge-base --is-ancestor origin/master origin/main; then
+            git push origin refs/remotes/origin/main:refs/heads/master
+          elif git merge-base --is-ancestor origin/main origin/master; then
+            git push origin refs/remotes/origin/master:refs/heads/main
+          else
+            echo 'Deployment branches diverged. Reconcile both histories before syncing.' >&2
+            exit 1
           fi

@@ -283,12 +283,18 @@
             <td class="r tabular"><strong>{{ sh.current_value|money }}</strong></td>
             <td>
               <div class="row-actions" style="justify-content: flex-end;">
-                <button class="icon-btn edit-holding-btn" type="button" 
+                {% if sh.lots|length > 1 %}
+                <details><summary class="btn btn-ghost btn-xs">Edit a lot</summary>
+                  {% for lot in sh.lots %}<a class="text-link" href="{{ url_for('trade_form', tid=lot.id) }}">{{ lot.added_on }} · {{ lot.quantity|num }} shares · #{{ lot.id }}</a><br>{% endfor %}
+                </details>
+                {% else %}
+                <button class="icon-btn edit-holding-btn" type="button"
                   data-action="{{ url_for('client_share_edit', cid=client.id, sid=sh.id) }}"
-                  data-stock="{{ sh.stock }}"
+                  data-stock="{{ sh.stock }}" data-deduct="{{ 1 if sh.deduct_from_funds else 0 }}"
                   data-qty="{{ (sh.quantity) if sh.quantity else '' }}"
-                  data-buy-price="{{ sh.buy_price or '' }}"
+                  data-buy-price="{{ sh.lots[0].buy_price if sh.lots else sh.buy_price }}"
                   aria-label="Edit holding" title="Edit holding">{{ icon('edit', 14) }}</button>
+                {% endif %}
                 <button class="icon-btn sell-holding-btn" type="button" 
                   data-action="{{ url_for('client_share_sell', cid=client.id, sid=sh.id) }}"
                   data-stock="{{ sh.stock }}"
@@ -375,13 +381,19 @@
             </div>
             {% endif %}
             <div style="display:flex; justify-content:flex-end; gap:6px; border-top:1px solid #edf4eb; padding-top:8px;">
+              {% if sh.lots|length > 1 %}
+              <details><summary class="btn btn-ghost btn-xs">Edit a lot</summary>
+                {% for lot in sh.lots %}<a class="text-link" href="{{ url_for('trade_form', tid=lot.id) }}">{{ lot.added_on }} · {{ lot.quantity|num }} shares · #{{ lot.id }}</a><br>{% endfor %}
+              </details>
+              {% else %}
               <button class="btn btn-secondary btn-xs edit-holding-btn" type="button"
                 data-action="{{ url_for('client_share_edit', cid=client.id, sid=sh.id) }}"
-                data-stock="{{ sh.stock }}"
+                data-stock="{{ sh.stock }}" data-deduct="{{ 1 if sh.deduct_from_funds else 0 }}"
                 data-qty="{{ (sh.quantity) if sh.quantity else '' }}"
-                data-buy-price="{{ sh.buy_price or '' }}">
+                data-buy-price="{{ sh.lots[0].buy_price if sh.lots else sh.buy_price }}">
                 {{ icon('edit', 12) }} Edit
               </button>
+              {% endif %}
               <button class="btn btn-primary btn-xs sell-holding-btn" type="button"
                 data-action="{{ url_for('client_share_sell', cid=client.id, sid=sh.id) }}"
                 data-stock="{{ sh.stock }}"
@@ -1167,12 +1179,18 @@
             {% endif %}
             <td>
               <div class="row-actions" style="justify-content: flex-end;">
-                <button class="icon-btn edit-holding-btn" type="button" 
+                {% if sh.lots|length > 1 %}
+                <details><summary class="btn btn-ghost btn-xs">Edit a lot</summary>
+                  {% for lot in sh.lots %}<a class="text-link" href="{{ url_for('trade_form', tid=lot.id) }}">{{ lot.added_on }} · {{ lot.quantity|num }} shares · #{{ lot.id }}</a><br>{% endfor %}
+                </details>
+                {% else %}
+                <button class="icon-btn edit-holding-btn" type="button"
                   data-action="{{ url_for('client_share_edit', cid=client.id, sid=sh.id) }}"
-                  data-stock="{{ sh.stock }}"
+                  data-stock="{{ sh.stock }}" data-deduct="{{ 1 if sh.deduct_from_funds else 0 }}"
                   data-qty="{{ (sh.quantity) if sh.quantity else '' }}"
-                  data-buy-price="{{ sh.buy_price or '' }}"
+                  data-buy-price="{{ sh.lots[0].buy_price if sh.lots else sh.buy_price }}"
                   aria-label="Edit holding" title="Edit holding">{{ icon('edit', 14) }}</button>
+                {% endif %}
                 <button class="icon-btn sell-holding-btn" type="button" 
                   data-action="{{ url_for('client_share_sell', cid=client.id, sid=sh.id) }}"
                   data-stock="{{ sh.stock }}"

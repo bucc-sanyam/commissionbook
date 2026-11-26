@@ -21,11 +21,11 @@
     </section>
     <section class="card card-pad" id="client-portal">
       <div class="settings-heading"><span class="settings-glyph">{{ icon('link', 20) }}</span><div><h2>A separate door for your clients</h2><p>No admin login. No access to your private books.</p></div></div>
-      <label class="field">Client share link<div class="copy-field"><input readonly value="{{ short_url }}" id="short-url"><button class="btn" type="button" data-copy="short-url" data-copy-message="Link copied.">{{ icon('copy', 15) }}Copy</button></div><span class="field-hint">Share this link with your clients — it always points to the current submission portal.</span></label>
+      <label class="field">Client share link<div class="copy-field"><input readonly value="{{ upload_url }}" id="short-url"><button class="btn" type="button" data-copy="short-url" data-copy-message="Link copied.">{{ icon('copy', 15) }}Copy</button></div><span class="field-hint">Share this private link only with the clients who should submit trades. Resetting the link replaces it.</span></label>
       <label class="field" style="margin-top:16px;">WhatsApp message template<div class="copy-field" style="align-items:flex-start;padding:12px;height:auto"><textarea readonly id="wa-msg" style="width:100%;min-height:180px;resize:vertical;border:none;background:transparent;color:var(--text-primary);font-family:inherit;font-size:0.95em;line-height:1.5;outline:none;">Hi! 👋
 
 Please use this link to update your trade details with me:
-👉 {{ short_url }}
+👉 {{ upload_url }}
 
 All you need to fill in is:
 - Share name (e.g. RELIANCE, INFY)
@@ -58,6 +58,7 @@ Dates and screenshots are optional. Takes less than a minute! 🙏</textarea><bu
       {% if admin_password_managed|default(False) %}
       <div class="helper-box">{{ icon('shield', 16) }}<span>Your admin password is managed in your deployment's environment variables. Update it there and redeploy to change your login.</span></div>
       {% else %}
+      <label class="field">Current password<input name="current_password" type="password" maxlength="1024" autocomplete="current-password" placeholder="Required when changing password"></label>
       <label class="field">New password<input name="new_password" type="password" minlength="10" autocomplete="new-password" placeholder="Leave blank to keep your current password"><span class="field-hint">Use at least 10 characters. A unique passphrase works well.</span></label>
       {% endif %}
     </section>

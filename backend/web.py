@@ -9,13 +9,12 @@ import secrets
 import sqlite3
 import threading
 import time
-import urllib.request
-import urllib.parse
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from functools import wraps
 from pathlib import Path
+from defusedxml.common import DefusedXmlException
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile, ZipFile
 
@@ -23,11 +22,11 @@ import click
 try:
     import psycopg
     PsycopgError = (psycopg.Error,)
-except (ImportError, Exception):
+except ImportError:
     psycopg = None
     PsycopgError = ()
 from flask import (
-    Flask, abort, current_app, flash, g, jsonify, redirect, render_template,
+    Flask, abort, current_app, flash, g, has_app_context, jsonify, redirect, render_template,
     request, send_file, send_from_directory, session, url_for,
 )
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
@@ -44,10 +43,11 @@ from .prices import (
     DailyPriceScheduler, fetch_stock_quote, get_all_held_stocks,
     get_cached_prices, invalidate_prices_cache, is_market_hours,
     update_all_stock_prices, IST, get_all_ledger_stocks_summary,
-    fetch_stock_candles, KNOWN_TICKERS,
+    fetch_stock_candles, KNOWN_TICKERS, INTERVALS, RANGES,
 )
+from .push import MAX_DEVICES, push_endpoint, send_notifications, subscription_info
 from .security import (
-    configure_app, credential_version, csrf_token, local_setup_allowed, require_csrf,
+    configure_app, credential_version, csrf_token, has_cron_credential, local_setup_allowed, require_csrf,
     safe_redirect_target, secure_response,
 )
 from .storage import (
@@ -76,33 +76,12 @@ EXPORT_COLS = [
 ]
 
 
-_settings_cache = None
-_settings_cache_time = 0.0
-_settings_cache_ttl = 300.0  # 5 minutes
-_settings_lock = threading.Lock()
-
-
 def settings_values():
-    global _settings_cache, _settings_cache_time
-    if "settings_values" in g:
-        return g.settings_values
-    now = time.time()
-    if _settings_cache is not None and (now - _settings_cache_time < _settings_cache_ttl):
-        g.settings_values = dict(_settings_cache)
-        return g.settings_values
-    with _settings_lock:
-        if _settings_cache is not None and (now - _settings_cache_time < _settings_cache_ttl):
-            g.settings_values = dict(_settings_cache)
-            return g.settings_values
-        try:
-            _settings_cache = {
-                row["key"]: row["value"] for row in get_db().execute("SELECT key,value FROM settings").fetchall()
-            }
-            _settings_cache_time = now
-        except Exception:
-            _settings_cache = {}
-        g.settings_values = dict(_settings_cache)
-        return g.settings_values
+    if "settings_values" not in g:
+        g.settings_values = {
+            row["key"]: row["value"] for row in get_db().execute("SELECT key,value FROM settings").fetchall()
+        }
+    return g.settings_values
 
 
 def setting(key, default=None):
@@ -110,15 +89,10 @@ def setting(key, default=None):
 
 
 def set_setting(key, value):
-    global _settings_cache, _settings_cache_time
     get_db().execute(
         "INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
         (key, value),
     )
-    with _settings_lock:
-        if _settings_cache is not None:
-            _settings_cache[key] = value
-        _settings_cache_time = time.time()
     settings_values()[key] = value
 
 
@@ -193,38 +167,15 @@ def expire_old_alerts(db):
         current_app.logger.warning("expire_old_alerts notice: %s", exc)
 
 
-def shorten_url(long_url):
-    """Call the free is.gd API to get a short URL. Returns None on any failure."""
-    try:
-        api = "https://is.gd/create.php?format=simple&url=" + urllib.parse.quote(long_url, safe="")
-        with urllib.request.urlopen(api, timeout=4) as resp:
-            short = resp.read().decode().strip()
-        if short.startswith("https://is.gd/") or short.startswith("http://is.gd/"):
-            return short
-    except Exception:
-        pass
-    return None
-
-
 def portal_token():
     token = setting("upload_token")
     if not token:
-        new_token = secrets.token_urlsafe(32)
         get_db().execute(
             "INSERT INTO settings(key,value) VALUES ('upload_token',?) ON CONFLICT(key) DO NOTHING",
-            (new_token,),
+            (secrets.token_urlsafe(32),),
         )
         g.pop("settings_values", None)
         token = setting("upload_token")
-        # Generate a short URL (build directly to avoid circular portal_url call)
-        try:
-            base = current_app.config["PUBLIC_BASE_URL"]
-            long = (base + url_for("public_upload", token=token)) if base else url_for("public_upload", token=token, _external=True)
-            short = shorten_url(long)
-            if short:
-                set_setting("upload_short_url", short)
-        except Exception:
-            pass
     return token
 
 
@@ -242,6 +193,60 @@ def admin_credentials():
         return configured, current_app.config["ADMIN_AUTH_VERSION"]
     stored = setting("admin_password", "")
     return stored, credential_version(current_app.secret_key, "hash:" + stored) if stored else ""
+
+
+def reserve_attempt(scope, limit, message):
+    now = int(time.time())
+    bucket = credential_version(current_app.secret_key, "rate:" + scope)
+    db = get_db()
+    db.execute("DELETE FROM login_attempts WHERE expires_at <= ?", (now,))
+    attempt = db.execute(
+        """INSERT INTO login_attempts(bucket, expires_at, attempts) VALUES (?, ?, 1)
+           ON CONFLICT(bucket) DO UPDATE SET attempts = login_attempts.attempts + 1
+           WHERE login_attempts.attempts < ? RETURNING attempts""",
+        (bucket, now + 300, limit),
+    ).fetchone()
+    db.commit()  # Failed sign-ins must count even when their HTTP response is an error.
+    if attempt is None:
+        abort(429, description=message)
+    return bucket
+
+
+def reserve_login_attempt(scope, limit):
+    return reserve_attempt("login:" + scope, limit, "Too many sign-in attempts. Please try again in five minutes.")
+
+
+def limit_public_upload(operation, limit):
+    # Independent of browser cookies, so opening another upload form shares the same limit.
+    scope = f"upload:{operation}:{request.remote_addr or 'unknown'}"
+    reserve_attempt(scope, limit, "Too many upload requests. Please try again in five minutes.")
+
+
+def register_session():
+    token = secrets.token_urlsafe(32)
+    now = int(time.time())
+    expires = now + int(current_app.permanent_session_lifetime.total_seconds())
+    db = get_db()
+    db.execute("DELETE FROM auth_sessions WHERE expires_at <= ?", (now,))
+    db.execute(
+        "INSERT INTO auth_sessions(token_hash,expires_at) VALUES (?,?)",
+        (credential_version(current_app.secret_key, token), expires),
+    )
+    session["sid"] = token
+    session.permanent = True
+
+
+def valid_client_password(password):
+    return 8 <= len(password) <= 1024 and password != "Client@1234"
+
+
+def establish_client_session(client):
+    session.clear()
+    session["client_id"] = client["id"]
+    session["client_name"] = client["name"]
+    session["role"] = "client"
+    session["auth_version"] = credential_version(current_app.secret_key, client["password_hash"])
+    register_session()
 
 
 def login_required(function):
@@ -278,92 +283,27 @@ def effective_rule(client):
     return ctype, dec(rate if rate is not None else setting("default_commission_rate", "10"))
 
 
-_stock_aliases_ensured = False
-_stock_aliases_cache = None  # in-memory dict: UPPER(alias) -> UPPER(canonical)
-_stock_aliases_lock = threading.Lock()
-_stock_suggestions_cache = None
-_stock_suggestions_time = 0
-_stock_suggestions_ttl = 300  # 5 minutes
-_known_stocks_cache = None
-_known_stocks_time = 0.0
-_known_stocks_ttl = 300.0  # 5 minutes
-_known_stocks_lock = threading.Lock()
-_active_clients_cache = None
-_active_clients_time = 0.0
-_client_phones_cleaned = False
-
-
-def ensure_stock_aliases_table(db):
-    global _stock_aliases_ensured
-    if _stock_aliases_ensured:
-        return
-    try:
-        if getattr(db, "postgres", False):
-            db.execute("""
-                CREATE TABLE IF NOT EXISTS public.stock_aliases (
-                    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-                    canonical_name TEXT NOT NULL,
-                    alias TEXT NOT NULL UNIQUE,
-                    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
-                )
-            """)
-            db.execute("CREATE INDEX IF NOT EXISTS idx_stock_aliases_canonical ON public.stock_aliases(canonical_name)")
-            db.execute("CREATE INDEX IF NOT EXISTS idx_stock_aliases_alias ON public.stock_aliases(alias)")
-        else:
-            db.execute("""
-                CREATE TABLE IF NOT EXISTS stock_aliases (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    canonical_name TEXT NOT NULL,
-                    alias TEXT NOT NULL UNIQUE,
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            db.execute("CREATE INDEX IF NOT EXISTS idx_stock_aliases_canonical ON stock_aliases(canonical_name)")
-            db.execute("CREATE INDEX IF NOT EXISTS idx_stock_aliases_alias ON stock_aliases(alias)")
-        _stock_aliases_ensured = True
-    except Exception as exc:
-        current_app.logger.warning("ensure_stock_aliases_table: %s", exc)
-
-
 def invalidate_stock_caches():
-    global _stock_aliases_cache, _stock_suggestions_cache, _stock_suggestions_time, _known_stocks_cache, _known_stocks_time
-    with _stock_aliases_lock:
-        _stock_aliases_cache = None
-        _stock_suggestions_cache = None
-        _stock_suggestions_time = 0
-    with _known_stocks_lock:
-        _known_stocks_cache = None
-        _known_stocks_time = 0.0
+    if has_app_context():
+        for key in ("stock_aliases", "known_stocks", "stock_suggestions"):
+            g.pop(key, None)
 
 
 def get_alias_mapping(db):
-    global _stock_aliases_cache
-    if _stock_aliases_cache is not None:
-        return _stock_aliases_cache
-    with _stock_aliases_lock:
-        if _stock_aliases_cache is not None:
-            return _stock_aliases_cache
-        ensure_stock_aliases_table(db)
+    if "stock_aliases" not in g:
         mapping = {}
-        try:
-            rows = db.execute("SELECT canonical_name, alias FROM stock_aliases").fetchall()
-            for r in rows:
-                c = (r["canonical_name"] or "").strip().upper()
-                a = (r["alias"] or "").strip().upper()
-                if c:
-                    mapping[c] = c
-                if a and c:
-                    mapping[a] = c
-        except Exception:
-            pass
-        _stock_aliases_cache = mapping
-        return _stock_aliases_cache
+        for row in db.execute("SELECT canonical_name,alias FROM stock_aliases").fetchall():
+            canonical = row["canonical_name"].strip().upper()
+            mapping[canonical] = canonical
+            mapping[row["alias"].strip().upper()] = canonical
+        g.stock_aliases = mapping
+    return g.stock_aliases
 
 
 def resolve_canonical_stock(db, raw_stock):
     if not raw_stock:
         return raw_stock
-    cleaned = raw_stock.strip().upper()
+    cleaned = text(raw_stock, "Stock", limit=120).upper()
     mapping = get_alias_mapping(db)
     return mapping.get(cleaned, cleaned)
 
@@ -422,44 +362,22 @@ def _safe_sell_date(sell_date, lot_buy_date=None):
 
 
 def get_known_stocks(db):
-    global _known_stocks_cache, _known_stocks_time
-    now = time.time()
-    if _known_stocks_cache is not None and (now - _known_stocks_time < _known_stocks_ttl):
-        return _known_stocks_cache
-
-    with _known_stocks_lock:
-        if _known_stocks_cache is not None and (now - _known_stocks_time < _known_stocks_ttl):
-            return _known_stocks_cache
-        ensure_stock_aliases_table(db)
+    if "known_stocks" not in g:
+        rows = db.execute("SELECT canonical_name,alias FROM stock_aliases ORDER BY canonical_name,alias").fetchall()
         mapping = {}
-        try:
-            rows = db.execute("SELECT canonical_name, alias FROM stock_aliases ORDER BY canonical_name ASC, alias ASC").fetchall()
-            for r in rows:
-                c = (r["canonical_name"] or "").strip().upper()
-                a = (r["alias"] or "").strip().upper()
-                if c not in mapping:
-                    mapping[c] = set()
-                if a and a != c:
-                    mapping[c].add(a)
-        except Exception:
-            pass
-
-        result = []
-        for c in sorted(mapping.keys()):
-            alias_list = sorted(list(mapping[c]))
-            result.append({
-                "canonical_name": c,
-                "aliases": ", ".join(alias_list),
-                "alias_list": alias_list,
-            })
-        _known_stocks_cache = result
-        _known_stocks_time = now
-        return _known_stocks_cache
+        for row in rows:
+            name = row["canonical_name"].strip().upper()
+            aliases = mapping.setdefault(name, [])
+            alias = row["alias"].strip().upper()
+            if alias != name:
+                aliases.append(alias)
+        g.known_stocks = [{"canonical_name": name, "aliases": ", ".join(aliases), "alias_list": aliases}
+                          for name, aliases in mapping.items()]
+    return g.known_stocks
 
 
 def get_client_entered_stocks(db):
     """Returns all distinct stock names found in trades, client holdings, and aliases with status metadata."""
-    ensure_stock_aliases_table(db)
     all_stocks = set()
     try:
         rows = db.execute("SELECT DISTINCT stock FROM trades WHERE stock IS NOT NULL AND TRIM(stock) != ''").fetchall()
@@ -543,46 +461,9 @@ POPULAR_STOCKS = [
 ]
 
 
-def cleanup_stock_aliases_table(db):
-    """Ensure that only main canonical stock names stay in stock_aliases, removing old variant aliases and updating ledger/holdings."""
-    try:
-        ensure_stock_aliases_table(db)
-        rows = db.execute("SELECT DISTINCT canonical_name FROM stock_aliases WHERE canonical_name IS NOT NULL AND TRIM(canonical_name) != ''").fetchall()
-        for r in rows:
-            c = r["canonical_name"].strip().upper()
-            if c:
-                # Find all child aliases that are different from canonical
-                child_aliases = db.execute("SELECT alias FROM stock_aliases WHERE canonical_name=? AND UPPER(TRIM(alias)) != ?", (c, c)).fetchall()
-                for ca in child_aliases:
-                    alias_name = ca["alias"].strip().upper()
-                    if alias_name and alias_name != c:
-                        db.execute("UPDATE trades SET stock=? WHERE UPPER(TRIM(stock))=?", (c, alias_name))
-                        db.execute("UPDATE client_shares SET stock=? WHERE UPPER(TRIM(stock))=?", (c, alias_name))
-                        db.execute("UPDATE client_alerts SET stock=? WHERE UPPER(TRIM(stock))=?", (c, alias_name))
-                        try:
-                            db.execute("DELETE FROM stock_prices WHERE UPPER(TRIM(stock))=?", (alias_name,))
-                        except Exception:
-                            pass
-                # Delete all child alias rows so only the main name stays
-                db.execute("DELETE FROM stock_aliases WHERE canonical_name=? AND UPPER(TRIM(alias)) != ?", (c, c))
-                # Ensure main canonical name exists as (canonical, canonical)
-                db.execute(
-                    """INSERT INTO stock_aliases (canonical_name, alias) VALUES (?, ?)
-                       ON CONFLICT(alias) DO UPDATE SET canonical_name=excluded.canonical_name""",
-                    (c, c)
-                )
-        invalidate_stock_caches()
-    except Exception as exc:
-        current_app.logger.warning("cleanup_stock_aliases_table error: %s", exc)
-
-
 def get_stock_suggestions(db):
-    """Returns a list of deduplicated main stock suggestion dicts (cached in memory for speed)."""
-    global _stock_suggestions_cache, _stock_suggestions_time
-    now = time.time()
-    if _stock_suggestions_cache is not None and (now - _stock_suggestions_time < _stock_suggestions_ttl):
-        return _stock_suggestions_cache
-
+    if "stock_suggestions" in g:
+        return g.stock_suggestions
     alias_map = get_alias_mapping(db)
     items_map = {}
 
@@ -624,42 +505,15 @@ def get_stock_suggestions(db):
             items_map[canon] = {"symbol": canon, "canonical": canon}
 
     res = sorted(items_map.values(), key=lambda x: x["symbol"])
-    _stock_suggestions_cache = res
-    _stock_suggestions_time = now
+    g.stock_suggestions = res
     return res
 
 
 def clean_phone_number(raw_phone):
-    """Strip any +91, 91, or 0 country codes and keep only the 10-digit mobile number."""
-    if not raw_phone:
-        return ""
-    s = str(raw_phone).strip()
-    if s.startswith("+91"):
-        s = s[3:]
-    elif s.startswith("+"):
-        s = s[1:]
-    digits = re.sub(r"\D", "", s)
-    if digits.startswith("91") and len(digits) > 10:
-        digits = digits[2:]
-    while digits.startswith("0") and len(digits) > 10:
-        digits = digits[1:]
-    if len(digits) > 10:
-        digits = digits[-10:]
-    return digits
-
-
-def cleanup_existing_client_phones(db):
-    """Ensure any client phones with +91 prefixes in SQLite/Supabase are normalized to 10 digits."""
-    try:
-        rows = db.execute("SELECT id, phone FROM clients WHERE phone IS NOT NULL AND phone != ''").fetchall()
-        for r in rows:
-            clean = clean_phone_number(r["phone"])
-            if clean and clean != r["phone"]:
-                conflict = db.execute("SELECT id FROM clients WHERE phone=? AND id!=?", (clean, r["id"])).fetchone()
-                if not conflict:
-                    db.execute("UPDATE clients SET phone=? WHERE id=?", (clean, r["id"]))
-    except Exception:
-        pass
+    """Accept an Indian mobile number and its common country/trunk prefixes."""
+    compact = re.sub(r"[ ()-]", "", str(raw_phone or "").strip())
+    match = re.fullmatch(r"(?:\+91|91|0)?([0-9]{10})", compact)
+    return match[1] if match else ""
 
 
 def get_client(cid):
@@ -683,16 +537,16 @@ def get_or_create_client(name, phone=None):
             ).fetchone()
             if row:
                 return row["id"]
+            row = database.execute("SELECT id FROM clients WHERE phone=?", (phone,)).fetchone()
+            if row:
+                return row["id"]
 
-    row = database.execute("SELECT id FROM clients WHERE lower(name)=lower(?)", (name,)).fetchone()
-    if row:
-        return row["id"]
-    row = database.execute(
-        "INSERT INTO clients(name) VALUES (?) ON CONFLICT DO NOTHING RETURNING id", (name,)
-    ).fetchone()
-    if row:
-        return row["id"]
-    return database.execute("SELECT id FROM clients WHERE lower(name)=lower(?)", (name,)).fetchone()["id"]
+    matches = database.execute("SELECT id FROM clients WHERE lower(name)=lower(?) LIMIT 2", (name,)).fetchall()
+    if len(matches) > 1:
+        raise ValidationError("This name matches multiple clients. Use a unique client name or select a ledger.")
+    if matches:
+        return matches[0]["id"]
+    return database.execute("INSERT INTO clients(name) VALUES (?) RETURNING id", (name,)).fetchone()["id"]
 
 
 def insert_trade(cid, trade, source="manual", upload_id=None):
@@ -854,7 +708,7 @@ def aggregate_clients_sql(start=None, end=None):
     """
     db = get_db()
     def_type = setting("default_commission_type", "profit_pct")
-    def_rate = float(setting("default_commission_rate", "10"))
+    def_rate = dec(setting("default_commission_rate", "10"))
 
     try:
         date_join_conds = []
@@ -873,13 +727,13 @@ def aggregate_clients_sql(start=None, end=None):
             c.*,
             COUNT(t.id) as count,
             SUM(CASE WHEN t.buy_price IS NOT NULL AND t.sell_price IS NOT NULL THEN 1 ELSE 0 END) as closed,
-            SUM(CASE WHEN t.buy_price IS NOT NULL AND (t.sell_price IS NULL OR t.sell_price = 0) THEN 1 ELSE 0 END) as open,
+            SUM(CASE WHEN t.id IS NOT NULL AND (t.buy_price IS NULL OR t.sell_price IS NULL) THEN 1 ELSE 0 END) as open,
             COALESCE(SUM(CASE WHEN t.buy_price IS NOT NULL AND t.sell_price IS NOT NULL THEN t.quantity * (t.sell_price - t.buy_price) ELSE 0 END), 0) as pnl,
-            COALESCE(SUM(CASE WHEN t.buy_price IS NOT NULL AND (t.sell_price IS NULL OR t.sell_price = 0) THEN t.quantity * t.buy_price ELSE 0 END), 0) as invested_open,
+            COALESCE(SUM(CASE WHEN t.buy_price IS NOT NULL AND t.sell_price IS NULL THEN t.quantity * t.buy_price ELSE 0 END), 0) as invested_open,
             SUM(CASE WHEN t.buy_price IS NOT NULL AND t.sell_price IS NOT NULL AND t.sell_price > t.buy_price THEN 1 ELSE 0 END) as wins,
             SUM(CASE WHEN t.buy_price IS NOT NULL AND t.sell_price IS NOT NULL AND t.sell_price < t.buy_price THEN 1 ELSE 0 END) as losses,
             COALESCE(SUM(t.quantity * (COALESCE(t.buy_price, 0) + COALESCE(t.sell_price, 0))), 0) as turnover,
-            COALESCE(SUM(
+            COALESCE(SUM(ROUND(
                 CASE 
                     WHEN t.buy_price IS NULL OR t.sell_price IS NULL THEN 0
                     WHEN t.sell_price <= t.buy_price THEN 0
@@ -891,8 +745,8 @@ def aggregate_clients_sql(start=None, end=None):
                         THEN COALESCE(t.commission_rate_snapshot, c.commission_rate, ?)
                     ELSE 
                         (t.sell_price - t.buy_price) * t.quantity * COALESCE(t.commission_rate_snapshot, c.commission_rate, ?) / 100.0
-                END
-            ), 0) as commission
+                END, 2
+            )), 0) as commission
         FROM clients c
         LEFT JOIN trades t ON t.client_id = c.id {date_clause}
         GROUP BY c.id
@@ -947,129 +801,117 @@ def sync_client_holdings_from_trades(cid=None, db=None):
     if db is None:
         db = get_db()
 
+    if cid is None:
+        target_cids = lock_all_client_ledgers(db)
+    else:
+        lock_client_ledger(db, cid)
+        target_cids = [cid]
     alias_map = get_alias_mapping(db)
 
     where_sql = "WHERE client_id=?" if cid is not None else ""
     params = (cid,) if cid is not None else ()
 
-    try:
-        open_trades = db.execute(
-            f"""SELECT id, client_id, stock, quantity, buy_price, COALESCE(buy_date, created_at) as added_on,
-                       COALESCE(deduct_from_funds, 0) as deduct_from_funds, notes, source
-                FROM trades
-                {where_sql} {"AND" if where_sql else "WHERE"} buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price=0)
-                ORDER BY COALESCE(buy_date, created_at) ASC, id ASC""",
-            params
-        ).fetchall()
+    open_trades = db.execute(
+        f"""SELECT id, client_id, stock, quantity, buy_price, COALESCE(buy_date, created_at) as added_on,
+                   COALESCE(deduct_from_funds, 0) as deduct_from_funds, notes, source
+            FROM trades
+            {where_sql} {"AND" if where_sql else "WHERE"} buy_price IS NOT NULL AND sell_price IS NULL
+            ORDER BY COALESCE(buy_date, created_at) ASC, id ASC""",
+        params
+    ).fetchall()
 
-        closed_rows = db.execute(
-            f"""SELECT DISTINCT client_id, stock FROM trades
-                {where_sql} {"AND" if where_sql else "WHERE"} sell_price IS NOT NULL AND sell_price > 0""",
-            params
-        ).fetchall()
-        closed_by_client = {}
-        for cr in closed_rows:
-            raw_s = (cr["stock"] or "").strip().upper()
-            if not raw_s:
-                continue
-            closed_by_client.setdefault(cr["client_id"], set()).add(alias_map.get(raw_s, raw_s))
+    closed_rows = db.execute(
+        f"""SELECT DISTINCT client_id, stock FROM trades
+            {where_sql} {"AND" if where_sql else "WHERE"} sell_price IS NOT NULL""",
+        params
+    ).fetchall()
+    closed_by_client = {}
+    for cr in closed_rows:
+        raw_s = (cr["stock"] or "").strip().upper()
+        if not raw_s:
+            continue
+        closed_by_client.setdefault(cr["client_id"], set()).add(alias_map.get(raw_s, raw_s))
 
-        # Group open trades by (client_id, canonical_stock)
-        grouped = {}
-        for ot in open_trades:
-            c_id = ot["client_id"]
-            raw_s = (ot["stock"] or "").strip().upper()
-            stk = alias_map.get(raw_s, raw_s)
-            if not stk:
-                continue
-            grouped.setdefault((c_id, stk), []).append(ot)
+    # Group open trades by (client_id, canonical_stock)
+    grouped = {}
+    for ot in open_trades:
+        c_id = ot["client_id"]
+        raw_s = (ot["stock"] or "").strip().upper()
+        stk = alias_map.get(raw_s, raw_s)
+        if not stk:
+            continue
+        grouped.setdefault((c_id, stk), []).append(ot)
 
-        # Load existing client_shares grouped by (client_id, canonical_stock)
-        cs_rows = db.execute(
-            f"SELECT id, client_id, stock, quantity FROM client_shares {where_sql} ORDER BY id ASC",
-            params
-        ).fetchall()
-        cs_by_key = {}
-        for cs in cs_rows:
-            raw_s = (cs["stock"] or "").strip().upper()
-            stk = alias_map.get(raw_s, raw_s)
-            cs_by_key.setdefault((cs["client_id"], stk), []).append(cs)
+    # Load existing client_shares grouped by (client_id, canonical_stock)
+    cs_rows = db.execute(
+        f"SELECT id, client_id, stock, quantity FROM client_shares {where_sql} ORDER BY id ASC",
+        params
+    ).fetchall()
+    cs_by_key = {}
+    for cs in cs_rows:
+        raw_s = (cs["stock"] or "").strip().upper()
+        stk = alias_map.get(raw_s, raw_s)
+        cs_by_key.setdefault((cs["client_id"], stk), []).append(cs)
 
-        if cid is not None:
-            target_cids = [cid]
-        else:
-            all_c = db.execute("SELECT id FROM clients").fetchall()
-            target_cids = [c["id"] for c in all_c]
+    for target_cid in target_cids:
+        client_keys = [k for k in grouped.keys() if k[0] == target_cid]
+        seen_stocks = set()
 
-        for target_cid in target_cids:
-            client_keys = [k for k in grouped.keys() if k[0] == target_cid]
-            seen_stocks = set()
+        for key in client_keys:
+            stk = key[1]
+            seen_stocks.add(stk)
+            trades_list = grouped[key]
 
-            for key in client_keys:
-                stk = key[1]
-                seen_stocks.add(stk)
-                trades_list = grouped[key]
+            total_qty = ZERO
+            total_cost = ZERO
+            earliest_date = None
+            deduct_val = 0
 
-                total_qty = ZERO
-                total_cost = ZERO
-                earliest_date = None
-                deduct_val = 0
+            for t in trades_list:
+                qty = dec(t["quantity"] or 0)
+                bp = dec(t["buy_price"] or 0)
+                if qty > ZERO:
+                    total_qty += qty
+                    total_cost += qty * bp
+                    if t.get("deduct_from_funds"):
+                        deduct_val = 1
+                    t_date = str(t["added_on"])[:10] if t.get("added_on") else ""
+                    if t_date and (not earliest_date or t_date < earliest_date):
+                        earliest_date = t_date
 
-                for t in trades_list:
-                    qty = dec(t["quantity"] or 0)
-                    bp = dec(t["buy_price"] or 0)
-                    if qty > ZERO:
-                        total_qty += qty
-                        total_cost += qty * bp
-                        if t.get("deduct_from_funds"):
-                            deduct_val = 1
-                        t_date = str(t["added_on"])[:10] if t.get("added_on") else ""
-                        if t_date and (not earliest_date or t_date < earliest_date):
-                            earliest_date = t_date
+            existing_cs = cs_by_key.get((target_cid, stk), [])
+            if total_qty > ZERO:
+                avg_buy_price = (total_cost / total_qty).quantize(CENT, rounding=ROUND_HALF_UP)
+                earliest_date = earliest_date or date.today().isoformat()
 
-                existing_cs = cs_by_key.get((target_cid, stk), [])
-                int_qty = int(round(total_qty)) if total_qty > ZERO else 0
-
-                if total_qty > ZERO and int_qty > 0:
-                    avg_buy_price = (total_cost / total_qty).quantize(CENT, rounding=ROUND_HALF_UP)
-                    earliest_date = earliest_date or date.today().isoformat()
-
-                    if existing_cs:
-                        db.execute(
-                            "UPDATE client_shares SET stock=?, quantity=?, buy_price=?, added_on=?, deduct_from_funds=? WHERE id=?",
-                            (stk, int_qty, avg_buy_price, earliest_date, deduct_val, existing_cs[0]["id"])
-                        )
-                        for dup in existing_cs[1:]:
-                            db.execute("DELETE FROM client_shares WHERE id=?", (dup["id"],))
-                    else:
-                        db.execute(
-                            "INSERT INTO client_shares (client_id, stock, quantity, buy_price, added_on, deduct_from_funds) VALUES (?, ?, ?, ?, ?, ?)",
-                            (target_cid, stk, int_qty, avg_buy_price, earliest_date, deduct_val)
-                        )
+                if existing_cs:
+                    db.execute(
+                        "UPDATE client_shares SET stock=?, quantity=?, buy_price=?, added_on=?, deduct_from_funds=? WHERE id=?",
+                        (stk, total_qty, avg_buy_price, earliest_date, deduct_val, existing_cs[0]["id"])
+                    )
+                    for dup in existing_cs[1:]:
+                        db.execute("DELETE FROM client_shares WHERE id=?", (dup["id"],))
                 else:
-                    for cs in existing_cs:
-                        db.execute("DELETE FROM client_shares WHERE id=?", (cs["id"],))
+                    db.execute(
+                        "INSERT INTO client_shares (client_id, stock, quantity, buy_price, added_on, deduct_from_funds) VALUES (?, ?, ?, ?, ?, ?)",
+                        (target_cid, stk, total_qty, avg_buy_price, earliest_date, deduct_val)
+                    )
+            else:
+                for cs in existing_cs:
+                    db.execute("DELETE FROM client_shares WHERE id=?", (cs["id"],))
 
-            # Clean up any stocks in client_shares for this client that no longer have open trades
-            closed_stocks = closed_by_client.get(target_cid, set())
-            for (cs_cid, cs_stock), rows in cs_by_key.items():
-                if cs_cid != target_cid or cs_stock in seen_stocks:
-                    continue
-                if cs_stock in closed_stocks:
-                    for cs in rows:
+        # Clean up any stocks in client_shares for this client that no longer have open trades
+        closed_stocks = closed_by_client.get(target_cid, set())
+        for (cs_cid, cs_stock), rows in cs_by_key.items():
+            if cs_cid != target_cid or cs_stock in seen_stocks:
+                continue
+            if cs_stock in closed_stocks:
+                for cs in rows:
+                    db.execute("DELETE FROM client_shares WHERE id=?", (cs["id"],))
+            else:
+                for cs in rows:
+                    if dec(cs.get("quantity") or 0) <= ZERO:
                         db.execute("DELETE FROM client_shares WHERE id=?", (cs["id"],))
-                else:
-                    for cs in rows:
-                        if dec(cs.get("quantity") or 0) <= ZERO:
-                            db.execute("DELETE FROM client_shares WHERE id=?", (cs["id"],))
-
-        db.commit()
-    except Exception as exc:
-        current_app.logger.warning("sync_client_holdings_from_trades: %s", exc)
-        try:
-            db.rollback()
-        except Exception:
-            pass
 
 
 def get_client_calculated_holdings(cid, db=None, sync_trades=True):
@@ -1077,14 +919,7 @@ def get_client_calculated_holdings(cid, db=None, sync_trades=True):
         db = get_db()
 
     if sync_trades:
-        try:
-            sync_client_holdings_from_trades(cid, db)
-        except Exception as exc:
-            current_app.logger.warning("get_client_calculated_holdings sync error: %s", exc)
-            try:
-                db.rollback()
-            except Exception:
-                pass
+        sync_client_holdings_from_trades(cid, db)
 
     alias_map = get_alias_mapping(db)
 
@@ -1095,7 +930,7 @@ def get_client_calculated_holdings(cid, db=None, sync_trades=True):
                       COALESCE(buy_date, created_at) as added_on,
                       COALESCE(deduct_from_funds, 0) as deduct_from_funds, notes, source
                FROM trades
-               WHERE client_id=? AND buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price=0)
+               WHERE client_id=? AND buy_price IS NOT NULL AND sell_price IS NULL
                ORDER BY COALESCE(buy_date, created_at) ASC, id ASC""",
             (cid,)
         ).fetchall()
@@ -1115,9 +950,9 @@ def get_client_calculated_holdings(cid, db=None, sync_trades=True):
         lots_by_stock[stk].append({
             "id": ot["id"],
             "stock": stk,
-            "quantity": int(round(ot_qty)),
-            "buy_price": ot_bp.quantize(CENT, rounding=ROUND_HALF_UP),
-            "total_cost": (ot_qty * ot_bp).quantize(CENT, rounding=ROUND_HALF_UP),
+            "quantity": ot_qty,
+            "buy_price": ot_bp,
+            "total_cost": ot_qty * ot_bp,
             "added_on": str(ot["added_on"])[:10] if ot.get("added_on") else "",
             "notes": ot.get("notes") or "",
             "source": ot.get("source") or "",
@@ -1128,7 +963,7 @@ def get_client_calculated_holdings(cid, db=None, sync_trades=True):
     closed_canonicals = set()
     try:
         closed_rows = db.execute(
-            "SELECT DISTINCT stock FROM trades WHERE client_id=? AND sell_price IS NOT NULL AND sell_price > 0",
+            "SELECT DISTINCT stock FROM trades WHERE client_id=? AND sell_price IS NOT NULL",
             (cid,)
         ).fetchall()
         for cr in closed_rows:
@@ -1175,7 +1010,7 @@ def get_client_calculated_holdings(cid, db=None, sync_trades=True):
                 results.append({
                     "id": r["id"],
                     "stock": stk,
-                    "quantity": int(round(qty)),
+                    "quantity": qty,
                     "buy_price": bp.quantize(CENT, rounding=ROUND_HALF_UP),
                     "total_invested": tot_invested,
                     "added_on": str(r["added_on"]) if r.get("added_on") else "",
@@ -1183,7 +1018,7 @@ def get_client_calculated_holdings(cid, db=None, sync_trades=True):
                     "lots": [{
                         "id": r["id"],
                         "stock": stk,
-                        "quantity": int(round(qty)),
+                        "quantity": qty,
                         "buy_price": bp.quantize(CENT, rounding=ROUND_HALF_UP),
                         "total_cost": tot_invested,
                         "added_on": str(r["added_on"])[:10] if r.get("added_on") else date.today().isoformat(),
@@ -1197,7 +1032,7 @@ def get_client_calculated_holdings(cid, db=None, sync_trades=True):
         results.append({
             "id": r["id"],
             "stock": stk,
-            "quantity": int(round(qty)),
+            "quantity": qty,
             "buy_price": bp.quantize(CENT, rounding=ROUND_HALF_UP),
             "total_invested": tot_invested,
             "added_on": str(r["added_on"]) if r.get("added_on") else "",
@@ -1240,7 +1075,7 @@ def get_clients_holding_stock(stock, db=None):
     try:
         rows = db.execute(
             """
-            SELECT DISTINCT c.id, c.name, h.stock, h.quantity
+            SELECT c.id, c.name, h.stock, h.quantity
             FROM client_shares h
             JOIN clients c ON c.id = h.client_id
             WHERE c.active = 1 AND h.quantity > 0
@@ -1259,41 +1094,45 @@ def get_clients_holding_stock(stock, db=None):
         return []
 
 
-def sync_trade_profits_to_funds(db, cid=None):
-    """Ensure completed trades have their realized profit recorded in funds ledger exactly once."""
-    try:
-        where_clause = "WHERE buy_price IS NOT NULL AND sell_price IS NOT NULL"
-        params = []
-        if cid:
-            where_clause += " AND client_id=?"
-            params.append(cid)
-        closed_trades = db.execute(
-            f"SELECT id, client_id, stock, quantity, buy_price, sell_price, sell_date, created_at FROM trades {where_clause}",
-            params
-        ).fetchall()
-        if not closed_trades:
-            return
+def lock_client_ledger(db, cid):
+    if db.postgres:
+        db.execute("SELECT id FROM clients WHERE id=? FOR NO KEY UPDATE", (cid,)).fetchone()
+    elif not db.connection.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
 
-        funds_params = ["%[Trade #%"] + ([cid] if cid else [])
-        funds_sql = "SELECT notes FROM funds WHERE notes LIKE ?" + (" AND client_id=?" if cid else "")
-        existing_notes_rows = db.execute(funds_sql, funds_params).fetchall()
-        existing_notes_text = " ".join([r["notes"] or "" for r in existing_notes_rows])
 
-        for t in closed_trades:
-            pnl = ((dec(t["sell_price"]) - dec(t["buy_price"])) * dec(t["quantity"])).quantize(CENT, rounding=ROUND_HALF_UP)
-            if pnl == ZERO:
-                continue
-            tag = f"[Trade #{t['id']}]"
-            if tag not in existing_notes_text:
-                note = f"[Realized {'Profit' if pnl > 0 else 'Loss'}] {t['stock']} ({t['quantity']} sh) {tag}"
-                date_val = t["sell_date"] or str(t["created_at"])[:10] or date.today().isoformat()
-                db.execute(
-                    "INSERT INTO funds (client_id, amount, added_on, notes) VALUES (?, ?, ?, ?)",
-                    (t["client_id"], pnl, date_val, note)
-                )
-                existing_notes_text += " " + note
-    except Exception as exc:
-        current_app.logger.warning("sync_trade_profits_to_funds error: %s", exc)
+def lock_all_client_ledgers(db):
+    if not db.postgres and not db.connection.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
+    locking = " FOR NO KEY UPDATE" if db.postgres else ""
+    return [row["id"] for row in db.execute("SELECT id FROM clients ORDER BY id" + locking).fetchall()]
+
+
+def sync_trade_profits_to_funds(db, cid):
+    """Refresh the unique realized P&L posting for each trade in this account."""
+    trades = db.execute(
+        """SELECT id, stock, quantity, buy_price, sell_price, sell_date, created_at
+           FROM trades WHERE client_id=?""", (cid,),
+    ).fetchall()
+    for trade in trades:
+        pnl = ZERO
+        if trade["buy_price"] is not None and trade["sell_price"] is not None:
+            pnl = ((dec(trade["sell_price"]) - dec(trade["buy_price"])) * dec(trade["quantity"])).quantize(
+                CENT, rounding=ROUND_HALF_UP
+            )
+        if pnl == ZERO:
+            db.execute("DELETE FROM funds WHERE trade_id=?", (trade["id"],))
+            continue
+        kind = "Profit" if pnl > ZERO else "Loss"
+        note = f"[Realized {kind}] {trade['stock']} ({trade['quantity']} sh) [Trade #{trade['id']}]"
+        db.execute(
+            """INSERT INTO funds(client_id, trade_id, amount, added_on, notes) VALUES (?,?,?,?,?)
+               ON CONFLICT(trade_id) DO UPDATE SET client_id=excluded.client_id, amount=excluded.amount,
+                   added_on=excluded.added_on, notes=excluded.notes
+               WHERE funds.client_id<>excluded.client_id OR funds.amount<>excluded.amount
+                  OR funds.added_on<>excluded.added_on OR funds.notes<>excluded.notes""",
+            (cid, trade["id"], pnl, trade["sell_date"] or str(trade["created_at"])[:10], note),
+        )
 
 
 def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None, buy_price_hint=None, notes=None, upload_id=None, source="portal", db=None):
@@ -1307,7 +1146,8 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
     if db is None:
         db = get_db()
 
-    sell_qty = int(round(dec(sell_quantity or 0)))
+    lock_client_ledger(db, client_id)
+    sell_qty = dec(sell_quantity or 0)
     if sell_qty <= 0:
         return []
 
@@ -1329,7 +1169,7 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
                 WHERE client_id = ?
                   AND {in_sql}
                   AND buy_price IS NOT NULL
-                  AND (sell_price IS NULL OR sell_price = 0)
+                  AND sell_price IS NULL
                 ORDER BY COALESCE(buy_date, created_at) ASC, id ASC""",
             (client_id, *in_params)
         ).fetchall()
@@ -1370,7 +1210,7 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
 
     # If client_shares has more shares than open trades, ensure the difference is represented in open trades
     if cs_qty > total_open_qty:
-        diff_qty = int(round(cs_qty - total_open_qty))
+        diff_qty = cs_qty - total_open_qty
         cs_cost = ZERO
         cs_qty_for_avg = ZERO
         earliest_added = None
@@ -1401,12 +1241,11 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
         open_lots = _fetch_open_lots(variants)
         total_open_qty = sum((dec(lot["quantity"] or 0) for lot in open_lots), ZERO)
 
-    int_open_qty = int(round(total_open_qty))
     affected_ids = []
 
-    if int_open_qty == 0:
+    if total_open_qty == 0:
         # No open lots found: insert as regular closed trade
-        bp = buy_price_hint if buy_price_hint is not None else sell_price
+        bp = buy_price_hint
         t_ids = insert_trades(client_id, [{
             "stock": stock_canonical,
             "quantity": sell_qty,
@@ -1419,7 +1258,7 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
         }], source=source, upload_id=upload_id)
         affected_ids.extend(t_ids)
 
-    elif sell_qty == int_open_qty:
+    elif sell_qty == total_open_qty:
         # Exact match: close all open lots, completely clearing holdings
         for lot in open_lots:
             lot_id = lot["id"]
@@ -1434,7 +1273,7 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
             )
             affected_ids.append(lot_id)
 
-    elif sell_qty < int_open_qty:
+    elif sell_qty < total_open_qty:
         # Partial sale: FIFO deduction across lots, split lot where needed
         rem_sell = dec(sell_qty)
         for lot in open_lots:
@@ -1458,8 +1297,8 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
                 rem_sell -= lot_qty
             else:
                 # Lot is partially consumed: split
-                rem_open = int(round(lot_qty - rem_sell))
-                sold_portion = int(round(rem_sell))
+                rem_open = lot_qty - rem_sell
+                sold_portion = rem_sell
 
                 # Update existing lot to keep the open remainder
                 db.execute("UPDATE trades SET quantity=? WHERE id=?", (rem_open, lot["id"]))
@@ -1482,7 +1321,7 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
                 break
 
     else:
-        # sell_qty > int_open_qty: close all open lots, insert excess as standalone closed trade
+        # sell_qty > total_open_qty: close all open lots, insert excess as standalone closed trade
         for lot in open_lots:
             lot_id = lot["id"]
             existing_notes = (lot["notes"] or "").strip()
@@ -1496,8 +1335,8 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
             )
             affected_ids.append(lot_id)
 
-        excess_qty = sell_qty - int_open_qty
-        bp = buy_price_hint if buy_price_hint is not None else sell_price
+        excess_qty = sell_qty - total_open_qty
+        bp = buy_price_hint
         new_ids = insert_trades(client_id, [{
             "stock": stock_canonical,
             "quantity": excess_qty,
@@ -1511,7 +1350,7 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
         affected_ids.extend(new_ids)
 
     # Explicitly clear client_shares for this stock when all open holdings were sold
-    if int_open_qty > 0 and sell_qty >= int_open_qty:
+    if total_open_qty > 0 and sell_qty >= total_open_qty:
         in_sql, in_params = _stock_in_clause(variants)
         db.execute(
             f"DELETE FROM client_shares WHERE client_id=? AND {in_sql}",
@@ -1564,7 +1403,7 @@ def get_pending_holding_reconciliations(db=None, client_id=None):
                FROM trades
                WHERE client_id = ?
                  AND buy_price IS NOT NULL
-                 AND (sell_price IS NULL OR sell_price = 0)
+                 AND sell_price IS NULL
                ORDER BY COALESCE(buy_date, created_at) ASC, id ASC""",
             (cid,)
         ).fetchall()
@@ -1578,7 +1417,6 @@ def get_pending_holding_reconciliations(db=None, client_id=None):
                FROM trades
                WHERE client_id = ?
                  AND sell_price IS NOT NULL
-                 AND sell_price > 0
                ORDER BY COALESCE(sell_date, created_at) DESC, id DESC""",
             (cid,)
         ).fetchall()
@@ -1639,7 +1477,7 @@ def get_pending_holding_reconciliations(db=None, client_id=None):
                 # Matching criteria:
                 # 1) Exact quantity match (e.g. 58 == 58, 2000 == 2000, 400 == 400)
                 # 2) Or buy price equals holding average buy price (within 10 paise) or sell-only for a partial sale
-                is_exact_qty = (int(round(ct_qty)) == int(round(total_open_qty)))
+                is_exact_qty = (ct_qty == total_open_qty)
                 is_bp_match = (ct.get("buy_price") is None) or (abs(ct_bp - avg_open_price) <= dec("0.10"))
                 is_partial = (ct_qty < total_open_qty)
 
@@ -1651,7 +1489,7 @@ def get_pending_holding_reconciliations(db=None, client_id=None):
                         "stock": stk,
                         "closed_trade": {
                             "id": ct["id"],
-                            "quantity": int(round(ct_qty)),
+                            "quantity": ct_qty,
                             "buy_price": ct_bp,
                             "sell_price": ct_sp,
                             "buy_date": ct["buy_date"],
@@ -1663,14 +1501,14 @@ def get_pending_holding_reconciliations(db=None, client_id=None):
                         "open_lots": [
                             {
                                 "id": ot["id"],
-                                "quantity": int(round(dec(ot["quantity"] or 0))),
+                                "quantity": dec(ot["quantity"] or 0),
                                 "buy_price": dec(ot["buy_price"] or 0),
                                 "buy_date": str(ot["buy_date"])[:10] if ot["buy_date"] else "",
                                 "notes": ot["notes"],
                             }
                             for ot in ots
                         ],
-                        "total_open_qty": int(round(total_open_qty)),
+                        "total_open_qty": total_open_qty,
                         "avg_open_price": avg_open_price,
                         "is_exact_qty_match": is_exact_qty,
                     })
@@ -1761,7 +1599,7 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                 continue
             canon = alias_map.get(raw_s, raw_s)
             fam = _ticker_family_key(raw_s, alias_map)
-            is_closed = t.get("sell_price") is not None and dec(t["sell_price"]) > ZERO
+            is_closed = t.get("sell_price") is not None
             is_open = t.get("buy_price") is not None and not is_closed
             if is_open:
                 open_by_canon.setdefault(canon, []).append(t)
@@ -1805,9 +1643,9 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                         f"Trades and holdings use multiple names for the same stock: {', '.join(sorted(raw_names))}. "
                         f"Unifying them prevents sales or deletes from missing open lots."
                     ),
-                    "holding_qty": int(round(sum((dec(s["quantity"] or 0) for s in shares_by_family.get(fam, [])), ZERO))),
+                    "holding_qty": sum((dec(s["quantity"] or 0) for s in shares_by_family.get(fam, [])), ZERO),
                     "holding_buy_price": None,
-                    "open_qty": int(round(sum((dec(t["quantity"] or 0) for t in open_by_family.get(fam, [])), ZERO))),
+                    "open_qty": sum((dec(t["quantity"] or 0) for t in open_by_family.get(fam, [])), ZERO),
                     "open_avg_price": None,
                     "trade_id": None,
                     "variants": sorted(raw_names),
@@ -1837,7 +1675,7 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                     # Covered by stock_name_mismatch above, skip duplicate
                     continue
                 detail_msg = (
-                    f"Holdings shows {int(round(cs_qty))} shares @ ₹{cs_avg}, while Past Trades has 0 open buy lots"
+                    f"Holdings shows {cs_qty} shares @ ₹{cs_avg}, while Past Trades has 0 open buy lots"
                     + (" and already has closed/sold trade(s) for this stock." if has_closed_var else " (direct holding without a trade entry).")
                 )
                 _add({
@@ -1849,7 +1687,7 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                     "severity": "high" if has_closed_var else "medium",
                     "title": "Stale Holding (Trades Already Closed)" if has_closed_var else "Holding Missing Buy Trade",
                     "summary": detail_msg,
-                    "holding_qty": int(round(cs_qty)),
+                    "holding_qty": cs_qty,
                     "holding_buy_price": cs_avg,
                     "open_qty": 0,
                     "open_avg_price": ZERO,
@@ -1867,10 +1705,10 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                     "kind": "open_trade_missing_holding",
                     "severity": "high",
                     "title": "Open Trade Missing from Holdings",
-                    "summary": f"Past Trades has {int(round(open_qty))} open shares @ ₹{open_avg}, but Holdings has 0 shares.",
+                    "summary": f"Past Trades has {open_qty} open shares @ ₹{open_avg}, but Holdings has 0 shares.",
                     "holding_qty": 0,
                     "holding_buy_price": ZERO,
-                    "open_qty": int(round(open_qty)),
+                    "open_qty": open_qty,
                     "open_avg_price": open_avg,
                     "trade_id": None,
                     "variants": [stk],
@@ -1878,7 +1716,7 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                     "suggested_action": "sync_holding",
                 })
             elif open_qty > ZERO and cs_qty > ZERO:
-                qty_diff = int(round(cs_qty)) != int(round(open_qty))
+                qty_diff = cs_qty != open_qty
                 price_diff = abs(cs_avg - open_avg) > Decimal("0.05")
                 if qty_diff or price_diff or len(cs_list) > 1:
                     _add({
@@ -1890,13 +1728,13 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                         "severity": "high",
                         "title": "Holdings vs Open Trades Mismatch",
                         "summary": (
-                            f"Holdings shows {int(round(cs_qty))} sh @ ₹{cs_avg}"
+                            f"Holdings shows {cs_qty} sh @ ₹{cs_avg}"
                             f"{' (duplicate rows)' if len(cs_list) > 1 else ''}, "
-                            f"but open trades total {int(round(open_qty))} sh @ ₹{open_avg}."
+                            f"but open trades total {open_qty} sh @ ₹{open_avg}."
                         ),
-                        "holding_qty": int(round(cs_qty)),
+                        "holding_qty": cs_qty,
                         "holding_buy_price": cs_avg,
-                        "open_qty": int(round(open_qty)),
+                        "open_qty": open_qty,
                         "open_avg_price": open_avg,
                         "trade_id": None,
                         "variants": [stk],
@@ -1923,7 +1761,7 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                             "kind": "sell_only_trade",
                             "severity": "medium",
                             "title": "Sell Trade Missing Buy Price",
-                            "summary": f"Trade #{ct['id']} ({int(round(dec(ct['quantity'] or 0)))} sh sold @ ₹{dec(ct['sell_price'])}) has no buy price and no open holding to pair with.",
+                            "summary": f"Trade #{ct['id']} ({dec(ct['quantity'] or 0)} sh sold @ ₹{dec(ct['sell_price'])}) has no buy price and no open holding to pair with.",
                             "holding_qty": 0,
                             "holding_buy_price": None,
                             "open_qty": 0,
@@ -1957,7 +1795,7 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
 
                 is_sell_only = ct_bp is None
                 is_after_open = (not earliest_open_date or not ct_sell_date or ct_sell_date >= earliest_open_date)
-                is_qty_match = int(round(ct_qty)) == int(round(eff_open_qty))
+                is_qty_match = ct_qty == eff_open_qty
                 is_bp_close = (ct_bp is not None and abs(ct_bp - avg_open) <= Decimal("0.50") and ct_qty <= eff_open_qty)
                 is_direct_holding_sale = (not fam_open and cs_qty > ZERO and ct_qty <= cs_qty)
 
@@ -1972,12 +1810,12 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                         "severity": "high",
                         "title": "Sale Trade Not Deducted from Holdings",
                         "summary": (
-                            f"Closed/sale Trade #{ct['id']} ({int(round(ct_qty))} sh sold @ ₹{ct_sp} on {ct_sell_date or '—'}) "
-                            f"coexists with {int(round(eff_open_qty))} open shares in holdings."
+                            f"Closed/sale Trade #{ct['id']} ({ct_qty} sh sold @ ₹{ct_sp} on {ct_sell_date or '—'}) "
+                            f"coexists with {eff_open_qty} open shares in holdings."
                         ),
-                        "holding_qty": int(round(cs_qty)),
+                        "holding_qty": cs_qty,
                         "holding_buy_price": avg_open,
-                        "open_qty": int(round(eff_open_qty)),
+                        "open_qty": eff_open_qty,
                         "open_avg_price": avg_open,
                         "trade_id": ct["id"],
                         "variants": [disp_stk],
@@ -2025,163 +1863,6 @@ def summarize_mismatches_by_client(mismatches, pending_reconciliations=None):
     return summary_list
 
 
-def repair_client_holdings_data(db=None):
-    """Ensures Sanket (Client 11) has exactly SBC 1,880 shares @ 63.28 buy price,
-    with 58 shares closed, and cleans up Adhish Mathur's fully liquidated PC JEWELLER holding."""
-    if db is None:
-        db = get_db()
-    try:
-        # 1. Sanket (Client 11)
-        sanket = db.execute(
-            "SELECT id, name FROM clients WHERE id = 11 OR lower(name) LIKE '%sanket%' LIMIT 1"
-        ).fetchone()
-        if sanket:
-            sid = sanket["id"]
-            open_sbc = db.execute(
-                """SELECT id, quantity, buy_price FROM trades
-                   WHERE client_id = ?
-                     AND UPPER(TRIM(stock)) = 'SBC'
-                     AND buy_price IS NOT NULL
-                     AND (sell_price IS NULL OR sell_price = 0)""",
-                (sid,)
-            ).fetchall()
-
-            tot_open = sum(dec(t["quantity"] or 0) for t in open_sbc)
-            need_sbc_fix = (tot_open != dec("1880")) or (len(open_sbc) == 1 and dec(open_sbc[0]["buy_price"] or 0) != dec("63.28"))
-
-            if need_sbc_fix:
-                # Delete any open trades for SBC for Sanket (e.g. remnants of 18 or 40)
-                db.execute(
-                    """DELETE FROM trades
-                       WHERE client_id = ?
-                         AND UPPER(TRIM(stock)) = 'SBC'
-                         AND (sell_price IS NULL OR sell_price = 0)""",
-                    (sid,)
-                )
-                # Insert the exact 1880 shares @ 63.28 open trade
-                db.execute(
-                    """INSERT INTO trades (client_id, stock, quantity, buy_price, buy_date, notes, source)
-                       VALUES (?, 'SBC', 1880, 63.28, '2026-10-16', 'Holding position', 'manual')""",
-                    (sid,)
-                )
-
-                # Ensure the 58 shares closed trade exists
-                closed_sbc = db.execute(
-                    """SELECT id, notes FROM trades
-                       WHERE client_id = ?
-                         AND UPPER(TRIM(stock)) = 'SBC'
-                         AND sell_price IS NOT NULL AND sell_price > 0
-                       ORDER BY id DESC LIMIT 1""",
-                    (sid,)
-                ).fetchone()
-                if not closed_sbc:
-                    db.execute(
-                        """INSERT INTO trades (client_id, stock, quantity, buy_price, sell_price, buy_date, sell_date, notes, source)
-                           VALUES (?, 'SBC', 58, 63.48, 69.60, '2026-10-16', '2026-11-12', '[Reconciled Sale]', 'manual')""",
-                        (sid,)
-                    )
-                else:
-                    c_notes = closed_sbc["notes"] or ""
-                    if "[Reconciled Sale]" not in c_notes:
-                        db.execute(
-                            """UPDATE trades
-                               SET quantity = 58, buy_price = 63.48, sell_price = 69.60,
-                                   notes = notes || ' [Reconciled Sale]'
-                               WHERE id = ?""",
-                            (closed_sbc["id"],)
-                        )
-
-                # Update client_shares to SBC 1880 @ 63.28
-                db.execute(
-                    """DELETE FROM client_shares WHERE client_id = ? AND UPPER(TRIM(stock)) = 'SBC'""",
-                    (sid,)
-                )
-                db.execute(
-                    """INSERT INTO client_shares (client_id, stock, quantity, buy_price, added_on, deduct_from_funds)
-                       VALUES (?, 'SBC', 1880, 63.28, '2026-10-16', 0)""",
-                    (sid,)
-                )
-
-                # Ensure realized profit for 58 shares (+354.96) is in funds
-                fund_row = db.execute(
-                    """SELECT id FROM funds WHERE client_id = ? AND notes LIKE '%SBC (58 sh)%'""",
-                    (sid,)
-                ).fetchone()
-                if not fund_row:
-                    db.execute(
-                        """INSERT INTO funds (client_id, amount, added_on, notes)
-                           VALUES (?, 354.96, '2026-11-12', '[Realized Profit] SBC (58 sh) [Reconciled]')""",
-                        (sid,)
-                    )
-
-                # Dismiss any reconciliation for Sanket SBC closed trades
-                raw_dismissed = setting("dismissed_holding_reconciliations", "[]")
-                try:
-                    d_list = json.loads(raw_dismissed)
-                    if not isinstance(d_list, list):
-                        d_list = []
-                except Exception:
-                    d_list = []
-                all_sbc_closed = db.execute(
-                    """SELECT id FROM trades WHERE client_id = ? AND UPPER(TRIM(stock)) = 'SBC' AND sell_price IS NOT NULL""",
-                    (sid,)
-                ).fetchall()
-                for c in all_sbc_closed:
-                    if c["id"] not in d_list:
-                        d_list.append(c["id"])
-                set_setting("dismissed_holding_reconciliations", json.dumps(d_list))
-
-        # 2. Adhish Mathur (Client 10)
-        adhish = db.execute(
-            "SELECT id, name FROM clients WHERE id = 10 OR lower(name) LIKE '%adhish%' LIMIT 1"
-        ).fetchone()
-        if adhish:
-            aid = adhish["id"]
-            pc_closed = db.execute(
-                """SELECT id FROM trades
-                   WHERE client_id = ? AND UPPER(TRIM(stock)) = 'PC JEWELLER'
-                     AND sell_price IS NOT NULL AND sell_price > 0""",
-                (aid,)
-            ).fetchall()
-            pc_open = db.execute(
-                """SELECT id FROM trades
-                   WHERE client_id = ? AND UPPER(TRIM(stock)) = 'PC JEWELLER'
-                     AND buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price = 0)""",
-                (aid,)
-            ).fetchall()
-            if pc_closed and not pc_open:
-                db.execute(
-                    """DELETE FROM client_shares WHERE client_id = ? AND UPPER(TRIM(stock)) = 'PC JEWELLER'""",
-                    (aid,)
-                )
-
-            # Dismiss any SBC closed trades for Adhish Mathur
-            raw_dismissed = setting("dismissed_holding_reconciliations", "[]")
-            try:
-                d_list = json.loads(raw_dismissed)
-                if not isinstance(d_list, list):
-                    d_list = []
-            except Exception:
-                d_list = []
-            adhish_sbc_closed = db.execute(
-                """SELECT id FROM trades WHERE client_id = ? AND UPPER(TRIM(stock)) = 'SBC' AND sell_price IS NOT NULL""",
-                (aid,)
-            ).fetchall()
-            for c in adhish_sbc_closed:
-                if c["id"] not in d_list:
-                    d_list.append(c["id"])
-            set_setting("dismissed_holding_reconciliations", json.dumps(d_list))
-
-        db.commit()
-    except Exception as e:
-        current_app.logger.warning("repair_client_holdings_data error: %s", e)
-        try:
-            db.rollback()
-        except Exception:
-            pass
-
-
-
 def rule_label(ctype, rate):
     if not ctype or rate is None:
         return "Default"
@@ -2207,10 +1888,11 @@ def client_values(values, name):
 
 
 def upload_records(cid=None):
-    sql = "SELECT u.*,c.name AS current_client_name FROM uploads u LEFT JOIN clients c ON c.id=u.client_id"
+    sql = """SELECT u.*,c.name AS current_client_name FROM uploads u LEFT JOIN clients c ON c.id=u.client_id
+             WHERE u.review_status='posted'"""
     parameters = ()
     if cid is not None:
-        sql += " WHERE u.client_id=?"
+        sql += " AND u.client_id=?"
         parameters = (cid,)
     rows = get_db().execute(sql + " ORDER BY u.id DESC", parameters).fetchall()
     for row in rows:
@@ -2221,12 +1903,13 @@ def upload_records(cid=None):
 
 def sheet(worksheet, headers, rows):
     worksheet.append(headers)
-    for row in rows:
+    for row_number, row in enumerate(rows, start=2):
         worksheet.append([
             ILLEGAL_CHARACTERS_RE.sub("", value) if isinstance(value, str) else value for value in row
         ])
-        for cell, value in zip(worksheet[worksheet.max_row], row):
+        for column, value in enumerate(row, start=1):
             if isinstance(value, str):
+                cell = worksheet.cell(row_number, column)
                 cell.data_type = "s"
                 cell.quotePrefix = True
     for cell in worksheet[1]:
@@ -2270,6 +1953,8 @@ def scope_hash(mode):
         if not session.get("admin"):
             abort(403, description="Administrator authorization has expired.")
         source = "admin:" + admin_credentials()[1]
+    elif mode == "client" and session.get("client_id"):
+        source = "client:" + str(session["client_id"]) + ":" + session["auth_version"]
     elif mode == "portal":
         token = setting("upload_token", "")
         if not token:
@@ -2293,6 +1978,8 @@ def authorize_upload(data):
         mode = "portal"
     elif session.get("admin"):
         mode = "admin"
+    elif session.get("client_id"):
+        mode = "client"
     else:
         abort(403, description="Open your private submission link to upload trades.")
     return {"owner": owner_hash(), "scope": scope_hash(mode), "mode": mode}
@@ -2341,13 +2028,16 @@ def receipt_asset(path, receipt, authorization=None):
 
 def prior_submission(submission_id, digest, owner):
     row = get_db().execute(
-        "SELECT trade_count,submission_hash,submission_owner FROM uploads WHERE submission_id=?",
+        "SELECT trade_count,submission_hash,submission_owner,review_status FROM uploads WHERE submission_id=?",
         (submission_id,),
     ).fetchone()
     if row:
         if row["submission_owner"] != owner or row["submission_hash"] != digest:
-            return "CONFLICT"
-        return jsonify(ok=True, saved=row["trade_count"], submission_id=submission_id)
+            abort(409, description="This submission reference was already used. Start a new submission.")
+        if row["review_status"] == "rejected":
+            abort(409, description="This submission has been declined.")
+        return jsonify(ok=True, saved=row["trade_count"], pending_review=row["review_status"] == "pending",
+                       submission_id=submission_id)
     return None
 
 
@@ -2359,44 +2049,45 @@ def create_app(config=None):
     root = str(Path(__file__).resolve().parents[1])
     app = Flask(__name__, root_path=root, template_folder="templates", static_folder="static")
     configure_app(app, config)
+    app.config["DUMMY_LOGIN_HASH"] = generate_password_hash(secrets.token_urlsafe(32))
     install_database(app)
     app.after_request(secure_response)
     app.jinja_env.globals["csrf_token"] = csrf_token
 
     @app.context_processor
     def inject_admin_context():
-        if session.get("admin"):
-            global _active_clients_cache, _active_clients_time
-            now = time.time()
-            if _active_clients_cache is not None and (now - _active_clients_time < 60.0):
-                return {"active_clients": _active_clients_cache}
-            try:
-                clients = get_db().execute("SELECT id, name FROM clients WHERE active=1 ORDER BY lower(name)").fetchall()
-                _active_clients_cache = clients
-                _active_clients_time = now
-                return {"active_clients": clients}
-            except Exception:
-                return {}
+        if session.get("admin") and not g.get("error_response"):
+            return {"active_clients": get_db().execute(
+                "SELECT id, name FROM clients WHERE active=1 ORDER BY lower(name)"
+            ).fetchall()}
         return {}
 
     @app.before_request
     def authorize_request():
+        g.csp_nonce = secrets.token_urlsafe(24)
         g.decimal_context = localcontext()
         g.decimal_context.__enter__().prec = 60
+        if request.endpoint == "static":
+            return
         if session.get("client_id") or session.get("admin"):
-            session.permanent = True
+            sid = session.get("sid")
+            if not sid or not get_db().execute(
+                "SELECT 1 FROM auth_sessions WHERE token_hash=? AND expires_at>?",
+                (credential_version(app.secret_key, sid), int(time.time())),
+            ).fetchone():
+                session.clear()
         if session.get("admin"):
             _, version = admin_credentials()
             if not version or session.get("auth_version") != version:
                 session.clear()
+        elif session.get("client_id"):
+            client = get_db().execute(
+                "SELECT password_hash FROM clients WHERE id=? AND active=1", (session["client_id"],)
+            ).fetchone()
+            if (not client or not client["password_hash"] or
+                    session.get("auth_version") != credential_version(app.secret_key, client["password_hash"])):
+                session.clear()
         require_csrf()
-        try:
-            if setting("repaired_sanket_sbc_1880") != "1":
-                repair_client_holdings_data(get_db())
-                set_setting("repaired_sanket_sbc_1880", "1")
-                get_db().commit()
-        except Exception:
-            pass
 
     @app.teardown_request
     def restore_decimal_context(_error=None):
@@ -2510,55 +2201,66 @@ def create_app(config=None):
         if first_run and not local_setup_allowed():
             abort(503, description="An administrator must configure the password on the server before this site can be used.")
         if request.method == "POST":
+            address_bucket = reserve_login_attempt("address:" + (request.remote_addr or "unknown"), 30)
             login_type = request.form.get("login_type", "admin")
             if login_type == "client":
-                identifier = request.form.get("identifier", "").strip()
+                identifier = request.form.get("identifier", "").strip()[:256]
                 clean_ident = identifier.lstrip("@").strip()
-                clean_phone = clean_phone_number(identifier)
+                clean_phone = clean_phone_number(identifier) if re.fullmatch(r"[+0-9() -]+", identifier) else None
                 password = request.form.get("client_password", "")
-                if not identifier or not password:
-                    flash("Please provide your ID/phone and password.", "error")
-                    return render_template("login.html", first_run=first_run, active_tab="client", public_token=portal_token()), 400
-                client = get_db().execute(
-                    """SELECT * FROM clients 
-                    WHERE (phone=? OR phone=? OR lower(phone)=lower(?) OR lower(email)=lower(?) OR lower(username)=lower(?) OR lower(username)=lower(?) OR lower(name)=lower(?) OR CAST(id AS TEXT)=?) 
-                      AND active=1""",
-                    (identifier, clean_phone, identifier, identifier, identifier, clean_ident, identifier, identifier),
-                ).fetchone()
-                if not client or not client.get("password_hash"):
-                    flash("Invalid credentials or client password has not been configured yet.", "error")
-                    return render_template("login.html", first_run=first_run, active_tab="client", public_token=portal_token()), 401
-                if not check_password_hash(client["password_hash"], password):
-                    flash("Incorrect password.", "error")
-                    return render_template("login.html", first_run=first_run, active_tab="client", public_token=portal_token()), 401
-                session.clear()
-                session["client_id"] = client["id"]
-                session["client_name"] = client["name"]
-                session["role"] = "client"
-                session.permanent = True
+                if not identifier or not 1 <= len(password) <= 1024:
+                    flash("Enter your sign-in identifier and password.", "error")
+                    return render_template("login.html", first_run=first_run, active_tab="client"), 400
+                candidates = get_db().execute(
+                    """SELECT id, name, password_hash FROM clients WHERE active=1 AND
+                       (phone=? OR phone=? OR lower(email)=lower(?) OR lower(username)=lower(?)
+                        OR lower(name)=lower(?) OR CAST(id AS TEXT)=?) LIMIT 2""",
+                    (identifier, clean_phone, identifier, clean_ident, identifier, identifier),
+                ).fetchall()
+                client = candidates[0] if len(candidates) == 1 else None
+                account_key = str(client["id"]) if client else identifier.lower()
+                account_bucket = reserve_login_attempt("client:" + account_key, 10)
+                candidate_hash = client["password_hash"] if client and client["password_hash"] else app.config["DUMMY_LOGIN_HASH"]
+                valid = check_password_hash(candidate_hash, password)
+                if not valid or not client or not client["password_hash"] or password == "Client@1234":
+                    flash("The sign-in identifier or password is incorrect.", "error")
+                    return render_template("login.html", first_run=first_run, active_tab="client"), 401
+                get_db().execute("DELETE FROM login_attempts WHERE bucket IN (?,?)", (address_bucket, account_bucket))
+                establish_client_session(client)
                 return redirect(safe_redirect_target(request.args.get("next"), url_for("client_portal")))
             else:
                 password = request.form.get("password", "")
                 if len(password) > 1024:
                     raise ValidationError("Password is too long.")
+                account_bucket = reserve_login_attempt("admin", 15)
                 if first_run:
                     if len(password) < 10 or password != request.form.get("confirm"):
                         flash("Password must be at least 10 characters and match confirmation.", "error")
                         return render_template("login.html", first_run=True, active_tab="admin"), 400
                     password_hash = generate_password_hash(password)
-                    set_setting("admin_password", password_hash)
+                    row = get_db().execute(
+                        "INSERT INTO settings(key,value) VALUES ('admin_password',?) ON CONFLICT(key) DO NOTHING RETURNING key",
+                        (password_hash,),
+                    ).fetchone()
+                    if not row:
+                        abort(409, description="Setup already completed. Reload the page and sign in.")
+                    g.pop("settings_values", None)
                     version = admin_credentials()[1]
                 elif not check_password_hash(password_hash, password):
                     flash("Incorrect password.", "error")
                     return render_template("login.html", first_run=False, active_tab="admin"), 401
+                get_db().execute("DELETE FROM login_attempts WHERE bucket IN (?,?)", (address_bucket, account_bucket))
                 session.clear()
                 session["admin"], session["auth_version"] = True, version
-                session.permanent = True
+                register_session()
                 return redirect(safe_redirect_target(request.args.get("next"), url_for("dashboard")))
-        return render_template("login.html", first_run=first_run, active_tab=request.args.get("tab", "options"), public_token=portal_token())
+        return render_template("login.html", first_run=first_run, active_tab="admin" if first_run else request.args.get("tab", "client"))
 
     @app.route("/logout", methods=["POST"])
     def logout():
+        if session.get("sid"):
+            get_db().execute("DELETE FROM auth_sessions WHERE token_hash=?",
+                             (credential_version(app.secret_key, session["sid"]),))
         session.clear()
         return redirect(url_for("login"))
 
@@ -2681,6 +2383,8 @@ def create_app(config=None):
             values = trade_values(request.form)
             name = client_name(request.form.get("client_name"))
             cid = get_or_create_client(name)
+            for account_id in sorted({cid, trade["client_id"]} if tid else {cid}):
+                lock_client_ledger(get_db(), account_id)
             if tid:
                 get_db().execute(
                     """UPDATE trades SET client_id=?,stock=?,quantity=?,buy_price=?,sell_price=?,
@@ -2689,6 +2393,17 @@ def create_app(config=None):
                      values["buy_date"], values["sell_date"], values["commission_override"], values["notes"],
                      values.get("deduct_from_funds", 0), tid),
                 )
+                if trade["buy_price"] is not None and trade["sell_price"] is None:
+                    old_cid = trade["client_id"]
+                    _, variants = get_matching_stock_variants(get_db(), trade["stock"])
+                    in_sql, in_params = _stock_in_clause(variants)
+                    if not get_db().execute(
+                        f"SELECT 1 FROM trades WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL LIMIT 1",
+                        (old_cid, *in_params),
+                    ).fetchone():
+                        get_db().execute(f"DELETE FROM client_shares WHERE client_id=? AND {in_sql}", (old_cid, *in_params))
+                    if old_cid != cid:
+                        sync_client_holdings_from_trades(old_cid, get_db())
                 sync_trade_profits_to_funds(get_db(), cid)
                 sync_client_holdings_from_trades(cid, get_db())
                 invalidate_stock_caches()
@@ -2700,7 +2415,7 @@ def create_app(config=None):
                     in_sql, in_params = _stock_in_clause(variants)
                     open_trades_exist = db.execute(
                         f"""SELECT 1 FROM trades
-                            WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price=0) LIMIT 1""",
+                            WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL LIMIT 1""",
                         (cid, *in_params)
                     ).fetchone()
                     open_shares_exist = db.execute(
@@ -2758,14 +2473,14 @@ def create_app(config=None):
         if not trade:
             abort(404)
         client_id = trade["client_id"]
-        was_open = trade.get("sell_price") is None or dec(trade.get("sell_price") or 0) == ZERO
+        lock_client_ledger(db, client_id)
+        was_open = trade.get("sell_price") is None
         db.execute("DELETE FROM trades WHERE id=?", (tid,))
-        db.execute("DELETE FROM funds WHERE client_id=? AND notes LIKE ?", (client_id, f"%[Trade #{tid}]%"))
         if was_open and trade.get("stock"):
             _, variants = get_matching_stock_variants(db, trade["stock"], include_known_tickers=False)
             in_sql, in_params = _stock_in_clause(variants)
             still_open = db.execute(
-                f"SELECT 1 FROM trades WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price=0) LIMIT 1",
+                f"SELECT 1 FROM trades WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL LIMIT 1",
                 (client_id, *in_params),
             ).fetchone()
             if not still_open:
@@ -2783,6 +2498,29 @@ def create_app(config=None):
             default_target = url_for("trades_list")
         return redirect(safe_redirect_target(back, default_target))
 
+    def detach_trade_evidence(db, trade):
+        upload_id = trade["upload_id"]
+        if not upload_id:
+            return
+        # Serialise detaches for different trades sharing the same upload.
+        db.execute("UPDATE uploads SET id=id WHERE id=?", (upload_id,))
+        db.execute("UPDATE trades SET upload_id=NULL WHERE id=? AND upload_id=?", (trade["id"], upload_id))
+        if db.execute("SELECT 1 FROM trades WHERE upload_id=? LIMIT 1", (upload_id,)).fetchone():
+            return
+        paths = [row["path"] for row in db.execute(
+            "UPDATE upload_assets SET upload_id=NULL,expires_at=0 WHERE upload_id=? RETURNING path", (upload_id,)
+        ).fetchall()]
+        db.execute("UPDATE uploads SET filename=NULL WHERE id=?", (upload_id,))
+        db.commit()
+        if paths:
+            try:
+                get_storage().remove(paths)
+            except (OSError, ValidationError, StorageUnavailable):
+                current_app.logger.warning("Evidence deletion queued for cleanup for submission %s", upload_id)
+            else:
+                db.execute("DELETE FROM upload_assets WHERE upload_id IS NULL AND path IN ("
+                           + ",".join("?" for _ in paths) + ")", paths)
+
     @app.route("/trades/<int:tid>/delete-screenshot", methods=["POST"])
     @login_required
     def trade_delete_screenshot(tid):
@@ -2796,26 +2534,7 @@ def create_app(config=None):
             return redirect(safe_redirect_target(request.referrer, url_for("trades_list")))
 
         stock_name = trade["stock"]
-        db.execute("UPDATE trades SET upload_id=NULL WHERE id=?", (tid,))
-
-        other_trades = db.execute("SELECT COUNT(*) AS c FROM trades WHERE upload_id=?", (upload_id,)).fetchone()
-        count = other_trades["c"] if other_trades else 0
-        if count == 0:
-            try:
-                assets = db.execute("SELECT path FROM upload_assets WHERE upload_id=?", (upload_id,)).fetchall()
-                paths = [a["path"] for a in assets if a and a["path"]]
-                if paths:
-                    try:
-                        storage = get_storage()
-                        storage.remove(paths)
-                    except Exception as storage_exc:
-                        current_app.logger.warning("Failed to remove storage files for upload %s: %s", upload_id, storage_exc)
-                db.execute("DELETE FROM upload_assets WHERE upload_id=?", (upload_id,))
-                db.execute("DELETE FROM uploads WHERE id=?", (upload_id,))
-            except Exception as exc:
-                current_app.logger.warning("Error cleaning up orphaned upload record %s: %s", upload_id, exc)
-
-        db.commit()
+        detach_trade_evidence(db, trade)
         flash(f"Proof screenshot removed from {stock_name}.", "success")
         return redirect(safe_redirect_target(request.referrer, url_for("trades_list")))
 
@@ -2827,7 +2546,7 @@ def create_app(config=None):
             abort(404)
         if trade["buy_price"] is None:
             raise ValidationError("Add the opening buy price and date before closing this position.")
-        if trade["sell_price"] is not None and dec(trade["sell_price"]) > ZERO:
+        if trade["sell_price"] is not None:
             abort(409, description="This position is already closed. Use Edit to correct it.")
         trade.update(
             sell_price=number(request.form.get("sell_price"), "Sell price", required=True),
@@ -2835,24 +2554,14 @@ def create_app(config=None):
         )
         values = trade_values(trade)
         client_id = trade["client_id"]
-        get_db().execute(
-            "UPDATE trades SET sell_price=?,sell_date=? WHERE id=?",
+        lock_client_ledger(get_db(), client_id)
+        changed = get_db().execute(
+            "UPDATE trades SET sell_price=?,sell_date=? WHERE id=? AND sell_price IS NULL",
             (values["sell_price"], values["sell_date"], tid),
         )
-        # Record realized profit to bank funds once
-        pnl = ((dec(values["sell_price"]) - dec(trade["buy_price"])) * dec(trade["quantity"])).quantize(CENT, rounding=ROUND_HALF_UP)
-        if pnl != ZERO:
-            tag = f"[Trade #{tid}]"
-            existing = get_db().execute(
-                "SELECT id FROM funds WHERE client_id=? AND notes LIKE ?",
-                (client_id, f"%{tag}%")
-            ).fetchone()
-            if not existing:
-                pnl_note = f"[Realized {'Profit' if pnl > 0 else 'Loss'}] {trade['stock']} ({trade['quantity']} sh) {tag}"
-                get_db().execute(
-                    "INSERT INTO funds (client_id, amount, added_on, notes) VALUES (?, ?, ?, ?)",
-                    (client_id, pnl, values["sell_date"], pnl_note),
-                )
+        if changed.rowcount != 1:
+            abort(409, description="This position was already closed.")
+        sync_trade_profits_to_funds(get_db(), client_id)
         sync_client_holdings_from_trades(client_id, get_db())
         invalidate_stock_caches()
         invalidate_prices_cache()
@@ -2875,21 +2584,20 @@ def create_app(config=None):
         if len(ids) > MAX_ROWS:
             raise ValidationError(f"Delete at most {MAX_ROWS} trades at once.")
         db = get_db()
+        lock_all_client_ledgers(db)
         placeholders = ",".join("?" for _ in ids)
         deleted_rows = db.execute(
             f"SELECT id, client_id, stock, sell_price FROM trades WHERE id IN ({placeholders})", ids
         ).fetchall()
-        for tid in ids:
-            db.execute("DELETE FROM funds WHERE notes LIKE ?", (f"%[Trade #{tid}]%",))
         count = db.execute(
             f"DELETE FROM trades WHERE id IN ({placeholders})", ids
         ).rowcount
         for row in deleted_rows:
-            if row.get("stock") and (row.get("sell_price") is None or dec(row.get("sell_price") or 0) == ZERO):
+            if row.get("stock") and (row.get("sell_price") is None):
                 _, variants = get_matching_stock_variants(db, row["stock"], include_known_tickers=False)
                 in_sql, in_params = _stock_in_clause(variants)
                 still_open = db.execute(
-                    f"SELECT 1 FROM trades WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price=0) LIMIT 1",
+                    f"SELECT 1 FROM trades WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL LIMIT 1",
                     (row["client_id"], *in_params),
                 ).fetchone()
                 if not still_open:
@@ -2964,7 +2672,7 @@ def create_app(config=None):
                 if len(archive.infolist()) > 5000 or sum(item.file_size for item in archive.infolist()) > 32 * 1024 * 1024:
                     raise ValidationError("This workbook is too large after decompression.")
             uploaded.stream.seek(0)
-            workbook = load_workbook(uploaded.stream, read_only=True, data_only=False)
+            workbook = load_workbook(uploaded.stream, read_only=True, data_only=False, keep_links=False)
             try:
                 worksheet = workbook.active
                 if worksheet is None:
@@ -2972,7 +2680,9 @@ def create_app(config=None):
                 if worksheet.max_column and worksheet.max_column > 100:
                     raise ValidationError("The import worksheet must contain at most 100 columns.")
                 rows = []
-                for row in worksheet.iter_rows():
+                for row in worksheet.iter_rows(max_col=101):
+                    if row[100].value is not None:
+                        raise ValidationError("The import worksheet must contain at most 100 columns.")
                     if len(rows) > MAX_ROWS:
                         raise ValidationError(f"Import at most {MAX_ROWS} rows per workbook.")
                     if any(cell.data_type == "f" for cell in row):
@@ -2982,7 +2692,7 @@ def create_app(config=None):
                 workbook.close()
         except ValidationError:
             raise
-        except (BadZipFile, InvalidFileException, ParseError, KeyError, OSError, ValueError) as exc:
+        except (BadZipFile, InvalidFileException, ParseError, DefusedXmlException, KeyError, OSError, ValueError, IndexError, TypeError, OverflowError) as exc:
             raise ValidationError("Could not read that Excel workbook.") from exc
         if len(rows) < 2:
             raise ValidationError("The workbook contains no trade rows.")
@@ -3013,6 +2723,7 @@ def create_app(config=None):
         grouped = {}
         for name, values in validated:
             grouped.setdefault(name, []).append(values)
+        lock_all_client_ledgers(get_db())
         for name, values in grouped.items():
             cid = get_or_create_client(name)
             insert_trades(cid, values, source="import")
@@ -3052,7 +2763,7 @@ def create_app(config=None):
                       COALESCE(buy_date, created_at) as added_on,
                       COALESCE(deduct_from_funds, 0) as deduct_from_funds, notes, source
                FROM trades
-               WHERE buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price=0)
+               WHERE buy_price IS NOT NULL AND sell_price IS NULL
                ORDER BY COALESCE(buy_date, created_at) ASC, id ASC"""
         ).fetchall()
         lots_map = {}
@@ -3066,9 +2777,9 @@ def create_app(config=None):
             ot_bp = dec(ot["buy_price"] or 0)
             lots_map[k].append({
                 "id": ot["id"],
-                "quantity": int(round(ot_qty)),
-                "buy_price": ot_bp.quantize(CENT, rounding=ROUND_HALF_UP),
-                "total_cost": (ot_qty * ot_bp).quantize(CENT, rounding=ROUND_HALF_UP),
+                "quantity": ot_qty,
+                "buy_price": ot_bp,
+                "total_cost": ot_qty * ot_bp,
                 "added_on": str(ot["added_on"])[:10] if ot.get("added_on") else "",
                 "notes": ot.get("notes") or "",
             })
@@ -3077,7 +2788,7 @@ def create_app(config=None):
         closed_pairs = set()
         try:
             closed_rows = db.execute(
-                "SELECT DISTINCT client_id, stock FROM trades WHERE sell_price IS NOT NULL AND sell_price > 0"
+                "SELECT DISTINCT client_id, stock FROM trades WHERE sell_price IS NOT NULL"
             ).fetchall()
             for cr in closed_rows:
                 rs = (cr["stock"] or "").strip().upper()
@@ -3111,14 +2822,15 @@ def create_app(config=None):
                     continue
                 stock_lots = [{
                     "id": item["id"],
-                    "quantity": int(round(qty)),
+                    "quantity": qty,
                     "buy_price": buy_p.quantize(CENT, rounding=ROUND_HALF_UP),
                     "total_cost": cost.quantize(CENT, rounding=ROUND_HALF_UP),
                     "added_on": str(item["added_on"])[:10] if item.get("added_on") else "",
                     "notes": "Direct holding",
                 }]
+            cost = sum((lot["total_cost"] for lot in stock_lots), ZERO)
             total_invested += cost
-            item["quantity"] = int(round(qty))
+            item["quantity"] = qty
             item["lots"] = stock_lots
             item["lots_count"] = len(stock_lots)
 
@@ -3216,7 +2928,7 @@ def create_app(config=None):
                         enriched_clients_holding.append({
                             "client_id": r["client_id"],
                             "client_name": r["client_name"],
-                            "quantity": int(round(q)),
+                            "quantity": q,
                             "buy_price": bp,
                             "invested": invested,
                             "current_value": cur_val,
@@ -3246,7 +2958,7 @@ def create_app(config=None):
                         if t_bp is not None and t_sp is not None:
                             t_pnl = ((t_sp - t_bp) * t_qty).quantize(CENT, rounding=ROUND_HALF_UP)
                         t_dict.update({
-                            "quantity": int(round(t_qty)),
+                            "quantity": t_qty,
                             "buy_price": t_bp,
                             "sell_price": t_sp,
                             "realized_pnl": t_pnl,
@@ -3301,7 +3013,7 @@ def create_app(config=None):
     @login_required
     def chart_set_target():
         db = get_db()
-        raw_stock = request.form.get("stock", "")
+        raw_stock = text(request.form.get("stock"), "Stock", limit=120, required=True)
         stock = resolve_canonical_stock(db, raw_stock) or raw_stock.strip().upper()
         if not stock:
             flash("Stock is required.", "error")
@@ -3310,7 +3022,7 @@ def create_app(config=None):
         target_price_raw = request.form.get("target_price", "").strip()
         notes_raw = request.form.get("notes", "").strip()[:200]
         try:
-            target_price = number(target_price_raw, "Target price", positive=True)
+            target_price = number(target_price_raw, "Target price", required=True, positive=True)
         except (ValidationError, Exception) as e:
             flash(f"Invalid target price: {e}", "error")
             return redirect(url_for("charts_view", stock=stock))
@@ -3330,6 +3042,7 @@ def create_app(config=None):
     @login_required
     def chart_delete_stock():
         db = get_db()
+        lock_all_client_ledgers(db)
         stock = (request.form.get("stock") or "").strip().upper()
         if not stock:
             flash("Stock symbol is required.", "error")
@@ -3337,10 +3050,6 @@ def create_app(config=None):
 
         _, variants = get_matching_stock_variants(db, stock, include_known_tickers=False)
         in_sql, in_params = _stock_in_clause(variants)
-
-        trade_rows = db.execute(f"SELECT id FROM trades WHERE {in_sql}", in_params).fetchall()
-        for tr in trade_rows:
-            db.execute("DELETE FROM funds WHERE notes LIKE ?", (f"%[Trade #{tr['id']}]%",))
 
         db.execute(f"DELETE FROM trades WHERE {in_sql}", in_params)
         db.execute(f"DELETE FROM client_shares WHERE {in_sql}", in_params)
@@ -3394,28 +3103,35 @@ def create_app(config=None):
         delta_raw = request.form.get("delta", "").strip()
         try:
             if delta_raw:
-                delta = float(delta_raw)
-                target_price = round(float(row["target_price"]) + delta, 2)
+                delta = number(delta_raw[1:] if delta_raw.startswith("-") else delta_raw, "Adjustment", required=True)
+                if delta_raw.startswith("-"):
+                    delta = -delta
+                target_price = number(dec(row["target_price"]) + delta, "Target price", required=True, positive=True)
                 if target_price <= 0:
                     flash("Target price must be positive.", "error")
                     return redirect(url_for("charts_view", stock=stock))
             else:
-                target_price = number(new_price_raw, "Target price", positive=True)
+                target_price = number(new_price_raw, "Target price", required=True, positive=True)
             db.execute("UPDATE stock_price_targets SET target_price=? WHERE id=?", (target_price, tid))
             db.commit()
             flash(f"Target {row['label']} updated to ₹{target_price:.2f}.", "success")
         except Exception as e:
             current_app.logger.error("Error updating target: %s", e)
-            flash(f"Could not update target: {e}", "error")
+            flash("Could not update target. Enter a positive price within range.", "error")
         return redirect(url_for("charts_view", stock=stock))
 
     @app.route("/api/stocks/<path:stock_name>/candles")
     def api_stock_candles(stock_name):
         if not session.get("admin") and not session.get("client_id"):
             abort(401, description="Authentication required.")
+        stock_name = text(stock_name, "Stock", limit=120, required=True).upper()
+        if session.get("client_id") and stock_name not in client_stock_symbols(session["client_id"]):
+            abort(404)
         db = get_db()
         range_str = request.args.get("range", "1mo").strip()
         interval = request.args.get("interval", "1d").strip()
+        if range_str not in RANGES or interval not in INTERVALS:
+            raise ValidationError("Unsupported market chart range or interval.")
         candles_data = fetch_stock_candles(stock_name, range_str=range_str, interval=interval, db=db)
         return jsonify(candles_data)
 
@@ -3435,21 +3151,12 @@ def create_app(config=None):
     @app.route("/api/cron/update-prices", methods=["GET", "POST"])
     @app.route("/api/cron/update-price", methods=["GET", "POST"])
     def admin_update_prices():
-        # Authenticate if admin session, valid bearer/query token, or cron
         is_admin = bool(session.get("admin"))
-        is_cron = bool(
-            request.headers.get("x-vercel-cron")
-            or "vercel-cron" in request.headers.get("user-agent", "").lower()
-        )
-        auth_hdr = request.headers.get("Authorization", "")
-        token = request.args.get("token") or request.args.get("key") or (
-            auth_hdr[7:] if auth_hdr.startswith("Bearer ") else ""
-        )
-        cron_secret = os.getenv("CRON_SECRET", "")
-        app_secret = current_app.secret_key
-        has_secret_token = bool(token and (
-            (cron_secret and token == cron_secret) or (app_secret and token == app_secret)
-        ))
+        if not has_cron_credential():
+            if not is_admin:
+                abort(401, description="Administrator sign-in or a scheduler credential is required.")
+            if request.method != "POST":
+                abort(405, description="Use the price update form to refresh prices.")
 
         force = request.args.get("force") in ("1", "true", "yes") or request.form.get("force") in ("1", "true", "yes")
         now_ts = time.time()
@@ -3465,10 +3172,9 @@ def create_app(config=None):
                     _price_update_state["ts"] = now_ts
                     _price_update_state["data"] = res
                     status_note = "fresh"
-                except Exception as e:
-                    app.logger.exception("Error updating stock prices: %s", e)
-                    res = {"total": 0, "updated": [], "failed": [str(e)]}
-                    status_note = "error"
+                except Exception:
+                    app.logger.exception("Market price refresh failed")
+                    abort(503, description="Market prices could not be updated. Try again shortly.")
 
         updated = res.get("updated", [])
         failed = res.get("failed", [])
@@ -3538,57 +3244,18 @@ def create_app(config=None):
         if is_admin:
             flash(msg, "success" if count else ("warning" if failed_count else "info"))
 
-        # HTML response with HTTP 200 OK
-        quotes_summary = "".join([
-            f'<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.07);">'
-            f'<strong style="color:#fff;font-size:15px;">{q["stock"]}</strong>'
-            f'<span style="font-family:monospace;font-weight:600;font-size:14px;color:{"#10b981" if q["change"] >= 0 else "#ef4444"};">'
-            f'{q["current_price_formatted"]} ({q["change_pct_formatted"]})</span></div>'
-            for q in serialized_quotes
-        ]) or '<p style="color:#94a3b8;font-size:13px;margin:12px 0;">No active stock positions found.</p>'
-
-        html_content = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Market Prices Updated · Alder & Vane</title>
-  <style>
-    :root {{ --bg: #0b0f19; --card: #151c2e; --border: #232d48; --text: #f0f4fc; --sub: #94a3b8; --green: #10b981; --accent: #3b82f6; }}
-    * {{ box-sizing: border-box; }}
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 40px 20px; display: flex; justify-content: center; align-items: center; min-height: 80vh; margin: 0; }}
-    .card {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; max-width: 500px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.4); text-align: center; }}
-    .badge-icon {{ width: 56px; height: 56px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; color: var(--green); font-size: 26px; }}
-    h1 {{ font-size: 20px; font-weight: 700; margin: 0 0 8px; color: #fff; }}
-    p {{ color: var(--sub); font-size: 14px; margin: 0 0 20px; line-height: 1.5; }}
-    .stocks-list {{ background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 10px; padding: 6px 16px; text-align: left; margin-bottom: 24px; max-height: 260px; overflow-y: auto; }}
-    .actions {{ display: flex; gap: 10px; justify-content: center; }}
-    .btn {{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 22px; background: var(--accent); color: #fff; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600; transition: all 0.15s ease; }}
-    .btn:hover {{ background: #2563eb; transform: translateY(-1px); }}
-  </style>
-  <meta http-equiv="refresh" content="4; url=/holdings">
-</head>
-<body>
-  <div class="card">
-    <div class="badge-icon">✓</div>
-    <h1>Market Prices Updated</h1>
-    <p>{msg}</p>
-    <div class="stocks-list">
-      {quotes_summary}
-    </div>
-    <div class="actions">
-      <a href="/holdings" class="btn">← Back to Holdings</a>
-    </div>
-  </div>
-</body>
-</html>"""
-        return html_content, 200, {"Content-Type": "text/html; charset=utf-8"}
+        return redirect(url_for("holdings_list"))
 
     @app.route("/api/live-quotes", methods=["GET"])
     def api_live_quotes():
         """Ultra-fast (<5ms) non-blocking stock prices endpoint for live ticker. Never touches external APIs."""
+        if not (session.get("admin") or session.get("client_id")):
+            abort(401)
         db = get_db()
         prices = get_cached_prices(db)
+        if session.get("client_id"):
+            allowed = client_stock_symbols(session["client_id"])
+            prices = {sym: quote for sym, quote in prices.items() if sym.upper() in allowed}
         now_ist = datetime.now(IST)
         market_open = is_market_hours(now_ist)
         time_ist_str = now_ist.strftime("%H:%M IST")
@@ -3626,94 +3293,46 @@ def create_app(config=None):
     @app.route("/admin/stocks/alias", methods=["POST"])
     @login_required
     def admin_save_stock_alias():
-        canonical_raw = request.form.get("canonical_name", "").strip().upper()
-        aliases_raw = request.form.get("aliases", "").strip()
-        redirect_to = request.form.get("redirect_to") or url_for("holdings_list")
-
-        if not canonical_raw:
-            flash("Single standard term (Canonical name) is required.", "error")
-            return redirect(redirect_to)
-
+        canonical = text(request.form.get("canonical_name"), "Standard name", limit=120, required=True).upper()
+        raw_aliases = request.form.getlist("selected_aliases") + request.form.get("aliases", "").split(",")
+        aliases = {text(item, "Alias", limit=120).upper() for item in raw_aliases if item.strip()}
+        aliases.discard(canonical)
+        if len(aliases) > MAX_ROWS:
+            raise ValidationError("Choose fewer stock aliases.")
         db = get_db()
-        ensure_stock_aliases_table(db)
-
-        # Collect aliases from both selected client stocks and manual input (excluding canonical name itself)
-        selected_aliases = [s.strip().upper() for s in request.form.getlist("selected_aliases") if s.strip()]
-        manual_tokens = [t.strip().upper() for t in aliases_raw.split(",") if t.strip()]
-        alias_tokens = list(set([a for a in (selected_aliases + manual_tokens) if a != canonical_raw]))
-
-        # If canonical_raw was previously mapped as an alias of another stock, reassign it to be its own canonical
-        try:
-            db.execute("UPDATE stock_aliases SET canonical_name=? WHERE alias=?", (canonical_raw, canonical_raw))
-        except Exception:
-            pass
-
-        # If any selected alias was previously a canonical stock, merge all its child aliases under canonical_raw
-        for a in alias_tokens:
-            try:
-                db.execute("UPDATE stock_aliases SET canonical_name=? WHERE canonical_name=?", (canonical_raw, a))
-            except Exception:
-                pass
-
-        # Clean up any aliases previously mapped under canonical_raw that were unselected by admin
-        try:
-            existing_rows = db.execute("SELECT alias FROM stock_aliases WHERE canonical_name=?", (canonical_raw,)).fetchall()
-            for row in existing_rows:
-                ea = row["alias"].strip().upper()
-                if ea != canonical_raw and ea not in alias_tokens:
-                    db.execute("DELETE FROM stock_aliases WHERE canonical_name=? AND alias=?", (canonical_raw, ea))
-        except Exception:
-            pass
-
-        # Update all client portals: trades, client_shares, client_alerts, stock_prices to the main canonical name
-        updated_trades = 0
-        updated_shares = 0
-        for a in alias_tokens:
-            r1 = db.execute("UPDATE trades SET stock=? WHERE UPPER(TRIM(stock))=?", (canonical_raw, a))
-            r2 = db.execute("UPDATE client_shares SET stock=? WHERE UPPER(TRIM(stock))=?", (canonical_raw, a))
-            db.execute("UPDATE client_alerts SET stock=? WHERE UPPER(TRIM(stock))=?", (canonical_raw, a))
-            try:
-                db.execute(
-                    "UPDATE stock_prices SET stock=? WHERE UPPER(TRIM(stock))=? AND NOT EXISTS (SELECT 1 FROM stock_prices sp2 WHERE sp2.stock=?)",
-                    (canonical_raw, a, canonical_raw)
-                )
-                db.execute("DELETE FROM stock_prices WHERE UPPER(TRIM(stock))=?", (a,))
-            except Exception:
-                pass
-            if hasattr(r1, "rowcount") and r1.rowcount:
-                updated_trades += r1.rowcount
-            if hasattr(r2, "rowcount") and r2.rowcount:
-                updated_shares += r2.rowcount
-
-        # Remove all other aliases so only the main standard name stays in stock_aliases
-        try:
-            db.execute("DELETE FROM stock_aliases WHERE canonical_name=? AND UPPER(TRIM(alias)) != ?", (canonical_raw, canonical_raw))
-            for a in alias_tokens:
-                db.execute("DELETE FROM stock_aliases WHERE UPPER(TRIM(alias))=? AND UPPER(TRIM(canonical_name)) != ?", (a, canonical_raw))
+        lock_all_client_ledgers(db)
+        # Retain variants when merging another canonical group into this one.
+        existing = db.execute("SELECT canonical_name,alias FROM stock_aliases").fetchall()
+        aliases.update(row["alias"].upper() for row in existing if row["canonical_name"].upper() in aliases)
+        aliases.discard(canonical)
+        db.execute("DELETE FROM stock_aliases WHERE canonical_name=?", (canonical,))
+        for alias in sorted(aliases | {canonical}):
             db.execute(
-                """INSERT INTO stock_aliases (canonical_name, alias) VALUES (?, ?)
-                   ON CONFLICT(alias) DO UPDATE SET canonical_name=excluded.canonical_name""",
-                (canonical_raw, canonical_raw)
+                """INSERT INTO stock_aliases(canonical_name,alias) VALUES (?,?)
+                   ON CONFLICT(alias) DO UPDATE SET canonical_name=excluded.canonical_name""", (canonical, alias)
             )
-        except Exception as exc:
-            current_app.logger.warning("Error saving stock alias: %s", exc)
-
+            if alias == canonical:
+                continue
+            for table in ("trades", "client_shares", "client_alerts", "stock_price_targets"):
+                db.execute(f"UPDATE {table} SET stock=? WHERE UPPER(TRIM(stock))=?", (canonical, alias))
+            db.execute(
+                """UPDATE stock_prices SET stock=? WHERE stock=? AND NOT EXISTS
+                   (SELECT 1 FROM stock_prices WHERE stock=?)""", (canonical, alias, canonical)
+            )
+            db.execute("DELETE FROM stock_prices WHERE stock=?", (alias,))
         invalidate_stock_caches()
-        flash(
-            f"Configured main stock name '{canonical_raw}'. Updated {updated_trades} trade(s) and {updated_shares} position(s). All other aliases removed so only the main name stays.",
-            "success"
-        )
-        return redirect(redirect_to)
+        invalidate_prices_cache()
+        flash(f"Saved {canonical} and its {len(aliases)} stock aliases.", "success")
+        return redirect(safe_redirect_target(request.form.get("redirect_to"), url_for("holdings_list")))
 
     @app.route("/admin/stocks/alias/delete", methods=["POST"])
     @login_required
     def admin_delete_stock_alias():
         alias_to_delete = request.form.get("alias", "").strip().upper()
         canonical_to_delete = request.form.get("canonical_name", "").strip().upper()
-        redirect_to = request.form.get("redirect_to") or url_for("holdings_list")
+        redirect_to = safe_redirect_target(request.form.get("redirect_to"), url_for("holdings_list"))
 
         db = get_db()
-        ensure_stock_aliases_table(db)
 
         if alias_to_delete:
             db.execute("DELETE FROM stock_aliases WHERE UPPER(TRIM(alias))=?", (alias_to_delete,))
@@ -3741,18 +3360,14 @@ def create_app(config=None):
                     raise ValidationError("Username must be between 3 and 60 characters.")
                 if get_db().execute("SELECT id FROM clients WHERE lower(username)=lower(?)", (username,)).fetchone():
                     raise ValidationError("A client with that username already exists.")
-            portal_pwd = (request.form.get("portal_password") or request.form.get("client_password") or "").strip()
-            if portal_pwd and len(portal_pwd) < 8:
-                raise ValidationError("Password must be at least 8 characters.")
-            if not portal_pwd:
-                portal_pwd = "Client@1234"
-            p_hash = generate_password_hash(portal_pwd)
-            p_plain = portal_pwd
+            portal_pwd = request.form.get("portal_password") or request.form.get("client_password") or ""
+            if portal_pwd and not valid_client_password(portal_pwd):
+                raise ValidationError("Choose a unique password between 8 and 1024 characters.")
             get_db().execute(
-                "INSERT INTO clients(name,phone,email,commission_type,commission_rate,notes,portfolio_amount,password_hash,password_plain,username,password_changed) VALUES (?,?,?,?,?,?,?,?,?,?,0)",
-                (*values, p_hash, p_plain, username),
+                "INSERT INTO clients(name,phone,email,commission_type,commission_rate,notes,portfolio_amount,password_hash,username,password_changed) VALUES (?,?,?,?,?,?,?,?,?,0)",
+                (*values, generate_password_hash(portal_pwd) if portal_pwd else None, username),
             )
-            flash(f"Added {name}." + (f" Username: @{username}." if username else "") + (f" Portal password set: {portal_pwd}" if portal_pwd else ""), "success")
+            flash(f"Added {name}.", "success")
             return redirect(url_for("clients_list"))
         rows = aggregate_clients_sql()
         paid = payments_by_client()
@@ -3819,8 +3434,6 @@ def create_app(config=None):
                 "UPDATE clients SET name=?,phone=?,email=?,commission_type=?,commission_rate=?,notes=?,portfolio_amount=?,username=? WHERE id=?",
                 (*values, username, cid),
             )
-            global _active_clients_cache
-            _active_clients_cache = None
             flash("User updated.", "success")
             return redirect(url_for("client_detail", cid=cid))
         trades = query_trades({"client_id": cid})
@@ -3848,10 +3461,9 @@ def create_app(config=None):
             item = dict(s)
             qty = dec(item.get("quantity"))
             buy_p = dec(item.get("buy_price"))
-            cost = qty * buy_p
+            cost = sum((lot["total_cost"] for lot in item["lots"]), ZERO)
             total_holdings_invested += cost
-            if item.get("deduct_from_funds"):
-                deducted_holdings_cost += cost
+            deducted_holdings_cost += sum((lot["total_cost"] for lot in item["lots"] if lot["deduct_from_funds"]), ZERO)
             quote = prices.get((item.get("stock") or "").strip().upper())
             if quote:
                 cmp = quote["current_price"]
@@ -3990,18 +3602,18 @@ def create_app(config=None):
     @login_required
     def client_set_password(cid):
         client = get_client(cid)
-        pwd = request.form.get("client_password", "").strip()
-        confirm = request.form.get("confirm_password", "").strip()
+        pwd = request.form.get("client_password", "")
+        confirm = request.form.get("confirm_password", "")
         back = request.form.get("back")
-        if not pwd or len(pwd) < 8:
-            flash("Password must be at least 8 characters.", "error")
+        if not valid_client_password(pwd):
+            flash("Choose a unique password between 8 and 1024 characters.", "error")
             return redirect(safe_redirect_target(back, url_for("client_detail", cid=cid)))
         if confirm and pwd != confirm:
             flash("Passwords do not match.", "error")
             return redirect(safe_redirect_target(back, url_for("client_detail", cid=cid)))
         p_hash = generate_password_hash(pwd)
-        get_db().execute("UPDATE clients SET password_hash=?, password_plain=? WHERE id=?", (p_hash, pwd, cid))
-        flash(f"Portal password for {client['name']} updated to: {pwd}", "success")
+        get_db().execute("UPDATE clients SET password_hash=?, password_changed=0 WHERE id=?", (p_hash, cid))
+        flash(f"Portal password for {client['name']} updated.", "success")
         return redirect(safe_redirect_target(back, url_for("client_detail", cid=cid)))
 
     @app.route("/clients/<int:cid>/shares/new", methods=["POST"])
@@ -4009,6 +3621,7 @@ def create_app(config=None):
     def client_share_add(cid):
         get_client(cid)
         db = get_db()
+        lock_client_ledger(db, cid)
         stock = resolve_canonical_stock(db, request.form.get("stock", ""))
         quantity = number(request.form.get("quantity"), "Quantity") if request.form.get("quantity") else None
         buy_price = number(request.form.get("buy_price"), "Buy Price") if request.form.get("buy_price") else None
@@ -4016,15 +3629,15 @@ def create_app(config=None):
         deduct_from_funds = 1 if raw_deduct in (1, "1", "true", "True", "on", True) else 0
         if not stock:
             abort(400)
-        qty_int = int(round(quantity)) if quantity is not None else 1
-        if qty_int <= 0:
+        holding_qty = quantity if quantity is not None else 1
+        if holding_qty <= 0:
             raise ValidationError("Quantity must be greater than zero.")
         effective_bp = buy_price if buy_price is not None else ZERO
 
         db.execute(
             """INSERT INTO trades (client_id, stock, quantity, buy_price, buy_date, notes, source, deduct_from_funds)
                VALUES (?, ?, ?, ?, ?, 'Holding added by admin', 'manual', ?)""",
-            (cid, stock.upper(), qty_int, effective_bp, date.today().isoformat(), deduct_from_funds)
+            (cid, stock.upper(), holding_qty, effective_bp, date.today().isoformat(), deduct_from_funds)
         )
         sync_client_holdings_from_trades(cid, db)
         invalidate_stock_caches()
@@ -4037,21 +3650,24 @@ def create_app(config=None):
     @login_required
     def client_share_delete(cid, sid):
         db = get_db()
+        lock_client_ledger(db, cid)
         holding = db.execute("SELECT * FROM client_shares WHERE id=? AND client_id=?", (sid, cid)).fetchone()
-        trade = None if holding else db.execute("SELECT * FROM trades WHERE id=? AND client_id=?", (sid, cid)).fetchone()
+        trade = None if holding else db.execute("SELECT * FROM trades WHERE id=? AND client_id=? AND buy_price IS NOT NULL AND sell_price IS NULL", (sid, cid)).fetchone()
 
+        if not holding and not trade:
+            abort(404)
         target_stock = holding["stock"] if holding else (trade["stock"] if trade else None)
         if target_stock:
             _, variants = get_matching_stock_variants(db, target_stock, include_known_tickers=True)
             in_sql, in_params = _stock_in_clause(variants)
             db.execute(f"DELETE FROM client_shares WHERE client_id=? AND {in_sql}", (cid, *in_params))
             db.execute(
-                f"DELETE FROM trades WHERE client_id=? AND {in_sql} AND (sell_price IS NULL OR sell_price=0)",
+                f"DELETE FROM trades WHERE client_id=? AND {in_sql} AND sell_price IS NULL",
                 (cid, *in_params),
             )
         if holding:
             db.execute("DELETE FROM client_shares WHERE id=? AND client_id=?", (sid, cid))
-        if trade and (trade.get("sell_price") is None or dec(trade.get("sell_price") or 0) == ZERO):
+        if trade and (trade.get("sell_price") is None):
             db.execute("DELETE FROM trades WHERE id=? AND client_id=?", (sid, cid))
 
         sync_client_holdings_from_trades(cid, db)
@@ -4065,6 +3681,7 @@ def create_app(config=None):
     @login_required
     def client_share_edit(cid, sid):
         db = get_db()
+        lock_client_ledger(db, cid)
         stock = resolve_canonical_stock(db, request.form.get("stock", ""))
         quantity = number(request.form.get("quantity"), "Quantity") if request.form.get("quantity") else None
         buy_price = number(request.form.get("buy_price"), "Buy Price") if request.form.get("buy_price") else None
@@ -4072,21 +3689,31 @@ def create_app(config=None):
         deduct_from_funds = 1 if raw_deduct in (1, "1", "true", "True", "on", True) else 0
         if not stock:
             abort(400)
-        qty_int = int(round(quantity)) if quantity is not None else None
+        holding_qty = quantity
 
         existing_holding = db.execute("SELECT * FROM client_shares WHERE id=? AND client_id=?", (sid, cid)).fetchone()
-        existing_trade = None if existing_holding else db.execute("SELECT * FROM trades WHERE id=? AND client_id=?", (sid, cid)).fetchone()
+        existing_trade = None if existing_holding else db.execute("SELECT * FROM trades WHERE id=? AND client_id=? AND buy_price IS NOT NULL AND sell_price IS NULL", (sid, cid)).fetchone()
+        if not existing_holding and not existing_trade:
+            abort(404)
         old_stock = existing_holding["stock"] if existing_holding else (existing_trade["stock"] if existing_trade else stock)
 
         _, old_variants = get_matching_stock_variants(db, old_stock, include_known_tickers=False)
         _, new_variants = get_matching_stock_variants(db, stock, include_known_tickers=False)
-        all_variants = old_variants | new_variants
-        in_sql, in_params = _stock_in_clause(all_variants)
+        in_sql, in_params = _stock_in_clause(old_variants)
 
-        if qty_int is not None and qty_int <= 0:
+        open_trades = db.execute(
+            f"""SELECT id, quantity, buy_price FROM trades
+                WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL
+                ORDER BY COALESCE(buy_date, created_at) ASC, id ASC""",
+            (cid, *in_params)
+        ).fetchall()
+
+        if len(open_trades) > 1:
+            raise ValidationError("This holding has multiple purchase lots. Choose a lot to edit on the client page.")
+        if holding_qty is not None and holding_qty <= 0:
             db.execute(f"DELETE FROM client_shares WHERE client_id=? AND {in_sql}", (cid, *in_params))
             db.execute(
-                f"DELETE FROM trades WHERE client_id=? AND {in_sql} AND (sell_price IS NULL OR sell_price=0)",
+                f"DELETE FROM trades WHERE client_id=? AND {in_sql} AND sell_price IS NULL",
                 (cid, *in_params),
             )
             sync_client_holdings_from_trades(cid, db)
@@ -4097,25 +3724,16 @@ def create_app(config=None):
             return redirect(safe_redirect_target(request.referrer, url_for("client_detail", cid=cid)))
 
         effective_bp = buy_price if buy_price is not None else ZERO
-        open_trades = db.execute(
-            f"""SELECT id, quantity, buy_price FROM trades
-                WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price=0)
-                ORDER BY COALESCE(buy_date, created_at) ASC, id ASC""",
-            (cid, *in_params)
-        ).fetchall()
-
         if open_trades:
             first_id = open_trades[0]["id"]
-            new_qty = qty_int if qty_int is not None else int(round(dec(open_trades[0]["quantity"] or 1)))
+            new_qty = holding_qty if holding_qty is not None else dec(open_trades[0]["quantity"] or 1)
             new_bp = buy_price if buy_price is not None else dec(open_trades[0]["buy_price"] or 0)
             db.execute(
                 "UPDATE trades SET stock=?, quantity=?, buy_price=?, deduct_from_funds=? WHERE id=? AND client_id=?",
                 (stock.upper(), new_qty, new_bp, deduct_from_funds, first_id, cid)
             )
-            for extra in open_trades[1:]:
-                db.execute("DELETE FROM trades WHERE id=? AND client_id=?", (extra["id"], cid))
         else:
-            new_qty = qty_int if qty_int is not None else 1
+            new_qty = holding_qty if holding_qty is not None else 1
             db.execute(
                 """INSERT INTO trades (client_id, stock, quantity, buy_price, buy_date, notes, source, deduct_from_funds)
                    VALUES (?, ?, ?, ?, ?, 'Holding updated by admin', 'manual', ?)""",
@@ -4138,9 +3756,10 @@ def create_app(config=None):
     @login_required
     def client_share_sell(cid, sid):
         db = get_db()
+        lock_client_ledger(db, cid)
         holding = db.execute("SELECT * FROM client_shares WHERE id=? AND client_id=?", (sid, cid)).fetchone()
         if not holding:
-            trade_row = db.execute("SELECT * FROM trades WHERE id=? AND client_id=?", (sid, cid)).fetchone()
+            trade_row = db.execute("SELECT * FROM trades WHERE id=? AND client_id=? AND buy_price IS NOT NULL AND sell_price IS NULL", (sid, cid)).fetchone()
             if trade_row:
                 holding = {
                     "id": sid,
@@ -4153,9 +3772,11 @@ def create_app(config=None):
             else:
                 abort(404)
 
-        sell_qty = int(round(number(request.form.get("quantity"), "Quantity", required=True, positive=True)))
+        sell_qty = number(request.form.get("quantity"), "Quantity", required=True, positive=True)
         sell_price = number(request.form.get("sell_price"), "Sell Price", required=True, positive=True)
         sell_date = valid_date(request.form.get("sell_date"), "Sell Date") or date.today().isoformat()
+        if sell_qty > dec(holding["quantity"]):
+            raise ValidationError("Sale exceeds the available holding.")
 
         apply_sale_fifo(
             client_id=cid,
@@ -4173,12 +3794,15 @@ def create_app(config=None):
 
     def _reconcile_closed_trade_fifo(db, cid, stock, closed_trade_id):
         """Apply a closed/sale trade against open holding lots via FIFO and return (ok, message, category)."""
+        lock_client_ledger(db, cid)
         ct = db.execute("SELECT * FROM trades WHERE id=? AND client_id=?", (closed_trade_id, cid)).fetchone()
         if not ct:
             return False, "Closed trade record not found.", "error"
 
         canonical_stock, variants = get_matching_stock_variants(db, stock, include_known_tickers=True)
         _, ct_variants = get_matching_stock_variants(db, ct["stock"], include_known_tickers=True)
+        if ct["sell_price"] is None or variants.isdisjoint(ct_variants):
+            return False, "Choose a sale for the selected stock.", "error"
         variants = variants | ct_variants
         in_sql, in_params = _stock_in_clause(variants)
 
@@ -4189,8 +3813,9 @@ def create_app(config=None):
                 dismissed_ids = []
         except Exception:
             dismissed_ids = []
-        if closed_trade_id not in dismissed_ids:
-            dismissed_ids.append(closed_trade_id)
+        if closed_trade_id in dismissed_ids:
+            return False, "This sale has already been reviewed.", "info"
+        dismissed_ids.append(closed_trade_id)
 
         def _fetch_reconcile_lots():
             return db.execute(
@@ -4200,7 +3825,7 @@ def create_app(config=None):
                     WHERE client_id = ?
                       AND {in_sql}
                       AND buy_price IS NOT NULL
-                      AND (sell_price IS NULL OR sell_price = 0)
+                      AND sell_price IS NULL
                     ORDER BY COALESCE(buy_date, created_at) ASC, id ASC""",
                 (cid, *in_params)
             ).fetchall()
@@ -4229,7 +3854,7 @@ def create_app(config=None):
             return True, f"Holdings for {stock} are already settled.", "info"
 
         if cs_qty > total_open_qty:
-            diff_qty = int(round(cs_qty - total_open_qty))
+            diff_qty = cs_qty - total_open_qty
             cs_cost = ZERO
             cs_qty_for_avg = ZERO
             earliest_added = None
@@ -4271,10 +3896,9 @@ def create_app(config=None):
                 )
 
             if sell_qty == total_open_qty:
-                db.execute("DELETE FROM funds WHERE client_id=? AND notes LIKE ?", (cid, f"%[Trade #{ct['id']}]%"))
                 db.execute("DELETE FROM trades WHERE id=?", (ct["id"],))
             else:
-                new_ct_qty = int(round(sell_qty - total_open_qty))
+                new_ct_qty = sell_qty - total_open_qty
                 existing_ct_notes = (ct["notes"] or "").strip()
                 ct_notes = f"{existing_ct_notes} [{sale_note}]".strip() if (sale_note and sale_note not in existing_ct_notes) else (existing_ct_notes or sale_note)
                 db.execute("UPDATE trades SET quantity=?, notes=? WHERE id=?", (new_ct_qty, ct_notes, ct["id"]))
@@ -4298,8 +3922,8 @@ def create_app(config=None):
                     )
                     rem_sell -= lot_qty
                 else:
-                    rem_open = int(round(lot_qty - rem_sell))
-                    sold_portion = int(round(rem_sell))
+                    rem_open = lot_qty - rem_sell
+                    sold_portion = rem_sell
 
                     db.execute("UPDATE trades SET quantity=? WHERE id=?", (rem_open, lot["id"]))
 
@@ -4321,7 +3945,6 @@ def create_app(config=None):
                     rem_sell = ZERO
                     break
 
-            db.execute("DELETE FROM funds WHERE client_id=? AND notes LIKE ?", (cid, f"%[Trade #{ct['id']}]%"))
             db.execute("DELETE FROM trades WHERE id=?", (ct["id"],))
 
         set_setting("dismissed_holding_reconciliations", json.dumps(dismissed_ids))
@@ -4332,7 +3955,7 @@ def create_app(config=None):
                 WHERE client_id = ?
                   AND {in_sql}
                   AND buy_price IS NOT NULL
-                  AND (sell_price IS NULL OR sell_price = 0)""",
+                  AND sell_price IS NULL""",
             (cid, *in_params)
         ).fetchone()
         remaining_qty = dec(remaining_open["total"] or 0) if remaining_open else ZERO
@@ -4399,6 +4022,7 @@ def create_app(config=None):
     def client_mismatch_fix(cid):
         client = get_client(cid)
         db = get_db()
+        lock_client_ledger(db, cid)
         action = (request.form.get("action") or "").strip()
         stock = (request.form.get("stock") or "").strip().upper()
         mismatch_key = (request.form.get("mismatch_key") or "").strip()
@@ -4435,7 +4059,7 @@ def create_app(config=None):
                 in_sql, in_params = _stock_in_clause(variants)
                 db.execute(f"DELETE FROM client_shares WHERE client_id=? AND {in_sql}", (cid, *in_params))
                 db.execute(
-                    f"DELETE FROM trades WHERE client_id=? AND {in_sql} AND (sell_price IS NULL OR sell_price=0)",
+                    f"DELETE FROM trades WHERE client_id=? AND {in_sql} AND sell_price IS NULL",
                     (cid, *in_params),
                 )
             sync_client_holdings_from_trades(cid, db)
@@ -4446,8 +4070,14 @@ def create_app(config=None):
             return redirect(url_for("client_detail", cid=cid))
 
         if action == "create_open_trade":
+            lock_client_ledger(db, cid)
             _, variants = get_matching_stock_variants(db, stock, include_known_tickers=False)
             in_sql, in_params = _stock_in_clause(variants)
+            if db.execute(
+                f"SELECT 1 FROM trades WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL LIMIT 1",
+                (cid, *in_params),
+            ).fetchone():
+                raise ValidationError("An opening trade already exists. Refresh this account.")
             cs_rows = db.execute(
                 f"SELECT id, quantity, buy_price, added_on, COALESCE(deduct_from_funds, 0) as deduct_from_funds FROM client_shares WHERE client_id=? AND {in_sql}",
                 (cid, *in_params),
@@ -4461,12 +4091,12 @@ def create_app(config=None):
                 db.execute(
                     """INSERT INTO trades (client_id, stock, quantity, buy_price, buy_date, notes, source, deduct_from_funds)
                        VALUES (?, ?, ?, ?, ?, 'Holding synced from portfolio', 'manual', ?)""",
-                    (cid, stock, int(round(tot_qty)), avg_bp, earliest, deduct_val),
+                    (cid, stock, tot_qty, avg_bp, earliest, deduct_val),
                 )
                 sync_client_holdings_from_trades(cid, db)
                 invalidate_stock_caches()
                 db.commit()
-                flash(f"Recorded opening buy trade for {int(round(tot_qty))} shares of {stock}.", "success")
+                flash(f"Recorded opening buy trade for {tot_qty} shares of {stock}.", "success")
             else:
                 flash(f"No holding quantity found for {stock}.", "info")
             return redirect(url_for("client_detail", cid=cid))
@@ -4498,10 +4128,10 @@ def create_app(config=None):
         flash("Unknown mismatch action.", "error")
         return redirect(url_for("client_detail", cid=cid))
 
-    @app.route("/clients/<int:cid>/repair-sbc", methods=["GET", "POST"])
+    @app.route("/clients/<int:cid>/repair-sbc", methods=["POST"])
     @login_required
     def client_repair_sbc(cid):
-        repair_client_holdings_data(get_db())
+        get_client(cid)
         sync_client_holdings_from_trades(cid, get_db())
         invalidate_stock_caches()
         invalidate_prices_cache()
@@ -4524,9 +4154,46 @@ def create_app(config=None):
         get_client(target)
         if target == cid:
             raise ValidationError("Choose a different user to merge into.")
-        for table in ("trades", "payments", "uploads"):
-            get_db().execute(f"UPDATE {table} SET client_id=? WHERE client_id=?", (target, cid))
-        get_db().execute("DELETE FROM clients WHERE id=?", (cid,))
+        db = get_db()
+        for account_id in sorted((cid, target)):
+            lock_client_ledger(db, account_id)
+            positions = db.execute(
+                "SELECT stock, quantity, buy_price, added_on, deduct_from_funds FROM client_shares WHERE client_id=? AND quantity>0",
+                (account_id,),
+            ).fetchall()
+            open_symbols = {
+                resolve_canonical_stock(db, row["stock"])
+                for row in db.execute(
+                    "SELECT DISTINCT stock FROM trades WHERE client_id=? AND buy_price IS NOT NULL AND sell_price IS NULL",
+                    (account_id,),
+                ).fetchall()
+            }
+            for position in positions:
+                if resolve_canonical_stock(db, position["stock"]) not in open_symbols:
+                    insert_trade(account_id, {
+                        **position, "buy_price": position["buy_price"] or 0,
+                        "buy_date": str(position["added_on"])[:10], "notes": "Opening holding",
+                    })
+        for table in ("trades", "payments", "funds", "uploads", "client_shares", "client_alerts"):
+            db.execute(f"UPDATE {table} SET client_id=? WHERE client_id=?", (target, cid))
+        db.execute(
+            """INSERT INTO client_alert_views(alert_id, client_id, dismissed, acknowledged, acknowledged_at, viewed_at)
+               SELECT alert_id, ?, dismissed, acknowledged, acknowledged_at, viewed_at FROM client_alert_views WHERE client_id=?
+               ON CONFLICT(alert_id,client_id) DO UPDATE SET
+                   dismissed=CASE WHEN excluded.dismissed=1 THEN 1 ELSE client_alert_views.dismissed END,
+                   acknowledged=CASE WHEN excluded.acknowledged=1 THEN 1 ELSE client_alert_views.acknowledged END,
+                   acknowledged_at=COALESCE(client_alert_views.acknowledged_at, excluded.acknowledged_at)""",
+            (target, cid),
+        )
+        reports = db.execute("SELECT client_id FROM payment_reports WHERE client_id IN (?,?)", (cid, target)).fetchall()
+        if len(reports) > 1:
+            raise ValidationError("Review the pending payment reports for these clients before merging their ledgers.")
+        db.execute("UPDATE payment_reports SET client_id=? WHERE client_id=?", (target, cid))
+        # Source credentials and push devices expire with the deleted account.
+        db.execute("DELETE FROM clients WHERE id=?", (cid,))
+        sync_trade_profits_to_funds(db, target)
+        sync_client_holdings_from_trades(target, db)
+        invalidate_stock_caches()
         flash("Users merged, including their submission history.", "success")
         return redirect(url_for("client_detail", cid=target))
 
@@ -4552,10 +4219,35 @@ def create_app(config=None):
         ).fetchall()
         clients = get_db().execute("SELECT id,name FROM clients ORDER BY lower(name)").fetchall()
         preset = identifier(request.args["client_id"]) if request.args.get("client_id") else None
+        reports = get_db().execute(
+            """SELECT r.*,c.name FROM payment_reports r JOIN clients c ON c.id=r.client_id
+               ORDER BY reported_at"""
+        ).fetchall()
         return render_template(
-            "payments.html", payments=payments, clients=clients,
+            "payments.html", payments=payments, clients=clients, reports=reports,
             total=sum((dec(payment["amount"]) for payment in payments), ZERO), preset=preset,
         )
+
+    @app.post("/payments/reports/<uuid:report_id>/review")
+    @login_required
+    def review_payment_report(report_id):
+        decision = request.form.get("decision")
+        if decision not in ("confirm", "dismiss"):
+            raise ValidationError("Choose whether to confirm or dismiss this report.")
+        report = get_db().execute(
+            "DELETE FROM payment_reports WHERE id=? RETURNING client_id,amount",
+            (str(report_id),),
+        ).fetchone()
+        if not report:
+            raise ValidationError("This payment report was already reviewed. Reload the payments page.")
+        if decision == "confirm":
+            get_db().execute(
+                "INSERT INTO payments(client_id,amount,paid_on,mode,notes) VALUES (?,?,?,?,?)",
+                (report["client_id"], report["amount"], date.today().isoformat(), "Client Link",
+                 "Client-reported payment verified by administrator"),
+            )
+        flash("Payment recorded." if decision == "confirm" else "Report dismissed.", "success")
+        return redirect(url_for("payments_list"))
 
     @app.route("/payments/<int:pid>/delete", methods=["POST"])
     @login_required
@@ -4583,7 +4275,10 @@ def create_app(config=None):
     @app.route("/funds/<int:fid>/delete", methods=["POST"])
     @login_required
     def fund_delete(fid):
-        if get_db().execute("DELETE FROM funds WHERE id=?", (fid,)).rowcount != 1:
+        result = get_db().execute("DELETE FROM funds WHERE id=? AND trade_id IS NULL", (fid,))
+        if result.rowcount != 1:
+            if get_db().execute("SELECT id FROM funds WHERE id=?", (fid,)).fetchone():
+                abort(409, description="Edit the associated trade to change its realized profit or loss.")
             abort(404)
         flash("Funds deleted.", "success")
         return redirect(safe_redirect_target(request.referrer, url_for("dashboard")))
@@ -4591,26 +4286,77 @@ def create_app(config=None):
     @app.route("/uploads")
     @login_required
     def uploads_list():
-        return render_template("uploads.html", uploads=upload_records())
+        pending = get_db().execute(
+            """SELECT id,client_name,submitted_phone AS phone,review_rows,filename,created_at
+               FROM uploads WHERE review_status='pending' ORDER BY id"""
+        ).fetchall()
+        for upload in pending:
+            upload["rows"] = json.loads(upload["review_rows"])
+            upload["images"] = [path for path in (upload["filename"] or "").split(",") if path]
+        return render_template("uploads.html", uploads=upload_records(), pending_uploads=pending)
+
+    @app.post("/uploads/<int:uid>/approve")
+    @login_required
+    def approve_upload(uid):
+        db = get_db()
+        upload = db.execute(
+            """UPDATE uploads SET review_status='posted' WHERE id=? AND review_status='pending'
+               RETURNING client_name,submitted_phone,review_rows""", (uid,)
+        ).fetchone()
+        if not upload:
+            abort(409, description="This submission has already been reviewed or removed.")
+        selected = request.form.get("client_id")
+        if selected == "new":
+            row = db.execute(
+                """INSERT INTO clients(name,phone) SELECT ?,? WHERE NOT EXISTS
+                   (SELECT 1 FROM clients WHERE phone=?) ON CONFLICT DO NOTHING RETURNING id""",
+                (upload["client_name"], upload["submitted_phone"], upload["submitted_phone"])
+            ).fetchone()
+            if not row:
+                raise ValidationError("A ledger already uses that phone number. Choose the existing client.")
+            cid = row["id"]
+        else:
+            cid = identifier(selected)
+            if not get_client(cid)["active"]:
+                raise ValidationError("Choose an active client.")
+        validated = [trade_values(row) for row in json.loads(upload["review_rows"])]
+        db.execute("UPDATE uploads SET client_id=?,review_rows=NULL WHERE id=?", (cid, uid))
+        post_uploaded_trades(cid, uid, validated)
+        flash("Submission approved and recorded in the selected ledger.", "success")
+        return redirect(url_for("uploads_list"))
+
+    @app.post("/uploads/<int:uid>/reject")
+    @login_required
+    def reject_upload(uid):
+        db = get_db()
+        row = db.execute(
+            """UPDATE uploads SET review_status='rejected',review_rows=NULL,ocr_text=NULL,filename=NULL
+               WHERE id=? AND review_status='pending'""", (uid,)
+        )
+        if row.rowcount != 1:
+            abort(409, description="This submission has already been reviewed or removed.")
+        db.execute("UPDATE upload_assets SET upload_id=NULL, expires_at=0 WHERE upload_id=?", (uid,))
+        flash("Submission declined.", "success")
+        return redirect(url_for("uploads_list"))
 
     @app.route("/uploads/file/<path:name>")
     def upload_file(name):
         if not session.get("admin") and not session.get("client_id"):
             abort(401)
         safe_name = safe_path(name)
-        if session.get("client_id") and not session.get("admin"):
-            allowed = get_db().execute(
-                "SELECT 1 FROM uploads WHERE filename LIKE ? AND client_id=?",
-                (f"%{safe_name}%", session["client_id"]),
-            ).fetchone()
-            if not allowed:
-                abort(403)
-        if app.config["BACKEND_MODE"] == "supabase":
+        asset = get_db().execute(
+            """SELECT u.client_id FROM upload_assets a JOIN uploads u ON u.id=a.upload_id
+               WHERE a.path=? AND u.review_status IN ('posted','pending')""", (safe_name,)
+        ).fetchone()
+        if asset is None and app.config["BACKEND_MODE"] == "local":
+            # Older local imports recorded evidence only in the submission's filename list.
             asset = get_db().execute(
-                "SELECT path FROM upload_assets WHERE path=? AND upload_id IS NOT NULL", (safe_name,)
+                """SELECT client_id FROM uploads WHERE review_status='posted'
+                   AND (',' || filename || ',') LIKE ?""", ("%," + safe_name + ",%",)
             ).fetchone()
-            if not asset:
-                abort(404)
+        if asset is None or (not session.get("admin") and asset["client_id"] != session["client_id"]):
+            abort(404)
+        if app.config["BACKEND_MODE"] == "supabase":
             return redirect(get_storage().sign_download(safe_name), code=302)
         return send_from_directory(app.config["UPLOAD_DIR"], safe_name, as_attachment=False)
 
@@ -4639,6 +4385,9 @@ def create_app(config=None):
                     raise ValidationError("This password is managed on the server. Update ADMIN_PASSWORD or ADMIN_PASSWORD_HASH.")
                 if not 10 <= len(new_password) <= 1024:
                     raise ValidationError("Password must contain between 10 and 1024 characters.")
+                current_pwd = request.form.get("current_password", "")
+                if len(current_pwd) > 1024 or not check_password_hash(admin_credentials()[0], current_pwd):
+                    raise ValidationError("Your current password is incorrect.")
                 values["admin_password"] = generate_password_hash(new_password)
             for key, value in values.items():
                 set_setting(key, value)
@@ -4651,12 +4400,9 @@ def create_app(config=None):
         legacy_count = get_db().execute(
             "SELECT COUNT(*) AS total FROM trades WHERE commission_type_snapshot IS NULL"
         ).fetchone()["total"]
-        base = app.config["PUBLIC_BASE_URL"] or request.host_url.rstrip("/")
-        go_url = base + url_for("short_upload_link")
-        short_url = go_url if app.config["PUBLIC_BASE_URL"] else setting("upload_short_url") or go_url
         return render_template(
             "settings.html", s={key: setting(key, "") for key in keys}, upload_url=portal_url(),
-            short_url=short_url, legacy_commission_count=legacy_count,
+            legacy_commission_count=legacy_count,
             known_stocks=get_known_stocks(get_db()),
         )
 
@@ -4665,32 +4411,23 @@ def create_app(config=None):
     def rotate_upload_link():
         new_token = secrets.token_urlsafe(32)
         set_setting("upload_token", new_token)
-        g.pop("settings_values", None)
-        # Regenerate the short URL for the new token
-        try:
-            short = shorten_url(portal_url())
-            if short:
-                set_setting("upload_short_url", short)
-            else:
-                set_setting("upload_short_url", "")
-        except Exception:
-            set_setting("upload_short_url", "")
         flash("A new submission link is ready. The old link and its pending image authorizations no longer work.", "success")
         return redirect(url_for("settings_page"))
 
     @app.route("/go")
     def short_upload_link():
-        token = setting("upload_token", "")
-        if not token:
-            abort(404, description="No submission link has been set up yet.")
-        return redirect(url_for("public_upload", token=token), 302)
+        return redirect(url_for("public_upload") if session.get("admin") or session.get("client_id") else url_for("login"))
 
     @app.route("/upload", defaults={"token": None})
     @app.route("/submit/<token>")
     def public_upload(token=None):
         if token is None:
             if session.get("admin"):
-                return redirect(url_for("public_upload", token=portal_token()))
+                return redirect(url_for("admin_scan"))
+            if session.get("client_id"):
+                owner_hash()
+                return render_template("upload.html", admin=False, need_code=False, portal_token="",
+                                       upload_client=get_client(session["client_id"]))
             return redirect(url_for("login"))
         expected = setting("upload_token", "")
         if not expected or not hmac.compare_digest(token.encode(), expected.encode()):
@@ -4716,50 +4453,64 @@ def create_app(config=None):
         outstanding = summary["commission"] - paid
         summary["paid"] = paid
         
+        if not client["active"]:
+            abort(404)
         if request.method == "POST":
+            inserted = None
             if outstanding > 0:
-                get_db().execute(
-                    "INSERT INTO payments(client_id,amount,paid_on,mode,notes) VALUES (?,?,?,?,?)",
-                    (cid, outstanding, date.today().isoformat(), "Client Link", "Marked as paid via client link"),
-                )
-                
-            import smtplib
-            from email.message import EmailMessage
-            admin_email = os.environ.get("ADMIN_EMAIL")
-            if admin_email:
-                try:
-                    msg = EmailMessage()
-                    msg.set_content(f"Client {client['name']} marked their outstanding balance of {outstanding} as paid.\nCheck progress at: {url_for('client_detail', cid=client['id'], _external=True)}")
-                    msg['Subject'] = f"Payment marked as done by {client['name']}"
-                    msg['From'] = admin_email
-                    msg['To'] = admin_email
-                    
-                    s = smtplib.SMTP(os.environ.get("SMTP_SERVER", "smtp.gmail.com"), int(os.environ.get("SMTP_PORT", 587)))
-                    s.starttls()
-                    s.login(os.environ.get("SMTP_USER", admin_email), os.environ.get("SMTP_PASSWORD", ""))
-                    s.send_message(msg)
-                    s.quit()
-                except Exception as e:
-                    app.logger.error(f"Failed to send email: {e}")
-            
-            flash("Thank you, payment marked as done.", "success")
+                inserted = get_db().execute(
+                    """INSERT INTO payment_reports(id,client_id,amount) VALUES (?,?,?)
+                       ON CONFLICT(client_id) DO NOTHING RETURNING id""",
+                    (str(uuid.uuid4()), cid, outstanding),
+                ).fetchone()
+            if inserted:
+                get_db().commit()
+                admin_email = os.environ.get("ADMIN_EMAIL")
+                if admin_email:
+                    import smtplib
+                    from email.message import EmailMessage
+                    try:
+                        msg = EmailMessage()
+                        msg["Subject"] = "Client payment awaiting verification"
+                        msg["From"] = msg["To"] = admin_email
+                        msg.set_content(f"{client['name']} reported a payment of {outstanding}. "
+                                        "Verify receipt and review the report on the Payments page.")
+                        with smtplib.SMTP(os.environ.get("SMTP_SERVER", "smtp.gmail.com"),
+                                          int(os.environ.get("SMTP_PORT", 587)), timeout=5) as smtp:
+                            import ssl
+                            smtp.starttls(context=ssl.create_default_context())
+                            smtp.login(os.environ.get("SMTP_USER", admin_email), os.environ.get("SMTP_PASSWORD", ""))
+                            smtp.send_message(msg)
+                    except (OSError, ValueError, smtplib.SMTPException):
+                        app.logger.warning("Payment report email delivery failed.")
+            if outstanding > 0:
+                flash("Your payment report is awaiting administrator verification.", "success")
             return redirect(url_for("client_pay", token=token))
-            
-        return render_template("pay.html", client=client, outstanding=outstanding, s=summary, trades=trades)
+
+        pending = get_db().execute("SELECT 1 FROM payment_reports WHERE client_id=?", (cid,)).fetchone()
+        return render_template("pay.html", client=client, outstanding=outstanding, s=summary, trades=trades,
+                               pending_report=bool(pending))
 
     @app.route("/api/parse", methods=["POST"])
     def api_parse():
         data = json_object()
-        authorize_upload(data)
+        authorization = authorize_upload(data)
+        if authorization["mode"] == "portal":
+            limit_public_upload("parse", 30)
         if not isinstance(data.get("text"), str):
             raise ValidationError("OCR text must be a string.")
         content = text(data["text"], "OCR text", limit=MAX_TEXT, multiline=True)
+        lines = content.splitlines()
+        if len(lines) > 800 or any(len(line) > 2000 for line in lines):
+            raise ValidationError("Split the OCR text into smaller screenshots or enter the trades manually.")
         return jsonify(parse_text(content))
 
     @app.route("/api/uploads/sign", methods=["POST"])
     def sign_upload():
         data = json_object()
         authorization = authorize_upload(data)
+        if authorization["mode"] == "portal":
+            limit_public_upload("evidence", 30)
         text(data.get("filename"), "Filename", limit=255, required=True)
         content_type = data.get("content_type")
         if not isinstance(content_type, str) or content_type not in IMAGE_TYPES:
@@ -4809,11 +4560,15 @@ def create_app(config=None):
     def api_submit():
         data = json_object()
         authorization = authorize_upload(data)
-        name = client_name(data.get("name"))
-        raw_phone = data.get("phone")
-        phone = clean_phone_number(raw_phone)
-        if not phone or len(phone) != 10:
-            raise ValidationError("Please provide a valid 10-digit mobile number.")
+        if authorization["mode"] == "client":
+            client = get_client(session["client_id"])
+            name, phone = client["name"], client["phone"]
+        else:
+            name = client_name(data.get("name"))
+            raw_phone = text(data.get("phone"), "Phone", required=True, limit=80)
+            phone = clean_phone_number(raw_phone)
+            if not phone or len(phone) != 10:
+                raise ValidationError("Please provide a valid 10-digit mobile number.")
         submission_id = submission_uuid(data.get("submission_id"))
         rows = data.get("rows")
         if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
@@ -4846,53 +4601,52 @@ def create_app(config=None):
             normalized, sort_keys=True, separators=(",", ":"), default=str,
         ).encode()).hexdigest()
         previous = prior_submission(submission_id, digest, authorization["owner"])
-        if previous == "CONFLICT":
-            submission_id = str(uuid.uuid4())
-            previous = None
         if previous is not None:
             return previous
+        if authorization["mode"] == "portal":
+            limit_public_upload("submit", 20)
         assets = [receipt_asset(image["path"], image["receipt"], authorization) for image in images]
         storage = get_storage()
         for asset in assets:
             storage.verify(asset)
-        cid = get_or_create_client(name, phone)
-        row = get_db().execute(
+        db = get_db()
+        pending = authorization["mode"] == "portal"
+        # Reserve the reference before creating accounts or posting ledger entries.
+        row = db.execute(
             """INSERT INTO uploads(
-                client_name,client_id,filename,platform,ocr_text,trade_count,
-                submission_id,submission_hash,submission_owner
-            ) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(submission_id) DO NOTHING RETURNING id""",
-            (name, cid, ",".join(paths), platform, ocr_text, len(validated),
-             submission_id, digest, authorization["owner"]),
+                client_name,filename,platform,ocr_text,trade_count,submission_id,submission_hash,
+                submission_owner,review_status,submitted_phone,review_rows
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(submission_id) DO NOTHING RETURNING id""",
+            (name, ",".join(paths), platform, ocr_text, len(validated), submission_id, digest, authorization["owner"],
+             "pending" if pending else "posted", phone, json.dumps(validated, default=str) if pending else None),
         ).fetchone()
         if row is None:
-            previous = prior_submission(submission_id, digest, authorization["owner"])
-            if previous == "CONFLICT":
-                submission_id = str(uuid.uuid4())
-                previous = None
-            if previous is not None:
-                return previous
-            # If we still hit a conflict (unlikely), generate a new ID and retry the insert
-            submission_id = str(uuid.uuid4())
-            row = get_db().execute(
-                """INSERT INTO uploads(
-                    client_name,client_id,filename,platform,ocr_text,trade_count,
-                    submission_id,submission_hash,submission_owner
-                ) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(submission_id) DO NOTHING RETURNING id""",
-                (name, cid, ",".join(paths), platform, ocr_text, len(validated),
-                 submission_id, digest, authorization["owner"]),
-            ).fetchone()
+            return prior_submission(submission_id, digest, authorization["owner"])
         upload_id = row["id"]
         for asset in assets:
-            get_db().execute(
-                "UPDATE upload_assets SET upload_id=? WHERE path=? AND upload_id IS NULL",
-                (upload_id, asset["path"]),
+            attached = db.execute(
+                "UPDATE upload_assets SET upload_id=? WHERE path=? AND upload_id IS NULL AND expires_at>=?",
+                (upload_id, asset["path"], int(time.time())),
             )
+            if attached.rowcount != 1:
+                abort(409, description="This evidence is expired or already attached to a submission.")
+        if not pending:
+            cid = session["client_id"] if authorization["mode"] == "client" else get_or_create_client(name, phone)
+            db.execute("UPDATE uploads SET client_id=? WHERE id=?", (cid, upload_id))
+            post_uploaded_trades(cid, upload_id, validated)
+        return jsonify(ok=True, saved=len(validated), pending_review=pending, submission_id=submission_id)
+
+    def post_uploaded_trades(cid, upload_id, validated):
         db = get_db()
+        lock_client_ledger(db, cid)
         regular_rows = []
         for row in validated:
             if row.get("sell_price") is None:
                 regular_rows.append(row)
                 continue
+            if regular_rows:
+                insert_trades(cid, regular_rows, source="upload", upload_id=upload_id)
+                regular_rows.clear()
             if row.get("buy_price") is None:
                 apply_sale_fifo(
                     client_id=cid,
@@ -4914,7 +4668,7 @@ def create_app(config=None):
             in_sql, in_params = _stock_in_clause(variants)
             open_lots = db.execute(
                 f"""SELECT quantity, buy_price FROM trades
-                    WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND (sell_price IS NULL OR sell_price=0)""",
+                    WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL""",
                 (cid, *in_params)
             ).fetchall()
             cs_rows = db.execute(
@@ -4934,7 +4688,7 @@ def create_app(config=None):
                     tot_cost = sum((dec(r["quantity"] or 0) * dec(r["buy_price"] or 0) for r in cs_rows), ZERO)
                     avg_bp = (tot_cost / cs_qty).quantize(CENT, rounding=ROUND_HALF_UP) if cs_qty > ZERO else ZERO
                 row_qty = dec(row["quantity"])
-                is_exact_qty = int(round(row_qty)) == int(round(eff_open_qty))
+                is_exact_qty = row_qty == eff_open_qty
                 is_bp_match = abs(dec(row["buy_price"]) - avg_bp) <= dec("0.10")
                 if is_exact_qty or (row_qty < eff_open_qty and is_bp_match):
                     apply_sale_fifo(
@@ -4958,12 +4712,11 @@ def create_app(config=None):
         sync_client_holdings_from_trades(cid, db)
         invalidate_stock_caches()
         invalidate_prices_cache()
-        return jsonify(ok=True, saved=len(validated), submission_id=submission_id)
 
     @app.cli.command("init-db")
     def init_database():
         if app.config["BACKEND_MODE"] != "local":
-            raise click.ClickException("Run supabase/migrations/001_commission_book.sql in Supabase instead.")
+            raise click.ClickException("Apply the numbered SQL files in supabase/migrations in order.")
         get_db()
         click.echo("Local schema is ready. Existing ledger entries have been preserved.")
 
@@ -4971,33 +4724,56 @@ def create_app(config=None):
     def check_cloud():
         if app.config["BACKEND_MODE"] != "supabase":
             raise click.ClickException("DATABASE_URL is not configured; this application is using local SQLite.")
+        from .transfer import CLOUD_TABLES
         try:
             database = get_db()
-            database.execute("SELECT submission_id,client_id FROM uploads LIMIT 0")
-            database.execute("SELECT commission_type_snapshot,commission_rate_snapshot FROM trades LIMIT 0")
+            database.execute("SELECT submission_id,client_id,review_status,review_rows,submitted_phone FROM uploads LIMIT 0")
+            database.execute("SELECT commission_type_snapshot,commission_rate_snapshot,deduct_from_funds FROM trades LIMIT 0")
+            database.execute("SELECT trade_id FROM funds LIMIT 0")
             tables = database.execute(
-                """SELECT c.relname,c.relrowsecurity,
-                    (has_table_privilege('anon',c.oid,'SELECT,INSERT,UPDATE,DELETE')
-                     OR has_table_privilege('authenticated',c.oid,'SELECT,INSERT,UPDATE,DELETE')) AS browser_access
+                """SELECT c.relname,c.relrowsecurity, EXISTS (
+                    SELECT 1 FROM (VALUES ('anon'),('authenticated')) browser(role_name)
+                    WHERE has_table_privilege(browser.role_name,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                       OR has_any_column_privilege(browser.role_name,c.oid,'SELECT,INSERT,UPDATE,REFERENCES')
+                       OR EXISTS (
+                           SELECT 1 FROM pg_depend dep JOIN pg_class seq ON seq.oid=dep.objid
+                           WHERE dep.refobjid=c.oid AND dep.classid='pg_class'::regclass
+                             AND dep.refclassid='pg_class'::regclass AND dep.deptype IN ('a','i')
+                             AND seq.relkind='S'
+                             AND has_sequence_privilege(browser.role_name,seq.oid,'USAGE,SELECT,UPDATE')
+                       )
+                    ) AS browser_access
                 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-                WHERE n.nspname='public' AND c.relkind='r'
-                  AND c.relname IN ('settings','clients','trades','payments','uploads','upload_assets')"""
+                WHERE n.nspname='public' AND c.relkind='r' AND c.relname=ANY(?)""",
+                (list(CLOUD_TABLES),),
             ).fetchall()
-            if len(tables) != 6 or any(not table["relrowsecurity"] or table["browser_access"] for table in tables):
-                raise click.ClickException("The database schema or browser-access restrictions are incomplete. Run the SQL migration.")
+            if len(tables) != len(CLOUD_TABLES) or any(not table["relrowsecurity"] or table["browser_access"] for table in tables):
+                raise click.ClickException("Ledger tables are missing or expose browser privileges. Apply all numbered SQL migrations.")
+            storage_policy = database.execute(
+                """SELECT c.relrowsecurity, NOT p.polpermissive AND p.polcmd='*'
+                   AND (p.polroles @> ARRAY['anon'::regrole::oid, 'authenticated'::regrole::oid]
+                        OR 0::oid=ANY(p.polroles))
+                   AND pg_get_expr(p.polqual,p.polrelid)=format('(bucket_id <> %L::text)', CAST(? AS text))
+                   AND pg_get_expr(p.polwithcheck,p.polrelid)=pg_get_expr(p.polqual,p.polrelid) AS protects_bucket
+                   FROM pg_class c JOIN pg_policy p ON p.polrelid=c.oid
+                   WHERE c.oid='storage.objects'::regclass AND p.polname='commission_evidence_server_only'""",
+                (app.config["SUPABASE_STORAGE_BUCKET"],),
+            ).fetchone()
+            if not storage_policy or not storage_policy["relrowsecurity"] or not storage_policy["protects_bucket"]:
+                raise click.ClickException("Check the restrictive storage.objects policy for the configured evidence bucket.")
             get_storage().check_bucket()
         except PsycopgError as exc:
             raise click.ClickException("PostgreSQL could not be verified. Check DATABASE_URL and apply the SQL migration.") from exc
         except (ValidationError, StorageUnavailable) as exc:
             raise click.ClickException(str(exc)) from exc
-        click.echo("PostgreSQL is reachable, all six ledger tables have RLS and deny browser access, and Storage is private.")
+        click.echo("PostgreSQL verified the ledger tables, browser-role privileges and evidence policy. Storage verified the private bucket.")
 
     @app.cli.command("migrate-local")
     @click.option("--database", "database_path", required=True, type=click.Path(exists=True, dir_okay=False, path_type=Path))
     @click.option("--uploads", "upload_directory", required=True, type=click.Path(file_okay=False, path_type=Path))
     @click.option("--dry-run", is_flag=True, help="Validate the local source without connecting to cloud services.")
     def migrate_local_command(database_path, upload_directory, dry_run):
-        from .transfer import inspect_local, migrate_local
+        from .transfer import COLUMNS, inspect_local, migrate_local
         try:
             snapshot = inspect_local(database_path, upload_directory)
             if not dry_run:
@@ -5009,9 +4785,9 @@ def create_app(config=None):
                 "Cloud migration did not confirm completion. Check the cloud ledger before retrying; "
                 "the local source is unchanged."
             ) from exc
-        counts = ", ".join(f"{len(snapshot[table])} {table}" for table in ("clients", "trades", "payments", "uploads", "assets"))
+        counts = ", ".join(f"{len(snapshot[table])} {table}" for table in (*COLUMNS, "assets"))
         click.echo(("Preflight passed: " if dry_run else "Migration completed: ") + counts + ".")
-        click.echo("The local database and original evidence were not modified. Cloud credentials and share links stay separate.")
+        click.echo("The source ledger is read-only. Clients sign in again and re-enable push on the cloud origin. Server credentials, share links and unsubmitted files are deployment-specific.")
 
     @app.cli.command("cleanup-uploads")
     @click.option("--dry-run", is_flag=True, help="Count abandoned uploads without deleting files or records.")
@@ -5063,10 +4839,9 @@ def create_app(config=None):
             s_dict = dict(share)
             qty = dec(s_dict.get("quantity"))
             buy_p = dec(s_dict.get("buy_price"))
-            cost = qty * buy_p
+            cost = sum((lot["total_cost"] for lot in s_dict["lots"]), ZERO)
             total_holdings_invested += cost
-            if s_dict.get("deduct_from_funds"):
-                deducted_holdings_cost += cost
+            deducted_holdings_cost += sum((lot["total_cost"] for lot in s_dict["lots"] if lot["deduct_from_funds"]), ZERO)
 
             stock_key = (s_dict.get("stock") or "").strip().upper()
             quote = prices.get(stock_key)
@@ -5192,14 +4967,15 @@ def create_app(config=None):
             target_rows = get_db().execute("SELECT * FROM stock_price_targets ORDER BY target_price ASC").fetchall()
             for tr in target_rows:
                 s_key = alias_map.get((tr["stock"] or "").strip().upper(), (tr["stock"] or "").strip().upper())
-                all_targets.setdefault(s_key, []).append(dict(tr))
+                if s_key not in held_canonical_stocks:
+                    continue
+                if s_key in held_canonical_stocks:
+                    all_targets.setdefault(s_key, []).append(dict(tr))
         except Exception:
             all_targets = {}
 
         eff_ctype, eff_rate = effective_rule(client)
         show_advisory_agreement = float(eff_rate) < 35.0
-        payment_path = url_for("client_pay", token=payment_signer().dumps(cid))
-        public_origin = app.config["PUBLIC_BASE_URL"] or request.host_url.rstrip("/")
 
         return render_template(
             "portal.html",
@@ -5217,9 +4993,7 @@ def create_app(config=None):
             undismissed_alerts=undismissed_alerts,
             todays_trades_alerts=todays_trades_alerts,
             today_label=today_label,
-            public_token=portal_token(),
             today=date.today().isoformat(),
-            known_stocks=get_known_stocks(get_db()),
             stock_targets=all_targets,
             rule=rule_label(eff_ctype, eff_rate),
             show_advisory_agreement=show_advisory_agreement,
@@ -5230,51 +5004,25 @@ def create_app(config=None):
     def portal_share_add():
         cid = session["client_id"]
         db = get_db()
+        lock_client_ledger(db, cid)
         stock = resolve_canonical_stock(db, request.form.get("stock", ""))
         if not stock:
             flash("Stock symbol is required.", "error")
             return redirect(url_for("client_portal"))
-        try:
-            quantity = int(round(number(request.form.get("quantity"), "Quantity", positive=True))) if request.form.get("quantity") else 1
-            buy_price = number(request.form.get("buy_price"), "Buy Price") if request.form.get("buy_price") else None
-            raw_deduct = request.form.get("deduct_from_funds")
-            deduct_from_funds = 1 if raw_deduct in (1, "1", "true", "True", "on", True) else 0
-            insert_trades(cid, [{
-                "stock": stock,
-                "quantity": quantity,
-                "buy_price": buy_price,
-                "sell_price": None,
-                "buy_date": date.today().isoformat() if buy_price is not None else None,
-                "notes": "Added from Client Portal",
-                "deduct_from_funds": deduct_from_funds,
-            }], source="portal")
-
-            # Update client_shares with weighted average price
-            existing = db.execute(
-                "SELECT id, quantity, buy_price FROM client_shares WHERE client_id=? AND UPPER(TRIM(stock))=?",
-                (cid, stock.upper())
-            ).fetchone()
-            if existing:
-                old_qty = dec(existing["quantity"] or 0)
-                old_bp = dec(existing["buy_price"] or 0)
-                add_qty = dec(quantity)
-                add_bp = dec(buy_price or old_bp)
-                new_qty = int(round(old_qty + add_qty))
-                if new_qty > 0 and (old_qty * old_bp + add_qty * add_bp) > 0:
-                    new_avg = ((old_qty * old_bp + add_qty * add_bp) / dec(new_qty)).quantize(CENT, rounding=ROUND_HALF_UP)
-                else:
-                    new_avg = add_bp
-                db.execute("UPDATE client_shares SET quantity=?, buy_price=?, deduct_from_funds=? WHERE id=?", (new_qty, new_avg, deduct_from_funds, existing["id"]))
-            else:
-                db.execute(
-                    "INSERT INTO client_shares (client_id, stock, quantity, buy_price, added_on, deduct_from_funds) VALUES (?, ?, ?, ?, ?, ?)",
-                    (cid, stock, quantity, buy_price, date.today().isoformat(), deduct_from_funds)
-                )
-
-            flash(f"Trade for {stock} recorded. Your holdings have been updated.", "success")
-        except Exception as exc:
-            current_app.logger.warning("Failed to add portal share: %s", exc)
-            flash(f"Could not record holding: {exc}", "error")
+        quantity = number(request.form.get("quantity"), "Quantity", positive=True) or Decimal(1)
+        buy_price = number(request.form.get("buy_price"), "Buy price") or ZERO
+        insert_trades(cid, [{
+            "stock": text(stock, "Stock", limit=120, required=True),
+            "quantity": quantity,
+            "buy_price": buy_price,
+            "buy_date": date.today().isoformat(),
+            "notes": "Added from Client Portal",
+            "deduct_from_funds": request.form.get("deduct_from_funds"),
+        }], source="portal")
+        sync_client_holdings_from_trades(cid, db)
+        invalidate_stock_caches()
+        invalidate_prices_cache()
+        flash(f"Holding for {stock} recorded.", "success")
         return redirect(url_for("client_portal"))
 
     @app.route("/portal/trades/new", methods=["POST"])
@@ -5283,6 +5031,7 @@ def create_app(config=None):
         cid = session["client_id"]
         client = get_client(cid)
         db = get_db()
+        lock_client_ledger(db, cid)
         raw_stock = request.form.get("stock", "").strip()
         stock = resolve_canonical_stock(db, raw_stock) if raw_stock else ""
         if not stock:
@@ -5290,7 +5039,7 @@ def create_app(config=None):
             return redirect(url_for("client_portal"))
 
         try:
-            quantity = int(round(number(request.form.get("quantity"), "Quantity", required=True, positive=True)))
+            quantity = number(request.form.get("quantity"), "Quantity", required=True, positive=True)
         except Exception as exc:
             flash(f"Invalid quantity: {exc}", "error")
             return redirect(url_for("client_portal"))
@@ -5334,60 +5083,28 @@ def create_app(config=None):
         proof_file = request.files.get("proof_image")
         upload_id = None
         if proof_file and proof_file.filename:
-            content = proof_file.read()
-            if len(content) > 0:
-                mimetype = proof_file.mimetype or "image/png"
-                if mimetype not in IMAGE_TYPES:
-                    ext = os.path.splitext(proof_file.filename)[1].lower()
-                    if ext in (".jpg", ".jpeg"):
-                        mimetype = "image/jpeg"
-                    elif ext == ".png":
-                        mimetype = "image/png"
-                    elif ext == ".webp":
-                        mimetype = "image/webp"
-                    else:
-                        mimetype = "image/png"
+            content = proof_file.read(MAX_LOCAL_IMAGE + 1)
+            if not 0 < len(content) <= MAX_LOCAL_IMAGE:
+                raise ValidationError("Choose a non-empty screenshot smaller than 4 MB.")
+            mimetype = proof_file.mimetype
+            validate_image(content, mimetype)
+            storage_path = "evidence/" + uuid.uuid4().hex + IMAGE_TYPES[mimetype][1]
+            owner = f"client:{cid}"
+            # A durable, expiring reservation lets cleanup retry after a storage or ledger failure.
+            db.execute(
+                """INSERT INTO upload_assets (path,owner_hash,scope_hash,content_type,byte_size,expires_at)
+                   VALUES (?,?,?,?,?,?)""",
+                (storage_path, owner, "client", mimetype, len(content), int(time.time()) + UPLOAD_TTL),
+            )
+            db.commit()
+            get_storage().store(storage_path, content, mimetype)
+            upload_id = db.execute(
+                """INSERT INTO uploads(client_name,client_id,filename,platform,trade_count)
+                   VALUES (?,?,?,'Client Portal Add Trade',1) RETURNING id""",
+                (client["name"], cid, storage_path),
+            ).fetchone()["id"]
+            db.execute("UPDATE upload_assets SET upload_id=? WHERE path=?", (upload_id, storage_path))
 
-                try:
-                    validate_image(content, mimetype)
-                    storage_path = "evidence/" + uuid.uuid4().hex + IMAGE_TYPES[mimetype][1]
-                    storage = get_storage()
-                    storage.store(storage_path, content, mimetype)
-
-                    sub_uuid = str(uuid.uuid4())
-                    sub_hash = hashlib.sha256(content).hexdigest()
-                    owner = f"client:{cid}"
-                    up_row = db.execute(
-                        """INSERT INTO uploads (
-                            client_name, client_id, filename, platform, trade_count,
-                            submission_id, submission_hash, submission_owner
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""",
-                        (client["name"], cid, storage_path, "Client Portal Add Trade", 1, sub_uuid, sub_hash, owner),
-                    ).fetchone()
-                    upload_id = up_row["id"]
-
-                    db.execute(
-                        """INSERT INTO upload_assets (path, owner_hash, scope_hash, content_type, byte_size, expires_at, upload_id)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                        (storage_path, owner, "portal", mimetype, len(content), int(time.time()) + 365 * 86400, upload_id),
-                    )
-                except Exception as exc:
-                    current_app.logger.warning("Trade screenshot upload skipped: %s", exc)
-
-        # -------------------------------------------------------------
-        # HOLDINGS & TRADE LOGIC:
-        # 1. When selling and guest hasn't entered buy price:
-        #    Infer buy price from the client's current holding average price,
-        #    so realized P&L is calculated as sell_price - avg_price.
-        #    Deduct sold quantity from holdings.
-        # 2. When client adds a new buy trade:
-        #    Update the holding in client_shares, recalculating weighted avg price.
-        # -------------------------------------------------------------
-        # -------------------------------------------------------------
-        # HOLDINGS & TRADE LOGIC:
-        # If sell_price is present: apply FIFO deduction against open lots
-        # If buy_price is present and sell_price is None: insert open buy trade
-        # -------------------------------------------------------------
         if sell_price is not None:
             trade_ids = apply_sale_fifo(
                 client_id=cid,
@@ -5421,7 +5138,7 @@ def create_app(config=None):
         try:
             quote = fetch_stock_quote(stock)
             if quote:
-                now_ist_str = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S")
+                updated_at = datetime.now(timezone.utc).isoformat()
                 db.execute(
                     """
                     INSERT INTO stock_prices (stock, current_price, previous_close, change, change_pct, updated_at)
@@ -5433,7 +5150,7 @@ def create_app(config=None):
                         change_pct=excluded.change_pct,
                         updated_at=excluded.updated_at
                     """,
-                    (stock, quote["current_price"], quote.get("previous_close"), quote.get("change"), quote.get("change_pct"), now_ist_str),
+                    (stock, quote["current_price"], quote.get("previous_close"), quote.get("change"), quote.get("change_pct"), updated_at),
                 )
         except Exception:
             pass
@@ -5464,26 +5181,7 @@ def create_app(config=None):
             return redirect(url_for("client_portal"))
 
         stock_name = trade["stock"]
-        db.execute("UPDATE trades SET upload_id=NULL WHERE id=? AND client_id=?", (trade_id, cid))
-
-        other_trades = db.execute("SELECT COUNT(*) AS c FROM trades WHERE upload_id=?", (upload_id,)).fetchone()
-        count = other_trades["c"] if other_trades else 0
-        if count == 0:
-            try:
-                assets = db.execute("SELECT path FROM upload_assets WHERE upload_id=?", (upload_id,)).fetchall()
-                paths = [a["path"] for a in assets if a and a["path"]]
-                if paths:
-                    try:
-                        storage = get_storage()
-                        storage.remove(paths)
-                    except Exception as storage_exc:
-                        current_app.logger.warning("Failed to remove storage files for upload %s: %s", upload_id, storage_exc)
-                db.execute("DELETE FROM upload_assets WHERE upload_id=?", (upload_id,))
-                db.execute("DELETE FROM uploads WHERE id=?", (upload_id,))
-            except Exception as exc:
-                current_app.logger.warning("Error cleaning up orphaned upload record %s: %s", upload_id, exc)
-
-        db.commit()
+        detach_trade_evidence(db, trade)
         flash(f"Proof screenshot removed from {stock_name}.", "success")
         return redirect(url_for("client_portal"))
 
@@ -5493,6 +5191,8 @@ def create_app(config=None):
         cid = session["client_id"]
         client = get_client(cid)
         action = request.form.get("action", "add").strip().lower()
+        if action not in ("add", "remove"):
+            raise ValidationError("Choose a deposit or withdrawal.")
         amount = number(request.form.get("amount"), "Amount", required=True, positive=True, places=2)
         added_on = valid_date(request.form.get("date"), "Date") or date.today().isoformat()
         user_notes = text(request.form.get("notes"), "Notes", limit=200) or ""
@@ -5552,11 +5252,15 @@ def create_app(config=None):
     @client_login_required
     def client_update_password():
         cid = session["client_id"]
-        new_pwd = request.form.get("new_password", "").strip()
-        confirm_pwd = request.form.get("confirm_password", "").strip()
+        new_pwd = request.form.get("new_password", "")
+        confirm_pwd = request.form.get("confirm_password", "")
+        current_pwd = request.form.get("current_password", "")
+        if len(current_pwd) > 1024 or not check_password_hash(get_client(cid)["password_hash"], current_pwd):
+            flash("Your current password is incorrect.", "error")
+            return redirect(url_for("client_portal"))
 
-        if len(new_pwd) < 8:
-            flash("New password must be at least 8 characters long.", "error")
+        if not valid_client_password(new_pwd):
+            flash("Choose a unique password between 8 and 1024 characters.", "error")
             return redirect(url_for("client_portal"))
 
         if new_pwd != confirm_pwd:
@@ -5565,9 +5269,11 @@ def create_app(config=None):
 
         p_hash = generate_password_hash(new_pwd)
         get_db().execute(
-            "UPDATE clients SET password_hash=?, password_plain=?, password_changed=1 WHERE id=?",
-            (p_hash, new_pwd, cid),
+            "UPDATE clients SET password_hash=?, password_changed=1 WHERE id=?",
+            (p_hash, cid),
         )
+        session["auth_version"] = credential_version(app.secret_key, p_hash)
+        session["_csrf"] = secrets.token_urlsafe(32)
         flash("Password updated successfully! Keep this password safe for your future logins.", "success")
         return redirect(url_for("client_portal"))
 
@@ -5576,6 +5282,15 @@ def create_app(config=None):
     @client_login_required
     def api_alert_acknowledge(aid):
         cid = session["client_id"]
+        alert = get_db().execute(
+            "SELECT client_id, action, stock FROM client_alerts WHERE id=? AND active=1 AND (client_id=? OR client_id IS NULL)",
+            (aid, cid),
+        ).fetchone()
+        if not alert:
+            abort(404)
+        if alert["client_id"] is None and alert["action"] == "SELL":
+            if not any(holder["id"] == cid for holder in get_clients_holding_stock(alert["stock"], get_db())):
+                abort(404)
         get_db().execute(
             """
             INSERT INTO client_alert_views (alert_id, client_id, dismissed, acknowledged, acknowledged_at, viewed_at)
@@ -5590,9 +5305,25 @@ def create_app(config=None):
         )
         return jsonify(success=True, acknowledged=True)
 
+    def client_stock_symbols(cid):
+        rows = get_db().execute(
+            """SELECT stock FROM trades WHERE client_id=?
+               UNION SELECT stock FROM client_shares WHERE client_id=?
+               UNION SELECT stock FROM client_alerts WHERE (client_id=? OR (client_id IS NULL AND action='BUY')) AND active=1""",
+            (cid, cid, cid),
+        ).fetchall()
+        symbols = {(r["stock"] or "").strip().upper() for r in rows}
+        aliases = get_alias_mapping(get_db())
+        return symbols | {aliases.get(s, s) for s in symbols}
+
     @app.route("/api/stocks/suggestions", methods=["GET"])
     def api_stock_suggestions():
-        return jsonify(get_stock_suggestions(get_db()))
+        if session.get("admin"):
+            return jsonify(get_stock_suggestions(get_db()))
+        symbols = set(POPULAR_STOCKS)
+        if session.get("client_id"):
+            symbols.update(client_stock_symbols(session["client_id"]))
+        return jsonify([{"symbol": s, "canonical": s} for s in sorted(symbols) if s])
 
     def _build_enriched_alerts(db, *, today_only_ist=False):
         expire_old_alerts(db)
@@ -5703,7 +5434,6 @@ def create_app(config=None):
             ad["is_sell_broadcast"] = (ad.get("action") == "SELL" and not ad.get("client_id"))
             enriched_alerts.append(ad)
 
-        ensure_push_tables(db)
         try:
             push_subs_count = db.execute("SELECT COUNT(*) AS c FROM client_push_subscriptions").fetchone()["c"]
         except Exception:
@@ -5739,112 +5469,6 @@ def create_app(config=None):
             sell_count=sell_count,
         )
 
-    def ensure_push_tables(db):
-        try:
-            if db.postgres:
-                db.execute("""
-                CREATE TABLE IF NOT EXISTS client_push_subscriptions (
-                    id BIGSERIAL PRIMARY KEY,
-                    client_id BIGINT REFERENCES clients(id) ON DELETE CASCADE,
-                    endpoint TEXT NOT NULL UNIQUE,
-                    p256dh TEXT NOT NULL,
-                    auth TEXT NOT NULL,
-                    user_agent TEXT,
-                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-                )
-                """)
-                db.execute("CREATE INDEX IF NOT EXISTS idx_push_client ON client_push_subscriptions(client_id)")
-            else:
-                db.execute("""
-                CREATE TABLE IF NOT EXISTS client_push_subscriptions (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    client_id INTEGER REFERENCES clients(id) ON DELETE CASCADE,
-                    endpoint TEXT NOT NULL UNIQUE,
-                    p256dh TEXT NOT NULL,
-                    auth TEXT NOT NULL,
-                    user_agent TEXT,
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-                )
-                """)
-                db.execute("CREATE INDEX IF NOT EXISTS idx_push_client ON client_push_subscriptions(client_id)")
-        except Exception as exc:
-            current_app.logger.warning("ensure_push_tables notice: %s", exc)
-
-    def dispatch_web_push(client_id=None, title="Trade Alert", body="New trade recommendation", url="/portal", stock=None, action=None):
-        db = get_db()
-        ensure_push_tables(db)
-        try:
-            if client_id is not None:
-                subs = db.execute("SELECT id, endpoint, p256dh, auth FROM client_push_subscriptions WHERE client_id=?", (client_id,)).fetchall()
-            else:
-                subs = db.execute("SELECT id, endpoint, p256dh, auth FROM client_push_subscriptions").fetchall()
-        except Exception as exc:
-            current_app.logger.warning("Push query failed: %s", exc)
-            return 0
-
-        if not subs:
-            return 0
-
-        try:
-            from pywebpush import webpush, WebPushException
-        except ImportError:
-            current_app.logger.warning("pywebpush not installed, skipping push dispatch")
-            return 0
-
-        vapid_priv = app.config.get("VAPID_PRIVATE_KEY")
-        vapid_claims = {"sub": app.config.get("VAPID_CLAIM_EMAIL", "mailto:admin@commissionbook.com")}
-
-        payload = json.dumps({
-            "title": title,
-            "body": body,
-            "icon": "/static/icon-192.png?v=tree",
-            "badge": "/static/icon-192.png?v=tree",
-            "url": url,
-            "tag": f"trade-{stock or 'alert'}",
-            "data": {"url": url}
-        })
-
-        sent_count = 0
-        expired_ids = []
-        for sub in subs:
-            sub_info = {
-                "endpoint": sub["endpoint"],
-                "keys": {
-                    "p256dh": sub["p256dh"],
-                    "auth": sub["auth"],
-                }
-            }
-            try:
-                push_headers = {
-                    "Urgency": "high",
-                    "Topic": f"trade-{re.sub(r'[^a-zA-Z0-9_-]', '', stock or 'alert')[:30]}"
-                }
-                webpush(
-                    subscription_info=sub_info,
-                    data=payload,
-                    vapid_private_key=vapid_priv,
-                    vapid_claims=vapid_claims,
-                    ttl=86400,
-                    headers=push_headers,
-                )
-                sent_count += 1
-            except WebPushException as ex:
-                current_app.logger.warning("WebPush send failed: %s", ex)
-                if hasattr(ex, "response") and ex.response is not None and ex.response.status_code in (404, 410):
-                    expired_ids.append(sub["id"])
-            except Exception as ex:
-                current_app.logger.warning("WebPush unexpected error: %s", ex)
-
-        if expired_ids:
-            try:
-                for eid in expired_ids:
-                    db.execute("DELETE FROM client_push_subscriptions WHERE id=?", (eid,))
-                db.commit()
-            except Exception:
-                pass
-
-        return sent_count
-
     @app.route("/sw.js")
     def service_worker():
         response = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript")
@@ -5859,78 +5483,71 @@ def create_app(config=None):
     @app.route("/portal/push/subscribe", methods=["POST"])
     @client_login_required
     def portal_push_subscribe():
+        if not app.config.get("VAPID_PRIVATE_KEY") or not app.config.get("VAPID_PUBLIC_KEY"):
+            return jsonify(ok=False, error="Push notifications are not configured for this workspace."), 503
+        try:
+            info = subscription_info(json_object())
+        except ValidationError as exc:
+            return jsonify(ok=False, error=str(exc)), 400
         cid = session["client_id"]
-        data = request.get_json(silent=True) or {}
-        endpoint = (data.get("endpoint") or "").strip()
-        keys = data.get("keys") or {}
-        p256dh = (keys.get("p256dh") or "").strip()
-        auth = (keys.get("auth") or "").strip()
-        user_agent = (request.headers.get("User-Agent") or "")[:250]
-
-        if not endpoint or not p256dh or not auth:
-            return jsonify(ok=False, error="Invalid subscription payload"), 400
-
         db = get_db()
-        ensure_push_tables(db)
-        if db.postgres:
-            db.execute(
-                """
-                INSERT INTO client_push_subscriptions (client_id, endpoint, p256dh, auth, user_agent)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (endpoint) DO UPDATE SET
-                    client_id = EXCLUDED.client_id,
-                    p256dh = EXCLUDED.p256dh,
-                    auth = EXCLUDED.auth,
-                    user_agent = EXCLUDED.user_agent,
-                    created_at = CURRENT_TIMESTAMP
-                """,
-                (cid, endpoint, p256dh, auth, user_agent)
-            )
-        else:
-            db.execute(
-                """
-                INSERT INTO client_push_subscriptions (client_id, endpoint, p256dh, auth, user_agent)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (endpoint) DO UPDATE SET
-                    client_id = excluded.client_id,
-                    p256dh = excluded.p256dh,
-                    auth = excluded.auth,
-                    user_agent = excluded.user_agent,
-                    created_at = CURRENT_TIMESTAMP
-                """,
-                (cid, endpoint, p256dh, auth, user_agent)
-            )
-        db.commit()
-        return jsonify(ok=True, message="Push notifications enabled")
+        lock_client_ledger(db, cid)
+        keys = info["keys"]
+        devices = db.execute("SELECT endpoint FROM client_push_subscriptions WHERE client_id=?", (cid,)).fetchall()
+        if len(devices) >= MAX_DEVICES and all(d["endpoint"] != info["endpoint"] for d in devices):
+            return jsonify(ok=False, error="Disable alerts on an old device before registering another."), 409
+        result = db.execute(
+            """INSERT INTO client_push_subscriptions(client_id, endpoint, p256dh, auth, user_agent)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth,
+                   user_agent=excluded.user_agent, created_at=CURRENT_TIMESTAMP
+               WHERE client_push_subscriptions.client_id=excluded.client_id""",
+            (cid, info["endpoint"], keys["p256dh"], keys["auth"], request.user_agent.string[:250]),
+        )
+        if result.rowcount != 1:
+            return jsonify(ok=False, error="Renew this browser's subscription before enabling alerts."), 409
+        return jsonify(ok=True)
 
-    @app.route("/portal/push/unsubscribe", methods=["POST"])
+    @app.post("/portal/push/status")
+    @client_login_required
+    def portal_push_status():
+        try:
+            endpoint = push_endpoint(json_object().get("endpoint"))
+        except ValidationError as exc:
+            return jsonify(ok=False, error=str(exc)), 400
+        row = get_db().execute(
+            "SELECT 1 FROM client_push_subscriptions WHERE client_id=? AND endpoint=?",
+            (session["client_id"], endpoint),
+        ).fetchone()
+        return jsonify(ok=True, active=bool(row))
+
+    @app.post("/portal/push/unsubscribe")
     @client_login_required
     def portal_push_unsubscribe():
-        data = request.get_json(silent=True) or {}
-        endpoint = (data.get("endpoint") or "").strip()
-        if endpoint:
-            db = get_db()
-            ensure_push_tables(db)
-            db.execute("DELETE FROM client_push_subscriptions WHERE endpoint=?", (endpoint,))
-            db.commit()
+        try:
+            endpoint = push_endpoint(json_object().get("endpoint"))
+        except ValidationError as exc:
+            return jsonify(ok=False, error=str(exc)), 400
+        get_db().execute("DELETE FROM client_push_subscriptions WHERE client_id=? AND endpoint=?",
+                         (session["client_id"], endpoint))
         return jsonify(ok=True)
 
     @app.route("/admin/push/test", methods=["POST"])
     @login_required
     def admin_push_test():
         client_id_raw = (request.form.get("client_id") or "").strip()
-        client_id = int(client_id_raw) if client_id_raw and client_id_raw != "all" else None
+        client_id = identifier(client_id_raw) if client_id_raw and client_id_raw != "all" else None
+        if client_id is not None:
+            get_client(client_id)
         target_name = get_client(client_id)["name"] if client_id else "All Subscribed Clients"
-        sent = dispatch_web_push(
-            client_id=client_id,
-            title="🔔 Alder & Vane Test Alert",
-            body="Push notifications are active and working on this device!",
-            url="/portal"
-        )
+        if not app.config.get("VAPID_PRIVATE_KEY") or not app.config.get("VAPID_PUBLIC_KEY"):
+            flash("Configure the workspace VAPID keys before sending a test notification.", "warning")
+            return redirect(url_for("alerts_list"))
+        sent = send_notifications(get_db(), app.config, client_id)
         if sent > 0:
             flash(f"Test push notification dispatched to {sent} active device(s) for {target_name}.", "success")
         else:
-            flash(f"No active push subscriptions found for {target_name}. Ask the client to tap 'Enable Alerts' on their portal first.", "info")
+            flash(f"No device confirmed delivery for {target_name}. Check browser subscription and provider availability.", "info")
         return redirect(safe_redirect_target(request.referrer, url_for("alerts_list")))
 
     @app.route("/alerts/new", methods=["POST"])
@@ -5939,7 +5556,7 @@ def create_app(config=None):
         action = request.form.get("action", "BUY").upper()
         if action not in ("BUY", "SELL"):
             abort(400)
-        stock = request.form.get("stock", "").strip().upper()
+        stock = text(request.form.get("stock"), "Stock", limit=120, required=True).upper()
         back = request.form.get("back")
         if not stock:
             flash("Stock symbol is required.", "error")
@@ -5947,9 +5564,11 @@ def create_app(config=None):
         price = number(request.form.get("price"), "Price", positive=True) if request.form.get("price") else None
         target_price = number(request.form.get("target_price"), "Target Price", positive=True) if request.form.get("target_price") else None
         stop_loss = number(request.form.get("stop_loss"), "Stop Loss", positive=True) if request.form.get("stop_loss") else None
-        message = request.form.get("message", "").strip()
+        message = text(request.form.get("message"), "Message", multiline=True)
         client_id_raw = request.form.get("client_id", "").strip()
-        client_id = int(client_id_raw) if client_id_raw and client_id_raw != "all" else None
+        client_id = identifier(client_id_raw) if client_id_raw and client_id_raw != "all" else None
+        if client_id is not None:
+            get_client(client_id)
         canonical_stock = resolve_canonical_stock(get_db(), stock)
 
         get_db().execute(
@@ -5960,30 +5579,15 @@ def create_app(config=None):
             (client_id, action, canonical_stock, price, target_price, stop_loss, message),
         )
 
-        send_push = request.form.get("send_push", "1") == "1"
+        get_db().commit()
+        send_push = request.form.get("send_push") == "1"
         push_sent = 0
         if send_push:
-            action_verb = "BUY" if action == "BUY" else "SELL"
-            push_title = f"📢 Trade Advisory: {action_verb} {canonical_stock}"
-            details = []
-            if price:
-                details.append(f"Price: ₹{price:,.2f}")
-            if target_price:
-                details.append(f"Target: ₹{target_price:,.2f}")
-            if stop_loss:
-                details.append(f"SL: ₹{stop_loss:,.2f}")
-            push_body = " | ".join(details) if details else (message or "New trade recommendation posted.")
-            if message and details:
-                push_body += f"\n{message}"
-
-            if client_id is not None:
-                push_sent = dispatch_web_push(client_id=client_id, title=push_title, body=push_body, stock=canonical_stock, action=action)
-            elif action == "SELL":
-                holding_clients = get_clients_holding_stock(canonical_stock, get_db())
-                for hc in holding_clients:
-                    push_sent += dispatch_web_push(client_id=hc["id"], title=push_title, body=push_body, stock=canonical_stock, action=action)
+            if client_id is None and action == "SELL":
+                for holder in get_clients_holding_stock(canonical_stock, get_db()):
+                    push_sent += send_notifications(get_db(), app.config, holder["id"])
             else:
-                push_sent = dispatch_web_push(client_id=None, title=push_title, body=push_body, stock=canonical_stock, action=action)
+                push_sent = send_notifications(get_db(), app.config, client_id)
 
         push_note = f" (Pushed to {push_sent} device{'s' if push_sent != 1 else ''})" if push_sent > 0 else ""
         if client_id is not None:

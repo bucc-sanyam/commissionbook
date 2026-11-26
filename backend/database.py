@@ -1,3 +1,4 @@
+import re
 import sqlite3
 import threading
 from datetime import date, datetime
@@ -6,7 +7,7 @@ from decimal import Decimal
 try:
     import psycopg
     from psycopg.rows import dict_row
-except (ImportError, Exception):
+except ImportError:
     psycopg = None
     dict_row = None
 from flask import current_app, g
@@ -33,6 +34,16 @@ CREATE TABLE IF NOT EXISTS clients (
     username TEXT UNIQUE,
     password_changed INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS login_attempts (
+    bucket TEXT PRIMARY KEY, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_expiry ON login_attempts(expires_at);
+CREATE TABLE IF NOT EXISTS auth_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_expiry ON auth_sessions(expires_at);
+CREATE TABLE IF NOT EXISTS payment_reports (
+    id TEXT PRIMARY KEY, client_id INTEGER NOT NULL UNIQUE REFERENCES clients(id) ON DELETE CASCADE,
+    amount NUMERIC NOT NULL CHECK(amount > 0), reported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS uploads (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -186,7 +197,10 @@ class Database:
     def execute(self, sql, parameters=()):
         # All application SQL uses positional placeholders and no literal question marks.
         if self.postgres:
-            return Result(self.connection.execute(sql.replace("?", "%s"), tuple(parameters)))
+            if not parameters:
+                return Result(self.connection.execute(sql))
+            query = sql.replace("%", "%%").replace("?", "%s")
+            return Result(self.connection.execute(query, tuple(parameters)))
         return Result(self.connection.execute(sql, _params(parameters)))
 
     def commit(self):
@@ -206,12 +220,17 @@ def init_local(connection):
     connection.executescript(SQLITE_SCHEMA)
     connection.execute("BEGIN IMMEDIATE")
     backfill_upload_clients = False
+    backfill_funds = False
     additions = {
+        "funds": {"trade_id": "INTEGER REFERENCES trades(id) ON DELETE CASCADE"},
         "uploads": {
             "client_id": "INTEGER REFERENCES clients(id) ON DELETE SET NULL",
             "submission_id": "TEXT",
             "submission_hash": "TEXT",
             "submission_owner": "TEXT",
+            "review_status": "TEXT NOT NULL DEFAULT 'posted'",
+            "review_rows": "TEXT",
+            "submitted_phone": "TEXT",
         },
         "trades": {
             "commission_type_snapshot": "TEXT",
@@ -238,8 +257,29 @@ def init_local(connection):
         for name, definition in columns.items():
             if name not in existing:
                 connection.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+                if table == "funds" and name == "trade_id":
+                    backfill_funds = True
                 if table == "uploads" and name == "client_id":
                     backfill_upload_clients = True
+    if backfill_funds:
+        legacy_note = re.compile(r"\[Realized (?:Profit|Loss)\] .+ \([^()]+ sh\) \[Trade #(\d{1,19})\]")
+        for fund_id, cid, note in connection.execute("SELECT id, client_id, notes FROM funds ORDER BY id"):
+            match = legacy_note.fullmatch(note or "")
+            if match:
+                connection.execute(
+                    """UPDATE funds SET trade_id=(SELECT id FROM trades WHERE id=? AND client_id=?)
+                       WHERE id=? AND NOT EXISTS (SELECT 1 FROM funds WHERE trade_id=?)""",
+                    (match[1], cid, fund_id, match[1]),
+                )
+    connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_funds_trade ON funds(trade_id)")
+    if connection.execute(
+        "INSERT INTO settings(key,value) VALUES ('access_schema_v1','1') ON CONFLICT(key) DO NOTHING"
+    ).rowcount:
+        # The previous login page exposed the shared upload link and new clients
+        # received the same password. Revoke those capabilities during upgrade.
+        connection.execute("DELETE FROM settings WHERE key IN ('upload_token','upload_short_url')")
+        connection.execute("UPDATE clients SET password_hash=NULL WHERE password_plain=?", ("Client@1234",))
+        connection.execute("UPDATE clients SET password_plain=NULL WHERE password_plain IS NOT NULL")
     connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_uploads_submission ON uploads(submission_id)")
     connection.execute("CREATE INDEX IF NOT EXISTS idx_uploads_client ON uploads(client_id)")
     connection.execute("CREATE INDEX IF NOT EXISTS idx_clients_name_ci ON clients(lower(name))")
@@ -260,7 +300,8 @@ def init_local(connection):
     if backfill_upload_clients:
         connection.execute(
             """UPDATE uploads SET client_id=(
-                SELECT c.id FROM clients c WHERE lower(c.name)=lower(uploads.client_name)
+                SELECT MIN(c.id) FROM clients c WHERE lower(c.name)=lower(uploads.client_name)
+                HAVING COUNT(*)=1
             ) WHERE client_id IS NULL"""
         )
     for key, value in DEFAULTS.items():
@@ -271,55 +312,19 @@ def init_local(connection):
     connection.commit()
 
 
-_cached_pg_conn = None
-_pg_lock = threading.Lock()
-
-
 def get_db():
-    global _cached_pg_conn
     if "db" not in g:
         config = current_app.config
-        if config["BACKEND_MODE"] == "supabase" and psycopg is not None:
-            with _pg_lock:
-                connection = _cached_pg_conn
-                if connection is not None:
-                    try:
-                        if connection.closed:
-                            connection = None
-                        else:
-                            connection.rollback()
-                    except Exception:
-                        connection = None
-                if connection is None:
-                    conn_kwargs = {
-                        "prepare_threshold": None,
-                        "connect_timeout": 8,
-                        "row_factory": dict_row,
-                        "keepalives": 1,
-                        "keepalives_idle": 30,
-                        "keepalives_interval": 10,
-                        "keepalives_count": 5,
-                    }
-                    if "sslmode" not in config["DATABASE_URL"]:
-                        conn_kwargs["sslmode"] = "require"
-                    connection = psycopg.connect(config["DATABASE_URL"], **conn_kwargs)
-                    _cached_pg_conn = connection
-                    try:
-                        with connection.cursor() as cur:
-                            cur.execute("ALTER TABLE public.trades ADD COLUMN IF NOT EXISTS deduct_from_funds INTEGER NOT NULL DEFAULT 0;")
-                            cur.execute("ALTER TABLE public.client_shares ADD COLUMN IF NOT EXISTS deduct_from_funds INTEGER NOT NULL DEFAULT 0;")
-                            cur.execute("""CREATE TABLE IF NOT EXISTS public.stock_price_targets (
-                                id SERIAL PRIMARY KEY,
-                                stock TEXT NOT NULL,
-                                label TEXT NOT NULL DEFAULT 'T1',
-                                target_price NUMERIC NOT NULL,
-                                notes TEXT,
-                                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-                            );""")
-                            cur.execute("CREATE INDEX IF NOT EXISTS idx_spt_stock ON public.stock_price_targets(stock);")
-                        connection.commit()
-                    except Exception:
-                        connection.rollback()
+        if config["BACKEND_MODE"] == "supabase":
+            if psycopg is None:
+                raise RuntimeError("The PostgreSQL driver is required for Supabase mode.")
+            # Supabase pools connections upstream. Each request owns its transaction.
+            from psycopg.conninfo import conninfo_to_dict
+            params = conninfo_to_dict(config["DATABASE_URL"])
+            if params.get("sslmode") not in ("verify-ca", "verify-full"):
+                params["sslmode"] = "require"
+            params.setdefault("connect_timeout", 8)
+            connection = psycopg.connect(**params, prepare_threshold=None, row_factory=dict_row)
             g.db = Database(connection, postgres=True)
         else:
             connection = sqlite3.connect(config["DATABASE"], timeout=15)
@@ -351,8 +356,7 @@ def close_db(_error=None):
         try:
             database.rollback()
         finally:
-            if not database.postgres:
-                database.close()
+            database.close()
 
 
 def install_database(app):

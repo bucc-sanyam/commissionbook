@@ -10,6 +10,20 @@
   <section class="card kpi"><div class="kpi-top"><h2 class="kpi-label">Paying clients</h2><span class="kpi-icon">{{ icon('users', 17) }}</span></div><div class="kpi-value">{{ payments|map(attribute='client_id')|unique|list|length }}</div><div class="kpi-bottom">Clients with recorded payments</div></section>
   <section class="card kpi"><div class="kpi-top"><h2 class="kpi-label">Average payment</h2><span class="kpi-icon">{{ icon('coins', 17) }}</span></div><div class="kpi-value">{{ (total / payments|length if payments else 0)|money }}</div><div class="kpi-bottom">Across all recorded payments</div></section>
 </div>
+{% if reports %}
+<section class="card card-pad" aria-labelledby="payment-reports-title">
+  <h2 id="payment-reports-title">Payments awaiting verification</h2>
+  <p>Check that the money arrived before confirming a client's report.</p>
+  {% for report in reports %}
+  <form class="actions" method="post" action="{{ url_for('review_payment_report', report_id=report.id) }}">
+    {{ csrf() }}
+    <span>{{ report.name }} · {{ report.amount|money }} · {{ report.reported_at|ist('date_time') }}</span>
+    <button class="btn btn-primary btn-sm" name="decision" value="confirm">Confirm receipt</button>
+    <button class="btn btn-secondary btn-sm" name="decision" value="dismiss">Dismiss</button>
+  </form>
+  {% endfor %}
+</section>
+{% endif %}
 <section class="card">
   <div class="card-header"><div><h2>Your payment history</h2><p id="payment-search-count">Most recent first. Always up to date.</p></div><label class="search-field">{{ icon('search', 15) }}<input type="search" placeholder="Find a payment..." aria-label="Search payments" data-table-search="#payments-table" data-search-count="payment-search-count" data-search-empty="payment-search-empty"></label></div>
   {% if payments %}

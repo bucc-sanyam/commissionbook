@@ -1,9 +1,41 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, avatar, empty_state with context %}
+{% from "_macros.html" import icon, avatar, csrf, empty_state with context %}
 {% block title %}Submissions{% endblock %}
 {% block breadcrumb %}Submissions{% endblock %}
 {% block content %}
 <div class="page-heading"><div><p class="eyebrow">FROM THEIR SCREEN TO YOUR BOOKS</p><h1>The submission inbox<span class="accent-period">.</span></h1><p>Every screenshot, its extracted details, and a clear trail back to the source.</p></div><a class="btn btn-primary" href="{{ url_for('settings_page') }}#client-portal">{{ icon('link', 15) }}Get client upload link</a></div>
+{% if pending_uploads %}
+<section class="card card-pad" aria-labelledby="review-uploads-heading">
+  <h2 id="review-uploads-heading">Awaiting review ({{ pending_uploads|length }})</h2>
+  <p>Verify the submitter and trade details before choosing a ledger.</p>
+  {% for submission in pending_uploads %}
+  <details class="pending-submission">
+    <summary>{{ submission.client_name }} · {{ submission.phone }} · {{ submission.rows|length }} trade rows · {{ submission.created_at|ist }}</summary>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Stock</th><th>Quantity</th><th>Buy price</th><th>Buy date</th><th>Sell price</th><th>Sell date</th></tr></thead>
+      <tbody>{% for row in submission.rows %}<tr><td>{{ row.stock }}</td><td>{{ row.quantity|num }}</td><td>{{ row.buy_price|money }}</td><td>{{ row.buy_date or '—' }}</td><td>{{ row.sell_price|money }}</td><td>{{ row.sell_date or '—' }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <div class="image-links">{% for path in submission.images %}<a class="image-link" href="{{ url_for('upload_file', name=path) }}" target="_blank" rel="noopener noreferrer">Screenshot {{ loop.index }}</a>{% else %}<span class="muted">No screenshots attached</span>{% endfor %}</div>
+    <div class="actions">
+      <form class="actions" method="post" action="{{ url_for('approve_upload', uid=submission.id) }}">
+        {{ csrf() }}
+        <label class="field">Destination ledger
+          <select name="client_id" required>
+            <option value="" disabled selected>Choose a client</option>
+            {% for client in active_clients %}<option value="{{ client.id }}">{{ client.name }} · #{{ client.id }}</option>{% endfor %}
+            <option value="new">Create client from submission</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" type="submit">Approve trades</button>
+      </form>
+      <form method="post" action="{{ url_for('reject_upload', uid=submission.id) }}" data-confirm="Reject this submission from {{ submission.client_name }}?">
+        {{ csrf() }}<button class="btn btn-ghost" type="submit">Reject submission</button>
+      </form>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
 <section class="card">
   <div class="card-header"><div><h2>Incoming trade records</h2><p>{{ uploads|length }} submission{{ 's' if uploads|length != 1 }} · reviewed by the submitter before saving</p></div><a class="btn btn-sm" href="{{ url_for('admin_scan') }}">{{ icon('scan', 14) }}Scan a screenshot</a></div>
   {% if uploads %}

@@ -73,7 +73,7 @@
     }
     lastToggleTime = now;
     const next = !document.body.classList.contains("privacy-mode");
-    localStorage.setItem("privacyMode", next ? "true" : "false");
+    try { localStorage.setItem("privacyMode", String(next)); } catch {}
     updatePrivacyMode(next);
     return next;
   }
@@ -135,7 +135,14 @@
     }
   }
   document.querySelectorAll("[data-dialog]").forEach((button) => {
-    button.addEventListener("click", () => showDialog(button.dataset.dialog));
+    button.addEventListener("click", () => {
+      if (button.dataset.recipient) {
+        const dialog = document.getElementById(button.dataset.dialog);
+        const recipient = dialog?.querySelector('[name="client_id"]');
+        if (recipient) recipient.value = button.dataset.recipient;
+      }
+      showDialog(button.dataset.dialog);
+    });
   });
   document.querySelectorAll("[data-dialog-close]").forEach((button) => {
     button.addEventListener("click", () => button.closest("dialog")?.close());
@@ -168,6 +175,10 @@
         delete form.dataset.confirmed;
         return;
       }
+      if (!confirmDialog) {
+        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+        return;
+      }
       event.preventDefault();
       pendingConfirmation = { form, submitter: event.submitter };
       document.getElementById("confirm-message").textContent = form.dataset.confirm;
@@ -186,7 +197,7 @@
   // Global button loading circle on clicking/submitting
   document.addEventListener("submit", (event) => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement)) return;
+    if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
     if (form.checkValidity && !form.checkValidity()) return;
 
     const btn = event.submitter || form.querySelector('button[type="submit"], button:not([type="button"]), input[type="submit"]');
@@ -206,7 +217,7 @@
         btn.classList.remove("is-loading");
       }
     }, 12000);
-  }, true);
+  });
 
   document.addEventListener("invalid", (event) => {
     const form = event.target.form;
@@ -233,18 +244,23 @@
     });
   });
 
-  document.querySelectorAll("[data-copy]").forEach((button) => {
+  document.querySelectorAll("[data-copy], [data-copy-text]").forEach((button) => {
     button.addEventListener("click", async () => {
       const input = document.getElementById(button.dataset.copy);
-      if (!input) return;
+      const value = input?.value ?? button.dataset.copyText;
+      if (value === undefined) return;
       try {
         if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-        await navigator.clipboard.writeText(input.value);
+        await navigator.clipboard.writeText(value);
         notify(button.dataset.copyMessage || "Copied to clipboard.");
       } catch {
-        input.focus();
-        input.select();
-        notify("The link is selected. Press Ctrl+C or Command+C to copy.");
+        if (input) {
+          input.focus();
+          input.select();
+          notify("Press Ctrl+C or Command+C to copy the selected text.");
+        } else {
+          window.prompt("Copy this text:", value);
+        }
       }
     });
   });
@@ -520,17 +536,20 @@
           const qUpper = query.toUpperCase();
           const matchIdx = sym.toUpperCase().indexOf(qUpper);
 
-          let symHtml = sym;
+          const symSpan = document.createElement("span");
+          symSpan.className = "stock-sym-label";
           if (matchIdx !== -1) {
             const before = sym.slice(0, matchIdx);
             const match = sym.slice(matchIdx, matchIdx + qUpper.length);
             const after = sym.slice(matchIdx + qUpper.length);
-            symHtml = `${before}<span class="stock-match-highlight">${match}</span>${after}`;
+            const highlight = document.createElement("span");
+            highlight.className = "stock-match-highlight";
+            highlight.textContent = match;
+            symSpan.append(before, highlight, after);
+          } else {
+            symSpan.textContent = sym;
           }
 
-          const symSpan = document.createElement("span");
-          symSpan.className = "stock-sym-label";
-          symSpan.innerHTML = symHtml;
           row.appendChild(symSpan);
 
           row.addEventListener("pointerdown", (e) => {
@@ -659,6 +678,7 @@
         dialog.querySelector("#dynamic-edit-holding-stock").value = editBtn.dataset.stock;
         dialog.querySelector("#dynamic-edit-holding-quantity").value = editBtn.dataset.qty;
         dialog.querySelector("#dynamic-edit-holding-buy-price").value = editBtn.dataset.buyPrice;
+        dialog.querySelector("#dynamic-edit-holding-deduct").checked = editBtn.dataset.deduct === "1";
         dialog.showModal();
       }
       return;
@@ -828,7 +848,7 @@
 
   document.addEventListener("submit", (e) => {
     const form = e.target;
-    if (form && form.target !== "_blank") {
+    if (form && !e.defaultPrevented && form.target !== "_blank") {
       startProgress();
     }
   });
@@ -892,10 +912,15 @@ window.generateStrongPassword = function(...targetIds) {
       if (typeof showToast === "function") {
         showToast("Strong 14-char password generated & copied to clipboard!", "success");
       }
-    }).catch(() => {});
+    }).catch(() => window.prompt("Copy the generated password before saving:", password));
+  } else {
+    window.prompt("Copy the generated password before saving:", password);
   }
   return password;
 };
+
+document.querySelectorAll("[data-generate-password]").forEach(button =>
+  button.addEventListener("click", () => window.generateStrongPassword(...button.dataset.generatePassword.split(" "))));
 
 // Lightweight Toast Notification
 window.showToast = function(message, type = "info") {
@@ -964,14 +989,10 @@ window.initLiveMarketTicker = function(options = {}) {
   const badgeEl = document.getElementById(badgeId);
 
   function isMarketOpenIST() {
-    const now = new Date();
-    // UTC time in ms
-    const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
-    // IST is UTC + 5.5 hours
-    const ist = new Date(utcMs + (3600000 * 5.5));
-    const day = ist.getDay(); // 0 is Sunday, 6 is Saturday
+    const ist = new Date(Date.now() + 330 * 60000);
+    const day = ist.getUTCDay(); // 0 is Sunday, 6 is Saturday
     if (day === 0 || day === 6) return false;
-    const mins = ist.getHours() * 60 + ist.getMinutes();
+    const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
     return mins >= (9 * 60 + 15) && mins <= (15 * 60 + 45); // 09:15 to 15:45 IST
   }
 
@@ -999,7 +1020,7 @@ window.initLiveMarketTicker = function(options = {}) {
   let lastFetchTime = Date.now();
 
   async function pollLiveQuotes(force = false) {
-    if (isFetching) return;
+    if (isFetching) return false;
     if (document.hidden && !force) return;
 
     const marketOpen = isMarketOpenIST();
@@ -1010,18 +1031,23 @@ window.initLiveMarketTicker = function(options = {}) {
 
     isFetching = true;
     try {
-      const url = force ? "/api/update-prices?force=1" : "/api/live-quotes";
-      const resp = await fetch(url, {
-        headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+      const update = force && !options.isPortal;
+      const headers = { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" };
+      if (update) headers["X-CSRF-Token"] = document.querySelector('meta[name="csrf-token"]').content;
+      const resp = await fetch(update ? "/api/update-prices?force=1" : "/api/live-quotes", {
+        method: update ? "POST" : "GET", headers
       });
-      if (!resp.ok) return;
+      if (!resp.ok) throw new Error("Price refresh failed.");
       const data = await resp.json();
       lastFetchTime = Date.now();
+      if (data.ok === false) throw new Error("Price refresh failed.");
       if (data && data.updated) {
         applyLiveQuoteUpdates(data);
         updateBadgeUI(data.is_market_hours ?? marketOpen, data.updated_at_ist);
       }
+      return true;
     } catch (err) {
+      if (force) throw err;
       console.warn("Live ticker update notice:", err);
     } finally {
       isFetching = false;

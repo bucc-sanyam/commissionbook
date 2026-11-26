@@ -5,7 +5,7 @@
 <div class="page-heading">
   <h1>Overview</h1>
   <div class="heading-actions">
-    <button class="btn" type="button" onclick="document.getElementById('global-popup-trade-dialog').showModal()">{{ icon('send', 15) }} Send Pop-up Trade</button>
+    <button class="btn" type="button" data-dialog="global-popup-trade-dialog">{{ icon('send', 15) }} Send Pop-up Trade</button>
     <button class="btn" type="button" data-dialog="share-dialog">{{ icon('link', 15) }}Share upload link</button>
     <a class="btn btn-primary" href="{{ url_for('trade_form') }}">{{ icon('plus', 16) }}Add trade</a>
   </div>

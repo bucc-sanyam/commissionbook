@@ -19,7 +19,7 @@
     <a href="{{ url_for('alerts_list') }}" class="btn btn-secondary">
       {{ icon('clock', 15) }} All History
     </a>
-    <button type="button" class="btn btn-primary" onclick="document.getElementById('global-popup-trade-dialog').showModal()">
+    <button type="button" class="btn btn-primary" data-dialog="global-popup-trade-dialog">
       {{ icon('send', 15) }} Send Trade Push
     </button>
   </div>

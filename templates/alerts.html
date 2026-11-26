@@ -13,10 +13,10 @@
       <span class="badge" style="background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9; font-weight: 600; padding: 5px 10px;" title="Active client devices receiving Web Push alerts">
         {{ icon('send', 12) }} {{ push_subs_count }} client device{{ 's' if push_subs_count != 1 }} subscribed
       </span>
-      <button type="button" class="btn btn-secondary" onclick="document.getElementById('test-push-dialog').showModal()">
+      <button type="button" class="btn btn-secondary" data-dialog="test-push-dialog">
         {{ icon('sparkle', 14) }} Test Push Alert
       </button>
-      <button type="button" class="btn btn-primary" onclick="document.getElementById('new-alert-dialog').showModal()">
+      <button type="button" class="btn btn-primary" data-dialog="new-alert-dialog">
         {{ icon('send', 15) }} Send Pop-up Trade
       </button>
     </div>
@@ -107,7 +107,7 @@
                   </button>
                 </form>
               {% endif %}
-              <form method="post" action="{{ url_for('alert_delete', aid=a.id) }}" style="display:inline;" onsubmit="return confirm('Delete this alert?');">
+              <form method="post" action="{{ url_for('alert_delete', aid=a.id) }}" style="display:inline;" data-confirm="Delete this alert?">
                 {{ csrf() }}
                 <button type="submit" class="icon-btn" aria-label="Delete alert" title="Delete">
                   {{ icon('trash', 15) }}
@@ -228,7 +228,7 @@
                 </button>
               </form>
             {% endif %}
-            <form method="post" action="{{ url_for('alert_delete', aid=a.id) }}" style="display:inline;" onsubmit="return confirm('Delete this alert?');">
+            <form method="post" action="{{ url_for('alert_delete', aid=a.id) }}" style="display:inline;" data-confirm="Delete this alert?">
               {{ csrf() }}
               <button type="submit" class="icon-btn icon-btn-sm" aria-label="Delete alert" title="Delete">
                 {{ icon('trash', 14) }}

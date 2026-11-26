@@ -1,3 +1,4 @@
+BEGIN;
 -- Migration 009: Client Web Push Notifications Subscriptions
 CREATE TABLE IF NOT EXISTS public.client_push_subscriptions (
     id BIGSERIAL PRIMARY KEY,
@@ -11,4 +12,8 @@ CREATE TABLE IF NOT EXISTS public.client_push_subscriptions (
 
 CREATE INDEX IF NOT EXISTS idx_push_client ON public.client_push_subscriptions(client_id);
 ALTER TABLE public.client_push_subscriptions ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all push actions" ON public.client_push_subscriptions FOR ALL USING (true);
+REVOKE ALL ON public.client_push_subscriptions FROM PUBLIC, anon, authenticated;
+
+REVOKE ALL ON SEQUENCE public.client_push_subscriptions_id_seq FROM PUBLIC, anon, authenticated;
+
+COMMIT;

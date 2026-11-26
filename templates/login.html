@@ -17,13 +17,13 @@
     <div class="auth-card">
       <!-- View Selector Tabs -->
       <nav class="auth-tabs" aria-label="Sign-in options">
-        <button type="button" class="auth-tab-btn active" id="tab-client-btn" onclick="showView('client')">
+        <button type="button" class="auth-tab-btn active" id="tab-client-btn" data-login-view="client">
           {{ icon('users', 14) }}<span>Client Portal</span>
         </button>
-        <button type="button" class="auth-tab-btn" id="tab-admin-btn" onclick="showView('admin')">
+        <button type="button" class="auth-tab-btn" id="tab-admin-btn" data-login-view="admin">
           {{ icon('shield', 14) }}<span>Admin Login</span>
         </button>
-        <button type="button" class="auth-tab-btn" id="tab-proof-btn" onclick="showView('proof')">
+        <button type="button" class="auth-tab-btn" id="tab-proof-btn" data-login-view="proof">
           {{ icon('upload', 14) }}<span>Send Proof</span>
         </button>
       </nav>
@@ -34,7 +34,7 @@
         <p>Sign in to see your holdings, trades and advisory alerts.</p>
         {% include "_flashes.html" %}
 
-        <form method="post" action="{{ url_for('login') }}" onsubmit="const btn = this.querySelector('button[type=submit]'); if (btn && !btn.classList.contains('is-loading')) { btn.classList.add('is-loading'); btn.innerHTML = '<span class=\'spinner-circle\'></span> Signing in...'; }">
+        <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}">
           {{ csrf() }}
           <input type="hidden" name="login_type" value="client">
           
@@ -59,7 +59,7 @@
         <div class="auth-form-footnote">
           {{ icon('info', 14) }}
           <div>
-            Don't have a password yet? Contact your administrator to set up your profile, or submit screenshots directly via <a href="javascript:void(0)" onclick="showView('proof')">Send Proof</a>.
+            Don't have a password yet? Contact your administrator to set up your profile, or submit screenshots directly via the private upload link your administrator shared.
           </div>
         </div>
       </div>
@@ -71,7 +71,7 @@
         <p>{{ 'Choose a strong admin password to start your personal bookkeeping workspace.' if first_run else 'Sign in to access your ledger, clients, trade advisories, and price controls.' }}</p>
         {% include "_flashes.html" %}
 
-        <form method="post" action="{{ url_for('login') }}" onsubmit="const btn = this.querySelector('button[type=submit]'); if (btn && !btn.classList.contains('is-loading')) { btn.classList.add('is-loading'); btn.innerHTML = '<span class=\'spinner-circle\'></span> Opening Workspace...'; }">
+        <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}">
           {{ csrf() }}
           <input type="hidden" name="login_type" value="admin">
           <label class="field" for="admin-password">
@@ -97,20 +97,11 @@
       <div class="auth-form" id="proof-view" style="display: none;">
         <span class="eyebrow">SUBMIT TRADE PROOF</span>
         <h2>Send your trade screenshots.</h2>
-        <p>Upload screenshots as proof for your account. You can enter details on the next step without logging in.</p>
-        <form action="{{ url_for('public_upload', token=public_token) }}" method="GET" id="proof-form">
-          <label class="field" for="quick-phone">
-            Your registered phone number
-            <input id="quick-phone" name="phone" type="tel" required placeholder="10-digit mobile number, e.g. 9876543210" autocomplete="tel">
-          </label>
-          <button type="submit" class="btn btn-primary btn-wide">
-            Proceed to Upload Proof {{ icon('arrow-right', 16) }}
-          </button>
-        </form>
+        <p>Open the private upload link your administrator shared with you to submit screenshots. If you already have portal access, sign in and choose Upload proof.</p>
       </div>
     </div>
 
-    <script>
+    <script nonce="{{ g.csp_nonce }}">
       function showView(view) {
         ['client', 'admin', 'proof'].forEach(v => {
           const el = document.getElementById(v + '-view');
@@ -127,9 +118,11 @@
         });
       }
 
+      document.querySelectorAll('[data-login-view]').forEach(button =>
+        button.addEventListener('click', () => showView(button.dataset.loginView)));
       (function() {
-        const active = "{{ active_tab | default('client') }}";
-        if (active === 'admin' || window.location.hash === '#admin') {
+        const active = {{ active_tab | default('client') | tojson }};
+        if ({{ first_run | default(false) | tojson }} || active === 'admin' || window.location.hash === '#admin') {
           showView('admin');
         } else if (active === 'proof' || window.location.hash === '#proof') {
           showView('proof');

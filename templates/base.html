@@ -38,11 +38,11 @@
     crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='fonts/manrope-latin.woff2') }}" as="font" type="font/woff2"
     crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261125-4">
-  <script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261126">
+  <script nonce="{{ g.csp_nonce }}">
     window.__STOCK_SUGGESTIONS__ = {{ (all_stock_suggestions | default ([])) | tojson }};
   </script>
-  <script src="{{ url_for('static', filename='app.js') }}?v=20261125-3" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=20261126" defer></script>
   {% block head %}{% endblock %}
 </head>
 
@@ -85,7 +85,7 @@
     <div class="sidebar-bottom">
       <div class="portal-nudge"><span class="nudge-icon">{{ icon('link', 19) }}</span>
         <h3>Less chasing.<br>More clarity.</h3>
-        <p>Let clients send trades straight to your books.</p><a href="{{ url_for('settings_page') }}#client-portal">Get
+        <p>Review trades and screenshots submitted by clients.</p><a href="{{ url_for('settings_page') }}#client-portal">Get
           your upload link {{ icon('arrow-up-right', 16) }}</a>
       </div>
       <a class="nav-link{{ ' active' if ep == 'settings_page' }}" href="{{ url_for('settings_page') }}" {% if

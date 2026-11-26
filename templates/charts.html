@@ -359,7 +359,7 @@
             </div>
             <p class="muted" style="font-size: 11px; margin: 2px 0 0;">Set target price levels. These draw dashed price lines on the candlestick chart and show projected profits to clients in their portal.</p>
           </div>
-          <button type="button" class="btn btn-sm btn-primary" onclick="const f = document.getElementById('add-target-form-box'); f.style.display = f.style.display === 'none' ? 'block' : 'none';">
+          <button type="button" class="btn btn-sm btn-primary" id="toggle-target-form" aria-controls="add-target-form-box" aria-expanded="false">
             {{ icon('plus', 13) }} Add Target Level
           </button>
         </div>
@@ -492,11 +492,18 @@
 }
 </style>
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
-<script>
+<script nonce="{{ g.csp_nonce }}">
 document.addEventListener("DOMContentLoaded", function() {
-  const selectedSymbol = "{{ selected_info.symbol if selected_info else '' }}";
-  const ticker = "{{ selected_info.ticker if selected_info else '' }}";
-  const exchange = "{{ selected_info.exchange if selected_info else 'NSE' }}";
+  const targetToggle = document.getElementById('toggle-target-form');
+  targetToggle?.addEventListener('click', () => {
+    const box = document.getElementById('add-target-form-box');
+    const expanded = box.style.display === 'none';
+    box.style.display = expanded ? 'block' : 'none';
+    targetToggle.setAttribute('aria-expanded', String(expanded));
+  });
+  const selectedSymbol = {{ (selected_info.symbol if selected_info else '') | tojson }};
+  const ticker = {{ (selected_info.ticker if selected_info else '') | tojson }};
+  const exchange = {{ (selected_info.exchange if selected_info else 'NSE') | tojson }};
   
   const lwOuter = document.getElementById("lw-chart-outer");
   const lwWrapper = document.getElementById("lw-chart-wrapper");
@@ -723,7 +730,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const changeColor = isPos ? "#236146" : "#913e42";
 
     lwLegend.innerHTML = `
-      <span style="font-weight:700; color: var(--ink); margin-right:6px;">${dateStr}</span>
+      <span style="font-weight:700; color: var(--ink); margin-right:6px;" data-candle-date></span>
       <span class="muted" style="margin-right:8px;">O <strong style="color:#222;">₹${Number(c.open).toFixed(2)}</strong></span>
       <span class="muted" style="margin-right:8px;">H <strong style="color:#222;">₹${Number(c.high).toFixed(2)}</strong></span>
       <span class="muted" style="margin-right:8px;">L <strong style="color:#222;">₹${Number(c.low).toFixed(2)}</strong></span>
@@ -731,16 +738,29 @@ document.addEventListener("DOMContentLoaded", function() {
       <span style="font-weight:700; color:${changeColor}; margin-right:8px;">${sign}₹${Number(change).toFixed(2)} (${sign}${Number(changePct).toFixed(2)}%)</span>
       <span class="muted">Vol <strong style="color:#222;">${Number(c.volume || 0).toLocaleString("en-IN")}</strong></span>
     `;
+    lwLegend.querySelector('[data-candle-date]').textContent = dateStr;
   }
 
   // 4. Fetch Candle Data from API
+  let latestChartRequest = 0;
+  const targetLines = [];
   function loadCandles(range, interval) {
     if (!selectedSymbol) return;
-    if (lwLoading) lwLoading.style.display = "flex";
+    const requestId = ++latestChartRequest;
+    currentCandles = [];
+    candleSeries?.setData([]);
+    volumeSeries?.setData([]);
+    targetLines.splice(0).forEach(line => candleSeries.removePriceLine(line));
+    updateLegend(null);
+    if (lwLoading) {
+      lwLoading.textContent = "Loading candlestick data…";
+      lwLoading.style.display = "flex";
+    }
 
     fetch(`/api/stocks/${encodeURIComponent(selectedSymbol)}/candles?range=${range}&interval=${interval}`)
       .then(res => res.json())
       .then(data => {
+        if (requestId !== latestChartRequest) return;
         if (lwLoading) lwLoading.style.display = "none";
         if (data && data.candles && data.candles.length) {
           currentCandles = data.candles;
@@ -774,14 +794,14 @@ document.addEventListener("DOMContentLoaded", function() {
               const price = parseFloat(t.target_price);
               if (!isNaN(price) && price > 0) {
                 try {
-                  candleSeries.createPriceLine({
+                  targetLines.push(candleSeries.createPriceLine({
                     price: price,
                     color: '#2e7d32',
                     lineWidth: 2,
                     lineStyle: 2, // Dashed
                     axisLabelVisible: true,
                     title: (t.label || 'Target') + ' (₹' + price.toFixed(2) + ')' + (t.notes ? ' · ' + t.notes : ''),
-                  });
+                  }));
                 } catch(e) {
                   console.warn("Could not create price line:", e);
                 }
@@ -798,6 +818,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
       })
       .catch(err => {
+        if (requestId !== latestChartRequest) return;
         console.error("Candle fetch error:", err);
         if (lwLoading) {
           lwLoading.textContent = "Could not load candle data.";
@@ -869,41 +890,18 @@ document.addEventListener("DOMContentLoaded", function() {
     if (!tvContainer || !ticker) return;
     tvWidgetInitialized = true;
     
-    // Load tv.js dynamically if not present
-    function mountTv() {
-      const fullTvSymbol = exchange + ":" + ticker;
-      try {
-        if (typeof TradingView !== "undefined") {
-          new TradingView.widget({
-            "autosize": true,
-            "symbol": fullTvSymbol,
-            "interval": "D",
-            "timezone": "Asia/Kolkata",
-            "theme": "light",
-            "style": "1",
-            "locale": "en",
-            "toolbar_bg": "#fafcf7",
-            "enable_publishing": false,
-            "allow_symbol_change": true,
-            "container_id": "tradingview_widget_container",
-            "hide_side_toolbar": false,
-            "withdateranges": true
-          });
-        }
-      } catch(err) {
-        console.warn("TradingView widget init error:", err);
-      }
-    }
-
-    if (typeof TradingView === "undefined") {
-      const script = document.createElement("script");
-      script.src = "https://s3.tradingview.com/tv.js";
-      script.async = true;
-      script.onload = mountTv;
-      document.head.appendChild(script);
-    } else {
-      mountTv();
-    }
+    const embed = new URL("https://s.tradingview.com/widgetembed/");
+    embed.search = new URLSearchParams({
+      symbol: exchange + ":" + ticker, interval: "D", theme: "light",
+      style: "1", timezone: "Asia/Kolkata", locale: "en", symboledit: "1"
+    });
+    const frame = document.createElement("iframe");
+    frame.title = "TradingView chart";
+    frame.sandbox = "allow-scripts allow-same-origin";
+    frame.referrerPolicy = "no-referrer";
+    frame.style.cssText = "width:100%;height:100%;border:0";
+    frame.src = embed.href;
+    tvContainer.replaceChildren(frame);
   }
 
   // 8. Fullscreen Toggle

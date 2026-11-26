@@ -26,3 +26,7 @@ requirements-dev.txt
 *.backup
 test-results/
 playwright-report/
+graphify-out/
+.agents/
+.githooks/
+.github/

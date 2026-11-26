@@ -7,7 +7,7 @@ from datetime import timedelta
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from flask import abort, current_app, request, session
+from flask import abort, current_app, g, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -34,8 +34,8 @@ def configure_app(app, overrides=None):
         "SUPABASE_SERVICE_ROLE_KEY": os.environ.get("SUPABASE_SERVICE_ROLE_KEY", ""),
         "SUPABASE_STORAGE_BUCKET": os.environ.get("SUPABASE_STORAGE_BUCKET", "commission-evidence"),
         "PUBLIC_BASE_URL": os.environ.get("PUBLIC_BASE_URL", "").rstrip("/"),
-        "VAPID_PUBLIC_KEY": os.environ.get("VAPID_PUBLIC_KEY", "BFh4MmkU91trJBfue0z1Vui12MjKxbwSYJu9M6-1bBbdH9W6GVQv_Ecsyd-YtJvo3hjIuZNKwTG1c1d2qt9GjXM"),
-        "VAPID_PRIVATE_KEY": os.environ.get("VAPID_PRIVATE_KEY", "Ud2Mxq4o3kyenGuud7DvRuJnPqW-hWctvlzd_zZQpbQ"),
+        "VAPID_PUBLIC_KEY": os.environ.get("VAPID_PUBLIC_KEY", ""),
+        "VAPID_PRIVATE_KEY": os.environ.get("VAPID_PRIVATE_KEY", ""),
         "VAPID_CLAIM_EMAIL": os.environ.get("VAPID_CLAIM_EMAIL", "mailto:admin@commissionbook.com"),
         "MAX_CONTENT_LENGTH": 4 * 1024 * 1024,
         "MAX_FORM_MEMORY_SIZE": 256 * 1024,
@@ -44,15 +44,13 @@ def configure_app(app, overrides=None):
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": production or cloud,
-        "PERMANENT_SESSION_LIFETIME": timedelta(days=365),
-        "REMEMBER_COOKIE_DURATION": timedelta(days=365),
-        "SESSION_REFRESH_EACH_REQUEST": True,
+        "PERMANENT_SESSION_LIFETIME": timedelta(hours=12),
+        "SESSION_REFRESH_EACH_REQUEST": False,
+        "CRON_SECRET": os.environ.get("CRON_SECRET", ""),
         "SEND_FILE_MAX_AGE_DEFAULT": 0,
     }
     if overrides:
         config.update(overrides)
-    if secret and len(secret) < 32:
-        config["SECRET_KEY"] = hashlib.sha256(secret.encode()).hexdigest()
     app.config.update(config)
     if app.config["PRODUCTION"]:
         required = (
@@ -150,15 +148,17 @@ def csrf_token():
     return session["_csrf"]
 
 
+def has_cron_credential():
+    secret = current_app.config.get("CRON_SECRET", "")
+    auth = request.headers.get("Authorization", "")
+    return bool(secret and auth.startswith("Bearer ") and
+                hmac.compare_digest(secret.encode(), auth[7:].encode()))
+
+
 def require_csrf():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return
-    if request.path == "/login":
-        return
-    if request.path.startswith("/api/cron/") or request.path in (
-        "/update-prices", "/update-price", "/admin/update-prices", "/admin/update-price",
-        "/api/update-prices", "/api/update-price",
-    ):
+    if request.endpoint == "admin_update_prices" and has_cron_credential():
         return
     provided = request.headers.get("X-CSRF-Token") or request.headers.get("X-CSRFToken")
     if not provided and request.mimetype in ("application/x-www-form-urlencoded", "multipart/form-data"):
@@ -168,13 +168,8 @@ def require_csrf():
         abort(400, description="This form expired or is missing its security token. Reload the page and try again.")
     origin = request.headers.get("Origin")
     if origin:
-        allowed = {request.host_url.rstrip("/"), current_app.config["PUBLIC_BASE_URL"]}
-        for host in (current_app.config.get("TRUSTED_HOSTS") or []):
-            allowed.add(f"https://{host}")
-            allowed.add(f"http://{host}")
-        null_origin_from_privacy_browser = (origin == "null")
-        if origin not in allowed and not null_origin_from_privacy_browser:
-            abort(403, description=f"Cross-origin form submissions are not allowed. Origin: {origin}, Allowed: {allowed}, VERCEL_URL: {os.environ.get('VERCEL_URL')}, Host_URL: {request.host_url}")
+        if origin != request.host_url.rstrip("/"):
+            abort(403, description="Cross-origin form submissions are not allowed.")
     if request.headers.get("Sec-Fetch-Site") == "cross-site":
         abort(403, description="Cross-site form submissions are not allowed.")
 
@@ -218,9 +213,19 @@ def safe_redirect_target(value, default):
 def secure_response(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Content-Security-Policy"] = "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
-    if request.endpoint == "static" or request.path.startswith("/static/"):
+    response.headers["Referrer-Policy"] = "same-origin"
+    nonce = g.get("csp_nonce") or secrets.token_urlsafe(24)
+    storage_origin = current_app.config.get("SUPABASE_URL", "")
+    ocr_wasm = " 'wasm-unsafe-eval'" if (
+        request.endpoint in ("admin_scan", "public_upload") or request.path.startswith("/static/ocr/")
+    ) else ""
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; "
+        f"object-src 'none'; script-src 'self' 'nonce-{nonce}'{ocr_wasm}; script-src-attr 'none'; "
+        f"connect-src 'self' {storage_origin}; img-src 'self' data: blob: {storage_origin}; "
+        "style-src 'self' 'unsafe-inline'; frame-src https://s.tradingview.com; worker-src 'self'"
+    )
+    if request.endpoint == "static" and response.status_code in (200, 206, 304):
         response.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800"
     else:
         response.headers["Cache-Control"] = "no-store"
