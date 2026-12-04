@@ -948,7 +948,7 @@ window.showToast = function(message, type = "info") {
 };
 
 // ==========================================================================
-// Live 1-Minute Stock Market Ticker for Indian Market (09:15 - 15:45 IST, Mon-Fri)
+// Live market ticker (09:15 - 15:45 IST, Mon-Fri)
 // ==========================================================================
 window.formatRupee = function(num) {
   if (num === null || num === undefined || isNaN(num)) return "—";
@@ -1017,7 +1017,6 @@ window.initLiveMarketTicker = function(options = {}) {
 
   let timerId = null;
   let isFetching = false;
-  let lastFetchTime = Date.now();
 
   async function pollLiveQuotes(force = false) {
     if (isFetching) return false;
@@ -1039,7 +1038,6 @@ window.initLiveMarketTicker = function(options = {}) {
       });
       if (!resp.ok) throw new Error("Price refresh failed.");
       const data = await resp.json();
-      lastFetchTime = Date.now();
       if (data.ok === false) throw new Error("Price refresh failed.");
       if (data && data.updated) {
         applyLiveQuoteUpdates(data);
@@ -1235,19 +1233,14 @@ window.initLiveMarketTicker = function(options = {}) {
   }
 
   function startPolling() {
-    stopPolling();
-    if (isMarketOpenIST()) {
-      updateBadgeUI(true);
-      timerId = setInterval(() => {
-        pollLiveQuotes(false);
-      }, 20000); // 20-second interval
-    } else {
-      updateBadgeUI(false);
-    }
+    if (timerId !== null || document.hidden) return;
+    pollLiveQuotes();
+    // Keep checking market hours so an open tab can start polling at market open.
+    timerId = setInterval(pollLiveQuotes, 20000);
   }
 
   function stopPolling() {
-    if (timerId) {
+    if (timerId !== null) {
       clearInterval(timerId);
       timerId = null;
     }
@@ -1257,14 +1250,7 @@ window.initLiveMarketTicker = function(options = {}) {
     if (document.hidden) {
       stopPolling();
     } else {
-      if (isMarketOpenIST()) {
-        if (Date.now() - lastFetchTime >= 18000) {
-          pollLiveQuotes(false);
-        }
-        startPolling();
-      } else {
-        updateBadgeUI(false);
-      }
+      startPolling();
     }
   });
 

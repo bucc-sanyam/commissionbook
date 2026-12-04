@@ -45,13 +45,13 @@
     "semantic_hash": ""
   },
   "backend/web.py": {
-    "mtime": 1795697119.2382407,
-    "ast_hash": "48d1171fc655697f7266f62b61f7c75c",
+    "mtime": 1796362632.4154527,
+    "ast_hash": "ea9345ad3586c6ef400a729c04cd5bd8",
     "semantic_hash": ""
   },
   "static/app.js": {
-    "mtime": 1795697119.2395377,
-    "ast_hash": "c3a08cf5713a5403f2320a0045d81df0",
+    "mtime": 1796363857.844432,
+    "ast_hash": "05de87e6d2e690f2b5c71fc89f9c5e2f",
     "semantic_hash": ""
   },
   "static/dashboard.js": {
@@ -140,8 +140,8 @@
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1791976110.0,
-    "ast_hash": "9eddb49b3804dd1bf00a94b8ff8c4ee5",
+    "mtime": 1796363857.8707209,
+    "ast_hash": "1e57afa6259a0081c3db5016bc64b674",
     "semantic_hash": ""
   },
   ".agents/rules/graphify.md": {
@@ -195,13 +195,13 @@
     "semantic_hash": ""
   },
   "templates/alerts.html": {
-    "mtime": 1795605671.841283,
-    "ast_hash": "adc023f0e9964d8c7a04f1a8749ba83c",
+    "mtime": 1796362632.416309,
+    "ast_hash": "77382aca6ed97b2b8aa7c64d7d2b04ed",
     "semantic_hash": ""
   },
   "templates/base.html": {
-    "mtime": 1795673017.0156066,
-    "ast_hash": "d08a2f1383cbe6d9deea8de3a4687f3d",
+    "mtime": 1796363845.8809237,
+    "ast_hash": "ab3b51a478cfc68e816db994111eede4",
     "semantic_hash": ""
   },
   "templates/charts.html": {
@@ -210,8 +210,8 @@
     "semantic_hash": ""
   },
   "templates/client_detail.html": {
-    "mtime": 1795697119.2393086,
-    "ast_hash": "b6200432f7eb4c607f11b4b386126014",
+    "mtime": 1796362644.6784246,
+    "ast_hash": "6330b59d56b58a78b22960514b91d59e",
     "semantic_hash": ""
   },
   "templates/clients.html": {
@@ -405,8 +405,8 @@
     "semantic_hash": ""
   },
   "templates/todays_trades.html": {
-    "mtime": 1795605671.8305354,
-    "ast_hash": "4f170c3ebd7d74180fc57a70633bf3c7",
+    "mtime": 1796362632.4169185,
+    "ast_hash": "7395b96ab13acbf7fdda5ecbf7a5fa47",
     "semantic_hash": ""
   },
   "backend/push.py": {
@@ -435,8 +435,8 @@
     "semantic_hash": ""
   },
   "tests/test_ledger.py": {
-    "mtime": 1795697223.8501477,
-    "ast_hash": "f0a9550915fb5244e823f6a007b8f9c1",
+    "mtime": 1796362694.4601974,
+    "ast_hash": "d79e15e4a1a0f172784eeadc15c6ae62",
     "semantic_hash": ""
   },
   "tests/test_market.py": {

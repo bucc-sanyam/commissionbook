@@ -228,7 +228,7 @@
       "source_location": "L219",
       "_origin": "ast",
       "id": "backend_database_init_local",
-      "community": 26,
+      "community": 17,
       "norm_label": "init_local()"
     },
     {
@@ -798,7 +798,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "runtimeerror",
-      "community": 20,
+      "community": 24,
       "norm_label": "runtimeerror"
     },
     {
@@ -1028,7 +1028,7 @@
       "source_location": "L165",
       "_origin": "ast",
       "id": "backend_transfer_migrate_local",
-      "community": 20,
+      "community": 26,
       "norm_label": "migrate_local()"
     },
     {
@@ -1058,7 +1058,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "backend_validation_validationerror",
-      "community": 20,
+      "community": 26,
       "norm_label": "validationerror"
     },
     {
@@ -1128,7 +1128,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "backend_validation_submission_uuid",
-      "community": 5,
+      "community": 26,
       "norm_label": "submission_uuid()"
     },
     {
@@ -1198,7 +1198,7 @@
       "source_location": "L99",
       "_origin": "ast",
       "id": "backend_web_parse_utc_datetime",
-      "community": 79,
+      "community": 24,
       "norm_label": "parse_utc_datetime()"
     },
     {
@@ -1208,7 +1208,7 @@
       "source_location": "L130",
       "_origin": "ast",
       "id": "backend_web_format_ist",
-      "community": 79,
+      "community": 24,
       "norm_label": "format_ist()"
     },
     {
@@ -1358,7 +1358,7 @@
       "source_location": "L286",
       "_origin": "ast",
       "id": "backend_web_invalidate_stock_caches",
-      "community": 24,
+      "community": 17,
       "norm_label": "invalidate_stock_caches()"
     },
     {
@@ -1508,7 +1508,7 @@
       "source_location": "L646",
       "_origin": "ast",
       "id": "backend_web_query_trades",
-      "community": 24,
+      "community": 17,
       "norm_label": "query_trades()"
     },
     {
@@ -1518,7 +1518,7 @@
       "source_location": "L677",
       "_origin": "ast",
       "id": "backend_web_summarize",
-      "community": 24,
+      "community": 17,
       "norm_label": "summarize()"
     },
     {
@@ -1548,7 +1548,7 @@
       "source_location": "L703",
       "_origin": "ast",
       "id": "backend_web_aggregate_clients_sql",
-      "community": 24,
+      "community": 17,
       "norm_label": "aggregate_clients_sql()"
     },
     {
@@ -1572,20 +1572,10 @@
       "norm_label": "get_client_calculated_holdings()"
     },
     {
-      "label": "get_clients_holding_stock()",
-      "file_type": "code",
-      "source_file": "backend/web.py",
-      "source_location": "L1067",
-      "_origin": "ast",
-      "id": "backend_web_get_clients_holding_stock",
-      "community": 24,
-      "norm_label": "get_clients_holding_stock()"
-    },
-    {
       "label": "lock_client_ledger()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1097",
+      "source_location": "L1067",
       "_origin": "ast",
       "id": "backend_web_lock_client_ledger",
       "community": 24,
@@ -1595,7 +1585,7 @@
       "label": "lock_all_client_ledgers()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1104",
+      "source_location": "L1074",
       "_origin": "ast",
       "id": "backend_web_lock_all_client_ledgers",
       "community": 24,
@@ -1605,7 +1595,7 @@
       "label": "sync_trade_profits_to_funds()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1111",
+      "source_location": "L1081",
       "_origin": "ast",
       "id": "backend_web_sync_trade_profits_to_funds",
       "community": 24,
@@ -1615,7 +1605,7 @@
       "label": "apply_sale_fifo()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1138",
+      "source_location": "L1108",
       "_origin": "ast",
       "id": "backend_web_apply_sale_fifo",
       "community": 24,
@@ -1625,7 +1615,7 @@
       "label": "get_pending_holding_reconciliations()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1368",
+      "source_location": "L1338",
       "_origin": "ast",
       "id": "backend_web_get_pending_holding_reconciliations",
       "community": 24,
@@ -1635,7 +1625,7 @@
       "label": "_ticker_family_key()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1519",
+      "source_location": "L1489",
       "_origin": "ast",
       "id": "backend_web_ticker_family_key",
       "community": 24,
@@ -1645,7 +1635,7 @@
       "label": "get_trades_holdings_mismatches()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1532",
+      "source_location": "L1502",
       "_origin": "ast",
       "id": "backend_web_get_trades_holdings_mismatches",
       "community": 24,
@@ -1655,7 +1645,7 @@
       "label": "summarize_mismatches_by_client()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1829",
+      "source_location": "L1799",
       "_origin": "ast",
       "id": "backend_web_summarize_mismatches_by_client",
       "community": 24,
@@ -1665,7 +1655,7 @@
       "label": "rule_label()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1866",
+      "source_location": "L1836",
       "_origin": "ast",
       "id": "backend_web_rule_label",
       "community": 24,
@@ -1675,7 +1665,7 @@
       "label": "client_values()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1876",
+      "source_location": "L1846",
       "_origin": "ast",
       "id": "backend_web_client_values",
       "community": 26,
@@ -1685,7 +1675,7 @@
       "label": "upload_records()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1890",
+      "source_location": "L1860",
       "_origin": "ast",
       "id": "backend_web_upload_records",
       "community": 24,
@@ -1695,7 +1685,7 @@
       "label": "sheet()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1904",
+      "source_location": "L1874",
       "_origin": "ast",
       "id": "backend_web_sheet",
       "community": 24,
@@ -1705,7 +1695,7 @@
       "label": "workbook_response()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1924",
+      "source_location": "L1894",
       "_origin": "ast",
       "id": "backend_web_workbook_response",
       "community": 24,
@@ -1715,17 +1705,17 @@
       "label": "json_object()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1936",
+      "source_location": "L1906",
       "_origin": "ast",
       "id": "backend_web_json_object",
-      "community": 20,
+      "community": 24,
       "norm_label": "json_object()"
     },
     {
       "label": "owner_hash()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1945",
+      "source_location": "L1915",
       "_origin": "ast",
       "id": "backend_web_owner_hash",
       "community": 24,
@@ -1735,7 +1725,7 @@
       "label": "scope_hash()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1951",
+      "source_location": "L1921",
       "_origin": "ast",
       "id": "backend_web_scope_hash",
       "community": 24,
@@ -1745,7 +1735,7 @@
       "label": "authorize_upload()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1968",
+      "source_location": "L1938",
       "_origin": "ast",
       "id": "backend_web_authorize_upload",
       "community": 24,
@@ -1755,7 +1745,7 @@
       "label": "receipt_signer()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1988",
+      "source_location": "L1958",
       "_origin": "ast",
       "id": "backend_web_receipt_signer",
       "community": 24,
@@ -1765,7 +1755,7 @@
       "label": "payment_signer()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1992",
+      "source_location": "L1962",
       "_origin": "ast",
       "id": "backend_web_payment_signer",
       "community": 24,
@@ -1775,7 +1765,7 @@
       "label": "decode_receipt()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L1996",
+      "source_location": "L1966",
       "_origin": "ast",
       "id": "backend_web_decode_receipt",
       "community": 24,
@@ -1785,7 +1775,7 @@
       "label": "receipt_asset()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L2010",
+      "source_location": "L1980",
       "_origin": "ast",
       "id": "backend_web_receipt_asset",
       "community": 24,
@@ -1795,7 +1785,7 @@
       "label": "prior_submission()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L2029",
+      "source_location": "L1999",
       "_origin": "ast",
       "id": "backend_web_prior_submission",
       "community": 24,
@@ -1805,7 +1795,7 @@
       "label": "create_app()",
       "file_type": "code",
       "source_file": "backend/web.py",
-      "source_location": "L2044",
+      "source_location": "L2014",
       "_origin": "ast",
       "id": "backend_web_create_app",
       "community": 5,
@@ -1818,7 +1808,7 @@
       "source_location": "L100",
       "_origin": "ast",
       "id": "backend_web_rationale_100",
-      "community": 79,
+      "community": 24,
       "norm_label": "parse any datetime, string, or timestamp into a timezone-aware utc datetime."
     },
     {
@@ -1828,7 +1818,7 @@
       "source_location": "L131",
       "_origin": "ast",
       "id": "backend_web_rationale_131",
-      "community": 79,
+      "community": 24,
       "norm_label": "format utc timestamp to ist in various formats:     - chip: '09:20 am' if today,"
     },
     {
@@ -1898,7 +1888,7 @@
       "source_location": "L704",
       "_origin": "ast",
       "id": "backend_web_rationale_704",
-      "community": 24,
+      "community": 17,
       "norm_label": "aggregate per-client performance and commission directly in sql.     replaces o("
     },
     {
@@ -1912,22 +1902,12 @@
       "norm_label": "sync open buy trades into client_shares, accumulating all open trades per client"
     },
     {
-      "label": "Returns list of active clients ({'id': ..., 'name': ...}) who currently hold the",
-      "file_type": "rationale",
-      "source_file": "backend/web.py",
-      "source_location": "L1068",
-      "_origin": "ast",
-      "id": "backend_web_rationale_1068",
-      "community": 24,
-      "norm_label": "returns list of active clients ({'id': ..., 'name': ...}) who currently hold the"
-    },
-    {
       "label": "Refresh the unique realized P&L posting for each trade in this account.",
       "file_type": "rationale",
       "source_file": "backend/web.py",
-      "source_location": "L1112",
+      "source_location": "L1082",
       "_origin": "ast",
-      "id": "backend_web_rationale_1112",
+      "id": "backend_web_rationale_1082",
       "community": 24,
       "norm_label": "refresh the unique realized p&l posting for each trade in this account."
     },
@@ -1935,9 +1915,9 @@
       "label": "Apply FIFO deduction when a client sells shares.     - Compares sold quantity to",
       "file_type": "rationale",
       "source_file": "backend/web.py",
-      "source_location": "L1139",
+      "source_location": "L1109",
       "_origin": "ast",
-      "id": "backend_web_rationale_1139",
+      "id": "backend_web_rationale_1109",
       "community": 24,
       "norm_label": "apply fifo deduction when a client sells shares.     - compares sold quantity to"
     },
@@ -1945,9 +1925,9 @@
       "label": "Detects historical completed trades that correspond to still-open holding lots",
       "file_type": "rationale",
       "source_file": "backend/web.py",
-      "source_location": "L1369",
+      "source_location": "L1339",
       "_origin": "ast",
-      "id": "backend_web_rationale_1369",
+      "id": "backend_web_rationale_1339",
       "community": 24,
       "norm_label": "detects historical completed trades that correspond to still-open holding lots"
     },
@@ -1955,9 +1935,9 @@
       "label": "Group stock variants into a family key for mismatch detection (excluding ambiguo",
       "file_type": "rationale",
       "source_file": "backend/web.py",
-      "source_location": "L1520",
+      "source_location": "L1490",
       "_origin": "ast",
-      "id": "backend_web_rationale_1520",
+      "id": "backend_web_rationale_1490",
       "community": 24,
       "norm_label": "group stock variants into a family key for mismatch detection (excluding ambiguo"
     },
@@ -1965,9 +1945,9 @@
       "label": "Audit all clients' trades vs client_shares holdings (read-only) and return actio",
       "file_type": "rationale",
       "source_file": "backend/web.py",
-      "source_location": "L1533",
+      "source_location": "L1503",
       "_origin": "ast",
-      "id": "backend_web_rationale_1533",
+      "id": "backend_web_rationale_1503",
       "community": 24,
       "norm_label": "audit all clients' trades vs client_shares holdings (read-only) and return actio"
     },
@@ -1975,9 +1955,9 @@
       "label": "Group mismatches and pending reconciliations by client_id for admin overview ban",
       "file_type": "rationale",
       "source_file": "backend/web.py",
-      "source_location": "L1830",
+      "source_location": "L1800",
       "_origin": "ast",
-      "id": "backend_web_rationale_1830",
+      "id": "backend_web_rationale_1800",
       "community": 24,
       "norm_label": "group mismatches and pending reconciliations by client_id for admin overview ban"
     },
@@ -2155,7 +2135,7 @@
       "label": "pollLiveQuotes()",
       "file_type": "code",
       "source_file": "static/app.js",
-      "source_location": "L1022",
+      "source_location": "L1021",
       "_origin": "ast",
       "id": "static_app_polllivequotes",
       "community": 21,
@@ -2165,7 +2145,7 @@
       "label": "applyLiveQuoteUpdates()",
       "file_type": "code",
       "source_file": "static/app.js",
-      "source_location": "L1057",
+      "source_location": "L1055",
       "_origin": "ast",
       "id": "static_app_applylivequoteupdates",
       "community": 21,
@@ -2175,7 +2155,7 @@
       "label": "recalculateTotals()",
       "file_type": "code",
       "source_file": "static/app.js",
-      "source_location": "L1188",
+      "source_location": "L1186",
       "_origin": "ast",
       "id": "static_app_recalculatetotals",
       "community": 21,
@@ -2185,7 +2165,7 @@
       "label": "startPolling()",
       "file_type": "code",
       "source_file": "static/app.js",
-      "source_location": "L1237",
+      "source_location": "L1235",
       "_origin": "ast",
       "id": "static_app_startpolling",
       "community": 21,
@@ -2195,7 +2175,7 @@
       "label": "stopPolling()",
       "file_type": "code",
       "source_file": "static/app.js",
-      "source_location": "L1249",
+      "source_location": "L1242",
       "_origin": "ast",
       "id": "static_app_stoppolling",
       "community": 21,
@@ -2258,7 +2238,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "users_bucc_downloads_commission_static_lightweight_charts",
-      "community": 52,
+      "community": 18,
       "norm_label": "_()"
     },
     {
@@ -2268,7 +2248,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_u",
-      "community": 71,
+      "community": 18,
       "norm_label": "u()"
     },
     {
@@ -2288,7 +2268,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_d",
-      "community": 2,
+      "community": 41,
       "norm_label": "d()"
     },
     {
@@ -2298,7 +2278,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_f",
-      "community": 38,
+      "community": 1,
       "norm_label": "f()"
     },
     {
@@ -2328,7 +2308,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_b",
-      "community": 41,
+      "community": 1,
       "norm_label": "b()"
     },
     {
@@ -2338,7 +2318,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_s",
-      "community": 41,
+      "community": 1,
       "norm_label": "s()"
     },
     {
@@ -2348,7 +2328,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_y",
-      "community": 18,
+      "community": 0,
       "norm_label": "y()"
     },
     {
@@ -2408,7 +2388,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_k_m",
-      "community": 41,
+      "community": 1,
       "norm_label": ".m()"
     },
     {
@@ -2448,7 +2428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_r",
-      "community": 51,
+      "community": 8,
       "norm_label": "r()"
     },
     {
@@ -2468,7 +2448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_a",
-      "community": 80,
+      "community": 8,
       "norm_label": "a()"
     },
     {
@@ -2478,7 +2458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_z",
-      "community": 71,
+      "community": 18,
       "norm_label": "z()"
     },
     {
@@ -2488,7 +2468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_e",
-      "community": 69,
+      "community": 6,
       "norm_label": "e"
     },
     {
@@ -2498,7 +2478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_e_constructor",
-      "community": 69,
+      "community": 6,
       "norm_label": ".constructor()"
     },
     {
@@ -2508,7 +2488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_e_w",
-      "community": 69,
+      "community": 6,
       "norm_label": ".w()"
     },
     {
@@ -2518,7 +2498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_e_u",
-      "community": 69,
+      "community": 6,
       "norm_label": ".u()"
     },
     {
@@ -2528,7 +2508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_e_j",
-      "community": 69,
+      "community": 6,
       "norm_label": ".j()"
     },
     {
@@ -2538,7 +2518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_e_h",
-      "community": 69,
+      "community": 6,
       "norm_label": ".h()"
     },
     {
@@ -2698,7 +2678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_j_xt",
-      "community": 71,
+      "community": 18,
       "norm_label": ".xt()"
     },
     {
@@ -2708,7 +2688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_j_st",
-      "community": 34,
+      "community": 1,
       "norm_label": ".st()"
     },
     {
@@ -2718,7 +2698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_h",
-      "community": 69,
+      "community": 6,
       "norm_label": "h"
     },
     {
@@ -2728,7 +2708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_h_k",
-      "community": 69,
+      "community": 6,
       "norm_label": ".k()"
     },
     {
@@ -2738,7 +2718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_constructor",
-      "community": 52,
+      "community": 18,
       "norm_label": ".constructor()"
     },
     {
@@ -2748,7 +2728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_u_constructor",
-      "community": 71,
+      "community": 18,
       "norm_label": ".constructor()"
     },
     {
@@ -2758,7 +2738,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_u_gt",
-      "community": 71,
+      "community": 18,
       "norm_label": ".gt()"
     },
     {
@@ -2768,7 +2748,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_u_xt",
-      "community": 71,
+      "community": 18,
       "norm_label": ".xt()"
     },
     {
@@ -2778,7 +2758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_u_st",
-      "community": 71,
+      "community": 18,
       "norm_label": ".st()"
     },
     {
@@ -2798,7 +2778,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_x",
-      "community": 71,
+      "community": 6,
       "norm_label": "x()"
     },
     {
@@ -2898,7 +2878,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_q_et",
-      "community": 33,
+      "community": 51,
       "norm_label": ".et()"
     },
     {
@@ -3048,7 +3028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_st",
-      "community": 71,
+      "community": 8,
       "norm_label": "st"
     },
     {
@@ -3058,7 +3038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_st_constructor",
-      "community": 71,
+      "community": 8,
       "norm_label": ".constructor()"
     },
     {
@@ -3068,7 +3048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_st_gt",
-      "community": 71,
+      "community": 8,
       "norm_label": ".gt()"
     },
     {
@@ -3078,7 +3058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_st_xt",
-      "community": 71,
+      "community": 8,
       "norm_label": ".xt()"
     },
     {
@@ -3088,7 +3068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_st_st",
-      "community": 4,
+      "community": 0,
       "norm_label": ".st()"
     },
     {
@@ -3098,7 +3078,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et",
-      "community": 2,
+      "community": 36,
       "norm_label": "et"
     },
     {
@@ -3108,7 +3088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_constructor",
-      "community": 2,
+      "community": 36,
       "norm_label": ".constructor()"
     },
     {
@@ -3118,7 +3098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_zi",
-      "community": 2,
+      "community": 53,
       "norm_label": ".zi()"
     },
     {
@@ -3128,7 +3108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_gi",
-      "community": 2,
+      "community": 53,
       "norm_label": ".gi()"
     },
     {
@@ -3138,7 +3118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_at",
-      "community": 2,
+      "community": 36,
       "norm_label": ".at()"
     },
     {
@@ -3148,7 +3128,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_ji",
-      "community": 2,
+      "community": 36,
       "norm_label": ".ji()"
     },
     {
@@ -3158,7 +3138,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_qi",
-      "community": 2,
+      "community": 36,
       "norm_label": ".qi()"
     },
     {
@@ -3168,7 +3148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_tn",
-      "community": 2,
+      "community": 36,
       "norm_label": ".tn()"
     },
     {
@@ -3178,7 +3158,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_tt",
-      "community": 2,
+      "community": 36,
       "norm_label": ".tt()"
     },
     {
@@ -3258,7 +3238,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ht_yn",
-      "community": 51,
+      "community": 8,
       "norm_label": ".yn()"
     },
     {
@@ -3348,7 +3328,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ht_tn",
-      "community": 80,
+      "community": 8,
       "norm_label": ".tn()"
     },
     {
@@ -3378,7 +3358,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ht_an",
-      "community": 51,
+      "community": 8,
       "norm_label": ".an()"
     },
     {
@@ -3388,7 +3368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ht_kn",
-      "community": 2,
+      "community": 71,
       "norm_label": ".kn()"
     },
     {
@@ -3398,7 +3378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ht_bn",
-      "community": 51,
+      "community": 8,
       "norm_label": ".bn()"
     },
     {
@@ -3418,7 +3398,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_lt",
-      "community": 2,
+      "community": 38,
       "norm_label": "lt()"
     },
     {
@@ -3498,7 +3478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_at_xn",
-      "community": 74,
+      "community": 30,
       "norm_label": ".xn()"
     },
     {
@@ -3508,7 +3488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_at_un",
-      "community": 74,
+      "community": 30,
       "norm_label": ".un()"
     },
     {
@@ -3528,7 +3508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_at_gn",
-      "community": 74,
+      "community": 30,
       "norm_label": ".gn()"
     },
     {
@@ -3538,7 +3518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_at_qn",
-      "community": 41,
+      "community": 11,
       "norm_label": ".qn()"
     },
     {
@@ -3588,7 +3568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_at_kn",
-      "community": 74,
+      "community": 30,
       "norm_label": ".kn()"
     },
     {
@@ -3698,7 +3678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_dt_format",
-      "community": 34,
+      "community": 1,
       "norm_label": ".format()"
     },
     {
@@ -3718,7 +3698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ft",
-      "community": 18,
+      "community": 35,
       "norm_label": "ft()"
     },
     {
@@ -3728,7 +3708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pt",
-      "community": 6,
+      "community": 35,
       "norm_label": "pt()"
     },
     {
@@ -3738,7 +3718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mt",
-      "community": 6,
+      "community": 35,
       "norm_label": "mt()"
     },
     {
@@ -3748,7 +3728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_bt",
-      "community": 6,
+      "community": 35,
       "norm_label": "bt()"
     },
     {
@@ -3768,7 +3748,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gt",
-      "community": 18,
+      "community": 35,
       "norm_label": "gt"
     },
     {
@@ -3778,7 +3758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gt_constructor",
-      "community": 18,
+      "community": 35,
       "norm_label": ".constructor()"
     },
     {
@@ -3788,7 +3768,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gt_it",
-      "community": 18,
+      "community": 35,
       "norm_label": ".it()"
     },
     {
@@ -3798,7 +3778,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gt_z",
-      "community": 18,
+      "community": 35,
       "norm_label": ".z()"
     },
     {
@@ -3818,7 +3798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yt",
-      "community": 36,
+      "community": 66,
       "norm_label": "yt"
     },
     {
@@ -3828,7 +3808,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yt_bs",
-      "community": 36,
+      "community": 39,
       "norm_label": ".bs()"
     },
     {
@@ -3888,7 +3868,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pt_ds",
-      "community": 6,
+      "community": 35,
       "norm_label": ".ds()"
     },
     {
@@ -3908,7 +3888,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vt",
-      "community": 25,
+      "community": 75,
       "norm_label": "vt()"
     },
     {
@@ -3988,7 +3968,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zt_ys",
-      "community": 25,
+      "community": 8,
       "norm_label": ".ys()"
     },
     {
@@ -4008,7 +3988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_et_te",
-      "community": 2,
+      "community": 36,
       "norm_label": ".te()"
     },
     {
@@ -4068,7 +4048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_lt_constructor",
-      "community": 2,
+      "community": 38,
       "norm_label": ".constructor()"
     },
     {
@@ -4078,7 +4058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_lt_it",
-      "community": 2,
+      "community": 38,
       "norm_label": ".it()"
     },
     {
@@ -4098,7 +4078,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_lt_oe",
-      "community": 2,
+      "community": 38,
       "norm_label": ".oe()"
     },
     {
@@ -4138,7 +4118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ft_constructor",
-      "community": 18,
+      "community": 35,
       "norm_label": ".constructor()"
     },
     {
@@ -4158,7 +4138,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ft_gs",
-      "community": 18,
+      "community": 35,
       "norm_label": ".gs()"
     },
     {
@@ -4188,7 +4168,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_jt",
-      "community": 6,
+      "community": 73,
       "norm_label": "jt"
     },
     {
@@ -4198,7 +4178,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_jt_constructor",
-      "community": 6,
+      "community": 73,
       "norm_label": ".constructor()"
     },
     {
@@ -4208,7 +4188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_jt_ds",
-      "community": 6,
+      "community": 73,
       "norm_label": ".ds()"
     },
     {
@@ -4228,7 +4208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ht_gs",
-      "community": 8,
+      "community": 75,
       "norm_label": ".gs()"
     },
     {
@@ -4358,7 +4338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yt_constructor",
-      "community": 34,
+      "community": 41,
       "norm_label": ".constructor()"
     },
     {
@@ -4368,7 +4348,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yt_fe",
-      "community": 36,
+      "community": 66,
       "norm_label": ".fe()"
     },
     {
@@ -4378,7 +4358,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yt_we",
-      "community": 36,
+      "community": 66,
       "norm_label": ".we()"
     },
     {
@@ -4388,7 +4368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yt_qs",
-      "community": 36,
+      "community": 66,
       "norm_label": ".qs()"
     },
     {
@@ -4458,7 +4438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zt_gs",
-      "community": 34,
+      "community": 1,
       "norm_label": ".gs()"
     },
     {
@@ -4468,7 +4448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gt_ne",
-      "community": 18,
+      "community": 35,
       "norm_label": ".ne()"
     },
     {
@@ -4478,7 +4458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gt_gs",
-      "community": 25,
+      "community": 35,
       "norm_label": ".gs()"
     },
     {
@@ -4568,7 +4548,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ii",
-      "community": 73,
+      "community": 67,
       "norm_label": "ii"
     },
     {
@@ -4578,7 +4558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ii_constructor",
-      "community": 73,
+      "community": 67,
       "norm_label": ".constructor()"
     },
     {
@@ -4598,7 +4578,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ni",
-      "community": 52,
+      "community": 18,
       "norm_label": "ni"
     },
     {
@@ -4608,7 +4588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ni_constructor",
-      "community": 52,
+      "community": 18,
       "norm_label": ".constructor()"
     },
     {
@@ -4618,7 +4598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ni_it",
-      "community": 52,
+      "community": 18,
       "norm_label": ".it()"
     },
     {
@@ -4628,7 +4608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ni_br",
-      "community": 52,
+      "community": 18,
       "norm_label": ".br()"
     },
     {
@@ -4638,7 +4618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ni_z",
-      "community": 52,
+      "community": 18,
       "norm_label": ".z()"
     },
     {
@@ -4648,7 +4628,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_si",
-      "community": 76,
+      "community": 1,
       "norm_label": "si"
     },
     {
@@ -4658,7 +4638,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_si_constructor",
-      "community": 76,
+      "community": 1,
       "norm_label": ".constructor()"
     },
     {
@@ -4668,7 +4648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_si_gt",
-      "community": 76,
+      "community": 1,
       "norm_label": ".gt()"
     },
     {
@@ -4708,7 +4688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ei_yr",
-      "community": 46,
+      "community": 1,
       "norm_label": ".yr()"
     },
     {
@@ -4718,7 +4698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri",
-      "community": 33,
+      "community": 51,
       "norm_label": "ri"
     },
     {
@@ -4728,7 +4708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_constructor",
-      "community": 33,
+      "community": 51,
       "norm_label": ".constructor()"
     },
     {
@@ -4748,7 +4728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_he",
-      "community": 33,
+      "community": 51,
       "norm_label": ".he()"
     },
     {
@@ -4758,7 +4738,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_z",
-      "community": 33,
+      "community": 51,
       "norm_label": ".z()"
     },
     {
@@ -4768,7 +4748,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_li",
-      "community": 78,
+      "community": 25,
       "norm_label": "li()"
     },
     {
@@ -4778,7 +4758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ai",
-      "community": 42,
+      "community": 57,
       "norm_label": "ai()"
     },
     {
@@ -4808,7 +4788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_oi_jr",
-      "community": 32,
+      "community": 34,
       "norm_label": ".jr()"
     },
     {
@@ -4818,7 +4798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_oi_hr",
-      "community": 32,
+      "community": 34,
       "norm_label": ".hr()"
     },
     {
@@ -4838,7 +4818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_oi_r",
-      "community": 57,
+      "community": 25,
       "norm_label": ".$r()"
     },
     {
@@ -4918,7 +4898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ci",
-      "community": 75,
+      "community": 46,
       "norm_label": "ci()"
     },
     {
@@ -4928,7 +4908,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_di",
-      "community": 81,
+      "community": 6,
       "norm_label": "di()"
     },
     {
@@ -4968,7 +4948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi",
-      "community": 27,
+      "community": 75,
       "norm_label": "mi"
     },
     {
@@ -4978,7 +4958,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi_constructor",
-      "community": 27,
+      "community": 75,
       "norm_label": ".constructor()"
     },
     {
@@ -4988,7 +4968,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi_it",
-      "community": 27,
+      "community": 75,
       "norm_label": ".it()"
     },
     {
@@ -4998,7 +4978,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi_ar",
-      "community": 71,
+      "community": 75,
       "norm_label": ".ar()"
     },
     {
@@ -5018,7 +4998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi_z",
-      "community": 27,
+      "community": 75,
       "norm_label": ".z()"
     },
     {
@@ -5048,7 +5028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gi",
-      "community": 25,
+      "community": 75,
       "norm_label": "gi()"
     },
     {
@@ -5058,7 +5038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi_gt",
-      "community": 27,
+      "community": 75,
       "norm_label": ".gt()"
     },
     {
@@ -5068,7 +5048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi_xt",
-      "community": 27,
+      "community": 75,
       "norm_label": ".xt()"
     },
     {
@@ -5078,7 +5058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi_lh",
-      "community": 25,
+      "community": 75,
       "norm_label": ".lh()"
     },
     {
@@ -5088,7 +5068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mi_hh",
-      "community": 25,
+      "community": 75,
       "norm_label": ".hh()"
     },
     {
@@ -5128,7 +5108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_si_ii",
-      "community": 76,
+      "community": 1,
       "norm_label": ".ii()"
     },
     {
@@ -5138,7 +5118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_si_fh",
-      "community": 76,
+      "community": 1,
       "norm_label": ".fh()"
     },
     {
@@ -5148,7 +5128,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_si_dh",
-      "community": 76,
+      "community": 1,
       "norm_label": ".dh()"
     },
     {
@@ -5208,7 +5188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ki_sh",
-      "community": 46,
+      "community": 1,
       "norm_label": ".sh()"
     },
     {
@@ -5218,7 +5198,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ki_yh",
-      "community": 46,
+      "community": 1,
       "norm_label": ".yh()"
     },
     {
@@ -5228,7 +5208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ki_kh",
-      "community": 38,
+      "community": 1,
       "norm_label": ".kh()"
     },
     {
@@ -5248,7 +5228,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ki_ts",
-      "community": 46,
+      "community": 1,
       "norm_label": ".ts()"
     },
     {
@@ -5298,7 +5278,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ci_constructor",
-      "community": 75,
+      "community": 46,
       "norm_label": ".constructor()"
     },
     {
@@ -5308,7 +5288,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ci_ah",
-      "community": 75,
+      "community": 46,
       "norm_label": ".ah()"
     },
     {
@@ -5318,7 +5298,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ci_bh",
-      "community": 75,
+      "community": 46,
       "norm_label": ".bh()"
     },
     {
@@ -5328,7 +5308,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ci_ph",
-      "community": 75,
+      "community": 46,
       "norm_label": ".ph()"
     },
     {
@@ -5338,7 +5318,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ci_rh",
-      "community": 75,
+      "community": 46,
       "norm_label": ".rh()"
     },
     {
@@ -5368,7 +5348,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pi_ii",
-      "community": 34,
+      "community": 1,
       "norm_label": ".ii()"
     },
     {
@@ -5388,7 +5368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_nh",
-      "community": 32,
+      "community": 34,
       "norm_label": ".nh()"
     },
     {
@@ -5398,7 +5378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_w",
-      "community": 33,
+      "community": 51,
       "norm_label": ".w()"
     },
     {
@@ -5408,7 +5388,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_wh",
-      "community": 33,
+      "community": 51,
       "norm_label": ".wh()"
     },
     {
@@ -5418,7 +5398,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_jh",
-      "community": 33,
+      "community": 51,
       "norm_label": ".jh()"
     },
     {
@@ -5428,7 +5408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_hh",
-      "community": 33,
+      "community": 51,
       "norm_label": ".hh()"
     },
     {
@@ -5438,7 +5418,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_gt",
-      "community": 33,
+      "community": 51,
       "norm_label": ".gt()"
     },
     {
@@ -5448,7 +5428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ri_zh",
-      "community": 34,
+      "community": 41,
       "norm_label": ".zh()"
     },
     {
@@ -5458,7 +5438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_di_constructor",
-      "community": 81,
+      "community": 6,
       "norm_label": ".constructor()"
     },
     {
@@ -5468,7 +5448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_di_qt",
-      "community": 81,
+      "community": 6,
       "norm_label": ".qt()"
     },
     {
@@ -5498,7 +5478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi",
-      "community": 33,
+      "community": 8,
       "norm_label": "zi"
     },
     {
@@ -5508,7 +5488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_constructor",
-      "community": 33,
+      "community": 8,
       "norm_label": ".constructor()"
     },
     {
@@ -5518,7 +5498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_jh",
-      "community": 33,
+      "community": 8,
       "norm_label": ".jh()"
     },
     {
@@ -5528,7 +5508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_qh",
-      "community": 33,
+      "community": 8,
       "norm_label": ".qh()"
     },
     {
@@ -5538,7 +5518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_vn",
-      "community": 33,
+      "community": 8,
       "norm_label": ".vn()"
     },
     {
@@ -5548,7 +5528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_ks",
-      "community": 33,
+      "community": 8,
       "norm_label": ".ks()"
     },
     {
@@ -5558,7 +5538,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_fi",
-      "community": 33,
+      "community": 8,
       "norm_label": ".fi()"
     },
     {
@@ -5568,7 +5548,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_kr",
-      "community": 33,
+      "community": 8,
       "norm_label": ".kr()"
     },
     {
@@ -5578,7 +5558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_nl",
-      "community": 33,
+      "community": 8,
       "norm_label": ".nl()"
     },
     {
@@ -5588,7 +5568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_ie",
-      "community": 33,
+      "community": 8,
       "norm_label": ".ie()"
     },
     {
@@ -5598,7 +5578,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_el",
-      "community": 33,
+      "community": 8,
       "norm_label": ".el()"
     },
     {
@@ -5608,7 +5588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_it",
-      "community": 33,
+      "community": 8,
       "norm_label": ".it()"
     },
     {
@@ -5618,7 +5598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_tl",
-      "community": 33,
+      "community": 8,
       "norm_label": ".tl()"
     },
     {
@@ -5628,7 +5608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_sl",
-      "community": 33,
+      "community": 8,
       "norm_label": ".sl()"
     },
     {
@@ -5638,7 +5618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_il",
-      "community": 33,
+      "community": 8,
       "norm_label": ".il()"
     },
     {
@@ -5648,7 +5628,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_ll",
-      "community": 33,
+      "community": 8,
       "norm_label": ".ll()"
     },
     {
@@ -5658,7 +5638,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_al",
-      "community": 33,
+      "community": 8,
       "norm_label": ".al()"
     },
     {
@@ -5668,7 +5648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_hl",
-      "community": 33,
+      "community": 8,
       "norm_label": ".hl()"
     },
     {
@@ -5678,7 +5658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_ol",
-      "community": 33,
+      "community": 8,
       "norm_label": ".ol()"
     },
     {
@@ -5688,7 +5668,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_l",
-      "community": 33,
+      "community": 8,
       "norm_label": "._l()"
     },
     {
@@ -5698,7 +5678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_ul",
-      "community": 33,
+      "community": 8,
       "norm_label": ".ul()"
     },
     {
@@ -5708,7 +5688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_rl",
-      "community": 33,
+      "community": 8,
       "norm_label": ".rl()"
     },
     {
@@ -5718,7 +5698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ii_k",
-      "community": 67,
+      "community": 39,
       "norm_label": ".k()"
     },
     {
@@ -5728,7 +5708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ii_g",
-      "community": 73,
+      "community": 67,
       "norm_label": ".g()"
     },
     {
@@ -5738,7 +5718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_li_constructor",
-      "community": 78,
+      "community": 25,
       "norm_label": ".constructor()"
     },
     {
@@ -5748,7 +5728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_li_xt",
-      "community": 78,
+      "community": 25,
       "norm_label": ".xt()"
     },
     {
@@ -5758,7 +5738,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_li_ml",
-      "community": 78,
+      "community": 25,
       "norm_label": ".ml()"
     },
     {
@@ -5808,7 +5788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ji",
-      "community": 19,
+      "community": 50,
       "norm_label": "ji"
     },
     {
@@ -5818,7 +5798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ji_constructor",
-      "community": 19,
+      "community": 50,
       "norm_label": ".constructor()"
     },
     {
@@ -5828,7 +5808,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ji_cl",
-      "community": 19,
+      "community": 50,
       "norm_label": ".cl()"
     },
     {
@@ -5838,7 +5818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ji_on",
-      "community": 19,
+      "community": 50,
       "norm_label": ".on()"
     },
     {
@@ -5848,7 +5828,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ji_pn",
-      "community": 19,
+      "community": 50,
       "norm_label": ".pn()"
     },
     {
@@ -5858,7 +5838,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ji_tn",
-      "community": 19,
+      "community": 50,
       "norm_label": ".tn()"
     },
     {
@@ -5868,7 +5848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ji_rn",
-      "community": 19,
+      "community": 50,
       "norm_label": ".rn()"
     },
     {
@@ -5888,7 +5868,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ji_pl",
-      "community": 19,
+      "community": 50,
       "norm_label": ".pl()"
     },
     {
@@ -5918,7 +5898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_hi",
-      "community": 78,
+      "community": 25,
       "norm_label": "hi()"
     },
     {
@@ -5928,7 +5908,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_qi",
-      "community": 19,
+      "community": 50,
       "norm_label": "qi()"
     },
     {
@@ -5958,7 +5938,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_h",
-      "community": 76,
+      "community": 1,
       "norm_label": "._h()"
     },
     {
@@ -5968,7 +5948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_yr",
-      "community": 34,
+      "community": 1,
       "norm_label": ".yr()"
     },
     {
@@ -6038,7 +6018,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_jl",
-      "community": 23,
+      "community": 32,
       "norm_label": ".jl()"
     },
     {
@@ -6048,7 +6028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_ql",
-      "community": 23,
+      "community": 32,
       "norm_label": ".ql()"
     },
     {
@@ -6088,7 +6068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_zn",
-      "community": 80,
+      "community": 8,
       "norm_label": ".zn()"
     },
     {
@@ -6108,7 +6088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_na",
-      "community": 57,
+      "community": 25,
       "norm_label": ".na()"
     },
     {
@@ -6118,7 +6098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_pn",
-      "community": 4,
+      "community": 25,
       "norm_label": ".pn()"
     },
     {
@@ -6128,7 +6108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_ra",
-      "community": 23,
+      "community": 25,
       "norm_label": ".ra()"
     },
     {
@@ -6158,7 +6138,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_oa",
-      "community": 65,
+      "community": 12,
       "norm_label": ".oa()"
     },
     {
@@ -6168,7 +6148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_qi",
-      "community": 34,
+      "community": 1,
       "norm_label": ".qi()"
     },
     {
@@ -6178,7 +6158,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_rn",
-      "community": 33,
+      "community": 51,
       "norm_label": ".rn()"
     },
     {
@@ -6198,7 +6178,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_rl",
-      "community": 75,
+      "community": 46,
       "norm_label": ".rl()"
     },
     {
@@ -6228,7 +6208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_on",
-      "community": 2,
+      "community": 71,
       "norm_label": ".on()"
     },
     {
@@ -6258,7 +6238,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_uh",
-      "community": 76,
+      "community": 1,
       "norm_label": ".uh()"
     },
     {
@@ -6268,7 +6248,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_tt",
-      "community": 34,
+      "community": 1,
       "norm_label": ".tt()"
     },
     {
@@ -6288,7 +6268,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_wa",
-      "community": 19,
+      "community": 50,
       "norm_label": ".wa()"
     },
     {
@@ -6318,7 +6298,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_ea",
-      "community": 2,
+      "community": 41,
       "norm_label": ".ea()"
     },
     {
@@ -6328,7 +6308,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_yi_a",
-      "community": 75,
+      "community": 19,
       "norm_label": "._a()"
     },
     {
@@ -6428,7 +6408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ki_z",
-      "community": 52,
+      "community": 18,
       "norm_label": ".z()"
     },
     {
@@ -6438,7 +6418,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_gt",
-      "community": 33,
+      "community": 8,
       "norm_label": ".gt()"
     },
     {
@@ -6448,7 +6428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zi_xt",
-      "community": 39,
+      "community": 4,
       "norm_label": ".xt()"
     },
     {
@@ -6458,7 +6438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gi_constructor",
-      "community": 25,
+      "community": 75,
       "norm_label": ".constructor()"
     },
     {
@@ -6468,7 +6448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gi_wh",
-      "community": 4,
+      "community": 25,
       "norm_label": ".wh()"
     },
     {
@@ -6478,7 +6458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_tn",
-      "community": 46,
+      "community": 1,
       "norm_label": "tn()"
     },
     {
@@ -6488,7 +6468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_nn",
-      "community": 34,
+      "community": 1,
       "norm_label": "nn()"
     },
     {
@@ -6508,7 +6488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_en",
-      "community": 38,
+      "community": 1,
       "norm_label": "en()"
     },
     {
@@ -6518,7 +6498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_rn",
-      "community": 46,
+      "community": 1,
       "norm_label": "rn()"
     },
     {
@@ -6528,7 +6508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_hn",
-      "community": 46,
+      "community": 1,
       "norm_label": "hn()"
     },
     {
@@ -6538,7 +6518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ln",
-      "community": 46,
+      "community": 1,
       "norm_label": "ln()"
     },
     {
@@ -6638,7 +6618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_un",
-      "community": 2,
+      "community": 53,
       "norm_label": "un()"
     },
     {
@@ -6668,7 +6648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_xa",
-      "community": 2,
+      "community": 41,
       "norm_label": ".xa()"
     },
     {
@@ -6698,7 +6678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ko",
-      "community": 38,
+      "community": 1,
       "norm_label": ".ko()"
     },
     {
@@ -6708,7 +6688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ja",
-      "community": 38,
+      "community": 1,
       "norm_label": ".ja()"
     },
     {
@@ -6738,7 +6718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_kr",
-      "community": 46,
+      "community": 1,
       "norm_label": ".kr()"
     },
     {
@@ -6748,7 +6728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_so",
-      "community": 46,
+      "community": 1,
       "norm_label": ".so()"
     },
     {
@@ -6798,7 +6778,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ao",
-      "community": 38,
+      "community": 1,
       "norm_label": ".ao()"
     },
     {
@@ -6808,7 +6788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ah",
-      "community": 38,
+      "community": 1,
       "norm_label": ".ah()"
     },
     {
@@ -6838,7 +6818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_eo",
-      "community": 38,
+      "community": 1,
       "norm_label": ".eo()"
     },
     {
@@ -6848,7 +6828,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ot",
-      "community": 34,
+      "community": 1,
       "norm_label": ".ot()"
     },
     {
@@ -6858,7 +6838,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_qs",
-      "community": 38,
+      "community": 1,
       "norm_label": ".qs()"
     },
     {
@@ -6868,7 +6848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_me",
-      "community": 38,
+      "community": 1,
       "norm_label": ".me()"
     },
     {
@@ -6908,7 +6888,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_no",
-      "community": 2,
+      "community": 53,
       "norm_label": ".no()"
     },
     {
@@ -6938,7 +6918,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_pt",
-      "community": 34,
+      "community": 41,
       "norm_label": ".pt()"
     },
     {
@@ -6948,7 +6928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_to",
-      "community": 38,
+      "community": 1,
       "norm_label": ".to()"
     },
     {
@@ -6958,7 +6938,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ia",
-      "community": 34,
+      "community": 41,
       "norm_label": ".ia()"
     },
     {
@@ -7008,7 +6988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_xo",
-      "community": 38,
+      "community": 1,
       "norm_label": ".xo()"
     },
     {
@@ -7018,7 +6998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_zo",
-      "community": 46,
+      "community": 1,
       "norm_label": ".zo()"
     },
     {
@@ -7028,7 +7008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ca",
-      "community": 34,
+      "community": 1,
       "norm_label": ".ca()"
     },
     {
@@ -7038,7 +7018,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_wi",
-      "community": 34,
+      "community": 1,
       "norm_label": ".wi()"
     },
     {
@@ -7048,7 +7028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ga",
-      "community": 34,
+      "community": 1,
       "norm_label": ".ga()"
     },
     {
@@ -7058,7 +7038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_wl",
-      "community": 34,
+      "community": 1,
       "norm_label": ".wl()"
     },
     {
@@ -7068,7 +7048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_jl",
-      "community": 34,
+      "community": 1,
       "norm_label": ".jl()"
     },
     {
@@ -7088,7 +7068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_on",
-      "community": 2,
+      "community": 71,
       "norm_label": ".on()"
     },
     {
@@ -7118,7 +7098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_bo",
-      "community": 38,
+      "community": 1,
       "norm_label": ".bo()"
     },
     {
@@ -7128,7 +7108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_vo",
-      "community": 38,
+      "community": 1,
       "norm_label": ".vo()"
     },
     {
@@ -7138,7 +7118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_mo",
-      "community": 38,
+      "community": 1,
       "norm_label": ".mo()"
     },
     {
@@ -7148,7 +7128,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_ro",
-      "community": 46,
+      "community": 1,
       "norm_label": ".ro()"
     },
     {
@@ -7158,7 +7138,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_i",
-      "community": 46,
+      "community": 1,
       "norm_label": ".i_()"
     },
     {
@@ -7168,7 +7148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_io",
-      "community": 38,
+      "community": 1,
       "norm_label": ".io()"
     },
     {
@@ -7178,7 +7158,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_n",
-      "community": 34,
+      "community": 1,
       "norm_label": ".n_()"
     },
     {
@@ -7188,7 +7168,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_eh",
-      "community": 34,
+      "community": 1,
       "norm_label": ".eh()"
     },
     {
@@ -7198,7 +7178,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_vn_go",
-      "community": 34,
+      "community": 1,
       "norm_label": ".go()"
     },
     {
@@ -7238,7 +7218,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_d",
-      "community": 2,
+      "community": 41,
       "norm_label": ".d_()"
     },
     {
@@ -7248,7 +7228,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_s",
-      "community": 13,
+      "community": 69,
       "norm_label": ".s()"
     },
     {
@@ -7268,7 +7248,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_p",
-      "community": 2,
+      "community": 0,
       "norm_label": ".p_()"
     },
     {
@@ -7298,7 +7278,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_et",
-      "community": 38,
+      "community": 1,
       "norm_label": ".et()"
     },
     {
@@ -7308,7 +7288,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_m",
-      "community": 2,
+      "community": 53,
       "norm_label": ".m_()"
     },
     {
@@ -7348,7 +7328,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_fo",
-      "community": 2,
+      "community": 53,
       "norm_label": ".fo()"
     },
     {
@@ -7358,7 +7338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_jo",
-      "community": 2,
+      "community": 41,
       "norm_label": ".jo()"
     },
     {
@@ -7388,7 +7368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_k",
-      "community": 2,
+      "community": 0,
       "norm_label": ".k_()"
     },
     {
@@ -7398,7 +7378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_t",
-      "community": 2,
+      "community": 0,
       "norm_label": ".t_()"
     },
     {
@@ -7468,7 +7448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_no",
-      "community": 2,
+      "community": 53,
       "norm_label": ".no()"
     },
     {
@@ -7488,7 +7468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_e",
-      "community": 2,
+      "community": 34,
       "norm_label": ".e_()"
     },
     {
@@ -7508,7 +7488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pn_g",
-      "community": 2,
+      "community": 53,
       "norm_label": ".g_()"
     },
     {
@@ -7528,7 +7508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mn",
-      "community": 37,
+      "community": 0,
       "norm_label": "mn"
     },
     {
@@ -7538,7 +7518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mn_constructor",
-      "community": 37,
+      "community": 0,
       "norm_label": ".constructor()"
     },
     {
@@ -7548,7 +7528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mn_f",
-      "community": 37,
+      "community": 0,
       "norm_label": ".f_()"
     },
     {
@@ -7578,7 +7558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_bn_os",
-      "community": 25,
+      "community": 75,
       "norm_label": ".os()"
     },
     {
@@ -7588,7 +7568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_bn_di",
-      "community": 25,
+      "community": 75,
       "norm_label": ".di()"
     },
     {
@@ -7598,7 +7578,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_bn_u",
-      "community": 19,
+      "community": 0,
       "norm_label": ".u_()"
     },
     {
@@ -7608,7 +7588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_bn_kr",
-      "community": 19,
+      "community": 57,
       "norm_label": ".kr()"
     },
     {
@@ -7618,7 +7598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_bn_mh",
-      "community": 25,
+      "community": 75,
       "norm_label": ".mh()"
     },
     {
@@ -7628,7 +7608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_wn",
-      "community": 25,
+      "community": 75,
       "norm_label": "wn()"
     },
     {
@@ -7638,7 +7618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gn",
-      "community": 19,
+      "community": 72,
       "norm_label": "gn"
     },
     {
@@ -7648,7 +7628,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gn_constructor",
-      "community": 19,
+      "community": 72,
       "norm_label": ".constructor()"
     },
     {
@@ -7658,7 +7638,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gn_x",
-      "community": 19,
+      "community": 72,
       "norm_label": ".x_()"
     },
     {
@@ -7668,7 +7648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gn_k",
-      "community": 19,
+      "community": 72,
       "norm_label": ".k_()"
     },
     {
@@ -7678,7 +7658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gn_g",
-      "community": 19,
+      "community": 72,
       "norm_label": ".g_()"
     },
     {
@@ -7688,7 +7668,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gn_z",
-      "community": 19,
+      "community": 72,
       "norm_label": ".z_()"
     },
     {
@@ -7698,7 +7678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_gn_q",
-      "community": 19,
+      "community": 72,
       "norm_label": ".q_()"
     },
     {
@@ -7708,7 +7688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mn_iu",
-      "community": 37,
+      "community": 0,
       "norm_label": ".iu()"
     },
     {
@@ -7718,7 +7698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mn_nu",
-      "community": 37,
+      "community": 0,
       "norm_label": ".nu()"
     },
     {
@@ -7728,7 +7708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_mn_su",
-      "community": 37,
+      "community": 0,
       "norm_label": ".su()"
     },
     {
@@ -7738,7 +7718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_xn",
-      "community": 52,
+      "community": 37,
       "norm_label": "xn()"
     },
     {
@@ -7748,7 +7728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_constructor",
-      "community": 37,
+      "community": 0,
       "norm_label": ".constructor()"
     },
     {
@@ -7788,7 +7768,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_mn",
-      "community": 2,
+      "community": 0,
       "norm_label": ".mn()"
     },
     {
@@ -7798,7 +7778,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_qi",
-      "community": 4,
+      "community": 0,
       "norm_label": ".qi()"
     },
     {
@@ -7818,7 +7798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_fi",
-      "community": 50,
+      "community": 0,
       "norm_label": ".fi()"
     },
     {
@@ -7828,7 +7808,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_ya",
-      "community": 32,
+      "community": 0,
       "norm_label": ".ya()"
     },
     {
@@ -7838,7 +7818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_xs",
-      "community": 25,
+      "community": 31,
       "norm_label": ".xs()"
     },
     {
@@ -7858,7 +7838,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_ku",
-      "community": 25,
+      "community": 0,
       "norm_label": ".ku()"
     },
     {
@@ -7868,7 +7848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_cu",
-      "community": 25,
+      "community": 0,
       "norm_label": ".cu()"
     },
     {
@@ -7888,7 +7868,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_i",
-      "community": 4,
+      "community": 25,
       "norm_label": ".$i()"
     },
     {
@@ -7908,7 +7888,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_it",
-      "community": 50,
+      "community": 0,
       "norm_label": ".it()"
     },
     {
@@ -7928,7 +7908,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_bu",
-      "community": 4,
+      "community": 0,
       "norm_label": ".bu()"
     },
     {
@@ -7968,7 +7948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_iu",
-      "community": 53,
+      "community": 4,
       "norm_label": ".iu()"
     },
     {
@@ -7978,7 +7958,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_ia",
-      "community": 50,
+      "community": 0,
       "norm_label": ".ia()"
     },
     {
@@ -7998,7 +7978,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_ju",
-      "community": 4,
+      "community": 0,
       "norm_label": ".ju()"
     },
     {
@@ -8008,7 +7988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_uo",
-      "community": 53,
+      "community": 0,
       "norm_label": ".uo()"
     },
     {
@@ -8018,7 +7998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_qo",
-      "community": 67,
+      "community": 39,
       "norm_label": ".qo()"
     },
     {
@@ -8028,7 +8008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_yo",
-      "community": 53,
+      "community": 0,
       "norm_label": ".yo()"
     },
     {
@@ -8038,7 +8018,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_xo",
-      "community": 53,
+      "community": 0,
       "norm_label": ".xo()"
     },
     {
@@ -8058,7 +8038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_zo",
-      "community": 53,
+      "community": 0,
       "norm_label": ".zo()"
     },
     {
@@ -8118,7 +8098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_au",
-      "community": 4,
+      "community": 0,
       "norm_label": ".au()"
     },
     {
@@ -8138,7 +8118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_yi",
-      "community": 4,
+      "community": 0,
       "norm_label": ".yi()"
     },
     {
@@ -8148,7 +8128,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_lu",
-      "community": 50,
+      "community": 0,
       "norm_label": ".lu()"
     },
     {
@@ -8178,7 +8158,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_ic",
-      "community": 4,
+      "community": 0,
       "norm_label": ".ic()"
     },
     {
@@ -8188,7 +8168,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_vu",
-      "community": 4,
+      "community": 0,
       "norm_label": ".vu()"
     },
     {
@@ -8208,7 +8188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_su",
-      "community": 37,
+      "community": 0,
       "norm_label": ".su()"
     },
     {
@@ -8268,7 +8248,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_hu",
-      "community": 53,
+      "community": 0,
       "norm_label": ".hu()"
     },
     {
@@ -8278,7 +8258,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_u",
-      "community": 53,
+      "community": 0,
       "norm_label": ".$u()"
     },
     {
@@ -8288,7 +8268,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_nu",
-      "community": 50,
+      "community": 0,
       "norm_label": ".nu()"
     },
     {
@@ -8298,7 +8278,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_lc",
-      "community": 50,
+      "community": 0,
       "norm_label": ".lc()"
     },
     {
@@ -8308,7 +8288,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_sn_sc",
-      "community": 37,
+      "community": 0,
       "norm_label": ".sc()"
     },
     {
@@ -8408,7 +8388,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_kn",
-      "community": 51,
+      "community": 8,
       "norm_label": "kn"
     },
     {
@@ -8418,7 +8398,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_kn_constructor",
-      "community": 51,
+      "community": 8,
       "norm_label": ".constructor()"
     },
     {
@@ -8428,7 +8408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_kn_gt",
-      "community": 51,
+      "community": 8,
       "norm_label": ".gt()"
     },
     {
@@ -8438,7 +8418,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_kn_xt",
-      "community": 67,
+      "community": 39,
       "norm_label": ".xt()"
     },
     {
@@ -8448,7 +8428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_kn_st",
-      "community": 71,
+      "community": 18,
       "norm_label": ".st()"
     },
     {
@@ -8478,7 +8458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_cn_rn",
-      "community": 33,
+      "community": 68,
       "norm_label": ".rn()"
     },
     {
@@ -8508,7 +8488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_cn_on",
-      "community": 2,
+      "community": 71,
       "norm_label": ".on()"
     },
     {
@@ -8538,7 +8518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_fh",
-      "community": 14,
+      "community": 29,
       "norm_label": ".fh()"
     },
     {
@@ -8548,7 +8528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_sa",
-      "community": 14,
+      "community": 25,
       "norm_label": ".sa()"
     },
     {
@@ -8608,7 +8588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_ec",
-      "community": 32,
+      "community": 11,
       "norm_label": ".ec()"
     },
     {
@@ -8618,7 +8598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_ic",
-      "community": 32,
+      "community": 38,
       "norm_label": ".ic()"
     },
     {
@@ -8628,7 +8608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_kt",
-      "community": 10,
+      "community": 4,
       "norm_label": ".kt()"
     },
     {
@@ -8658,7 +8638,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_fc",
-      "community": 12,
+      "community": 39,
       "norm_label": ".fc()"
     },
     {
@@ -8708,7 +8688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_k",
-      "community": 68,
+      "community": 32,
       "norm_label": ".k_()"
     },
     {
@@ -8718,7 +8698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_c",
-      "community": 14,
+      "community": 34,
       "norm_label": ".c_()"
     },
     {
@@ -8728,7 +8708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_t",
-      "community": 68,
+      "community": 34,
       "norm_label": ".t_()"
     },
     {
@@ -8748,7 +8728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_r",
-      "community": 14,
+      "community": 34,
       "norm_label": ".r_()"
     },
     {
@@ -8758,7 +8738,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_d",
-      "community": 14,
+      "community": 34,
       "norm_label": ".d_()"
     },
     {
@@ -8768,7 +8748,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_a",
-      "community": 14,
+      "community": 34,
       "norm_label": ".a_()"
     },
     {
@@ -8778,7 +8758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_uc",
-      "community": 4,
+      "community": 25,
       "norm_label": ".uc()"
     },
     {
@@ -8808,7 +8788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_gc",
-      "community": 14,
+      "community": 29,
       "norm_label": ".gc()"
     },
     {
@@ -8848,7 +8828,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_mt",
-      "community": 67,
+      "community": 39,
       "norm_label": ".mt()"
     },
     {
@@ -8858,7 +8838,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_td",
-      "community": 12,
+      "community": 25,
       "norm_label": ".td()"
     },
     {
@@ -8868,7 +8848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_ql",
-      "community": 14,
+      "community": 32,
       "norm_label": ".ql()"
     },
     {
@@ -8878,7 +8858,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_nd",
-      "community": 19,
+      "community": 57,
       "norm_label": ".nd()"
     },
     {
@@ -8918,7 +8898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_s",
-      "community": 13,
+      "community": 69,
       "norm_label": ".s()"
     },
     {
@@ -8928,7 +8908,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_sd",
-      "community": 39,
+      "community": 14,
       "norm_label": ".sd()"
     },
     {
@@ -8948,7 +8928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_f",
-      "community": 13,
+      "community": 69,
       "norm_label": ".f_()"
     },
     {
@@ -8968,7 +8948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_hd",
-      "community": 13,
+      "community": 69,
       "norm_label": ".hd()"
     },
     {
@@ -8978,7 +8958,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_hl",
-      "community": 32,
+      "community": 53,
       "norm_label": ".hl()"
     },
     {
@@ -8988,7 +8968,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_qu",
-      "community": 14,
+      "community": 29,
       "norm_label": ".qu()"
     },
     {
@@ -8998,7 +8978,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_ld",
-      "community": 14,
+      "community": 30,
       "norm_label": ".ld()"
     },
     {
@@ -9008,7 +8988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_zn",
-      "community": 14,
+      "community": 37,
       "norm_label": ".zn()"
     },
     {
@@ -9038,7 +9018,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_xn",
-      "community": 51,
+      "community": 8,
       "norm_label": ".xn()"
     },
     {
@@ -9068,7 +9048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_od",
-      "community": 73,
+      "community": 67,
       "norm_label": ".od()"
     },
     {
@@ -9078,7 +9058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_q",
-      "community": 73,
+      "community": 67,
       "norm_label": ".q()"
     },
     {
@@ -9088,7 +9068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_zt",
-      "community": 41,
+      "community": 1,
       "norm_label": ".zt()"
     },
     {
@@ -9098,7 +9078,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_hc",
-      "community": 14,
+      "community": 34,
       "norm_label": ".hc()"
     },
     {
@@ -9118,7 +9098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_an_oc",
-      "community": 14,
+      "community": 34,
       "norm_label": ".oc()"
     },
     {
@@ -9148,7 +9128,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_in",
-      "community": 74,
+      "community": 30,
       "norm_label": "in"
     },
     {
@@ -9158,7 +9138,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_in_constructor",
-      "community": 74,
+      "community": 30,
       "norm_label": ".constructor()"
     },
     {
@@ -9168,7 +9148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_in_f",
-      "community": 74,
+      "community": 30,
       "norm_label": ".f_()"
     },
     {
@@ -9178,7 +9158,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ln_constructor",
-      "community": 46,
+      "community": 1,
       "norm_label": ".constructor()"
     },
     {
@@ -9198,7 +9178,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_fn",
-      "community": 30,
+      "community": 0,
       "norm_label": "fn"
     },
     {
@@ -9208,7 +9188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_fn_constructor",
-      "community": 30,
+      "community": 0,
       "norm_label": ".constructor()"
     },
     {
@@ -9218,7 +9198,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_fn_f",
-      "community": 30,
+      "community": 0,
       "norm_label": ".f_()"
     },
     {
@@ -9238,7 +9218,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_qn",
-      "community": 51,
+      "community": 8,
       "norm_label": "qn()"
     },
     {
@@ -9248,7 +9228,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn",
-      "community": 43,
+      "community": 37,
       "norm_label": "zn"
     },
     {
@@ -9258,7 +9238,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_options",
-      "community": 43,
+      "community": 37,
       "norm_label": ".options()"
     },
     {
@@ -9268,7 +9248,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_setoptions",
-      "community": 43,
+      "community": 37,
       "norm_label": ".setoptions()"
     },
     {
@@ -9278,7 +9258,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_preprocessdata",
-      "community": 74,
+      "community": 37,
       "norm_label": ".preprocessdata()"
     },
     {
@@ -9288,7 +9268,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_createconvertertointernalobj",
-      "community": 51,
+      "community": 8,
       "norm_label": ".createconvertertointernalobj()"
     },
     {
@@ -9308,7 +9288,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_cachekey",
-      "community": 43,
+      "community": 37,
       "norm_label": ".cachekey()"
     },
     {
@@ -9318,7 +9298,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_converthorzitemtointernal",
-      "community": 51,
+      "community": 8,
       "norm_label": ".converthorzitemtointernal()"
     },
     {
@@ -9328,7 +9308,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_updateformatter",
-      "community": 43,
+      "community": 37,
       "norm_label": ".updateformatter()"
     },
     {
@@ -9338,7 +9318,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_formathorzitem",
-      "community": 43,
+      "community": 37,
       "norm_label": ".formathorzitem()"
     },
     {
@@ -9348,7 +9328,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_formattickmark",
-      "community": 43,
+      "community": 37,
       "norm_label": ".formattickmark()"
     },
     {
@@ -9358,7 +9338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_maxtickmarkweight",
-      "community": 52,
+      "community": 37,
       "norm_label": ".maxtickmarkweight()"
     },
     {
@@ -9378,7 +9358,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zn_td",
-      "community": 43,
+      "community": 37,
       "norm_label": ".td()"
     },
     {
@@ -9398,7 +9378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ss",
-      "community": 14,
+      "community": 39,
       "norm_label": "ss()"
     },
     {
@@ -9448,7 +9428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os",
-      "community": 29,
+      "community": 52,
       "norm_label": "os()"
     },
     {
@@ -9458,7 +9438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_s_constructor",
-      "community": 41,
+      "community": 1,
       "norm_label": ".constructor()"
     },
     {
@@ -9468,7 +9448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_s_nd",
-      "community": 41,
+      "community": 1,
       "norm_label": ".nd()"
     },
     {
@@ -9488,7 +9468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_s_xu",
-      "community": 41,
+      "community": 1,
       "norm_label": ".xu()"
     },
     {
@@ -9498,7 +9478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_s_yu",
-      "community": 41,
+      "community": 1,
       "norm_label": ".yu()"
     },
     {
@@ -9508,7 +9488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_s_fd",
-      "community": 41,
+      "community": 1,
       "norm_label": ".fd()"
     },
     {
@@ -9548,7 +9528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_fs",
-      "community": 67,
+      "community": 39,
       "norm_label": "fs()"
     },
     {
@@ -9828,7 +9808,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_xs",
-      "community": 65,
+      "community": 12,
       "norm_label": "xs()"
     },
     {
@@ -9838,7 +9818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ys",
-      "community": 2,
+      "community": 41,
       "norm_label": "ys()"
     },
     {
@@ -9878,7 +9858,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_jv",
-      "community": 73,
+      "community": 67,
       "norm_label": ".jv()"
     },
     {
@@ -9918,7 +9898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_yv",
-      "community": 29,
+      "community": 68,
       "norm_label": ".yv()"
     },
     {
@@ -9928,7 +9908,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_xv",
-      "community": 35,
+      "community": 68,
       "norm_label": ".xv()"
     },
     {
@@ -9948,7 +9928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_at",
-      "community": 2,
+      "community": 41,
       "norm_label": ".at()"
     },
     {
@@ -9968,7 +9948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_zv",
-      "community": 10,
+      "community": 39,
       "norm_label": ".zv()"
     },
     {
@@ -9988,7 +9968,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_ep",
-      "community": 35,
+      "community": 52,
       "norm_label": ".ep()"
     },
     {
@@ -9998,7 +9978,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_gt",
-      "community": 68,
+      "community": 0,
       "norm_label": ".gt()"
     },
     {
@@ -10008,7 +9988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_vv",
-      "community": 68,
+      "community": 32,
       "norm_label": ".vv()"
     },
     {
@@ -10018,7 +9998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_ev",
-      "community": 68,
+      "community": 34,
       "norm_label": ".ev()"
     },
     {
@@ -10028,7 +10008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_iv",
-      "community": 68,
+      "community": 34,
       "norm_label": ".iv()"
     },
     {
@@ -10048,7 +10028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_nv",
-      "community": 39,
+      "community": 10,
       "norm_label": ".nv()"
     },
     {
@@ -10058,7 +10038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_fv",
-      "community": 39,
+      "community": 10,
       "norm_label": ".fv()"
     },
     {
@@ -10118,7 +10098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_ip",
-      "community": 68,
+      "community": 39,
       "norm_label": ".ip()"
     },
     {
@@ -10128,7 +10108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_np",
-      "community": 67,
+      "community": 39,
       "norm_label": ".np()"
     },
     {
@@ -10158,7 +10138,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ks_uv",
-      "community": 71,
+      "community": 18,
       "norm_label": ".uv()"
     },
     {
@@ -10198,7 +10178,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_kv",
-      "community": 35,
+      "community": 4,
       "norm_label": ".kv()"
     },
     {
@@ -10218,7 +10198,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_jv",
-      "community": 73,
+      "community": 67,
       "norm_label": ".jv()"
     },
     {
@@ -10258,7 +10238,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_p",
-      "community": 12,
+      "community": 14,
       "norm_label": ".p_()"
     },
     {
@@ -10338,7 +10318,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_yf",
-      "community": 12,
+      "community": 4,
       "norm_label": ".yf()"
     },
     {
@@ -10418,7 +10398,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_uf",
-      "community": 12,
+      "community": 4,
       "norm_label": ".uf()"
     },
     {
@@ -10428,7 +10408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_br",
-      "community": 65,
+      "community": 12,
       "norm_label": ".br()"
     },
     {
@@ -10438,7 +10418,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_hp",
-      "community": 29,
+      "community": 4,
       "norm_label": ".hp()"
     },
     {
@@ -10478,7 +10458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_ep",
-      "community": 14,
+      "community": 4,
       "norm_label": ".ep()"
     },
     {
@@ -10498,7 +10478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_zp",
-      "community": 10,
+      "community": 4,
       "norm_label": ".zp()"
     },
     {
@@ -10508,7 +10488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_gp",
-      "community": 35,
+      "community": 4,
       "norm_label": ".gp()"
     },
     {
@@ -10548,7 +10528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_yp",
-      "community": 67,
+      "community": 39,
       "norm_label": ".yp()"
     },
     {
@@ -10598,7 +10578,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_pp",
-      "community": 39,
+      "community": 4,
       "norm_label": ".pp()"
     },
     {
@@ -10668,7 +10648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ds_ip",
-      "community": 12,
+      "community": 4,
       "norm_label": ".ip()"
     },
     {
@@ -10708,7 +10688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os_s",
-      "community": 29,
+      "community": 52,
       "norm_label": ".s()"
     },
     {
@@ -10718,7 +10698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os_jv",
-      "community": 29,
+      "community": 52,
       "norm_label": ".jv()"
     },
     {
@@ -10728,7 +10708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os_p",
-      "community": 29,
+      "community": 52,
       "norm_label": ".$p()"
     },
     {
@@ -10738,7 +10718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os_yv",
-      "community": 29,
+      "community": 4,
       "norm_label": ".yv()"
     },
     {
@@ -10748,7 +10728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os_zv",
-      "community": 29,
+      "community": 39,
       "norm_label": ".zv()"
     },
     {
@@ -10758,7 +10738,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os_sp",
-      "community": 29,
+      "community": 52,
       "norm_label": ".sp()"
     },
     {
@@ -10768,7 +10748,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os_ep",
-      "community": 29,
+      "community": 52,
       "norm_label": ".ep()"
     },
     {
@@ -10778,7 +10758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_os_ve",
-      "community": 29,
+      "community": 52,
       "norm_label": ".ve()"
     },
     {
@@ -10798,7 +10778,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_constructor",
-      "community": 13,
+      "community": 29,
       "norm_label": ".constructor()"
     },
     {
@@ -10818,7 +10798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_jv",
-      "community": 73,
+      "community": 13,
       "norm_label": ".jv()"
     },
     {
@@ -10868,7 +10848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_tv",
-      "community": 10,
+      "community": 0,
       "norm_label": ".tv()"
     },
     {
@@ -10938,7 +10918,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_vf",
-      "community": 39,
+      "community": 10,
       "norm_label": ".vf()"
     },
     {
@@ -10948,7 +10928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_ov",
-      "community": 39,
+      "community": 10,
       "norm_label": ".ov()"
     },
     {
@@ -10958,7 +10938,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_p",
-      "community": 10,
+      "community": 11,
       "norm_label": ".$p()"
     },
     {
@@ -10998,7 +10978,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_gt",
-      "community": 32,
+      "community": 34,
       "norm_label": ".gt()"
     },
     {
@@ -11008,7 +10988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_sp",
-      "community": 35,
+      "community": 52,
       "norm_label": ".sp()"
     },
     {
@@ -11018,7 +10998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_ep",
-      "community": 35,
+      "community": 52,
       "norm_label": ".ep()"
     },
     {
@@ -11028,7 +11008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_zv",
-      "community": 10,
+      "community": 39,
       "norm_label": ".zv()"
     },
     {
@@ -11038,7 +11018,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_km",
-      "community": 67,
+      "community": 39,
       "norm_label": ".km()"
     },
     {
@@ -11068,7 +11048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_pm",
-      "community": 39,
+      "community": 10,
       "norm_label": ".pm()"
     },
     {
@@ -11078,7 +11058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_cm",
-      "community": 10,
+      "community": 39,
       "norm_label": ".cm()"
     },
     {
@@ -11108,7 +11088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_uv",
-      "community": 10,
+      "community": 68,
       "norm_label": ".uv()"
     },
     {
@@ -11138,7 +11118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_es_rp",
-      "community": 39,
+      "community": 10,
       "norm_label": ".rp()"
     },
     {
@@ -11168,7 +11148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_qt",
-      "community": 68,
+      "community": 32,
       "norm_label": ".qt()"
     },
     {
@@ -11178,7 +11158,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_w",
-      "community": 39,
+      "community": 4,
       "norm_label": ".w()"
     },
     {
@@ -11208,7 +11188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_s",
-      "community": 11,
+      "community": 13,
       "norm_label": ".s()"
     },
     {
@@ -11248,7 +11228,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_fp",
-      "community": 11,
+      "community": 13,
       "norm_label": ".fp()"
     },
     {
@@ -11258,7 +11238,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_wp",
-      "community": 11,
+      "community": 13,
       "norm_label": ".wp()"
     },
     {
@@ -11278,7 +11258,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_tb",
-      "community": 35,
+      "community": 4,
       "norm_label": ".tb()"
     },
     {
@@ -11288,7 +11268,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_nb",
-      "community": 35,
+      "community": 4,
       "norm_label": ".nb()"
     },
     {
@@ -11338,7 +11318,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_ab",
-      "community": 10,
+      "community": 11,
       "norm_label": ".ab()"
     },
     {
@@ -11348,7 +11328,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_ib",
-      "community": 35,
+      "community": 4,
       "norm_label": ".ib()"
     },
     {
@@ -11358,7 +11338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_ob",
-      "community": 35,
+      "community": 4,
       "norm_label": ".ob()"
     },
     {
@@ -11428,7 +11408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_sc",
-      "community": 41,
+      "community": 11,
       "norm_label": ".sc()"
     },
     {
@@ -11448,7 +11428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_ym",
-      "community": 11,
+      "community": 13,
       "norm_label": ".ym()"
     },
     {
@@ -11508,7 +11488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_sb",
-      "community": 35,
+      "community": 4,
       "norm_label": ".sb()"
     },
     {
@@ -11518,7 +11498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ns_eb",
-      "community": 35,
+      "community": 4,
       "norm_label": ".eb()"
     },
     {
@@ -11558,7 +11538,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_zs",
-      "community": 33,
+      "community": 8,
       "norm_label": "zs()"
     },
     {
@@ -11718,7 +11698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ee",
-      "community": 69,
+      "community": 6,
       "norm_label": "ee()"
     },
     {
@@ -11728,7 +11708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_re",
-      "community": 69,
+      "community": 6,
       "norm_label": "re()"
     },
     {
@@ -11738,7 +11718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_he",
-      "community": 25,
+      "community": 75,
       "norm_label": "he()"
     },
     {
@@ -11778,7 +11758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ue",
-      "community": 69,
+      "community": 6,
       "norm_label": "ue()"
     },
     {
@@ -11798,7 +11778,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_we",
-      "community": 2,
+      "community": 38,
       "norm_label": "we"
     },
     {
@@ -11808,7 +11788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_we_constructor",
-      "community": 2,
+      "community": 38,
       "norm_label": ".constructor()"
     },
     {
@@ -11818,7 +11798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_we_applyoptions",
-      "community": 2,
+      "community": 38,
       "norm_label": ".applyoptions()"
     },
     {
@@ -11828,7 +11808,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_we_options",
-      "community": 2,
+      "community": 38,
       "norm_label": ".options()"
     },
     {
@@ -11838,7 +11818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_we_width",
-      "community": 2,
+      "community": 38,
       "norm_label": ".width()"
     },
     {
@@ -11848,7 +11828,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_we_li",
-      "community": 2,
+      "community": 38,
       "norm_label": ".li()"
     },
     {
@@ -11968,7 +11948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_se_barsinlogicalrange",
-      "community": 33,
+      "community": 8,
       "norm_label": ".barsinlogicalrange()"
     },
     {
@@ -12168,7 +12148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ye_s",
-      "community": 13,
+      "community": 69,
       "norm_label": ".s()"
     },
     {
@@ -12228,7 +12208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ye_getvisiblelogicalrange",
-      "community": 22,
+      "community": 75,
       "norm_label": ".getvisiblelogicalrange()"
     },
     {
@@ -12268,7 +12248,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ye_logicaltocoordinate",
-      "community": 50,
+      "community": 0,
       "norm_label": ".logicaltocoordinate()"
     },
     {
@@ -12298,7 +12278,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ye_coordinatetotime",
-      "community": 4,
+      "community": 0,
       "norm_label": ".coordinatetotime()"
     },
     {
@@ -12418,7 +12398,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ye_nw",
-      "community": 22,
+      "community": 75,
       "norm_label": ".nw()"
     },
     {
@@ -12448,7 +12428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_ce",
-      "community": 66,
+      "community": 42,
       "norm_label": "ce()"
     },
     {
@@ -12458,7 +12438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_te_constructor",
-      "community": 66,
+      "community": 42,
       "norm_label": ".constructor()"
     },
     {
@@ -12558,7 +12538,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_te_removeseries",
-      "community": 31,
+      "community": 15,
       "norm_label": ".removeseries()"
     },
     {
@@ -12668,7 +12648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_te_applyoptions",
-      "community": 66,
+      "community": 42,
       "norm_label": ".applyoptions()"
     },
     {
@@ -12678,7 +12658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_te_options",
-      "community": 43,
+      "community": 42,
       "norm_label": ".options()"
     },
     {
@@ -12728,7 +12708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_te_setcrosshairposition",
-      "community": 15,
+      "community": 32,
       "norm_label": ".setcrosshairposition()"
     },
     {
@@ -12738,7 +12718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_te_clearcrosshairposition",
-      "community": 15,
+      "community": 25,
       "norm_label": ".clearcrosshairposition()"
     },
     {
@@ -12788,7 +12768,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "static_lightweight_charts_pe",
-      "community": 43,
+      "community": 42,
       "norm_label": "pe()"
     },
     {
@@ -13368,7 +13348,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_ledger",
-      "community": 24,
+      "community": 17,
       "norm_label": "test_ledger.py"
     },
     {
@@ -13388,7 +13368,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_setup",
-      "community": 47,
+      "community": 17,
       "norm_label": ".setup()"
     },
     {
@@ -13432,10 +13412,30 @@
       "norm_label": ".trade()"
     },
     {
-      "label": ".test_fractional_fifo_mixed_funding_and_sell_at_zero()",
+      "label": ".test_sell_broadcast_reaches_clients_without_holdings()",
       "file_type": "code",
       "source_file": "tests/test_ledger.py",
       "source_location": "L59",
+      "_origin": "ast",
+      "id": "tests_test_ledger_ledgertest_test_sell_broadcast_reaches_clients_without_holdings",
+      "community": 47,
+      "norm_label": ".test_sell_broadcast_reaches_clients_without_holdings()"
+    },
+    {
+      "label": ".test_admin_client_summary_totals_unrealized_pnl()",
+      "file_type": "code",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L77",
+      "_origin": "ast",
+      "id": "tests_test_ledger_ledgertest_test_admin_client_summary_totals_unrealized_pnl",
+      "community": 47,
+      "norm_label": ".test_admin_client_summary_totals_unrealized_pnl()"
+    },
+    {
+      "label": ".test_fractional_fifo_mixed_funding_and_sell_at_zero()",
+      "file_type": "code",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L95",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_test_fractional_fifo_mixed_funding_and_sell_at_zero",
       "community": 47,
@@ -13445,7 +13445,7 @@
       "label": ".test_realized_posting_tracks_corrections_and_cascade_only()",
       "file_type": "code",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L82",
+      "source_location": "L118",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_test_realized_posting_tracks_corrections_and_cascade_only",
       "community": 47,
@@ -13455,7 +13455,7 @@
       "label": ".test_merge_preserves_balances_lots_private_alerts_and_receipts()",
       "file_type": "code",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L96",
+      "source_location": "L132",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_test_merge_preserves_balances_lots_private_alerts_and_receipts",
       "community": 47,
@@ -13465,7 +13465,7 @@
       "label": ".test_scoped_repair_and_portal_alert_visibility()",
       "file_type": "code",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L121",
+      "source_location": "L157",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_test_scoped_repair_and_portal_alert_visibility",
       "community": 47,
@@ -13475,17 +13475,17 @@
       "label": ".test_aggregate_matches_statement_and_routes_render()",
       "file_type": "code",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L132",
+      "source_location": "L168",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_test_aggregate_matches_statement_and_routes_render",
-      "community": 24,
+      "community": 17,
       "norm_label": ".test_aggregate_matches_statement_and_routes_render()"
     },
     {
       "label": ".test_legacy_sqlite_upgrade_preserves_manual_funds()",
       "file_type": "code",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L146",
+      "source_location": "L182",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_test_legacy_sqlite_upgrade_preserves_manual_funds",
       "community": 47,
@@ -13495,7 +13495,7 @@
       "label": ".test_edit_one_purchase_lot_keeps_the_other_lot_and_funding_flag()",
       "file_type": "code",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L164",
+      "source_location": "L200",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_test_edit_one_purchase_lot_keeps_the_other_lot_and_funding_flag",
       "community": 47,
@@ -13505,7 +13505,7 @@
       "label": ".test_alias_is_used_after_save_and_targets_follow_rename()",
       "file_type": "code",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L183",
+      "source_location": "L219",
       "_origin": "ast",
       "id": "tests_test_ledger_ledgertest_test_alias_is_used_after_save_and_targets_follow_rename",
       "community": 47,
@@ -13598,7 +13598,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "tests_test_transfer_transfertests_setup",
-      "community": 26,
+      "community": 17,
       "norm_label": ".setup()"
     },
     {
@@ -13638,7 +13638,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_uploads",
-      "community": 17,
+      "community": 24,
       "norm_label": "test_uploads.py"
     },
     {
@@ -13648,7 +13648,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests",
-      "community": 72,
+      "community": 43,
       "norm_label": "submissiontests"
     },
     {
@@ -13658,7 +13658,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_setup",
-      "community": 72,
+      "community": 43,
       "norm_label": ".setup()"
     },
     {
@@ -13668,7 +13668,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_query",
-      "community": 72,
+      "community": 43,
       "norm_label": ".query()"
     },
     {
@@ -13678,7 +13678,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_csrf",
-      "community": 72,
+      "community": 43,
       "norm_label": ".csrf()"
     },
     {
@@ -13688,7 +13688,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_login",
-      "community": 72,
+      "community": 43,
       "norm_label": ".login()"
     },
     {
@@ -13698,7 +13698,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_submit",
-      "community": 72,
+      "community": 43,
       "norm_label": ".submit()"
     },
     {
@@ -13708,7 +13708,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_test_guest_review_replay_and_evidence_ownership",
-      "community": 72,
+      "community": 43,
       "norm_label": ".test_guest_review_replay_and_evidence_ownership()"
     },
     {
@@ -13718,7 +13718,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_test_review_new_ledger_and_rejection",
-      "community": 72,
+      "community": 43,
       "norm_label": ".test_review_new_ledger_and_rejection()"
     },
     {
@@ -13728,7 +13728,7 @@
       "source_location": "L100",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_test_signed_in_upload_uses_session_identity_and_fifo",
-      "community": 72,
+      "community": 43,
       "norm_label": ".test_signed_in_upload_uses_session_identity_and_fifo()"
     },
     {
@@ -13738,7 +13738,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "tests_test_uploads_submissiontests_test_workbook_round_trip_and_atomic_validation",
-      "community": 72,
+      "community": 43,
       "norm_label": ".test_workbook_round_trip_and_atomic_validation()"
     },
     {
@@ -14255,7 +14255,7 @@
       "label": "builds",
       "file_type": "code",
       "source_file": "vercel.json",
-      "source_location": "L10",
+      "source_location": "L14",
       "_origin": "ast",
       "id": "vercel_builds",
       "community": 49,
@@ -14265,7 +14265,7 @@
       "label": "routes",
       "file_type": "code",
       "source_file": "vercel.json",
-      "source_location": "L21",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "vercel_routes",
       "community": 49,
@@ -15106,7 +15106,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tests/test_ledger.py",
-      "source_location": "L150",
+      "source_location": "L186",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_legacy_sqlite_upgrade_preserves_manual_funds",
       "target": "backend_database_init_local"
@@ -15215,7 +15215,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1147",
+      "source_location": "L1117",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_database_get_db",
@@ -15226,7 +15226,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2060",
+      "source_location": "L2030",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_database_get_db",
@@ -15270,17 +15270,6 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1070",
-      "weight": 1.0,
-      "source": "backend_web_get_clients_holding_stock",
-      "target": "backend_database_get_db",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "backend/web.py",
       "source_location": "L528",
       "weight": 1.0,
       "source": "backend_web_get_or_create_client",
@@ -15292,7 +15281,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1376",
+      "source_location": "L1346",
       "weight": 1.0,
       "source": "backend_web_get_pending_holding_reconciliations",
       "target": "backend_database_get_db",
@@ -15303,7 +15292,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1535",
+      "source_location": "L1505",
       "weight": 1.0,
       "source": "backend_web_get_trades_holdings_mismatches",
       "target": "backend_database_get_db",
@@ -15347,7 +15336,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2030",
+      "source_location": "L2000",
       "weight": 1.0,
       "source": "backend_web_prior_submission",
       "target": "backend_database_get_db",
@@ -15369,7 +15358,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2020",
+      "source_location": "L1990",
       "weight": 1.0,
       "source": "backend_web_receipt_asset",
       "target": "backend_database_get_db",
@@ -15435,7 +15424,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1897",
+      "source_location": "L1867",
       "weight": 1.0,
       "source": "backend_web_upload_records",
       "target": "backend_database_get_db",
@@ -15513,7 +15502,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tests/test_ledger.py",
-      "source_location": "L111",
+      "source_location": "L147",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_merge_preserves_balances_lots_private_alerts_and_receipts",
       "target": "backend_database_get_db"
@@ -15600,7 +15589,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2053",
+      "source_location": "L2023",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_database_install_database",
@@ -15935,7 +15924,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L5139",
+      "source_location": "L5090",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_prices_fetch_stock_quote",
@@ -16000,7 +15989,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1364",
+      "source_location": "L1334",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_prices_invalidate_prices_cache",
@@ -16011,7 +16000,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2490",
+      "source_location": "L2460",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_prices_invalidate_prices_cache",
@@ -16065,7 +16054,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L3192",
+      "source_location": "L3162",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_prices_is_market_hours",
@@ -16184,7 +16173,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L3171",
+      "source_location": "L3141",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_prices_update_all_stock_prices",
@@ -16249,7 +16238,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2787",
+      "source_location": "L2757",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_prices_get_cached_prices",
@@ -16281,7 +16270,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2891",
+      "source_location": "L2861",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_prices_get_all_ledger_stocks_summary",
@@ -16324,7 +16313,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L3135",
+      "source_location": "L3105",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_prices_fetch_stock_candles",
@@ -16396,7 +16385,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L5638",
+      "source_location": "L5546",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_prices_dailypricescheduler",
@@ -16555,7 +16544,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L5515",
+      "source_location": "L5437",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_push_push_endpoint",
@@ -16643,7 +16632,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L5489",
+      "source_location": "L5411",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_push_subscription_info",
@@ -16706,7 +16695,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L5546",
+      "source_location": "L5468",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_push_send_notifications",
@@ -16851,7 +16840,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2051",
+      "source_location": "L2021",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_security_configure_app",
@@ -16884,7 +16873,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2076",
+      "source_location": "L2046",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_security_credential_version",
@@ -16928,7 +16917,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1965",
+      "source_location": "L1935",
       "weight": 1.0,
       "source": "backend_web_scope_hash",
       "target": "backend_security_credential_version",
@@ -16950,7 +16939,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4534",
+      "source_location": "L4494",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_security_csrf_token",
@@ -16983,7 +16972,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L3155",
+      "source_location": "L3125",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_security_has_cron_credential",
@@ -17005,7 +16994,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2090",
+      "source_location": "L2060",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_security_require_csrf",
@@ -17038,7 +17027,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2201",
+      "source_location": "L2171",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_security_local_setup_allowed",
@@ -17060,7 +17049,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2230",
+      "source_location": "L2200",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_security_safe_redirect_target",
@@ -17083,7 +17072,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "backend/web.py",
-      "source_location": "L2054",
+      "source_location": "L2024",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_security_secure_response"
@@ -17284,7 +17273,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "backend/web.py",
-      "source_location": "L2169",
+      "source_location": "L2139",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_storage_storageunavailable"
@@ -17382,7 +17371,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L5090",
+      "source_location": "L5041",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_storage_validate_image",
@@ -17503,7 +17492,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4346",
+      "source_location": "L4306",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_storage_safe_path",
@@ -17514,7 +17503,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2011",
+      "source_location": "L1981",
       "weight": 1.0,
       "source": "backend_web_receipt_asset",
       "target": "backend_storage_safe_path",
@@ -17915,7 +17904,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2517",
+      "source_location": "L2487",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_storage_get_storage",
@@ -18143,7 +18132,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4776",
+      "source_location": "L4736",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_transfer_inspect_local",
@@ -18154,7 +18143,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4778",
+      "source_location": "L4738",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_transfer_inspect_local",
@@ -18220,7 +18209,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4776",
+      "source_location": "L4736",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_transfer_migrate_local",
@@ -18231,7 +18220,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4780",
+      "source_location": "L4740",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_transfer_migrate_local",
@@ -18463,7 +18452,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1881",
+      "source_location": "L1851",
       "weight": 1.0,
       "source": "backend_web_client_values",
       "target": "backend_validation_validationerror",
@@ -18474,7 +18463,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2234",
+      "source_location": "L2204",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_validationerror",
@@ -18485,7 +18474,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1998",
+      "source_location": "L1968",
       "weight": 1.0,
       "source": "backend_web_decode_receipt",
       "target": "backend_validation_validationerror",
@@ -18518,7 +18507,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1941",
+      "source_location": "L1911",
       "weight": 1.0,
       "source": "backend_web_json_object",
       "target": "backend_validation_validationerror",
@@ -18670,7 +18659,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1969",
+      "source_location": "L1939",
       "weight": 1.0,
       "source": "backend_web_authorize_upload",
       "target": "backend_validation_text",
@@ -18681,7 +18670,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1884",
+      "source_location": "L1854",
       "weight": 1.0,
       "source": "backend_web_client_values",
       "target": "backend_validation_text",
@@ -18692,7 +18681,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L3016",
+      "source_location": "L2986",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_text",
@@ -18736,7 +18725,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2384",
+      "source_location": "L2354",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_client_name",
@@ -18791,7 +18780,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1886",
+      "source_location": "L1856",
       "weight": 1.0,
       "source": "backend_web_client_values",
       "target": "backend_validation_number",
@@ -18802,7 +18791,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2552",
+      "source_location": "L2522",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_number",
@@ -18835,7 +18824,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1155",
+      "source_location": "L1125",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_validation_valid_date",
@@ -18846,7 +18835,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2271",
+      "source_location": "L2241",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_valid_date",
@@ -18879,7 +18868,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2581",
+      "source_location": "L2551",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_identifier",
@@ -18912,7 +18901,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4572",
+      "source_location": "L4532",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_submission_uuid",
@@ -18934,7 +18923,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2383",
+      "source_location": "L2353",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_trade_values",
@@ -18956,7 +18945,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1877",
+      "source_location": "L1847",
       "weight": 1.0,
       "source": "backend_web_client_values",
       "target": "backend_validation_rule_values",
@@ -18967,7 +18956,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4373",
+      "source_location": "L4333",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "backend_validation_rule_values",
@@ -18997,7 +18986,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1138",
+      "source_location": "L1108",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_apply_sale_fifo",
@@ -19007,7 +18996,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1968",
+      "source_location": "L1938",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_authorize_upload",
@@ -19037,7 +19026,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1876",
+      "source_location": "L1846",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_client_values",
@@ -19047,7 +19036,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2044",
+      "source_location": "L2014",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_create_app",
@@ -19067,7 +19056,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1996",
+      "source_location": "L1966",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_decode_receipt",
@@ -19177,16 +19166,6 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1067",
-      "weight": 1.0,
-      "source": "backend_web",
-      "target": "backend_web_get_clients_holding_stock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "backend/web.py",
       "source_location": "L364",
       "weight": 1.0,
       "source": "backend_web",
@@ -19217,7 +19196,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1368",
+      "source_location": "L1338",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_get_pending_holding_reconciliations",
@@ -19237,7 +19216,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1532",
+      "source_location": "L1502",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_get_trades_holdings_mismatches",
@@ -19277,7 +19256,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1936",
+      "source_location": "L1906",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_json_object",
@@ -19297,7 +19276,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1104",
+      "source_location": "L1074",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_lock_all_client_ledgers",
@@ -19307,7 +19286,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1097",
+      "source_location": "L1067",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_lock_client_ledger",
@@ -19327,7 +19306,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1945",
+      "source_location": "L1915",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_owner_hash",
@@ -19347,7 +19326,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1992",
+      "source_location": "L1962",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_payment_signer",
@@ -19387,7 +19366,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2029",
+      "source_location": "L1999",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_prior_submission",
@@ -19407,7 +19386,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2010",
+      "source_location": "L1980",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_receipt_asset",
@@ -19417,7 +19396,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1988",
+      "source_location": "L1958",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_receipt_signer",
@@ -19467,7 +19446,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1866",
+      "source_location": "L1836",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_rule_label",
@@ -19487,7 +19466,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1951",
+      "source_location": "L1921",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_scope_hash",
@@ -19527,7 +19506,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1904",
+      "source_location": "L1874",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_sheet",
@@ -19557,7 +19536,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1829",
+      "source_location": "L1799",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_summarize_mismatches_by_client",
@@ -19577,7 +19556,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1111",
+      "source_location": "L1081",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_sync_trade_profits_to_funds",
@@ -19587,7 +19566,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1519",
+      "source_location": "L1489",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_ticker_family_key",
@@ -19597,7 +19576,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1890",
+      "source_location": "L1860",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_upload_records",
@@ -19617,7 +19596,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1924",
+      "source_location": "L1894",
       "weight": 1.0,
       "source": "backend_web",
       "target": "backend_web_workbook_response",
@@ -19738,7 +19717,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1972",
+      "source_location": "L1942",
       "weight": 1.0,
       "source": "backend_web_authorize_upload",
       "target": "backend_web_setting",
@@ -19760,7 +19739,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1378",
+      "source_location": "L1348",
       "weight": 1.0,
       "source": "backend_web_get_pending_holding_reconciliations",
       "target": "backend_web_setting",
@@ -19771,7 +19750,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1538",
+      "source_location": "L1508",
       "weight": 1.0,
       "source": "backend_web_get_trades_holdings_mismatches",
       "target": "backend_web_setting",
@@ -19793,7 +19772,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1959",
+      "source_location": "L1929",
       "weight": 1.0,
       "source": "backend_web_scope_hash",
       "target": "backend_web_setting",
@@ -19856,7 +19835,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1955",
+      "source_location": "L1925",
       "weight": 1.0,
       "source": "backend_web_scope_hash",
       "target": "backend_web_admin_credentials",
@@ -19911,7 +19890,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1150",
+      "source_location": "L1120",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_dec",
@@ -19966,7 +19945,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1461",
+      "source_location": "L1431",
       "weight": 1.0,
       "source": "backend_web_get_pending_holding_reconciliations",
       "target": "backend_web_dec",
@@ -19977,7 +19956,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1586",
+      "source_location": "L1556",
       "weight": 1.0,
       "source": "backend_web_get_trades_holdings_mismatches",
       "target": "backend_web_dec",
@@ -19999,7 +19978,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1869",
+      "source_location": "L1839",
       "weight": 1.0,
       "source": "backend_web_rule_label",
       "target": "backend_web_dec",
@@ -20021,7 +20000,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1120",
+      "source_location": "L1090",
       "weight": 1.0,
       "source": "backend_web_sync_trade_profits_to_funds",
       "target": "backend_web_dec",
@@ -20054,7 +20033,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1363",
+      "source_location": "L1333",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_invalidate_stock_caches",
@@ -20087,7 +20066,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1202",
+      "source_location": "L1172",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_get_alias_mapping",
@@ -20109,17 +20088,6 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1074",
-      "weight": 1.0,
-      "source": "backend_web_get_clients_holding_stock",
-      "target": "backend_web_get_alias_mapping",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "backend/web.py",
       "source_location": "L322",
       "weight": 1.0,
       "source": "backend_web_get_matching_stock_variants",
@@ -20131,7 +20099,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1388",
+      "source_location": "L1358",
       "weight": 1.0,
       "source": "backend_web_get_pending_holding_reconciliations",
       "target": "backend_web_get_alias_mapping",
@@ -20153,7 +20121,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1537",
+      "source_location": "L1507",
       "weight": 1.0,
       "source": "backend_web_get_trades_holdings_mismatches",
       "target": "backend_web_get_alias_mapping",
@@ -20186,17 +20154,6 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1073",
-      "weight": 1.0,
-      "source": "backend_web_get_clients_holding_stock",
-      "target": "backend_web_resolve_canonical_stock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "backend/web.py",
       "source_location": "L565",
       "weight": 1.0,
       "source": "backend_web_insert_trades",
@@ -20208,7 +20165,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1158",
+      "source_location": "L1128",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_get_matching_stock_variants",
@@ -20219,7 +20176,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1449",
+      "source_location": "L1419",
       "weight": 1.0,
       "source": "backend_web_get_pending_holding_reconciliations",
       "target": "backend_web_get_matching_stock_variants",
@@ -20240,7 +20197,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1354",
+      "source_location": "L1324",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_stock_in_clause",
@@ -20261,7 +20218,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1267",
+      "source_location": "L1237",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_safe_sell_date",
@@ -20292,7 +20249,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1879",
+      "source_location": "L1849",
       "weight": 1.0,
       "source": "backend_web_client_values",
       "target": "backend_web_clean_phone_number",
@@ -20346,7 +20303,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1249",
+      "source_location": "L1219",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_insert_trades",
@@ -20391,7 +20348,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tests/test_ledger.py",
-      "source_location": "L137",
+      "source_location": "L173",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_aggregate_matches_statement_and_routes_render",
       "target": "backend_web_query_trades"
@@ -20424,7 +20381,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tests/test_ledger.py",
-      "source_location": "L137",
+      "source_location": "L173",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_aggregate_matches_statement_and_routes_render",
       "target": "backend_web_summarize"
@@ -20467,7 +20424,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tests/test_ledger.py",
-      "source_location": "L138",
+      "source_location": "L174",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_aggregate_matches_statement_and_routes_render",
       "target": "backend_web_aggregate_clients_sql"
@@ -20477,7 +20434,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1362",
+      "source_location": "L1332",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_sync_client_holdings_from_trades",
@@ -20527,21 +20484,11 @@
       "confidence_score": 1.0
     },
     {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "backend/web.py",
-      "source_location": "L1068",
-      "weight": 1.0,
-      "source": "backend_web_rationale_1068",
-      "target": "backend_web_get_clients_holding_stock",
-      "confidence_score": 1.0
-    },
-    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1149",
+      "source_location": "L1119",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_lock_client_ledger",
@@ -20552,7 +20499,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1361",
+      "source_location": "L1331",
       "weight": 1.0,
       "source": "backend_web_apply_sale_fifo",
       "target": "backend_web_sync_trade_profits_to_funds",
@@ -20562,9 +20509,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1112",
+      "source_location": "L1082",
       "weight": 1.0,
-      "source": "backend_web_rationale_1112",
+      "source": "backend_web_rationale_1082",
       "target": "backend_web_sync_trade_profits_to_funds",
       "confidence_score": 1.0
     },
@@ -20572,9 +20519,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1139",
+      "source_location": "L1109",
       "weight": 1.0,
-      "source": "backend_web_rationale_1139",
+      "source": "backend_web_rationale_1109",
       "target": "backend_web_apply_sale_fifo",
       "confidence_score": 1.0
     },
@@ -20583,7 +20530,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1546",
+      "source_location": "L1516",
       "weight": 1.0,
       "source": "backend_web_get_trades_holdings_mismatches",
       "target": "backend_web_get_pending_holding_reconciliations",
@@ -20593,9 +20540,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1369",
+      "source_location": "L1339",
       "weight": 1.0,
-      "source": "backend_web_rationale_1369",
+      "source": "backend_web_rationale_1339",
       "target": "backend_web_get_pending_holding_reconciliations",
       "confidence_score": 1.0
     },
@@ -20604,7 +20551,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1601",
+      "source_location": "L1571",
       "weight": 1.0,
       "source": "backend_web_get_trades_holdings_mismatches",
       "target": "backend_web_ticker_family_key",
@@ -20614,9 +20561,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1520",
+      "source_location": "L1490",
       "weight": 1.0,
-      "source": "backend_web_rationale_1520",
+      "source": "backend_web_rationale_1490",
       "target": "backend_web_ticker_family_key",
       "confidence_score": 1.0
     },
@@ -20624,9 +20571,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1533",
+      "source_location": "L1503",
       "weight": 1.0,
-      "source": "backend_web_rationale_1533",
+      "source": "backend_web_rationale_1503",
       "target": "backend_web_get_trades_holdings_mismatches",
       "confidence_score": 1.0
     },
@@ -20634,9 +20581,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1830",
+      "source_location": "L1800",
       "weight": 1.0,
-      "source": "backend_web_rationale_1830",
+      "source": "backend_web_rationale_1800",
       "target": "backend_web_summarize_mismatches_by_client",
       "confidence_score": 1.0
     },
@@ -20645,7 +20592,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1985",
+      "source_location": "L1955",
       "weight": 1.0,
       "source": "backend_web_authorize_upload",
       "target": "backend_web_owner_hash",
@@ -20656,7 +20603,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2015",
+      "source_location": "L1985",
       "weight": 1.0,
       "source": "backend_web_receipt_asset",
       "target": "backend_web_owner_hash",
@@ -20667,7 +20614,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L1985",
+      "source_location": "L1955",
       "weight": 1.0,
       "source": "backend_web_authorize_upload",
       "target": "backend_web_scope_hash",
@@ -20678,7 +20625,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2015",
+      "source_location": "L1985",
       "weight": 1.0,
       "source": "backend_web_receipt_asset",
       "target": "backend_web_scope_hash",
@@ -20689,7 +20636,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2000",
+      "source_location": "L1970",
       "weight": 1.0,
       "source": "backend_web_decode_receipt",
       "target": "backend_web_receipt_signer",
@@ -20722,7 +20669,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L2012",
+      "source_location": "L1982",
       "weight": 1.0,
       "source": "backend_web_receipt_asset",
       "target": "backend_web_decode_receipt",
@@ -20733,7 +20680,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/web.py",
-      "source_location": "L4506",
+      "source_location": "L4466",
       "weight": 1.0,
       "source": "backend_web_create_app",
       "target": "trade_parser_parse_text",
@@ -20831,7 +20778,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
-      "source_location": "L1057",
+      "source_location": "L1055",
       "weight": 1.0,
       "source": "static_app",
       "target": "static_app_applylivequoteupdates",
@@ -20941,7 +20888,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
-      "source_location": "L1022",
+      "source_location": "L1021",
       "weight": 1.0,
       "source": "static_app",
       "target": "static_app_polllivequotes",
@@ -20951,7 +20898,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
-      "source_location": "L1188",
+      "source_location": "L1186",
       "weight": 1.0,
       "source": "static_app",
       "target": "static_app_recalculatetotals",
@@ -20971,7 +20918,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
-      "source_location": "L1237",
+      "source_location": "L1235",
       "weight": 1.0,
       "source": "static_app",
       "target": "static_app_startpolling",
@@ -20991,7 +20938,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
-      "source_location": "L1249",
+      "source_location": "L1242",
       "weight": 1.0,
       "source": "static_app",
       "target": "static_app_stoppolling",
@@ -21108,31 +21055,20 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
+      "source_location": "L1025",
+      "weight": 1.0,
+      "source": "static_app_polllivequotes",
+      "target": "static_app_ismarketopenist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static/app.js",
       "source_location": "L1026",
       "weight": 1.0,
       "source": "static_app_polllivequotes",
-      "target": "static_app_ismarketopenist",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static/app.js",
-      "source_location": "L1239",
-      "weight": 1.0,
-      "source": "static_app_startpolling",
-      "target": "static_app_ismarketopenist",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static/app.js",
-      "source_location": "L1027",
-      "weight": 1.0,
-      "source": "static_app_polllivequotes",
       "target": "static_app_updatebadgeui",
       "confidence_score": 1.0
     },
@@ -21141,18 +21077,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
-      "source_location": "L1240",
-      "weight": 1.0,
-      "source": "static_app_startpolling",
-      "target": "static_app_updatebadgeui",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static/app.js",
-      "source_location": "L1045",
+      "source_location": "L1043",
       "weight": 1.0,
       "source": "static_app_polllivequotes",
       "target": "static_app_applylivequoteupdates",
@@ -21163,7 +21088,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
-      "source_location": "L1242",
+      "source_location": "L1237",
       "weight": 1.0,
       "source": "static_app_startpolling",
       "target": "static_app_polllivequotes",
@@ -21174,21 +21099,10 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "static/app.js",
-      "source_location": "L1185",
+      "source_location": "L1183",
       "weight": 1.0,
       "source": "static_app_applylivequoteupdates",
       "target": "static_app_recalculatetotals",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static/app.js",
-      "source_location": "L1238",
-      "weight": 1.0,
-      "source": "static_app_startpolling",
-      "target": "static_app_stoppolling",
       "confidence_score": 1.0
     },
     {
@@ -51167,7 +51081,17 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L132",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "tests_test_ledger_ledgertest",
+      "target": "tests_test_ledger_ledgertest_test_admin_client_summary_totals_unrealized_pnl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L168",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest",
       "target": "tests_test_ledger_ledgertest_test_aggregate_matches_statement_and_routes_render",
@@ -51177,7 +51101,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L183",
+      "source_location": "L219",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest",
       "target": "tests_test_ledger_ledgertest_test_alias_is_used_after_save_and_targets_follow_rename",
@@ -51187,7 +51111,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L164",
+      "source_location": "L200",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest",
       "target": "tests_test_ledger_ledgertest_test_edit_one_purchase_lot_keeps_the_other_lot_and_funding_flag",
@@ -51197,7 +51121,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L59",
+      "source_location": "L95",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest",
       "target": "tests_test_ledger_ledgertest_test_fractional_fifo_mixed_funding_and_sell_at_zero",
@@ -51207,7 +51131,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L146",
+      "source_location": "L182",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest",
       "target": "tests_test_ledger_ledgertest_test_legacy_sqlite_upgrade_preserves_manual_funds",
@@ -51217,7 +51141,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L96",
+      "source_location": "L132",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest",
       "target": "tests_test_ledger_ledgertest_test_merge_preserves_balances_lots_private_alerts_and_receipts",
@@ -51227,7 +51151,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L82",
+      "source_location": "L118",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest",
       "target": "tests_test_ledger_ledgertest_test_realized_posting_tracks_corrections_and_cascade_only",
@@ -51237,10 +51161,20 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L121",
+      "source_location": "L157",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest",
       "target": "tests_test_ledger_ledgertest_test_scoped_repair_and_portal_alert_visibility",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "tests_test_ledger_ledgertest",
+      "target": "tests_test_ledger_ledgertest_test_sell_broadcast_reaches_clients_without_holdings",
       "confidence_score": 1.0
     },
     {
@@ -51280,7 +51214,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L185",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "tests_test_ledger_ledgertest_test_sell_broadcast_reaches_clients_without_holdings",
+      "target": "tests_test_ledger_ledgertest_login",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L221",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_alias_is_used_after_save_and_targets_follow_rename",
       "target": "tests_test_ledger_ledgertest_post",
@@ -51291,7 +51236,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L169",
+      "source_location": "L205",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_edit_one_purchase_lot_keeps_the_other_lot_and_funding_flag",
       "target": "tests_test_ledger_ledgertest_post",
@@ -51302,7 +51247,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L62",
+      "source_location": "L98",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_fractional_fifo_mixed_funding_and_sell_at_zero",
       "target": "tests_test_ledger_ledgertest_post",
@@ -51313,7 +51258,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L99",
+      "source_location": "L135",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_merge_preserves_balances_lots_private_alerts_and_receipts",
       "target": "tests_test_ledger_ledgertest_post",
@@ -51324,7 +51269,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L84",
+      "source_location": "L120",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_realized_posting_tracks_corrections_and_cascade_only",
       "target": "tests_test_ledger_ledgertest_post",
@@ -51335,9 +51280,20 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L124",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_scoped_repair_and_portal_alert_visibility",
+      "target": "tests_test_ledger_ledgertest_post",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "tests_test_ledger_ledgertest_test_sell_broadcast_reaches_clients_without_holdings",
       "target": "tests_test_ledger_ledgertest_post",
       "confidence_score": 1.0
     },
@@ -51357,7 +51313,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L188",
+      "source_location": "L224",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_alias_is_used_after_save_and_targets_follow_rename",
       "target": "tests_test_ledger_ledgertest_rows",
@@ -51368,7 +51324,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L167",
+      "source_location": "L203",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_edit_one_purchase_lot_keeps_the_other_lot_and_funding_flag",
       "target": "tests_test_ledger_ledgertest_rows",
@@ -51379,7 +51335,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L68",
+      "source_location": "L104",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_fractional_fifo_mixed_funding_and_sell_at_zero",
       "target": "tests_test_ledger_ledgertest_rows",
@@ -51390,7 +51346,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L108",
+      "source_location": "L144",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_merge_preserves_balances_lots_private_alerts_and_receipts",
       "target": "tests_test_ledger_ledgertest_rows",
@@ -51401,7 +51357,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L91",
+      "source_location": "L127",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_realized_posting_tracks_corrections_and_cascade_only",
       "target": "tests_test_ledger_ledgertest_rows",
@@ -51412,9 +51368,20 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L122",
+      "source_location": "L158",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_scoped_repair_and_portal_alert_visibility",
+      "target": "tests_test_ledger_ledgertest_rows",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L69",
+      "weight": 1.0,
+      "source": "tests_test_ledger_ledgertest_test_sell_broadcast_reaches_clients_without_holdings",
       "target": "tests_test_ledger_ledgertest_rows",
       "confidence_score": 1.0
     },
@@ -51434,7 +51401,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L134",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "tests_test_ledger_ledgertest_test_admin_client_summary_totals_unrealized_pnl",
+      "target": "tests_test_ledger_ledgertest_trade",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L170",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_aggregate_matches_statement_and_routes_render",
       "target": "tests_test_ledger_ledgertest_trade",
@@ -51445,7 +51423,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L184",
+      "source_location": "L220",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_alias_is_used_after_save_and_targets_follow_rename",
       "target": "tests_test_ledger_ledgertest_trade",
@@ -51456,7 +51434,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L165",
+      "source_location": "L201",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_edit_one_purchase_lot_keeps_the_other_lot_and_funding_flag",
       "target": "tests_test_ledger_ledgertest_trade",
@@ -51467,7 +51445,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L60",
+      "source_location": "L96",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_fractional_fifo_mixed_funding_and_sell_at_zero",
       "target": "tests_test_ledger_ledgertest_trade",
@@ -51478,7 +51456,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L97",
+      "source_location": "L133",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_merge_preserves_balances_lots_private_alerts_and_receipts",
       "target": "tests_test_ledger_ledgertest_trade",
@@ -51489,9 +51467,20 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ledger.py",
-      "source_location": "L83",
+      "source_location": "L119",
       "weight": 1.0,
       "source": "tests_test_ledger_ledgertest_test_realized_posting_tracks_corrections_and_cascade_only",
+      "target": "tests_test_ledger_ledgertest_trade",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ledger.py",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "tests_test_ledger_ledgertest_test_sell_broadcast_reaches_clients_without_holdings",
       "target": "tests_test_ledger_ledgertest_trade",
       "confidence_score": 1.0
     },
@@ -52964,7 +52953,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "vercel.json",
-      "source_location": "L10",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "vercel",
       "target": "vercel_builds",
@@ -52994,7 +52983,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "vercel.json",
-      "source_location": "L21",
+      "source_location": "L25",
       "weight": 1.0,
       "source": "vercel",
       "target": "vercel_routes",
@@ -53293,5 +53282,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "943b9fca261aac412bcec63accab1baf8b5699f9"
+  "built_at_commit": "d832054903cb59c410e15c3de6b812c08c9a12ee"
 }

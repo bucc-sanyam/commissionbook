@@ -42,7 +42,7 @@
   <script nonce="{{ g.csp_nonce }}">
     window.__STOCK_SUGGESTIONS__ = {{ (all_stock_suggestions | default ([])) | tojson }};
   </script>
-  <script src="{{ url_for('static', filename='app.js') }}?v=20261126" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=20261204" defer></script>
   {% block head %}{% endblock %}
 </head>
 
