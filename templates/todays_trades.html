@@ -91,10 +91,6 @@
           <td>
             {% if a.client_id %}
               <span class="client-cell">{{ avatar(a.client_name, a.client_id) }}<span>{{ a.client_name }}</span></span>
-            {% elif a.action == 'SELL' %}
-              <span class="badge" style="background: #fff8e1; color: #855700; font-weight: 600; border: 1px solid #ffe082;">
-                {{ icon('users', 12) }} Holders of {{ a.stock }} ({{ a.target_count }})
-              </span>
             {% else %}
               <span class="badge" style="background: #eef3e8; color: #215935; font-weight: 600;">
                 {{ icon('users', 12) }} All Clients (Broadcast)
@@ -111,8 +107,8 @@
             {{ a.message or '<span class="muted">—</span>'|safe }}
           </td>
           <td class="r tabular">
-            {% if a.target_count == 0 and a.action == 'SELL' and not a.client_id %}
-              <span class="badge" style="background:#f5f5f5; color:#777; font-weight:600; border:1px solid #ddd;">0 Holders</span>
+            {% if a.target_count == 0 %}
+              <span class="badge" style="background:#f5f5f5; color:#777; font-weight:600; border:1px solid #ddd;">0 Recipients</span>
             {% elif a.all_acknowledged %}
               <span class="badge" style="background:#e8f5e9; color:#1b5e20; font-weight:700; border:1px solid #c8e6c9;">
                 {{ icon('check-circle', 13) }} {{ a.ack_count }}/{{ a.target_count }} Done
@@ -181,8 +177,6 @@
         <strong>To:</strong>
         {% if a.client_id %}
           {{ a.client_name }}
-        {% elif a.action == 'SELL' %}
-          Holders of {{ a.stock }} ({{ a.target_count }})
         {% else %}
           All Clients (Broadcast)
         {% endif %}

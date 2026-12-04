@@ -6978,6 +6978,12 @@ body {
   grid-template-columns: 1.45fr repeat(2, minmax(0, 1fr));
 }
 
+@media (min-width: 1001px) {
+  .dashboard-statement.client-statement {
+    grid-template-columns: 1.45fr repeat(4, minmax(0, 1fr));
+  }
+}
+
 .main-content .dashboard-statement .kpi,
 .client-portal-main .portal-hero-metrics .metric-card {
   padding: 0;

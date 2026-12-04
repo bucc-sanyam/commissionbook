@@ -56,6 +56,42 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(self.post(self.admin, "/trades/new", form).status_code, 302)
         return self.rows("SELECT MAX(id) AS id FROM trades")[0]["id"]
 
+    def test_sell_broadcast_reaches_clients_without_holdings(self):
+        self.trade()
+        non_holder = self.login("Second account")
+        with patch("backend.web.send_notifications", return_value=2) as send:
+            response = self.post(self.admin, "/alerts/new", {
+                "action": "SELL", "stock": "EXAMPLE", "client_id": "all", "send_push": "1",
+            })
+        self.assertEqual(response.status_code, 302)
+        send.assert_called_once()
+        self.assertIsNone(send.call_args.args[2])
+        aid = self.rows("SELECT id FROM client_alerts")[0]["id"]
+        alert_markup = f'id="alert-item-{aid}"'
+        self.assertIn(alert_markup, self.client.get("/portal").text)
+        self.assertIn(alert_markup, non_holder.get("/portal").text)
+        self.assertEqual(self.post(non_holder, f"/api/alerts/{aid}/acknowledge").status_code, 200)
+        self.assertNotIn(alert_markup, non_holder.get("/portal").text)
+        self.assertIn("1/3 Acked", self.admin.get("/alerts").text)
+
+    def test_admin_client_summary_totals_unrealized_pnl(self):
+        self.trade(quantity="2")
+        self.trade(stock="LOSS", buy_price="20")
+        self.trade(stock="UNPRICED")
+        self.trade(stock="CLOSED", quantity="10", sell_price="15", sell_date="2025-01-02")
+        with patch("backend.web.get_cached_prices", return_value={
+            "EXAMPLE": {"current_price": Decimal("15")},
+            "LOSS": {"current_price": Decimal("18")},
+        }):
+            page = self.admin.get("/clients/1")
+        self.assertEqual(page.status_code, 200)
+        summary = page.text.split('class="kpi-grid dashboard-statement client-statement"', 1)[1]
+        summary = summary.split("</section>\n</div>", 1)[0]
+        self.assertIn("Unrealized P&amp;L", summary)
+        self.assertIn("+₹8.00", summary)
+        self.assertIn("Priced holdings only", summary)
+        self.assertEqual(self.client.get("/clients/1").status_code, 302)
+
     def test_fractional_fifo_mixed_funding_and_sell_at_zero(self):
         self.trade(quantity="1.75", deduct_from_funds="1")
         self.trade(quantity="0.75", buy_price="20")

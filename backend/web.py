@@ -1064,36 +1064,6 @@ def get_client_calculated_holdings(cid, db=None, sync_trades=True):
     return results
 
 
-def get_clients_holding_stock(stock, db=None):
-    """Returns list of active clients ({'id': ..., 'name': ...}) who currently hold the specified stock (canonical-aware)."""
-    if db is None:
-        db = get_db()
-    if not stock:
-        return []
-    target_canonical = resolve_canonical_stock(db, stock)
-    alias_map = get_alias_mapping(db)
-    try:
-        rows = db.execute(
-            """
-            SELECT c.id, c.name, h.stock, h.quantity
-            FROM client_shares h
-            JOIN clients c ON c.id = h.client_id
-            WHERE c.active = 1 AND h.quantity > 0
-            ORDER BY lower(c.name)
-            """
-        ).fetchall()
-        holding_clients = []
-        seen = set()
-        for r in rows:
-            sym = (r["stock"] or "").strip().upper()
-            if alias_map.get(sym, sym) == target_canonical and r["id"] not in seen:
-                seen.add(r["id"])
-                holding_clients.append({"id": r["id"], "name": r["name"]})
-        return holding_clients
-    except Exception:
-        return []
-
-
 def lock_client_ledger(db, cid):
     if db.postgres:
         db.execute("SELECT id FROM clients WHERE id=? FOR NO KEY UPDATE", (cid,)).fetchone()
@@ -3455,14 +3425,11 @@ def create_app(config=None):
         raw_shares = get_client_calculated_holdings(cid, get_db(), sync_trades=True)
         prices = get_cached_prices(get_db())
         shares = []
-        total_holdings_invested = ZERO
         deducted_holdings_cost = ZERO
         for s in raw_shares:
             item = dict(s)
             qty = dec(item.get("quantity"))
-            buy_p = dec(item.get("buy_price"))
             cost = sum((lot["total_cost"] for lot in item["lots"]), ZERO)
-            total_holdings_invested += cost
             deducted_holdings_cost += sum((lot["total_cost"] for lot in item["lots"] if lot["deduct_from_funds"]), ZERO)
             quote = prices.get((item.get("stock") or "").strip().upper())
             if quote:
@@ -3507,6 +3474,8 @@ def create_app(config=None):
 
         summary["money_in_bank"] = total_funds - deducted_holdings_cost
         summary["net_funds"] = total_funds
+        summary["unrealized_pnl"] = sum((share["unrealized_pnl"] for share in shares), ZERO)
+        summary["unpriced_holdings"] = sum(share["cmp"] is None for share in shares)
 
         try:
             expire_old_alerts(get_db())
@@ -3520,12 +3489,6 @@ def create_app(config=None):
                 """,
                 (cid, cid),
             ).fetchall()
-            alias_map = get_alias_mapping(get_db())
-            held_canonical_stocks = {
-                alias_map.get((sh.get("stock") or "").strip().upper(), (sh.get("stock") or "").strip().upper())
-                for sh in shares
-                if dec(sh.get("quantity") or 0) > ZERO
-            }
             now_utc = datetime.now(timezone.utc)
             advisories = []
             for adv in raw_advisories:
@@ -3538,10 +3501,6 @@ def create_app(config=None):
                 if is_expired:
                     ad["active"] = 0
 
-                if ad["action"] == "SELL" and ad["client_id"] is None:
-                    adv_stock = alias_map.get((ad.get("stock") or "").strip().upper(), (ad.get("stock") or "").strip().upper())
-                    if adv_stock not in held_canonical_stocks and not ad.get("acknowledged"):
-                        continue
                 advisories.append(ad)
         except Exception:
             advisories = []
@@ -3551,6 +3510,7 @@ def create_app(config=None):
 
         all_targets = {}
         try:
+            alias_map = get_alias_mapping(get_db())
             target_rows = get_db().execute("SELECT * FROM stock_price_targets ORDER BY target_price ASC").fetchall()
             for tr in target_rows:
                 s_key = alias_map.get((tr["stock"] or "").strip().upper(), (tr["stock"] or "").strip().upper())
@@ -4914,7 +4874,6 @@ def create_app(config=None):
         ).fetchall()
 
         alias_map = get_alias_mapping(get_db())
-        # For broadcast SELL recommendations, only deliver pop-up to clients who currently hold the stock
         held_canonical_stocks = {
             alias_map.get((sh.get("stock") or "").strip().upper(), (sh.get("stock") or "").strip().upper())
             for sh in shares
@@ -4927,10 +4886,6 @@ def create_app(config=None):
             # Pop notifications expire after 1 day (24 hours) so clients never see old notifications
             if created_dt and (now_utc - created_dt).total_seconds() >= 86400:
                 continue
-            if a["action"] == "SELL" and a["client_id"] is None:
-                a_stock = alias_map.get((a.get("stock") or "").strip().upper(), (a.get("stock") or "").strip().upper())
-                if a_stock not in held_canonical_stocks:
-                    continue
             undismissed_alerts.append(a)
 
         # Today's Trade (IST calendar day only, expires at 12:00 AM IST midnight)
@@ -4953,10 +4908,6 @@ def create_app(config=None):
             created_ist = created_dt.astimezone(IST) if created_dt else None
             if not created_ist or created_ist.date() != today_ist_date:
                 continue
-            if a["action"] == "SELL" and a["client_id"] is None:
-                a_stock = alias_map.get((a.get("stock") or "").strip().upper(), (a.get("stock") or "").strip().upper())
-                if a_stock not in held_canonical_stocks and not a.get("acknowledged"):
-                    continue
             ad = dict(a)
             ad["sent_time_ist"] = format_ist(a.get("created_at"), "time")
             todays_trades_alerts.append(ad)
@@ -5283,14 +5234,11 @@ def create_app(config=None):
     def api_alert_acknowledge(aid):
         cid = session["client_id"]
         alert = get_db().execute(
-            "SELECT client_id, action, stock FROM client_alerts WHERE id=? AND active=1 AND (client_id=? OR client_id IS NULL)",
+            "SELECT id FROM client_alerts WHERE id=? AND active=1 AND (client_id=? OR client_id IS NULL)",
             (aid, cid),
         ).fetchone()
         if not alert:
             abort(404)
-        if alert["client_id"] is None and alert["action"] == "SELL":
-            if not any(holder["id"] == cid for holder in get_clients_holding_stock(alert["stock"], get_db())):
-                abort(404)
         get_db().execute(
             """
             INSERT INTO client_alert_views (alert_id, client_id, dismissed, acknowledged, acknowledged_at, viewed_at)
@@ -5309,7 +5257,7 @@ def create_app(config=None):
         rows = get_db().execute(
             """SELECT stock FROM trades WHERE client_id=?
                UNION SELECT stock FROM client_shares WHERE client_id=?
-               UNION SELECT stock FROM client_alerts WHERE (client_id=? OR (client_id IS NULL AND action='BUY')) AND active=1""",
+               UNION SELECT stock FROM client_alerts WHERE (client_id=? OR client_id IS NULL) AND active=1""",
             (cid, cid, cid),
         ).fetchall()
         symbols = {(r["stock"] or "").strip().upper() for r in rows}
@@ -5347,23 +5295,6 @@ def create_app(config=None):
             ORDER BY lower(c.name)
             """
         ).fetchall()
-
-        all_holdings = db.execute(
-            """
-            SELECT h.client_id, c.name as client_name, h.stock
-            FROM client_shares h
-            JOIN clients c ON c.id = h.client_id
-            WHERE c.active = 1 AND h.quantity > 0
-            ORDER BY lower(c.name)
-            """
-        ).fetchall()
-
-        alias_map = get_alias_mapping(db)
-        stock_holders_map = {}
-        for h in all_holdings:
-            sym = (h["stock"] or "").strip().upper()
-            canon = alias_map.get(sym, sym)
-            stock_holders_map.setdefault(canon, {})[h["client_id"]] = h["client_name"]
 
         ack_by_alert = {}
         for v in views:
@@ -5414,14 +5345,6 @@ def create_app(config=None):
                 cname = ad.get("client_name") or active_client_map.get(cid, f"Client #{cid}")
                 target_clients = [{"id": cid, "name": cname}]
                 pending_clients = [] if cid in acked_client_ids else [{"id": cid, "name": cname}]
-            elif ad.get("action") == "SELL":
-                canon_stk = alias_map.get((ad.get("stock") or "").strip().upper(), (ad.get("stock") or "").strip().upper())
-                holder_map = dict(stock_holders_map.get(canon_stk, {}))
-                for v in acks:
-                    if v["client_id"] not in holder_map:
-                        holder_map[v["client_id"]] = v["client_name"]
-                target_clients = [{"id": cid, "name": holder_map[cid]} for cid in sorted(holder_map.keys(), key=lambda i: holder_map[i].lower())]
-                pending_clients = [c for c in target_clients if c["id"] not in acked_client_ids]
             else:
                 target_clients = active_clients_list
                 pending_clients = [c for c in active_clients_list if c["id"] not in acked_client_ids]
@@ -5431,7 +5354,6 @@ def create_app(config=None):
             ad["acknowledged_clients"] = acked_clients
             ad["pending_clients"] = pending_clients
             ad["all_acknowledged"] = (len(target_clients) > 0 and len(pending_clients) == 0)
-            ad["is_sell_broadcast"] = (ad.get("action") == "SELL" and not ad.get("client_id"))
             enriched_alerts.append(ad)
 
         try:
@@ -5581,26 +5503,12 @@ def create_app(config=None):
 
         get_db().commit()
         send_push = request.form.get("send_push") == "1"
-        push_sent = 0
-        if send_push:
-            if client_id is None and action == "SELL":
-                for holder in get_clients_holding_stock(canonical_stock, get_db()):
-                    push_sent += send_notifications(get_db(), app.config, holder["id"])
-            else:
-                push_sent = send_notifications(get_db(), app.config, client_id)
+        push_sent = send_notifications(get_db(), app.config, client_id) if send_push else 0
 
         push_note = f" (Pushed to {push_sent} device{'s' if push_sent != 1 else ''})" if push_sent > 0 else ""
         if client_id is not None:
             recipient = get_client(client_id)["name"]
             flash(f"Pop-up trade for {canonical_stock} ({action}) sent to {recipient}{push_note}.", "success")
-        elif action == "SELL":
-            holding_clients = get_clients_holding_stock(canonical_stock, get_db())
-            if holding_clients:
-                names = ", ".join(h["name"] for h in holding_clients[:3])
-                suffix = f" (+{len(holding_clients) - 3} more)" if len(holding_clients) > 3 else ""
-                flash(f"Pop-up SELL advisory for {canonical_stock} sent to {len(holding_clients)} client(s) holding this stock: {names}{suffix}{push_note}.", "success")
-            else:
-                flash(f"Pop-up SELL advisory for {canonical_stock} recorded. Notice: No clients currently hold this stock, so no client portals will be prompted until holdings exist.", "info")
         else:
             recipient = "All clients (Broadcast)"
             flash(f"Pop-up trade for {canonical_stock} ({action}) sent to {recipient}{push_note}.", "success")

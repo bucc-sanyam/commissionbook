@@ -38,7 +38,7 @@
     crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='fonts/manrope-latin.woff2') }}" as="font" type="font/woff2"
     crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261126">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261204">
   <script nonce="{{ g.csp_nonce }}">
     window.__STOCK_SUGGESTIONS__ = {{ (all_stock_suggestions | default ([])) | tojson }};
   </script>
@@ -179,10 +179,6 @@
           <option value="{{ c.id }}">{{ c.name }}</option>
           {% endfor %}
         </select>
-        <small class="muted" style="font-size: 11px; display: block; margin-top: 4px; color: #435443;">
-          💡 <strong>Note:</strong> When <strong>SELL</strong> is selected with 'All Clients', pop-ups are automatically
-          sent <strong>only to clients who hold this stock</strong>.
-        </small>
       </label>
 
       <div class="form-grid three">

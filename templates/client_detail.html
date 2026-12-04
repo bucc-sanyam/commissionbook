@@ -25,11 +25,20 @@
     <a class="btn btn-primary" href="{{ url_for('trade_form', client=client.name, back=url_for('client_detail', cid=client.id)) }}">{{ icon('plus', 16) }}Add trade</a>
   </div>
 </div>
-<div class="kpi-grid dashboard-statement">
+<div class="kpi-grid dashboard-statement client-statement">
   <section class="card kpi kpi-featured"><div class="kpi-top"><h2 class="kpi-label">Commission earned</h2><span class="kpi-icon">{{ icon('trend', 17) }}</span></div><div data-privacy-value class="kpi-value">{{ s.commission|money }}</div><div class="kpi-bottom">{{ rule }}</div></section>
   <section class="card kpi"><div class="kpi-top"><h2 class="kpi-label">Payments received</h2><span class="kpi-icon">{{ icon('wallet', 17) }}</span></div><div data-privacy-value class="kpi-value">{{ s.paid|money }}</div><div class="kpi-bottom">{{ payments|length }} payment{{ 's' if payments|length != 1 }} on record</div></section>
   <section class="card kpi kpi-amber"><div class="kpi-top"><h2 class="kpi-label">{{ 'Client credit' if s.outstanding < 0 else 'Still to collect' }}</h2><span class="kpi-icon">{{ icon('clock', 17) }}</span></div><div data-privacy-value class="kpi-value">{{ (s.outstanding|abs)|money }}</div><div class="kpi-bottom">{{ 'Paid ahead of commissions earned' if s.outstanding < 0 else 'Commission less payments received' }}</div></section>
   <section class="card kpi"><div class="kpi-top"><h2 class="kpi-label">Their realised P&amp;L</h2><span class="kpi-icon">{{ icon('pie', 17) }}</span></div><div data-privacy-value class="kpi-value {{ 'neg' if s.pnl < 0 else 'pos' }}">{{ s.pnl|money }}</div><div class="kpi-bottom">{{ s.wins }} profitable · {{ s.losses }} losing trades</div></section>
+  <section class="card kpi">
+    <div class="kpi-top"><h2 class="kpi-label">Unrealized P&amp;L</h2><span class="kpi-icon">{{ icon('trend', 17) }}</span></div>
+    {% if shares and s.unpriced_holdings == shares|length %}
+      <div class="kpi-value">—</div><div class="kpi-bottom">Prices unavailable</div>
+    {% else %}
+      <div data-privacy-value class="kpi-value {{ 'neg' if s.unrealized_pnl < 0 else 'pos' }}">{{ '+' if s.unrealized_pnl > 0 else '' }}{{ s.unrealized_pnl|money }}</div>
+      <div class="kpi-bottom">{{ 'Priced holdings only' if s.unpriced_holdings else 'Open holdings' }}</div>
+    {% endif %}
+  </section>
 </div>
 
 {% if pending_reconciliations %}
