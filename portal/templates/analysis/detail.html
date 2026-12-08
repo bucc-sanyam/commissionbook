@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block breadcrumb %}Analysis{% endblock %}
 {% block title %}{{ bundle.asset.name }} · Analysis{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=2) }}">
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
 {% endblock %}
 
@@ -12,6 +14,12 @@
 {% set primary_series = bundle.series[0] if bundle.series else None %}
 
 <div class="analysis-shell" data-asset-id="{{ asset.asset_id }}">
+  <nav class="analysis-asset-picker" aria-label="Analysis assets">
+    {% for option in asset_options %}
+      <a href="{{ url_for('analysis.analysis_detail', asset_id=option.asset_id) }}"
+         {% if option.asset_id == asset.asset_id %}aria-current="page"{% endif %}>{{ option.name }}</a>
+    {% endfor %}
+  </nav>
   <header class="analysis-detail-header card">
     <div>
       <div class="analysis-badges">
@@ -20,19 +28,20 @@
         {% if asset.isin %}<span class="badge">ISIN: {{ asset.isin }}</span>{% endif %}
         {% if primary_series and primary_series.expiry %}<span class="badge">Expiry: {{ primary_series.expiry }}</span>{% endif %}
         {% if primary_series and primary_series.lot_size %}<span class="badge">Lot: {{ primary_series.lot_size }}</span>{% endif %}
-        {% if asset.is_fixture %}<span class="badge badge-amber">Illustrative Fixture</span>{% endif %}
+        {% if asset.is_fixture %}<span class="badge badge-amber">Illustrative analysis</span>{% endif %}
       </div>
       <h1>{{ asset.name }}</h1>
       <p class="muted">
-        Price as of {{ latest.timestamp if latest else 'N/A' }} ({{ latest.delay_status if latest else 'N/A' }})
-        · Analysis cutoff: {{ report.cutoff if report else 'N/A' }}
+        Price as of {{ latest.timestamp|ist('full') if latest else 'Unavailable' }} ({{ ('sample' if latest.delay_status == 'fixture' else latest.delay_status|replace('_', ' ')) if latest else 'no quote' }})
+        · Analysis cutoff: {{ report.cutoff|ist('full') if report else 'Unavailable' }}
       </p>
     </div>
     <div class="analysis-price-hero">
-      <div class="analysis-price-lg">{{ latest.close if latest else '—' }}</div>
+      <div class="analysis-price-lg">{{ latest.close|money if latest else '—' }}</div>
       <div class="muted">{{ asset.units }}</div>
       {% if is_admin and report %}
         <form method="post" action="{{ url_for('analysis.publish_report', report_id=report.report_id) }}" class="analysis-inline-actions">
+          {{ csrf() }}
           <input type="hidden" name="next" value="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">
           {% if report.publication_state != 'published' %}
             <button type="submit" name="publication_state" value="published" class="btn btn-primary btn-sm">Publish Draft</button>
@@ -47,18 +56,19 @@
   <section class="analysis-top-split">
     <div class="card analysis-chart-panel">
       <div class="analysis-panel-head">
-        <h2>Forecast Scenarios</h2>
-        <div class="horizon-tabs" role="tablist" aria-label="Forecast horizons">
+        <h2>Price outlook</h2>
+        <div class="horizon-tabs" role="group" aria-label="Forecast horizons">
           {% for h in ['1w', '1m', '3m', '6m', '1y'] %}
-            <button type="button" class="horizon-btn {% if h == '1m' %}active{% endif %}" data-horizon="{{ h }}" role="tab">{{ h|upper }}</button>
+            <button type="button" class="horizon-btn {% if h == '1m' %}active{% endif %}" data-horizon="{{ h }}" aria-pressed="{{ 'true' if h == '1m' else 'false' }}">{{ h|upper }}</button>
           {% endfor %}
         </div>
       </div>
+      <p class="muted analysis-chart-note">Historical prices and scenario guides · {{ asset.units }}</p>
       <div id="forecast-chart-container" class="forecast-chart-box" aria-label="Forecast price chart"></div>
       <div id="forecast-unavailable-banner" class="analysis-empty-banner" hidden></div>
       <div class="scenario-cards" id="scenario-cards"></div>
       <details class="analysis-table-toggle">
-        <summary>Accessible forecast data table</summary>
+        <summary>View forecast data</summary>
         <table class="data-table" id="forecast-data-table">
           <thead>
             <tr><th>Series</th><th>Date</th><th>Value ({{ asset.units }})</th><th>Status</th></tr>
@@ -69,7 +79,7 @@
     </div>
 
     <div class="card analysis-summary-panel">
-      <h2>Analysis Summary</h2>
+      <h2>The analysis, in plain English</h2>
       <p>{{ report.summary if report else 'No summary available.' }}</p>
       {% if report and report.sections %}
         <dl class="analysis-dl">
@@ -91,8 +101,8 @@
   </section>
 
   {% if report and report.sections %}
-  <section class="card">
-    <h2>What Changed Today</h2>
+  <section class="card analysis-update">
+    <h2>What changed today?</h2>
     <p>{{ report.sections.what_changed_today }}</p>
   </section>
 
@@ -161,8 +171,8 @@
   </section>
   {% endif %}
 
-  <section class="card">
-    <h2>Contextual Learning</h2>
+  <section class="card analysis-lesson">
+    <h2>One idea to learn today</h2>
     {% if daily_concept %}
       <p><strong>Daily concept:</strong> {{ daily_concept.term }} — {{ daily_concept.short_definition }}</p>
       <button type="button" class="btn btn-primary btn-sm term-chip" data-term-id="{{ daily_concept.term_id }}">Open Lesson &amp; Concept Check</button>
@@ -182,5 +192,5 @@
 <script nonce="{{ g.csp_nonce }}">
   window.__ANALYSIS_BUNDLE__ = {{ bundle|tojson }};
 </script>
-<script src="{{ url_for('static', filename='analysis.js') }}"></script>
+<script src="{{ url_for('static', filename='analysis.js', v=2) }}"></script>
 {% endblock %}

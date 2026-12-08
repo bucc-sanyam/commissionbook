@@ -81,6 +81,7 @@ def analysis_detail(asset_id: str):
     return render_template(
         "analysis/detail.html",
         bundle=bundle,
+        asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
         is_admin=is_admin,
         daily_concept=daily_concept.to_dict() if daily_concept else None,
         glossary_terms=glossary_terms,

@@ -159,3 +159,95 @@
   flex-direction: column;
   gap: 0.75rem;
 }
+
+/* Restore the report's visual hierarchy inside the portal's flat card layout. */
+.analysis-shell {
+  max-width: 1200px;
+  width: 100%;
+  margin-inline: auto;
+  gap: 24px;
+}
+.analysis-shell h1 { margin-block: 8px 4px; }
+.analysis-shell h2 { margin: 0 0 10px; }
+.analysis-shell p { margin-block: 0 10px; }
+.analysis-shell .analysis-detail-header {
+  align-items: flex-end;
+  padding: 4px 0 20px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.analysis-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.analysis-price-hero { text-align: end; font-variant-numeric: tabular-nums; }
+.analysis-inline-actions { margin-top: 8px; }
+.analysis-top-split { gap: 24px; align-items: start; }
+
+.main-content .analysis-shell .analysis-chart-panel,
+.main-content .analysis-shell .analysis-lesson {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: clamp(14px, 2vw, 22px);
+}
+.analysis-shell .analysis-summary-panel {
+  padding: 8px 0;
+  border-top: 0;
+  background: transparent;
+}
+.analysis-panel-head { align-items: baseline; }
+.analysis-panel-head h2 { margin: 0; }
+.horizon-tabs { flex-wrap: wrap; }
+.analysis-chart-note { margin-top: 12px !important; font-size: .85rem; }
+.forecast-chart-box { height: clamp(210px, 27vw, 300px); }
+.scenario-card { display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.scenario-card strong { font-size: clamp(.8rem, 1.4vw, 1.05rem); }
+.analysis-table-toggle { margin-top: 12px; overflow-x: auto; }
+.analysis-table-toggle summary { color: var(--muted); cursor: pointer; }
+.analysis-dl { margin-block: 16px; }
+.analysis-dl dt { font-weight: 650; }
+.analysis-dl dd { margin: 3px 0 13px; color: var(--muted); }
+.analysis-dl dd:last-child { border-inline-start: 3px solid var(--amber); padding-inline-start: 12px; }
+.analysis-shell .term-chip:not(.btn) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px dotted currentColor;
+  color: var(--accent, var(--green));
+  padding: 3px 0;
+}
+.analysis-terms-row { column-gap: 12px; }
+.main-content .analysis-shell .analysis-update {
+  padding: 15px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--soft-accent, var(--mint));
+}
+.analysis-update p { margin: 0; }
+.analysis-shell .card:not(.analysis-detail-header,.analysis-chart-panel,.analysis-summary-panel,.analysis-update,.analysis-lesson) {
+  padding-block: 15px;
+}
+.analysis-evidence-list li { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+@media (max-width: 600px) {
+  .analysis-price-hero { text-align: start; }
+  .analysis-grid { grid-template-columns: minmax(0, 1fr); }
+  .scenario-card { padding: 6px; }
+}
+.analysis-asset-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.analysis-asset-picker a {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.analysis-asset-picker a[aria-current="page"] {
+  background: var(--accent, var(--green));
+  color: var(--on-accent, #fff);
+  border-color: transparent;
+}
+.analysis-shell .analysis-inline-actions .btn-secondary {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}

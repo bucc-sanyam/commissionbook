@@ -10,12 +10,16 @@
   let chart = null;
   let resizeObserver = null;
 
+  const priceFormat = new Intl.NumberFormat("en-IN", {
+    style: "currency", currency: "INR", maximumFractionDigits: 2,
+  });
+
   function themeColors() {
     const styles = getComputedStyle(document.documentElement);
     return {
       bg: styles.getPropertyValue("--card").trim() || "#ffffff",
-      text: styles.getPropertyValue("--text").trim() || "#202529",
-      border: styles.getPropertyValue("--border").trim() || "#dcd8cf",
+      text: styles.getPropertyValue("--ink").trim() || "#202529",
+      border: styles.getPropertyValue("--line").trim() || "#dcd8cf",
       accent: styles.getPropertyValue("--accent").trim() || "#542d49",
       positive: styles.getPropertyValue("--positive").trim() || "#236146",
       negative: styles.getPropertyValue("--negative").trim() || "#913e42",
@@ -26,7 +30,18 @@
     currentHorizon = horizon;
     const forecasts = bundle.forecasts || [];
     const fc = forecasts.find((f) => f.horizon === horizon);
-    const quotes = bundle.quotes || [];
+    const history = new Map();
+    for (const quote of bundle.quotes || []) {
+      if (quote.series_id !== bundle.series[0]?.series_id) continue;
+      const day = quote.timestamp.slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Number(quote.close) > 0) {
+        const previous = history.get(day);
+        if (!previous || Date.parse(quote.timestamp) >= Date.parse(previous.timestamp)) {
+          history.set(day, quote);
+        }
+      }
+    }
+    const quotes = [...history.values()].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
     const colors = themeColors();
 
     if (tableBody) {
@@ -58,11 +73,15 @@
         }
       } else {
         if (unavailableBanner) unavailableBanner.hidden = true;
-        const pct = (v) => (((v - fc.anchor_price) / fc.anchor_price) * 100).toFixed(1);
+        const pct = (v) => {
+          if (!(fc.anchor_price > 0)) return "—";
+          const change = ((v - fc.anchor_price) / fc.anchor_price) * 100;
+          return `${change > 0 ? "+" : ""}${change.toFixed(1)}%`;
+        };
         scenarioCards.innerHTML = `
-          <div class="scenario-card"><span class="muted">Downside</span><strong>${fc.downside}</strong><span class="muted">${pct(fc.downside)}%</span></div>
-          <div class="scenario-card"><span class="muted">Central</span><strong>${fc.central}</strong><span class="muted">${pct(fc.central)}%</span></div>
-          <div class="scenario-card"><span class="muted">Upside</span><strong>${fc.upside}</strong><span class="muted">+${pct(fc.upside)}%</span></div>
+          <div class="scenario-card"><span class="muted">Downside</span><strong>${priceFormat.format(fc.downside)}</strong><span class="muted">${pct(fc.downside)}</span></div>
+          <div class="scenario-card"><span class="muted">Central</span><strong>${priceFormat.format(fc.central)}</strong><span class="muted">${pct(fc.central)}</span></div>
+          <div class="scenario-card"><span class="muted">Upside</span><strong>${priceFormat.format(fc.upside)}</strong><span class="muted">${pct(fc.upside)}</span></div>
         `;
       }
     }
@@ -76,18 +95,26 @@
       layout: { background: { color: colors.bg }, textColor: colors.text },
       grid: { vertLines: { color: colors.border }, horzLines: { color: colors.border } },
       width: chartContainer.clientWidth || 500,
-      height: 300,
+      height: chartContainer.clientHeight,
+      localization: { priceFormatter: priceFormat.format },
     });
 
-    const obsSeries = chart.addLineSeries({ color: colors.accent, lineWidth: 2, title: `Observed (${bundle.asset.units})` });
-    const obsData = quotes.map((q) => ({ time: q.timestamp.slice(0, 10), value: q.close }));
+    const obsSeries = chart.addLineSeries({ color: colors.accent, lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+    const obsData = quotes.map((q) => ({ time: q.timestamp.slice(0, 10), value: Number(q.close) }));
     obsSeries.setData(obsData);
 
     if (fc && !fc.unavailable_reason && obsData.length > 0) {
-      const lastPoint = obsData[obsData.length - 1];
+      const issueDay = fc.issue_time?.slice(0, 10) || fc.issued_at?.slice(0, 10);
+      const lastPoint = issueDay
+        ? {time: issueDay, value: Number(fc.anchor_price)}
+        : obsData[obsData.length - 1];
+      if (fc.target_date <= lastPoint.time) {
+        chart.timeScale().fitContent();
+        return;
+      }
       const addGuide = (val, color, title) => {
-        const s = chart.addLineSeries({ color, lineWidth: 2, lineStyle: 2, title });
-        s.setData([lastPoint, { time: fc.target_date, value: val }]);
+        const s = chart.addLineSeries({ color, lineWidth: 2, lineStyle: 2, priceLineVisible: false, title });
+        s.setData([lastPoint, { time: fc.target_date, value: Number(val) }]);
       };
       addGuide(fc.downside, colors.negative, "Downside");
       addGuide(fc.central, colors.accent, "Central");
@@ -98,8 +125,10 @@
 
   document.querySelectorAll(".horizon-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".horizon-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".horizon-btn").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
       renderChartAndTable(btn.dataset.horizon);
     });
   });
@@ -107,7 +136,7 @@
   if (chartContainer && typeof ResizeObserver !== "undefined") {
     resizeObserver = new ResizeObserver(() => {
       if (chart && chartContainer.clientWidth) {
-        chart.applyOptions({ width: chartContainer.clientWidth });
+        chart.resize(chartContainer.clientWidth, chartContainer.clientHeight);
       }
     });
     resizeObserver.observe(chartContainer);
