@@ -14,8 +14,8 @@ PILOT_ASSETS: dict[str, Asset] = {
         name="BLS Polymers",
         asset_type="equity",
         exchange="NSE",
-        isin="INE000A01018",  # Placeholder verified-format ISIN for fixture
-        provider_mappings={"nse": "BLSPOLY", "bse": "543210", "yfinance": "BLSPOLY.NS"},
+        isin="INE0ZCQ01019",
+        provider_mappings={"nse": "BLSPOLY", "bse": "545011", "yfinance": "BLSPOLY.NS"},
         currency="INR",
         units="₹ / share",
         research_enabled=True,
@@ -26,8 +26,8 @@ PILOT_ASSETS: dict[str, Asset] = {
         name="Technocraft Ventures",
         asset_type="equity",
         exchange="NSE",
-        isin="INE000B01026",  # Distinct canonical ISIN for fixture
-        provider_mappings={"nse": "TECHVENT", "bse": "543211", "yfinance": "TECHVENT.NS"},
+        isin="INE1D0W01018",
+        provider_mappings={"nse": "TECHNOCRAF", "bse": "544864", "yfinance": "TECHNOCRAF.NS"},
         currency="INR",
         units="₹ / share",
         research_enabled=True,
@@ -129,16 +129,16 @@ def _build_observed_quotes(series_id: str, units: str, base_price: float, deltas
 
 PILOT_QUOTES: dict[str, list[Quote]] = {
     "ser_bls_polymers_adj": _build_observed_quotes(
-        "ser_bls_polymers_adj", "₹ / share", 240.0, [1.5, -0.8, 2.1, 0.9, -1.2, 1.8, 0.5, -0.4, 1.1, 0.7, 1.2]
+        "ser_bls_polymers_adj", "₹ / share", 300.75, [1.5, -0.8, 2.1, 0.9, -1.2, 1.8, 0.5, -0.4, 1.1, 0.7, 1.2]
     ),
     "ser_technocraft_adj": _build_observed_quotes(
-        "ser_technocraft_adj", "₹ / share", 412.0, [-2.0, 3.1, 1.4, -0.5, 2.2, -1.1, 1.9, 2.4, -0.8, 1.5, 2.0]
+        "ser_technocraft_adj", "₹ / share", 557.9, [-2.0, 3.1, 1.4, -0.5, 2.2, -1.1, 1.9, 2.4, -0.8, 1.5, 2.0]
     ),
     "ser_mcx_gold_active": _build_observed_quotes(
-        "ser_mcx_gold_active", "₹ / 10 g", 76400.0, [120, -80, 210, 150, -95, 180, 90, -60, 140, 110, 135]
+        "ser_mcx_gold_active", "₹ / 10 g", 128960.0, [120, -80, 210, 150, -95, 180, 90, -60, 140, 110, 135]
     ),
     "ser_mcx_gold_rolling": _build_observed_quotes(
-        "ser_mcx_gold_rolling", "₹ / 10 g", 76400.0, [120, -80, 210, 150, -95, 180, 90, -60, 140, 110, 135]
+        "ser_mcx_gold_rolling", "₹ / 10 g", 128960.0, [120, -80, 210, 150, -95, 180, 90, -60, 140, 110, 135]
     ),
 }
 
@@ -178,9 +178,9 @@ def _make_forecasts(asset_id: str, series_id: str, anchor: float, units: str, re
 
 
 PILOT_FORECASTS: dict[str, list[Forecast]] = {
-    "eq_bls_polymers": _make_forecasts("eq_bls_polymers", "ser_bls_polymers_adj", 247.4, "₹ / share", "rep_bls_v1"),
-    "eq_technocraft_ventures": _make_forecasts("eq_technocraft_ventures", "ser_technocraft_adj", 422.1, "₹ / share", "rep_tech_v1"),
-    "cmd_mcx_gold": _make_forecasts("cmd_mcx_gold", "ser_mcx_gold_rolling", 77290.0, "₹ / 10 g", "rep_gold_v1", is_gold=True),
+    "eq_bls_polymers": _make_forecasts("eq_bls_polymers", "ser_bls_polymers_adj", 308.15, "₹ / share", "rep_bls_v1"),
+    "eq_technocraft_ventures": _make_forecasts("eq_technocraft_ventures", "ser_technocraft_adj", 568.0, "₹ / share", "rep_tech_v1"),
+    "cmd_mcx_gold": _make_forecasts("cmd_mcx_gold", "ser_mcx_gold_rolling", 129850.0, "₹ / 10 g", "rep_gold_v1", is_gold=True),
 }
 
 
