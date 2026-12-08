@@ -40,6 +40,46 @@ def _save_state(state: dict[str, Any]) -> None:
     )
 
 
+_TICKER_CANDIDATES: dict[str, tuple[str, ...]] = {
+    "eq_bls_polymers": ("BLS POLYMERS", "BLSPOLY", "BLSPOLY.NS"),
+    "eq_technocraft_ventures": ("TECHNOCRAFT VENTURES", "TECHNOCRAF", "TECHNOCRAF.NS"),
+    "cmd_mcx_gold": ("MCX GOLD", "GOLD"),
+}
+
+
+def _get_live_ticker_quote(asset_id: str, units: str) -> Optional[dict[str, Any]]:
+    """Read latest price from the portal's stock_prices table if available."""
+    candidates = _TICKER_CANDIDATES.get(asset_id, ())
+    if not candidates:
+        return None
+    try:
+        from flask import has_app_context
+        if not has_app_context():
+            return None
+        from portal.backend.database import get_db
+        db = get_db()
+        placeholders = ",".join("?" for _ in candidates)
+        row = db.execute(
+            f"SELECT stock, current_price, updated_at FROM stock_prices WHERE UPPER(TRIM(stock)) IN ({placeholders}) ORDER BY updated_at DESC LIMIT 1",
+            tuple(c.upper() for c in candidates),
+        ).fetchone()
+        if row and row["current_price"] is not None and float(row["current_price"]) > 0:
+            return {
+                "series_id": f"ticker_{asset_id}",
+                "timestamp": str(row["updated_at"] or utc_now_iso()),
+                "currency": "INR",
+                "units": units,
+                "provider": "portal_stock_ticker",
+                "retrieved_at": str(row["updated_at"] or utc_now_iso()),
+                "close": round(float(row["current_price"]), 2),
+                "completeness": "complete",
+                "delay_status": "live_ticker",
+            }
+    except Exception:
+        return None
+    return None
+
+
 def list_assets(include_drafts: bool = False) -> list[dict[str, Any]]:
     state = _load_state()
     report_states = state.get("report_states", {})
@@ -52,11 +92,12 @@ def list_assets(include_drafts: bool = False) -> list[dict[str, Any]]:
         series_list = PILOT_SERIES.get(asset_id, [])
         active_series = series_list[0] if series_list else None
         quotes = PILOT_QUOTES.get(active_series.series_id, []) if active_series else []
-        latest_quote = quotes[-1] if quotes else None
+        live_quote = _get_live_ticker_quote(asset_id, asset.units)
+        latest_quote = live_quote or (quotes[-1].to_dict() if quotes else None)
         items.append({
             "asset": asset.to_dict(),
             "report": {**report.to_dict(), "publication_state": pub_state} if report else None,
-            "latest_quote": latest_quote.to_dict() if latest_quote else None,
+            "latest_quote": latest_quote,
             "series": [s.to_dict() for s in series_list],
         })
     return items
@@ -73,13 +114,16 @@ def get_asset_bundle(asset_id: str, include_drafts: bool = False) -> Optional[di
         return None
     series_list = PILOT_SERIES.get(asset_id, [])
     primary_series = series_list[0] if series_list else None
-    quotes = PILOT_QUOTES.get(primary_series.series_id, []) if primary_series else []
+    quotes = [q.to_dict() for q in PILOT_QUOTES.get(primary_series.series_id, [])] if primary_series else []
+    live_quote = _get_live_ticker_quote(asset_id, asset.units)
+    if live_quote:
+        quotes.append(live_quote)
     forecasts = PILOT_FORECASTS.get(asset_id, [])
     evidence = PILOT_EVIDENCE.get(asset_id, [])
     return {
         "asset": asset.to_dict(),
         "series": [s.to_dict() for s in series_list],
-        "quotes": [q.to_dict() for q in quotes],
+        "quotes": quotes,
         "forecasts": [f.to_dict() for f in forecasts],
         "evidence": [e.to_dict() for e in evidence],
         "public_news": state.get("public_news", {}).get(asset_id, {}),
