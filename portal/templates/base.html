@@ -4,7 +4,7 @@
 
 <head>
   <meta charset="utf-8">
-  <script>
+  <script nonce="{{ g.csp_nonce }}">
     (function(){try{var p=localStorage.getItem('av_theme_preference')||'light';var d=(p==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':(p==='dark'?'dark':'light');document.documentElement.setAttribute('data-theme',d);document.documentElement.setAttribute('data-theme-pref',p);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
   </script>
   <script src="{{ url_for('static', filename='theme.js') }}" defer></script>
@@ -48,6 +48,7 @@
   </script>
   <script src="{{ url_for('static', filename='app.js') }}?v=20261204" defer></script>
   {% block head %}{% endblock %}
+  {% block extra_head %}{% endblock %}
 </head>
 
 <body class="{% block body_class %}app-body{% endblock %}">
@@ -109,6 +110,12 @@
           class="breadcrumb-root">Workspace</span>{{ icon('chevron-right', 13) }}<span>{% block breadcrumb %}Overview{%
           endblock %}</span></div>
       <div class="topbar-right">
+        <label class="sr-only" for="theme-preference-select">Theme</label>
+        <select id="theme-preference-select" aria-label="Theme preference" class="btn btn-secondary btn-sm">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="system">System</option>
+        </select>
         <button type="button" class="icon-btn" id="privacy-toggle" aria-label="Toggle privacy mode"
           title="Hide or show numbers" aria-pressed="false"
           style="min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center;">

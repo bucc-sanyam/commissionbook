@@ -179,7 +179,7 @@
   <div id="glossary-dialog-body"></div>
 </dialog>
 
-<script>
+<script nonce="{{ g.csp_nonce }}">
   window.__ANALYSIS_BUNDLE__ = {{ bundle|tojson }};
 </script>
 <script src="{{ url_for('static', filename='analysis.js') }}"></script>
