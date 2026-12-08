@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Analysis Library · Alder & Vane{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="analysis-shell">
+  <header class="analysis-page-header">
+    <div>
+      <h1>Market Analysis &amp; Learning</h1>
+      <p class="muted">Published research, multi-horizon scenarios, and interactive market concepts.</p>
+    </div>
+    <div class="analysis-header-actions">
+      <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_glossary') }}">Vocabulary Notebook ({{ saved_count }})</a>
+    </div>
+  </header>
+
+  <section class="analysis-grid">
+    {% for item in items %}
+      {% set asset = item.asset %}
+      {% set report = item.report %}
+      {% set quote = item.latest_quote %}
+      <article class="card analysis-card">
+        <div class="analysis-card-top">
+          <div>
+            <span class="badge">{{ asset.exchange }}</span>
+            {% if asset.is_fixture %}
+              <span class="badge badge-amber">Fixture</span>
+            {% endif %}
+            {% if report and report.publication_state != 'published' %}
+              <span class="badge badge-warn">{{ report.publication_state }}</span>
+            {% endif %}
+          </div>
+          {% if quote %}
+            <div class="analysis-price">{{ quote.close }} <span class="muted">{{ asset.units }}</span></div>
+          {% endif %}
+        </div>
+        <h2><a href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">{{ asset.name }}</a></h2>
+        <p class="muted">{{ report.summary if report else 'No report generated yet.' }}</p>
+        <div class="analysis-card-meta">
+          <span>Updated: {{ report.published_at or report.cutoff if report else 'Pending' }}</span>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">Open Report</a>
+        </div>
+      </article>
+    {% else %}
+      <div class="card"><p class="muted">No published analysis reports available yet.</p></div>
+    {% endfor %}
+  </section>
+
+  <section class="analysis-two-col">
+    <div class="card">
+      <h3>Request Research</h3>
+      <p class="muted">Submit an asset request for admin review. Requests are queued without triggering automatic provider calls.</p>
+      <form method="post" action="{{ url_for('analysis.submit_research_request') }}" class="analysis-form">
+        <label>Asset name or symbol
+          <input type="text" name="asset_text" required placeholder="e.g. Tata Elxsi or MCX SILVER">
+        </label>
+        <label>Note (optional)
+          <textarea name="note" rows="2" placeholder="What would you like covered?"></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>{{ 'All Research Requests (Admin)' if is_admin else 'Your Research Requests' }}</h3>
+      {% if requests_list %}
+        <ul class="analysis-request-list">
+          {% for req in requests_list %}
+            <li>
+              <div>
+                <strong>{{ req.asset_text }}</strong>
+                <span class="badge">{{ req.status }}</span>
+                {% if req.note %}<p class="muted">{{ req.note }}</p>{% endif %}
+                {% if req.admin_decision %}<p class="muted">Decision: {{ req.admin_decision }}</p>{% endif %}
+              </div>
+              {% if is_admin and req.status in ['requested', 'under_review'] %}
+                <form method="post" action="{{ url_for('analysis.decide_research_request', request_id=req.request_id) }}" class="analysis-inline-actions">
+                  <input type="hidden" name="admin_decision" value="Reviewed in portal">
+                  <button type="submit" name="status" value="approved" class="btn btn-primary btn-sm">Approve</button>
+                  <button type="submit" name="status" value="declined" class="btn btn-secondary btn-sm">Decline</button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No research requests yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

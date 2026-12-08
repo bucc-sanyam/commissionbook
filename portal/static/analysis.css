@@ -1,0 +1,161 @@
+.analysis-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.analysis-page-header,
+.analysis-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.analysis-two-col,
+.analysis-top-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .analysis-two-col,
+  .analysis-top-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.analysis-card-top,
+.analysis-card-meta,
+.analysis-panel-head,
+.analysis-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.analysis-price-lg {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.forecast-chart-box {
+  width: 100%;
+  height: 300px;
+  margin-top: 0.75rem;
+}
+
+.horizon-tabs {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.horizon-btn {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--border, #dcd8cf);
+  background: var(--card, #ffffff);
+  color: var(--text, #202529);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.horizon-btn.active {
+  background: var(--accent, #542d49);
+  color: var(--on-accent, #ffffff);
+  border-color: var(--accent, #542d49);
+}
+
+.scenario-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.scenario-card {
+  padding: 0.6rem;
+  border: 1px solid var(--border, #dcd8cf);
+  border-radius: 8px;
+}
+
+.analysis-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.analysis-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.analysis-terms-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.term-chip {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border, #dcd8cf);
+  background: var(--soft-accent, #ede3eb);
+  color: var(--text, #202529);
+  cursor: pointer;
+}
+
+.analysis-empty-banner {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px dashed var(--border, #dcd8cf);
+}
+
+.analysis-dialog {
+  max-width: 560px;
+  width: calc(100% - 2rem);
+  border: 1px solid var(--border, #dcd8cf);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  color: var(--text, #202529);
+  padding: 1rem;
+}
+
+.analysis-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.analysis-form input,
+.analysis-form textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border, #dcd8cf);
+  border-radius: 6px;
+  background: var(--bg, #f8f6f0);
+  color: var(--text, #202529);
+}
+
+.analysis-request-list,
+.analysis-evidence-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

@@ -1,0 +1,210 @@
+Commission repository structure
+===============================
+
+Modules
+
+portal/ owns the Flask backend, Jinja templates, static assets, trade parser,
+price updater, dependencies, website documentation, migrations, and tests.
+
+stock_analysis/ is the independent package for planned LangGraph workflows
+and Langfuse tracing. Its AGENTS.md, README.md, and scoped graph are the entry
+points for analysis work. Future analysis dependencies and tests belong here.
+There is no import or runtime dependency between the two modules today.
+
+Root adapters and runtime files
+
+app.py launches the portal locally. api/index.py exports its WSGI app for Vercel.
+trade_parser.py and update_prices.py preserve the existing root CLI commands.
+The two root requirements files delegate to the portal requirements files.
+vercel.json and .github/workflows/ own deployment routing and schedules.
+
+The root .env, .secret_key, commission.db, and uploads/ remain the default
+local configuration and state locations. Environment variables still override
+the relevant defaults. Local credentials, data, virtual environments, and
+other ignored machine-specific files are omitted from the inventory below.
+
+From the repository root
+
+  Install portal dependencies    .venv/bin/pip install -r requirements.txt
+  Run portal                      .venv/bin/python app.py
+  Run portal tests                .venv/bin/python -m unittest discover -s portal/tests
+  Update prices                   .venv/bin/python -m portal.update_prices
+  Inspect analysis graph          graphify query "stock analysis" --graph stock_analysis/graphify-out/graph.json
+  Rebuild analysis graph          graphify update stock_analysis
+  Rebuild repository graph        graphify update .
+
+File inventory
+
+Graphify caches and dated snapshots are grouped because they are generated.
+
+Commission/
+├── .agents/
+│   ├── rules/
+│   │   └── graphify.md
+│   └── workflows/
+│       └── graphify.md
+├── .env.example
+├── .githooks/
+│   └── post-commit
+├── .github/
+│   └── workflows/
+│       ├── market-hours-sync.yml
+│       └── sync-and-deploy.yml
+├── .gitignore
+├── .graphifyignore
+├── .python-version
+├── .vercelignore
+├── AGENTS.md
+├── api/
+│   └── index.py
+├── app.py
+├── graphify-out/
+│   ├── .graphify_labels.json
+│   ├── .graphify_root
+│   ├── 2026-11-20/
+│   │   └── (generated files)
+│   ├── 2026-11-24/
+│   │   └── (generated files)
+│   ├── 2026-11-25/
+│   │   └── (generated files)
+│   ├── 2026-11-26/
+│   │   └── (generated files)
+│   ├── 2026-12-04/
+│   │   └── (generated files)
+│   ├── cache/
+│   │   └── (generated files)
+│   ├── graph.html
+│   ├── graph.json
+│   ├── GRAPH_REPORT.md
+│   └── manifest.json
+├── portal/
+│   ├── __init__.py
+│   ├── AGENTS.md
+│   ├── backend/
+│   │   ├── __init__.py
+│   │   ├── database.py
+│   │   ├── prices.py
+│   │   ├── push.py
+│   │   ├── security.py
+│   │   ├── storage.py
+│   │   ├── transfer.py
+│   │   ├── validation.py
+│   │   └── web.py
+│   ├── PROJECT_SUMMARY.md
+│   ├── REDESIGN_ROADMAP.md
+│   ├── requirements-dev.txt
+│   ├── requirements.txt
+│   ├── static/
+│   │   ├── alder-tree-mark.png
+│   │   ├── alder-tree.webp
+│   │   ├── alder-vane-preview.png
+│   │   ├── aldervain-apple-180.png
+│   │   ├── aldervain-favicon-32.png
+│   │   ├── aldervain-icon-192.png
+│   │   ├── aldervain-icon-512.png
+│   │   ├── aldervain-mark.png
+│   │   ├── aldervain-maskable-192.png
+│   │   ├── aldervain-maskable-512.png
+│   │   ├── aldervain-preview.png
+│   │   ├── app.js
+│   │   ├── apple-touch-icon.png
+│   │   ├── dashboard.js
+│   │   ├── favicon-32.png
+│   │   ├── favicon.svg
+│   │   ├── fonts/
+│   │   │   ├── dm-sans-latin.woff2
+│   │   │   ├── DM-Sans-LICENSE.txt
+│   │   │   ├── manrope-latin.woff2
+│   │   │   └── Manrope-LICENSE.txt
+│   │   ├── icon-1024.png
+│   │   ├── icon-192.png
+│   │   ├── icon-512.png
+│   │   ├── icon-maskable-1024.png
+│   │   ├── icon-maskable-192.png
+│   │   ├── icon-maskable-512.png
+│   │   ├── lightweight-charts.js
+│   │   ├── manifest.json
+│   │   ├── ocr/
+│   │   │   ├── eng.traineddata.gz
+│   │   │   ├── LICENSE
+│   │   │   ├── LICENSE.md
+│   │   │   ├── tesseract-core-lstm.wasm.js
+│   │   │   ├── tesseract-core-relaxedsimd-lstm.wasm.js
+│   │   │   ├── tesseract-core-simd-lstm.wasm.js
+│   │   │   ├── tesseract.min.js
+│   │   │   ├── tesseract.min.js.LICENSE.txt
+│   │   │   ├── worker.min.js
+│   │   │   └── worker.min.js.LICENSE.txt
+│   │   ├── style.css
+│   │   ├── sw.js
+│   │   └── upload.js
+│   ├── supabase/
+│   │   └── migrations/
+│   │       ├── 001_commission_book.sql
+│   │       ├── 002_phone_unique.sql
+│   │       ├── 003_funds.sql
+│   │       ├── 004_client_shares.sql
+│   │       ├── 005_client_auth_alerts_prices.sql
+│   │       ├── 006_alert_acknowledgments.sql
+│   │       ├── 007_client_password_changed.sql
+│   │       ├── 008_stock_aliases.sql
+│   │       ├── 009_client_push_subscriptions.sql
+│   │       ├── 010_deduct_from_funds.sql
+│   │       ├── 011_stock_price_targets.sql
+│   │       ├── 012_access.sql
+│   │       ├── 013_server_roles.sql
+│   │       ├── 014_trade_funds.sql
+│   │       └── 015_restore_row_security.sql
+│   ├── templates/
+│   │   ├── _flashes.html
+│   │   ├── _macros.html
+│   │   ├── alerts.html
+│   │   ├── base.html
+│   │   ├── charts.html
+│   │   ├── client_detail.html
+│   │   ├── clients.html
+│   │   ├── dashboard.html
+│   │   ├── error.html
+│   │   ├── holdings.html
+│   │   ├── login.html
+│   │   ├── pay.html
+│   │   ├── payments.html
+│   │   ├── portal.html
+│   │   ├── settings.html
+│   │   ├── todays_trades.html
+│   │   ├── trade_form.html
+│   │   ├── trades.html
+│   │   ├── upload.html
+│   │   └── uploads.html
+│   ├── tests/
+│   │   ├── test_access.py
+│   │   ├── test_ledger.py
+│   │   ├── test_market.py
+│   │   ├── test_transfer.py
+│   │   └── test_uploads.py
+│   ├── trade_parser.py
+│   └── update_prices.py
+├── README.md
+├── REPO_STRUCTURE.txt
+├── requirements-dev.txt
+├── requirements.txt
+├── stock_analysis/
+│   ├── __init__.py
+│   ├── AGENTS.md
+│   ├── designs/
+│   │   ├── market-learning.html
+│   │   └── README.md
+│   ├── graphify-out/
+│   │   ├── .graphify_labels.json
+│   │   ├── .graphify_root
+│   │   ├── 2026-12-08/
+│   │   │   └── (generated files)
+│   │   ├── cache/
+│   │   │   └── (generated files)
+│   │   ├── graph.html
+│   │   ├── graph.json
+│   │   └── GRAPH_REPORT.md
+│   └── README.md
+├── trade_parser.py
+├── update_prices.py
+└── vercel.json

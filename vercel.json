@@ -17,8 +17,8 @@
       "use": "@vercel/python",
       "config": {
         "maxDuration": 60,
-        "includeFiles": "{app.py,trade_parser.py,backend/**,templates/**,static/**}",
-        "excludeFiles": "{.env*,.secret_key*,*.db,*.db-*,*.sqlite*,uploads/**,.venv/**,venv/**,tests/**,supabase/**}"
+        "includeFiles": "{app.py,portal/__init__.py,portal/trade_parser.py,portal/backend/**,portal/templates/**,portal/static/**,stock_analysis/**/*.py}",
+        "excludeFiles": "{.env*,.secret_key*,*.db,*.db-*,*.sqlite*,uploads/**,.venv/**,venv/**,portal/tests/**,portal/supabase/**,stock_analysis/tests/**,stock_analysis/graphify-out/**,stock_analysis/designs/**}"
       }
     }
   ],

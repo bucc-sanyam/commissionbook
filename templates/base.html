@@ -38,11 +38,11 @@
     crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='fonts/manrope-latin.woff2') }}" as="font" type="font/woff2"
     crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261204">
-  <script nonce="{{ g.csp_nonce }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261125-4">
+  <script>
     window.__STOCK_SUGGESTIONS__ = {{ (all_stock_suggestions | default ([])) | tojson }};
   </script>
-  <script src="{{ url_for('static', filename='app.js') }}?v=20261204" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=20261125-3" defer></script>
   {% block head %}{% endblock %}
 </head>
 
@@ -85,7 +85,7 @@
     <div class="sidebar-bottom">
       <div class="portal-nudge"><span class="nudge-icon">{{ icon('link', 19) }}</span>
         <h3>Less chasing.<br>More clarity.</h3>
-        <p>Review trades and screenshots submitted by clients.</p><a href="{{ url_for('settings_page') }}#client-portal">Get
+        <p>Let clients send trades straight to your books.</p><a href="{{ url_for('settings_page') }}#client-portal">Get
           your upload link {{ icon('arrow-up-right', 16) }}</a>
       </div>
       <a class="nav-link{{ ' active' if ep == 'settings_page' }}" href="{{ url_for('settings_page') }}" {% if
@@ -179,6 +179,10 @@
           <option value="{{ c.id }}">{{ c.name }}</option>
           {% endfor %}
         </select>
+        <small class="muted" style="font-size: 11px; display: block; margin-top: 4px; color: #435443;">
+          💡 <strong>Note:</strong> When <strong>SELL</strong> is selected with 'All Clients', pop-ups are automatically
+          sent <strong>only to clients who hold this stock</strong>.
+        </small>
       </label>
 
       <div class="form-grid three">
@@ -204,16 +208,16 @@
           placeholder="e.g. Breakout on high daily volume. Target 2-3 weeks."></textarea>
       </label>
       <label
-          style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 600; color: #164237; background: #e8f5e9; padding: 9px 12px; border-radius: 8px; border: 1px solid #c8e6c9; cursor: pointer;">
-          <input type="checkbox" name="send_push" value="1" checked
-            style="accent-color: #1b5e20; width: 17px; height: 17px; margin: 0;">
-          <span>{{ icon('send', 14) }} Send instant Web Push notification to client device(s)</span>
-        </label>
+        style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 600; color: #164237; background: #e8f5e9; padding: 9px 12px; border-radius: 8px; border: 1px solid #c8e6c9; cursor: pointer;">
+        <input type="checkbox" name="send_push" value="1" checked
+          style="accent-color: #1b5e20; width: 17px; height: 17px; margin: 0;">
+        <span>{{ icon('send', 14) }} Send instant Web Push notification to client device(s)</span>
+      </label>
 
-        <div class="modal-actions" style="margin-top: 1.25rem;">
-          <button class="btn btn-ghost" type="button" data-dialog-close>Cancel</button>
-          <button class="btn btn-primary" type="submit">{{ icon('send', 15) }} Send Pop-up Trade Now</button>
-        </div>
+      <div class="modal-actions" style="margin-top: 1.25rem;">
+        <button class="btn btn-ghost" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn-primary" type="submit">{{ icon('send', 15) }} Send Pop-up Trade Now</button>
+      </div>
     </form>
   </dialog>
   <dialog class="modal modal-sm" id="confirm-dialog">

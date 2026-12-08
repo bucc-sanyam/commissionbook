@@ -17,7 +17,11 @@ venv/
 __pycache__/
 **/__pycache__/
 *.py[cod]
-tests/
+portal/tests/
+portal/supabase/
+stock_analysis/tests/
+stock_analysis/graphify-out/
+stock_analysis/designs/
 requirements-dev.txt
 .pytest_cache/
 .DS_Store

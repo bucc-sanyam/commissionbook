@@ -1,0 +1,24 @@
+name: Daily analysis news
+
+on:
+  schedule:
+    - cron: '37 13 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: analysis-news-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refresh public news links
+        env:
+          UPDATER_ORIGIN: ${{ vars.PUBLIC_BASE_URL || 'https://alder-vane.vercel.app' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$CRON_SECRET"
+          curl --proto "=https" --max-time 60 --fail-with-body --silent --show-error \
+            --request POST --header "Authorization: Bearer ${CRON_SECRET}" \
+            "${UPDATER_ORIGIN%/}/analysis/api/daily-update" | jq -e '.failed | length == 0'

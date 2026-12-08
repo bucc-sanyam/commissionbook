@@ -1,6 +1,6 @@
 import os
 
-from backend.web import create_app
+from portal.backend.web import create_app
 
 
 app = create_app()

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}{{ bundle.asset.name }} · Analysis{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
+<script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+{% set asset = bundle.asset %}
+{% set report = bundle.report %}
+{% set latest = bundle.quotes[-1] if bundle.quotes else None %}
+{% set primary_series = bundle.series[0] if bundle.series else None %}
+
+<div class="analysis-shell" data-asset-id="{{ asset.asset_id }}">
+  <header class="analysis-detail-header card">
+    <div>
+      <div class="analysis-badges">
+        <span class="badge">{{ asset.exchange }}</span>
+        <span class="badge">{{ asset.units }}</span>
+        {% if asset.isin %}<span class="badge">ISIN: {{ asset.isin }}</span>{% endif %}
+        {% if primary_series and primary_series.expiry %}<span class="badge">Expiry: {{ primary_series.expiry }}</span>{% endif %}
+        {% if primary_series and primary_series.lot_size %}<span class="badge">Lot: {{ primary_series.lot_size }}</span>{% endif %}
+        {% if asset.is_fixture %}<span class="badge badge-amber">Illustrative Fixture</span>{% endif %}
+      </div>
+      <h1>{{ asset.name }}</h1>
+      <p class="muted">
+        Price as of {{ latest.timestamp if latest else 'N/A' }} ({{ latest.delay_status if latest else 'N/A' }})
+        · Analysis cutoff: {{ report.cutoff if report else 'N/A' }}
+      </p>
+    </div>
+    <div class="analysis-price-hero">
+      <div class="analysis-price-lg">{{ latest.close if latest else '—' }}</div>
+      <div class="muted">{{ asset.units }}</div>
+      {% if is_admin and report %}
+        <form method="post" action="{{ url_for('analysis.publish_report', report_id=report.report_id) }}" class="analysis-inline-actions">
+          <input type="hidden" name="next" value="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">
+          {% if report.publication_state != 'published' %}
+            <button type="submit" name="publication_state" value="published" class="btn btn-primary btn-sm">Publish Draft</button>
+          {% else %}
+            <button type="submit" name="publication_state" value="draft" class="btn btn-secondary btn-sm">Unpublish to Draft</button>
+          {% endif %}
+        </form>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="analysis-top-split">
+    <div class="card analysis-chart-panel">
+      <div class="analysis-panel-head">
+        <h2>Forecast Scenarios</h2>
+        <div class="horizon-tabs" role="tablist" aria-label="Forecast horizons">
+          {% for h in ['1w', '1m', '3m', '6m', '1y'] %}
+            <button type="button" class="horizon-btn {% if h == '1m' %}active{% endif %}" data-horizon="{{ h }}" role="tab">{{ h|upper }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div id="forecast-chart-container" class="forecast-chart-box" aria-label="Forecast price chart"></div>
+      <div id="forecast-unavailable-banner" class="analysis-empty-banner" hidden></div>
+      <div class="scenario-cards" id="scenario-cards"></div>
+      <details class="analysis-table-toggle">
+        <summary>Accessible forecast data table</summary>
+        <table class="data-table" id="forecast-data-table">
+          <thead>
+            <tr><th>Series</th><th>Date</th><th>Value ({{ asset.units }})</th><th>Status</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </div>
+
+    <div class="card analysis-summary-panel">
+      <h2>Analysis Summary</h2>
+      <p>{{ report.summary if report else 'No summary available.' }}</p>
+      {% if report and report.sections %}
+        <dl class="analysis-dl">
+          <dt>Strongest supporting evidence</dt>
+          <dd>{{ report.sections.strongest_evidence }}</dd>
+          <dt>Primary risk</dt>
+          <dd>{{ report.sections.primary_risk }}</dd>
+          <dt>What would change the view</dt>
+          <dd>{{ report.sections.change_triggers }}</dd>
+        </dl>
+      {% endif %}
+      <div class="analysis-terms-row">
+        <span class="muted">Key terms:</span>
+        {% for term in glossary_terms[:5] %}
+          <button type="button" class="term-chip" data-term-id="{{ term.term_id }}">{{ term.term }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if report and report.sections %}
+  <section class="card">
+    <h2>What Changed Today</h2>
+    <p>{{ report.sections.what_changed_today }}</p>
+  </section>
+
+  <section class="card">
+    <h2>Evidence</h2>
+    <ul class="analysis-evidence-list">
+      {% for ev in bundle.evidence %}
+        <li>
+          <span class="badge">{{ ev.stance }}</span>
+          <strong>{{ ev.title }}</strong> — {{ ev.summary }}
+          <span class="muted">({{ ev.publisher }}, {{ ev.published_at[:10] }})</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if bundle.public_news %}
+  <section class="card">
+    <h2>Recent news links</h2>
+    <p class="muted">GDELT discovery · Last checked {{ bundle.public_news.checked_at[:10] }} UTC</p>
+    {% for article in bundle.public_news.articles %}
+      {% if loop.first %}<ul>{% endif %}
+      <li><a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a></li>
+      {% if loop.last %}</ul>{% endif %}
+    {% else %}
+      <p>No matching articles in the search window.</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if asset.asset_type == 'equity' and report.sections.fundamentals %}
+  <section class="card">
+    <h2>Fundamentals</h2>
+    <div class="analysis-kv-grid">
+      {% for k, v in report.sections.fundamentals.items() %}
+        <div class="analysis-kv"><span class="muted">{{ k }}</span><strong>{{ v }}</strong></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if asset.asset_type == 'commodity' and report.sections.commodity_drivers %}
+  <section class="card">
+    <h2>Commodity Drivers</h2>
+    <div class="analysis-kv-grid">
+      {% for k, v in report.sections.commodity_drivers.items() %}
+        <div class="analysis-kv"><span class="muted">{{ k }}</span><strong>{{ v }}</strong></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="analysis-two-col">
+    <div class="card">
+      <h2>Technical Analysis</h2>
+      <div class="analysis-kv-grid">
+        {% for k, v in report.sections.technicals.items() %}
+          <div class="analysis-kv"><span class="muted">{{ k }}</span><strong>{{ v }}</strong></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <h2>News &amp; Sentiment</h2>
+      <p>{{ report.sections.news_sentiment }}</p>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>Contextual Learning</h2>
+    {% if daily_concept %}
+      <p><strong>Daily concept:</strong> {{ daily_concept.term }} — {{ daily_concept.short_definition }}</p>
+      <button type="button" class="btn btn-primary btn-sm term-chip" data-term-id="{{ daily_concept.term_id }}">Open Lesson &amp; Concept Check</button>
+    {% endif %}
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('analysis.analysis_glossary') }}">Open Vocabulary Notebook</a>
+  </section>
+</div>
+
+<dialog id="glossary-dialog" class="analysis-dialog" aria-labelledby="glossary-dialog-title">
+  <div class="analysis-dialog-head">
+    <h3 id="glossary-dialog-title">Term</h3>
+    <button type="button" id="glossary-close-btn" class="btn btn-secondary btn-sm" aria-label="Close">Close</button>
+  </div>
+  <div id="glossary-dialog-body"></div>
+</dialog>
+
+<script>
+  window.__ANALYSIS_BUNDLE__ = {{ bundle|tojson }};
+</script>
+<script src="{{ url_for('static', filename='analysis.js') }}"></script>
+{% endblock %}

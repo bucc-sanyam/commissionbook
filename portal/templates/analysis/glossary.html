@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Vocabulary Notebook · Alder & Vane{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="analysis-shell">
+  <header class="analysis-page-header">
+    <div>
+      <h1>Vocabulary Notebook &amp; Glossary</h1>
+      <p class="muted">Your saved terms, concept checks, and spaced-repetition review schedule.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
+  </header>
+
+  <div class="analysis-grid">
+    {% for entry in entries %}
+      {% set p = progress.get(entry.term_id) %}
+      <article class="card">
+        <div class="analysis-card-top">
+          <strong>{{ entry.term }}</strong>
+          {% if p and p.saved_at %}<span class="badge">Saved</span>{% endif %}
+        </div>
+        <p>{{ entry.short_definition }}</p>
+        {% if entry.formula %}
+          <p class="muted"><code>{{ entry.formula }}</code></p>
+        {% endif %}
+        <div class="analysis-card-meta">
+          <span class="muted">
+            {% if p and p.answered_correctly %}Mastered (Stage {{ p.review_stage }})
+            {% elif p and p.attempted_at %}Needs review
+            {% else %}Not attempted{% endif %}
+          </span>
+          {% if p and p.next_review_at %}
+            <span class="muted">Next review: {{ p.next_review_at[:10] }}</span>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

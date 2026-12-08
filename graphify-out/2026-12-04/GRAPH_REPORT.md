@@ -1,16 +1,16 @@
 # Graph Report - Commission  (2026-12-04)
 
 ## Corpus Check
-- 46 files · ~224,622 words
+- 46 files · ~224,611 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1458 nodes · 3650 edges · 78 communities (38 shown, 40 thin omitted)
+- 1458 nodes · 3647 edges · 76 communities (35 shown, 41 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 68 edges (avg confidence: 0.56)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a8991d31`
+- Built from commit: `d8320549`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,6 @@
 - f
 - pn
 - se
-- zi
 - web.py
 - lightweight-charts.js
 - trade_parser.py
@@ -28,6 +27,7 @@
 - Es
 - Ns
 - ds
+- ki
 - an
 - te
 - prices.py
@@ -48,7 +48,7 @@
 - .Ab
 - .qt
 - on
-- .St
+- .ob
 - et
 - oi
 - c
@@ -66,6 +66,7 @@
 - .od
 - ci
 - gn
+- .Fc
 - ct
 - kt
 - ti
@@ -80,14 +81,11 @@
 - .Bn
 - .l
 - qt
-- ei
 - di
 - SubmissionTests
-- In
+- jt
 - ci
-- .Ii
 - Alder & Vane redesign brief
-- Hi
 
 ## God Nodes (most connected - your core abstractions)
 1. `ki` - 81 edges
@@ -116,15 +114,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (78 total, 40 thin omitted)
+## Communities (76 total, 41 thin omitted)
 
-### Community 2 - "pn"
+### Community 0 - "sn"
+Cohesion: 0.05
+Nodes (4): Fn, mn, sn(), y()
+
+### Community 1 - "f"
 Cohesion: 0.06
-Nodes (8): d(), lt(), on, pn, un(), we, wt(), ys()
+Nodes (11): b(), en(), f(), hn(), ln(), nn(), rn(), S() (+3 more)
 
 ### Community 3 - "se"
-Cohesion: 0.17
-Nodes (24): addRow(), authorization(), checkRow(), commitSubmission(), csrfToken(), extractTrades(), goToStep(), handleFiles() (+16 more)
+Cohesion: 0.06
+Nodes (28): ge(), O(), se(), xe, addRow(), authorization(), checkRow(), commitSubmission() (+20 more)
 
 ### Community 5 - "web.py"
 Cohesion: 0.22
@@ -132,23 +134,19 @@ Nodes (13): Vercel's WSGI entrypoint; all state lives in PostgreSQL and private 
 
 ### Community 6 - "lightweight-charts.js"
 Cohesion: 0.07
-Nodes (8): bt(), di(), ei, jt, mt(), pt(), v(), X()
+Nodes (12): ae(), di(), E, ee(), ei, H, le(), oe() (+4 more)
 
 ### Community 7 - "trade_parser.py"
-Cohesion: 0.09
-Nodes (44): SubmissionTests, _anchors(), _bad_status(), _card_blocks(), _date_info(), detect_platform(), _execution_text(), extract_orders() (+36 more)
+Cohesion: 0.11
+Nodes (43): _anchors(), _bad_status(), _card_blocks(), _date_info(), detect_platform(), _execution_text(), extract_orders(), _extract_records() (+35 more)
 
 ### Community 8 - "ht"
-Cohesion: 0.11
-Nodes (3): A(), ht, st
+Cohesion: 0.06
+Nodes (8): A(), ht, kn, qn(), R(), st, zi, Zs()
 
 ### Community 9 - "ps"
-Cohesion: 0.07
-Nodes (14): drawEarnings(), monthLabel(), svgElement(), bs(), gs(), hs(), ms(), ps (+6 more)
-
-### Community 12 - "ds"
-Cohesion: 0.09
-Nodes (4): cs(), ds(), Ts(), xs()
+Cohesion: 0.13
+Nodes (12): drawEarnings(), monthLabel(), svgElement(), bs(), gs(), hs(), ms(), ps (+4 more)
 
 ### Community 16 - "prices.py"
 Cohesion: 0.10
@@ -159,16 +157,16 @@ Cohesion: 0.12
 Nodes (13): close_db(), complete_request(), Database, init_local(), install_database(), _params(), Result, _row() (+5 more)
 
 ### Community 18 - "u"
-Cohesion: 0.12
-Nodes (4): ni, tt, u(), _()
+Cohesion: 0.10
+Nodes (5): ni, tt, u(), z(), _()
 
 ### Community 20 - "SupabaseStorage"
 Cohesion: 0.22
 Nodes (6): get_storage(), LocalStorage, safe_path(), StorageUnavailable, SupabaseStorage, validate_image()
 
 ### Community 21 - "app.js"
-Cohesion: 0.15
-Nodes (15): applyLiveQuoteUpdates(), cleanPhoneNumberValue(), initPhoneInputs(), initPrivacy(), initStockAutocomplete(), isMarketOpenIST(), loadStockSuggestions(), pollLiveQuotes() (+7 more)
+Cohesion: 0.14
+Nodes (14): applyLiveQuoteUpdates(), cleanPhoneNumberValue(), initPhoneInputs(), initPrivacy(), initStockAutocomplete(), isMarketOpenIST(), loadStockSuggestions(), pollLiveQuotes() (+6 more)
 
 ### Community 24 - "apply_sale_fifo"
 Cohesion: 0.06
@@ -186,25 +184,17 @@ Nodes (6): bi(), fi(), pi(), ui(), vi(), wi()
 Cohesion: 0.14
 Nodes (3): j, qt, xi
 
-### Community 30 - "at"
-Cohesion: 0.06
-Nodes (9): at, Fn, In, kn, Pe(), qn(), R(), xn() (+1 more)
+### Community 35 - ".ob"
+Cohesion: 0.15
+Nodes (5): bt(), ft(), gt, mt(), pt()
 
-### Community 41 - ".Jp"
-Cohesion: 0.20
-Nodes (3): b(), k, S()
-
-### Community 43 - ".p"
-Cohesion: 0.11
-Nodes (3): ge(), O(), se()
+### Community 42 - ".Hs"
+Cohesion: 0.15
+Nodes (3): c(), Ce(), Pe()
 
 ### Community 45 - "S"
 Cohesion: 0.20
 Nodes (8): _decode_key(), push_endpoint(), PushSession, Validate browser subscriptions before storage and again before delivery., send_notifications(), subscription_info(), Session, MarketTests
-
-### Community 46 - "z"
-Cohesion: 0.24
-Nodes (4): hn(), ln(), rn(), tn()
 
 ### Community 48 - "manifest.json"
 Cohesion: 0.25
@@ -215,36 +205,32 @@ Cohesion: 0.29
 Nodes (6): bom1, builds, crons, regions, routes, version
 
 ### Community 52 - "gn"
-Cohesion: 0.12
-Nodes (5): dt, G(), Hi(), ki, vs()
+Cohesion: 0.10
+Nodes (5): dt, G(), ki, os(), vs()
 
 ### Community 54 - "ct"
 Cohesion: 0.17
 Nodes (11): 1. Project Overview, 2. Technology Stack, 3. Directory Structure & Key Files, 4. Financial & Business Logic, 5. Security & Authentication, 6. Development & Deployment Guidelines, Alder & Vane — Project Summary, Commission Rules (+3 more)
 
-### Community 57 - "clean_phone_number"
-Cohesion: 0.22
-Nodes (3): ai(), li(), oi
+### Community 56 - "ti"
+Cohesion: 0.14
+Nodes (5): as(), ls(), on, ut, wt()
 
 ### Community 58 - "Commission Book"
 Cohesion: 0.33
 Nodes (5): Alder & Vane, Features, How screenshot reading works (no AI API calls), Production upgrade, Run
 
 ### Community 66 - ".Bn"
-Cohesion: 0.09
-Nodes (6): be(), ft(), gt, It, ls(), ut
+Cohesion: 0.15
+Nodes (3): be(), It, yt
 
 ### Community 67 - ".l"
-Cohesion: 0.14
-Nodes (4): fs(), I, ii, z()
-
-### Community 69 - "ei"
-Cohesion: 0.16
-Nodes (8): ae(), E, ee(), H, le(), oe(), re(), ue()
+Cohesion: 0.18
+Nodes (3): cs(), ii, Ts()
 
 ### Community 75 - "ci"
-Cohesion: 0.13
-Nodes (4): ci(), gi(), he(), mi
+Cohesion: 0.14
+Nodes (5): gi(), he(), mi, Vt(), wn()
 
 ### Community 77 - "Alder & Vane redesign brief"
 Cohesion: 0.20
@@ -253,22 +239,22 @@ Nodes (9): Aldervain redesign roadmap, Change the production link, Design decisi
 ## Knowledge Gaps
 - **35 isolated node(s):** `name`, `short_name`, `start_url`, `display`, `background_color` (+30 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **41 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vn` connect `f` to `.St`, `pn`, `c`, `lightweight-charts.js`, `ki`, `an`, `z`, `bn`?**
+- **Why does `vn` connect `f` to `pn`, `lightweight-charts.js`, `.Bn`, `.Jp`, `ki`, `an`, `bn`, `.Fc`?**
   _High betweenness centrality (0.043) - this node is a cross-community bridge._
-- **Why does `sn()` connect `sn` to `.St`, `zi`, `oi`, `lightweight-charts.js`, `.Bn`, `et`, `.Oc`, `z`, `an`, `.Fc`, `ks`, `.Gn`, `.Ab`?**
+- **Why does `sn()` connect `sn` to `f`, `zi`, `et`, `lightweight-charts.js`, `.Oc`, `ks`, `.Gn`, `.Ab`?**
   _High betweenness centrality (0.039) - this node is a cross-community bridge._
-- **Why does `ki` connect `gn` to `f`, `pn`, `zi`, `lightweight-charts.js`, `ht`, `ps`, `Ns`, `ds`, `an`, `te`, `u`, `bn`, `yi`, `mi`, `j`, `.Gn`, `at`, `.Ab`, `.qt`, `on`, `c`, `.Oc`, `N`, `.Jp`, `.p`, `yn`, `z`, `ci`, `kt`, `ti`, `.l`, `qt`, `ei`?**
+- **Why does `ki` connect `gn` to `sn`, `f`, `pn`, `se`, `zi`, `lightweight-charts.js`, `ht`, `ps`, `Es`, `Ns`, `ds`, `ki`, `an`, `te`, `u`, `bn`, `yi`, `ks`, `mi`, `j`, `.Gn`, `.Ab`, `.qt`, `on`, `oi`, `.Oc`, `N`, `yn`, `ci`, `.Fc`, `kt`, `.l`, `qt`?**
   _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **What connects `name`, `short_name`, `start_url` to the rest of the system?**
   _35 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `sn` be split into smaller, more focused modules?**
-  _Cohesion score 0.14461538461538462 - nodes in this community are weakly interconnected._
-- **Should `pn` be split into smaller, more focused modules?**
-  _Cohesion score 0.05698778833107191 - nodes in this community are weakly interconnected._
-- **Should `lightweight-charts.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.0735632183908046 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05251141552511415 - nodes in this community are weakly interconnected._
+- **Should `f` be split into smaller, more focused modules?**
+  _Cohesion score 0.06191222570532915 - nodes in this community are weakly interconnected._
+- **Should `se` be split into smaller, more focused modules?**
+  _Cohesion score 0.060496067755595885 - nodes in this community are weakly interconnected._

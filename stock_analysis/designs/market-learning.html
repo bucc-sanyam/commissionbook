@@ -1,0 +1,439 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+#market-learning {
+  color-scheme: light dark;
+  --paper: light-dark(#f8f6f0, #211e22);
+  --surface: light-dark(#ffffff, #2c272d);
+  --ink: light-dark(#29232b, #eee7ed);
+  --subtle: light-dark(#69616a, #bbb0bc);
+  --rule: light-dark(#e3dce1, #4b424d);
+  --plum: light-dark(#542d49, #deb4d1);
+  --wash: light-dark(#f0e7ee, #3b2e39);
+  --good: light-dark(#25634d, #9cd6bc);
+  --bad: light-dark(#94483f, #f3b2a6);
+  --gold: light-dark(#92702d, #dec17f);
+  font: 14px/1.55 'DM Sans', sans-serif;
+  color: var(--ink);
+  position: relative;
+}
+#market-learning * { box-sizing: border-box; }
+#market-learning [hidden] { display: none !important; }
+#market-learning button, #market-learning input { font: inherit; }
+#market-learning button, #market-learning a { -webkit-tap-highlight-color: transparent; }
+#market-learning button { cursor: pointer; }
+#market-learning button:focus-visible, #market-learning a:focus-visible, #market-learning input:focus-visible {
+  outline: 3px solid var(--plum); outline-offset: 4px;
+}
+#market-learning h1, #market-learning h2, #market-learning h3, #market-learning p { margin: 0; }
+#market-learning h1 { font: 600 29px/1.2 'Manrope', sans-serif; letter-spacing: -1px; }
+#market-learning h2 { font: 600 19px/1.35 'Manrope', sans-serif; letter-spacing: -.45px; }
+#market-learning h3 { font-size: 15px; font-weight: 600; }
+#market-learning small { font-size: 12px; }
+#market-learning a { color: var(--plum); text-underline-offset: 3px; }
+#market-learning .ml-shell { background: var(--paper); border-radius: 12px; overflow: clip; }
+#market-learning .ml-bar { padding: 19px 26px; border-bottom: 1px solid var(--rule); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+#market-learning .ml-brand { font: 600 17px 'Manrope', sans-serif; letter-spacing: -.7px; }
+#market-learning .ml-private { color: var(--subtle); font-size: 12px; margin-left: auto; padding-right: 72px; }
+#market-learning .ml-layout { display: grid; grid-template-columns: 155px minmax(0,1fr); }
+#market-learning .ml-sidebar { padding: 30px 16px; border-right: 1px solid var(--rule); }
+#market-learning .ml-sidebar button { background: transparent; color: var(--subtle); border: 0; text-align: left; padding: 11px 12px; width: 100%; border-radius: 6px; margin-bottom: 6px; }
+#market-learning .ml-sidebar button[aria-pressed="true"] { background: var(--wash); color: var(--plum); font-weight: 600; }
+#market-learning .ml-sidebar small { display: block; margin: 24px 12px 6px; color: var(--subtle); }
+#market-learning .ml-main { padding: 28px; min-width: 0; }
+#market-learning .ml-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 23px; }
+#market-learning .ml-selector button { background: var(--surface); border: 1px solid var(--rule); border-radius: 20px; padding: 7px 13px; color: var(--subtle); }
+#market-learning .ml-selector button[aria-pressed="true"] { background: var(--plum); border-color: var(--plum); color: var(--paper); }
+#market-learning .ml-label { color: var(--subtle); font-size: 11px; letter-spacing: 1.35px; text-transform: uppercase; }
+#market-learning .ml-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
+#market-learning .ml-head h1 { margin: 6px 0; }
+#market-learning .ml-sub { color: var(--subtle); }
+#market-learning .ml-price { font: 600 25px 'Manrope', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#market-learning .ml-demo { border-block: 1px solid var(--rule); color: var(--subtle); font-size: 12px; padding: 9px 0; margin-bottom: 22px; }
+#market-learning .ml-top { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+#market-learning .ml-outlook { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; min-width: 0; }
+#market-learning .ml-periods { display: flex; gap: 4px; flex-wrap: wrap; margin: 17px 0 20px; }
+#market-learning .ml-periods button { color: var(--subtle); background: transparent; border: 0; border-radius: 5px; padding: 6px 8px; font-size: 12px; }
+#market-learning .ml-periods button[aria-pressed="true"] { background: var(--wash); color: var(--plum); font-weight: 600; }
+#market-learning .ml-range { font: 600 26px/1.4 'Manrope', sans-serif; letter-spacing: -.8px; font-variant-numeric: tabular-nums; margin: 3px 0 8px; }
+#market-learning .ml-outlook .ml-sub { font-size: 12px; }
+#market-learning .ml-outcomes { display: grid; gap: 9px; margin: 18px 0; }
+#market-learning .ml-outcomes div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+#market-learning .ml-outcomes strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+#market-learning .ml-caption { font-size: 12px; color: var(--subtle); }
+#market-learning .ml-summary { padding: 6px 0; }
+#market-learning .ml-summary h2 { margin-bottom: 12px; }
+#market-learning .ml-summary p { margin-bottom: 13px; }
+#market-learning .ml-watch { border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; margin-top: 20px; }
+#market-learning .ml-watch h3 { margin-bottom: 5px; }
+#market-learning .ml-term { border: 0; border-bottom: 1px dotted var(--plum); color: var(--plum); background: transparent; padding: 0 1px; font-weight: 600; text-align: left; }
+#market-learning .ml-change { background: var(--wash); padding: 16px 18px; border-radius: 8px; margin-bottom: 26px; }
+#market-learning .ml-change p { margin-top: 5px; }
+#market-learning .ml-section { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--rule); }
+#market-learning .ml-section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; flex-wrap: wrap; }
+#market-learning .ml-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-bottom: 15px; }
+#market-learning .ml-metric { border-right: 1px solid var(--rule); padding-right: 12px; }
+#market-learning .ml-metric:last-child { border: 0; }
+#market-learning .ml-metric strong { display: block; font: 600 23px 'Manrope', sans-serif; margin: 7px 0; }
+#market-learning .ml-evidence { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#market-learning .ml-evidence p { margin: 5px 0 9px; }
+#market-learning .ml-evidence h3 { display: flex; gap: 8px; align-items: center; }
+#market-learning .ml-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); display: inline-block; flex: 0 0 7px; }
+#market-learning .ml-dot.risk { background: var(--bad); }
+#market-learning .ml-lesson { background: var(--surface); padding: 21px; border: 1px solid var(--rule); border-radius: 10px; margin-top: 25px; }
+#market-learning .ml-lesson h2 { margin: 6px 0 9px; }
+#market-learning .ml-lesson p { margin-bottom: 13px; }
+#market-learning .ml-button { background: var(--plum); color: var(--paper); border: 1px solid var(--plum); border-radius: 6px; padding: 9px 14px; }
+#market-learning .ml-button.secondary { background: transparent; color: var(--plum); }
+#market-learning details { border-bottom: 1px solid var(--rule); padding: 15px 0; }
+#market-learning summary { cursor: pointer; font-weight: 500; }
+#market-learning details p { margin-top: 12px; }
+#market-learning .ml-source-list { display: grid; gap: 9px; padding: 12px 0 0; list-style: none; }
+#market-learning .ml-footnote { margin-top: 24px; color: var(--subtle); font-size: 12px; }
+#market-learning dialog { position: absolute; inset: auto; left: 50%; transform: translateX(-50%); margin: 0; width: min(460px,calc(100% - 28px)); max-width: none; max-height: none; padding: 25px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 16px 60px #0003; font: inherit; overflow: visible; }
+#market-learning dialog::backdrop { background: #17131b66; }
+#market-learning .ml-dialog-top { display: flex; align-items: start; gap: 16px; justify-content: space-between; margin-bottom: 13px; }
+#market-learning .ml-close { border: 1px solid var(--rule); border-radius: 5px; background: var(--paper); color: var(--ink); padding: 5px 10px; }
+#market-learning dialog p { margin: 12px 0; }
+#market-learning .ml-example { background: var(--paper); padding: 14px; border-radius: 6px; margin: 16px 0; }
+#market-learning .ml-example label { display: flex; justify-content: space-between; gap: 14px; margin: 13px 0 7px; font-size: 13px; }
+#market-learning input[type="range"] { width: 100%; accent-color: var(--plum); }
+#market-learning .ml-result { font-weight: 600; margin: 12px 0 0; }
+#market-learning .ml-options { display: grid; gap: 7px; margin: 12px 0; }
+#market-learning .ml-options button { border: 1px solid var(--rule); border-radius: 6px; padding: 9px 12px; background: var(--surface); color: var(--ink); text-align: left; }
+#market-learning .ml-options button[aria-pressed="true"] { background: var(--wash); border-color: var(--plum); }
+#market-learning .ml-feedback { color: var(--plum); font-size: 13px; min-height: 20px; }
+#market-learning .ml-dialog-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+#market-learning .ml-notebook-row { display: flex; align-items: center; gap: 15px; justify-content: space-between; border-bottom: 1px solid var(--rule); padding: 18px 0; }
+#market-learning .ml-notebook-row small { display: block; color: var(--subtle); }
+@media(max-width:800px) {
+  #market-learning .ml-layout { grid-template-columns: 1fr; }
+  #market-learning .ml-sidebar { display: flex; padding: 10px 20px; border-right: 0; border-bottom: 1px solid var(--rule); gap: 8px; }
+  #market-learning .ml-sidebar button { width: auto; margin: 0; }
+  #market-learning .ml-sidebar small { display: none; }
+}
+@media(max-width:580px) {
+  #market-learning .ml-main { padding: 20px 16px; }
+  #market-learning .ml-top, #market-learning .ml-evidence { grid-template-columns: 1fr; }
+  #market-learning .ml-top { gap: 18px; }
+  #market-learning .ml-bar { padding: 16px; gap: 8px; }
+  #market-learning .ml-private { margin-left: 0; padding: 0; width: 100%; }
+  #market-learning h1 { font-size: 25px; }
+  #market-learning .ml-metrics { gap: 9px; }
+  #market-learning .ml-metric { padding-right: 6px; }
+  #market-learning .ml-metric strong { font-size: 20px; }
+  #market-learning .ml-notebook-row { flex-wrap: wrap; }
+}
+@media(pointer:coarse) {
+  #market-learning button { min-height: 44px; }
+  #market-learning .ml-term { min-height: 0; padding: 6px 2px; }
+}
+</style>
+<div id="market-learning">
+  <div class="ml-shell">
+    <header class="ml-bar">
+      <div class="ml-brand">Alder &amp; Vane<span style="color:var(--plum)">.</span></div>
+      <div class="ml-private">Private client portal · Analysis concept</div>
+    </header>
+    <div class="ml-layout">
+      <nav class="ml-sidebar" aria-label="Analysis navigation">
+        <button type="button" data-view="analysis" aria-pressed="true">Analysis</button>
+        <button type="button" data-view="notebook" aria-pressed="false">My vocabulary <span id="ml-saved-count">0</span></button>
+        <small>Learn through the assets you follow.</small>
+      </nav>
+      <main class="ml-main">
+        <div class="ml-selector" aria-label="Example asset">
+          <button type="button" data-asset="gold" aria-pressed="true">Gold</button>
+          <button type="button" data-asset="bls" aria-pressed="false">BLS Polymers</button>
+          <button type="button" data-asset="tech" aria-pressed="false">Technocraft Ventures</button>
+        </div>
+        <section id="ml-analysis">
+          <div class="ml-head">
+            <div><div class="ml-label" id="ml-category">Commodity · Global benchmark</div><h1 id="ml-name">Gold</h1><p class="ml-sub" id="ml-description">Explore rates, currencies and demand.</p></div>
+            <div><div class="ml-price" id="ml-price">$3,000</div><small class="ml-sub" id="ml-unit">Sample USD / troy ounce</small></div>
+          </div>
+          <div class="ml-demo">Design sample · Figures, outlooks and update events are illustrative. Company descriptions use linked sources.</div>
+          <div class="ml-top">
+            <section class="ml-outlook" aria-labelledby="ml-outlook-heading">
+              <h2 id="ml-outlook-heading">Price outlook</h2>
+              <div class="ml-periods" aria-label="Forecast horizon">
+                <button type="button" data-period="0" aria-pressed="false">1 week</button>
+                <button type="button" data-period="1" aria-pressed="true">1 month</button>
+                <button type="button" data-period="2" aria-pressed="false">3 months</button>
+                <button type="button" data-period="3" aria-pressed="false">6 months</button>
+                <button type="button" data-period="4" aria-pressed="false">1 year</button>
+              </div>
+              <div id="ml-outlook-data" aria-live="polite"></div>
+              <p class="ml-caption">Illustrative scenarios · Predictive accuracy unmeasured</p>
+            </section>
+            <section class="ml-summary">
+              <h2>The analysis, in plain English</h2>
+              <div id="ml-summary"></div>
+              <div class="ml-watch"><h3>What could change the view?</h3><p id="ml-risk"></p></div>
+            </section>
+          </div>
+          <section class="ml-change"><h3>What changed today? <small class="ml-sub">Sample update</small></h3><p id="ml-change"></p></section>
+          <section>
+            <div class="ml-section-head"><h2 id="ml-driver-title">The forces behind the outlook</h2><small class="ml-sub">Tap an underlined term to explore it.</small></div>
+            <div class="ml-metrics" id="ml-metrics"></div>
+            <div class="ml-evidence" id="ml-evidence"></div>
+          </section>
+          <section class="ml-lesson">
+            <div class="ml-label">One idea to learn today</div>
+            <h2 id="ml-lesson-title">Why can interest rates affect gold?</h2>
+            <p id="ml-lesson-copy">Move a slider and see how the return after inflation changes.</p>
+            <button class="ml-button" type="button" id="ml-start-lesson">Explore this idea</button>
+          </section>
+          <section class="ml-section" aria-label="Research details">
+            <details><summary>Technical signals and their limits</summary><p id="ml-technical"></p></details>
+            <details><summary>How the outlook changed</summary><p id="ml-history"></p></details>
+            <details><summary>Sources and learning references</summary><ul class="ml-source-list" id="ml-sources"></ul></details>
+          </section>
+          <p class="ml-footnote">Saved terms and concept checks belong to your learning journey. Progress in this preview stays within the conversation.</p>
+        </section>
+        <section id="ml-notebook" hidden>
+          <div class="ml-label">Your learning notebook</div>
+          <h1 style="margin:8px 0 12px">My vocabulary</h1>
+          <p class="ml-sub">Revisit a term and try its worked example. A correct answer marks the concept check as passed.</p>
+          <div id="ml-notebook-list" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <dialog id="ml-definition" aria-labelledby="ml-term-title">
+    <div class="ml-dialog-top"><div><div class="ml-label" id="ml-term-context">Learn in context</div><h2 id="ml-term-title"></h2></div><button type="button" class="ml-close" id="ml-close">Close</button></div>
+    <p id="ml-term-meaning"></p>
+    <p id="ml-term-why"></p>
+    <div class="ml-example" id="ml-example"></div>
+    <p class="ml-caption" id="ml-term-limit"></p>
+    <h3 style="margin-top:16px" id="ml-question"></h3>
+    <div class="ml-options" id="ml-options"></div>
+    <div class="ml-feedback" id="ml-feedback" aria-live="polite"></div>
+    <div class="ml-dialog-actions"><button type="button" class="ml-button secondary" id="ml-save">Save for review</button><a id="ml-term-source" target="_blank" rel="noopener noreferrer">Read the explanation</a></div>
+  </dialog>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("market-learning");
+  const get = id => root.querySelector("#" + id);
+  const money = (value, asset) => (asset === "gold" ? "$" : "₹") + value.toLocaleString("en-IN", {maximumFractionDigits: 0});
+  const termButton = (key, label) => '<button type="button" class="ml-term" data-term="' + key + '" aria-haspopup="dialog" aria-controls="ml-definition">' + label + '</button>';
+  const valuationSource = "https://zerodha.com/varsity/chapter/financial-ratios-part-3/";
+  const goldSource = "https://www.cmegroup.com/articles/2024/through-the-lens-of-gold.html";
+  const companySources = {
+    bls: "https://blspolymers.com/assets/pdf/Material-Document/12.3.%20Annual%20Report%202025-26.pdf",
+    tech: "https://nsearchives.nseindia.com/annual_reports/AR_31947_TECHNOCRAF_2025_2026_A_9454982_08092026201322.pdf"
+  };
+  const assets = {
+    gold: {
+      name: "Gold", category: "Commodity · Global spot benchmark", description: "Explore rates, currencies and demand.", price: 3000, unit: "Sample USD / troy ounce",
+      summary: "In this sample outlook, softer " + termButton("real", "real yields") + " support gold because interest-paying assets become less attractive after inflation.",
+      second: "For an Indian buyer, the " + termButton("currency", "exchange rate") + " also affects the rupee cost. Global gold and the rupee can move in different directions.",
+      risk: "Higher real yields, a stronger dollar or weaker investment demand could change the balance.",
+      change: "Illustrative event — expected inflation rises while bond yields hold steady. The review revisits the rate assumption and keeps the earlier outlook available.",
+      metrics: [["real","Real yield","2.0%","Sample 6% yield − 4% inflation"],["currency","Exchange rate","₹85","Sample rupees per dollar"],["ounce","Troy ounce","31.1035 g","Unit used for the gold example"]],
+      driverTitle: "The forces behind the outlook",
+      support: "Lower returns after inflation can increase gold's relative appeal.",
+      caution: "Gold produces no interest. Demand, currencies and expectations can outweigh the rate relationship.",
+      lesson: "Why can interest rates affect gold?", lessonCopy: "Change expected inflation and see what happens to the return after inflation.", lessonTerm: "real",
+      assumptions: ["Short-term price movement and upcoming releases.","Stable dollar and softer returns after inflation.","Investment demand holds up as rate expectations ease.","Demand and interest-rate conditions remain supportive.","Several possible paths for rates, currencies and demand."],
+      technical: "Use " + termButton("rsi","RSI") + " to explore recent price momentum. Combine it with trend and trading activity before drawing a conclusion.",
+      history: "Example record — yesterday's 1-month scenario is saved. Today's sample inflation change adds a dated revision explaining which assumption changed. The target date stays attached to each forecast.",
+      source: goldSource
+    },
+    bls: {
+      name: "BLS Polymers", category: "Indian equity · Polymer compounds", description: "Connect raw-material costs, profits and valuation.", price: 200, unit: "Illustrative rupees / share",
+      summary: "BLS Polymers makes polyethylene and PVC compounds. This example asks whether changes in raw-material costs translate into stronger earnings.",
+      second: "The sample " + termButton("pe","P/E ratio") + " is 20×. Its meaning depends on the durability of profits, growth and comparable businesses.",
+      risk: "Rising input costs, weak customer demand or slow payments could reduce the earnings available to shareholders.",
+      change: "Illustrative event — input costs fall. The review checks whether selling prices and sales volumes also changed before revising profit expectations.",
+      metrics: [["pe","P/E ratio","20×","Sample ₹200 price ÷ ₹10 EPS"],["pb","P/B ratio","2×","Sample ₹200 price ÷ ₹100 book value"],["face","Face value","₹10","Illustrative accounting value / share"]],
+      driverTitle: "Understand the company behind the share",
+      support: "A margin improvement becomes more convincing when cash collections improve too.",
+      caution: "A headline about lower input costs needs context about sales prices and demand.",
+      lesson: "A lower P/E. What actually changed?", lessonCopy: "Hold the price steady, change the profit per share, and watch the ratio respond.", lessonTerm: "pe",
+      assumptions: ["Price and trading activity around company updates.","Input costs ease and sales remain stable.","Margins improve without a rise in unpaid customer bills.","Earnings growth is supported by cash collections.","Demand, costs and business execution sustain earnings."],
+      technical: "Explore " + termButton("rsi","RSI") + " alongside price trend and liquidity. Thin trading can make it harder to act at the price shown on a chart.",
+      history: "Sample revision — the original forecast keeps its issue date, target date and inputs. A new cost assumption creates a new version. Both remain available when the outcome is evaluated.",
+      source: companySources.bls
+    },
+    tech: {
+      name: "Technocraft Ventures", category: "Indian equity · Public infrastructure", description: "Explore project delivery, earnings and cash collection.", price: 400, unit: "Illustrative rupees / share",
+      summary: "Technocraft Ventures executes public infrastructure projects. The research follows how contracted work becomes completed projects, earnings and collected cash.",
+      second: "A growing " + termButton("order","order book") + " adds work to deliver. The sample " + termButton("pe","P/E ratio") + " needs context about execution, costs and cash collection.",
+      risk: "Project delays, cost overruns or late customer payments could weaken the outlook.",
+      change: "Illustrative event — a project award is announced. The review checks its size, delivery period and funding before changing the earnings assumptions.",
+      metrics: [["pe","P/E ratio","20×","Sample ₹400 price ÷ ₹20 EPS"],["pb","P/B ratio","2×","Sample ₹400 price ÷ ₹200 book value"],["order","Order book","Explore","Contracted work awaiting execution"]],
+      driverTitle: "From project wins to shareholder value",
+      support: "On-time delivery and timely payments help turn project work into cash.",
+      caution: "Order announcements need evidence about profitability and execution capacity.",
+      lesson: "An order win. When does it become profit?", lessonCopy: "Follow a project from signed work to delivery and customer payment.", lessonTerm: "order",
+      assumptions: ["Price movement around disclosures and trading activity.","Project execution proceeds as planned.","Work is delivered and customer payments progress.","Margins hold as projects move through execution.","Awards, delivery capacity and collections support growth."],
+      technical: "Use " + termButton("rsi","RSI") + " for recent momentum. Show the history actually available for this listing when assessing signals.",
+      history: "Sample revision — a new order changes the project assumptions. The earlier forecast stays visible with its original date, target and supporting documents.",
+      source: companySources.tech
+    }
+  };
+  const glossary = {
+    pe: {title:"P/E ratio", meaning:"How much buyers pay for each ₹1 of a company's annual profit per share.", why:"It helps compare a share's price with the earnings behind it. EPS means earnings per share.", formula:"Share price ÷ annual earnings per share", input:"Annual earnings per share", min:5,max:40,step:1,value:10,unit:"₹",kind:"pe",limit:"Compare similar businesses and reporting periods. Losses or unusual profits can make P/E unhelpful.",question:"If profit per share rises and the price stays steady, P/E…",choices:["Falls","Rises","Must stay the same"],answer:0,feedback:"The same price is divided by a larger profit number, so P/E falls.",source:valuationSource},
+    pb: {title:"P/B ratio",meaning:"How much buyers pay compared with the company's recorded net assets per share.",why:"Book value starts with assets minus liabilities in the accounts. Dividing by shares gives book value per share.",formula:"Share price ÷ book value per share",input:"Book value per share",min:50,max:250,step:10,value:100,unit:"₹",kind:"pb",limit:"Recorded asset values can differ from sale values. Sector and asset quality matter when comparing P/B.",question:"A P/B of 2 means buyers pay…",choices:["Twice the recorded net assets per share","Twice the annual profit","A guaranteed double return"],answer:0,feedback:"P/B compares market price with recorded net assets per share.",source:valuationSource},
+    face: {title:"Face value",meaning:"The accounting amount assigned to one share in the company's share-capital records.",why:"It is used in share-capital accounting, share splits and some dividend announcements. The market price can be very different.",formula:"Dividend per share = face value × declared percentage",input:"Illustrative declared dividend",min:0,max:100,step:10,value:50,unit:"%",kind:"face",limit:"Face value can change through a share split. Check the current company filing when using it.",question:"A 50% dividend on ₹10 face value gives…",choices:["₹5 per share","₹50 per share","50% of the market price"],answer:0,feedback:"Half of ₹10 is ₹5. A percentage-based dividend uses the stated face value.",source:"https://zerodha.com/varsity/chapter/reserves-schedule-part-1/"},
+    real: {title:"Real yield",meaning:"A bond's return after allowing for inflation—the rise in prices that reduces what money buys.",why:"Gold pays no interest. When bonds offer a smaller return after inflation, some investors find gold more attractive.",formula:"Approximate real yield = nominal yield − expected inflation",input:"Expected annual inflation",min:0,max:8,step:.5,value:4,unit:"%",kind:"real",limit:"This is a simplified estimate using a fixed 6% yield. Gold also responds to currencies, demand and other forces.",question:"A 6% yield with 4% expected inflation gives roughly…",choices:["2% real yield","10% real yield","4% real yield"],answer:0,feedback:"6% minus 4% is roughly 2%. The exact relationship also depends on how inflation and yields are measured.",source:goldSource},
+    currency: {title:"Exchange rate",meaning:"How much one currency costs in another. ₹85 per dollar means one US dollar costs 85 rupees.",why:"When global gold is quoted in dollars, the rupee-dollar rate helps determine its rupee cost.",formula:"USD gold price × rupees per dollar",input:"Rupees per US dollar",min:75,max:95,step:1,value:85,unit:"₹",kind:"currency",limit:"This teaching conversion uses $3,000 per troy ounce and excludes duties, taxes, premiums and other costs.",question:"If dollar gold stays steady and each dollar costs more rupees, the rupee cost…",choices:["Rises","Falls","Always stays steady"],answer:0,feedback:"More rupees are needed to buy the same dollar-priced amount of gold.",source:"https://www.cmegroup.com/education/lessons/product-gold"},
+    ounce: {title:"Troy ounce",meaning:"A unit of weight used for precious metals. One troy ounce is about 31.1035 grams.",why:"Check the unit before comparing gold prices. Our sample benchmark is quoted per troy ounce.",formula:"Grams = troy ounces × 31.1035",input:"Troy ounces",min:1,max:5,step:1,value:1,unit:"oz",kind:"ounce",limit:"Compare the same weight, purity and currency when checking two gold quotes.",question:"One troy ounce of gold weighs about…",choices:["31.1 grams","10 grams","100 grams"],answer:0,feedback:"A troy ounce is approximately 31.1035 grams.",source:"https://www.cmegroup.com/education/lessons/product-gold"},
+    rsi: {title:"RSI",meaning:"Relative Strength Index compares recent gains with recent losses and expresses momentum on a 0–100 scale.",why:"It helps describe how strongly a price has moved. Analysts often watch the 30 and 70 levels.",example:"A reading above 70 can occur during a strong upward trend. The trend can continue even while RSI stays high.",limit:"RSI alone cannot tell you that the next price movement will reverse.",question:"RSI above 70 means the price will definitely fall next. Is that true?",choices:["No—the trend can continue","Yes—the fall is guaranteed"],answer:0,feedback:"RSI describes recent momentum. It does not guarantee the next move.",source:"https://www.tradingview.com/support/solutions/43000502338-relative-strength-index-rsi/"},
+    order: {title:"Order book",meaning:"The value of work a company has contracted to deliver but has yet to complete.",why:"It helps show future workload. Revenue and cash arrive as the work progresses and the customer pays.",example:"Illustrative project path — ₹100 crore contract signed → work delivered → revenue recorded under the contract's accounting terms → customer payment collected.",limit:"Costs, cancellations, delays and payment terms affect how much of that work becomes profit and cash.",question:"A new ₹100 crore order immediately adds ₹100 crore profit. Is that true?",choices:["No—delivery and costs still matter","Yes—the full order is profit"],answer:0,feedback:"An order is contracted work. Costs and execution determine profit, and payment timing determines cash.",source:companySources.tech}
+  };
+  const state = {asset:"gold",period:1,view:"analysis",saved:[],passed:[]};
+  const dialog = get("ml-definition");
+  let activeTerm = null;
+  let returnFocus = null;
+  let calculatorValue = 0;
+  function restore(saved) {
+    const value = saved && saved.privateContent;
+    if (!value) return;
+    if (assets[value.asset]) state.asset = value.asset;
+    if (Number.isInteger(value.period) && value.period >= 0 && value.period <= 4) state.period = value.period;
+    state.saved = Array.isArray(value.saved) ? value.saved.filter(key => glossary[key]) : [];
+    state.passed = Array.isArray(value.passed) ? value.passed.filter(key => glossary[key]) : [];
+    state.view = value.view === "notebook" ? "notebook" : "analysis";
+  }
+  function persist() {
+    if (window.openai && window.openai.setWidgetState) {
+      window.openai.setWidgetState({modelContent:{asset:assets[state.asset].name,savedTerms:state.saved,conceptChecksPassed:state.passed},privateContent:{...state}}).catch(() => {});
+    }
+  }
+  function renderOutlook() {
+    const asset = assets[state.asset];
+    const ranges = [[-.04,.01,.07],[-.08,.03,.12],[-.14,.06,.22],[-.2,.09,.32],[-.3,.14,.45]];
+    const range = ranges[state.period];
+    const values = range.map(change => money(asset.price * (1 + change), state.asset));
+    const horizons = ["1-week","1-month","3-month","6-month","1-year"];
+    get("ml-outlook-data").innerHTML = '<div class="ml-label">' + horizons[state.period] + ' scenario range</div><div class="ml-range">' + values[0] + ' – ' + values[2] + '</div><div class="ml-outcomes"><div><span>Downside case</span><strong>' + values[0] + '</strong></div><div><span>Central case</span><strong>' + values[1] + '</strong></div><div><span>Upside case</span><strong>' + values[2] + '</strong></div></div><p style="margin-bottom:12px">' + asset.assumptions[state.period] + '</p>';
+    root.querySelectorAll("[data-period]").forEach(button => button.setAttribute("aria-pressed", Number(button.dataset.period) === state.period));
+  }
+  function renderNotebook() {
+    get("ml-saved-count").textContent = state.saved.length;
+    get("ml-notebook-list").innerHTML = state.saved.length ? state.saved.map(key =>
+      '<div class="ml-notebook-row"><div><h3>' + glossary[key].title + '</h3><small>' + (state.passed.includes(key) ? "Concept check passed · available to revisit" : "Saved · concept check available") + '</small></div><button type="button" class="ml-button secondary" data-term="' + key + '" aria-haspopup="dialog" aria-controls="ml-definition">Review</button></div>'
+    ).join("") : '<p style="margin-top:24px">Open an underlined market term and choose “Save for review” to start your vocabulary notebook.</p>';
+  }
+  function render() {
+    const asset = assets[state.asset];
+    root.querySelectorAll("[data-asset]").forEach(button => button.setAttribute("aria-pressed", button.dataset.asset === state.asset));
+    root.querySelectorAll("[data-view]").forEach(button => button.setAttribute("aria-pressed", button.dataset.view === state.view));
+    get("ml-analysis").hidden = state.view !== "analysis";
+    get("ml-notebook").hidden = state.view !== "notebook";
+    get("ml-category").textContent = asset.category;
+    get("ml-name").textContent = asset.name;
+    get("ml-description").textContent = asset.description;
+    get("ml-price").textContent = money(asset.price,state.asset);
+    get("ml-unit").textContent = asset.unit;
+    get("ml-summary").innerHTML = "<p>" + asset.summary + "</p><p>" + asset.second + "</p>";
+    get("ml-risk").textContent = asset.risk;
+    get("ml-change").textContent = asset.change;
+    get("ml-driver-title").textContent = asset.driverTitle;
+    get("ml-metrics").innerHTML = asset.metrics.map(metric => '<div class="ml-metric">' + termButton(metric[0],metric[1]) + '<strong>' + metric[2] + '</strong><small class="ml-sub">' + metric[3] + '</small></div>').join("");
+    get("ml-evidence").innerHTML = '<div><h3><span class="ml-dot"></span>Supporting evidence to check</h3><p>' + asset.support + '</p></div><div><h3><span class="ml-dot risk"></span>Counterevidence to check</h3><p>' + asset.caution + '</p></div>';
+    get("ml-lesson-title").textContent = asset.lesson;
+    get("ml-lesson-copy").textContent = asset.lessonCopy;
+    get("ml-technical").innerHTML = asset.technical;
+    get("ml-history").textContent = asset.history;
+    get("ml-sources").innerHTML = '<li><a target="_blank" rel="noopener noreferrer" href="' + asset.source + '">' + (state.asset === "gold" ? "CME · gold and real yields" : asset.name + " · company annual report") + '</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://zerodha.com/varsity/">Zerodha Varsity · lessons and market vocabulary</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://www.tickertape.in/blog/introducing-scorecard-stock-analysis-got-quicker-and-better-with-quantitative-insights/">Tickertape · exploring the metrics behind a score</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://www.cmegroup.com/education/lessons/product-gold">CME · gold lesson and knowledge check</a></li>';
+    renderOutlook();
+    renderNotebook();
+  }
+  function calculate() {
+    const item = glossary[activeTerm];
+    const price = state.asset === "tech" ? 400 : 200;
+    const value = calculatorValue;
+    get("ml-input-value").textContent = item.unit === "₹" ? "₹" + value : value + " " + item.unit;
+    let result = "";
+    if (item.kind === "pe" || item.kind === "pb") result = money(price,"bls") + " ÷ ₹" + value + " = " + (price / value).toFixed(1) + "×";
+    if (item.kind === "real") result = "6% − " + value + "% ≈ " + (6 - value).toFixed(1) + "% real yield";
+    if (item.kind === "face") result = "₹10 × " + value + "% = ₹" + (10 * value / 100).toFixed(2) + " per share";
+    if (item.kind === "currency") result = "$3,000 × ₹" + value + " = ₹" + (3000 * value).toLocaleString("en-IN") + " per troy ounce";
+    if (item.kind === "ounce") result = value + " troy oz × 31.1035 = " + (value * 31.1035).toFixed(4) + " grams";
+    get("ml-calculation").textContent = result;
+  }
+  function openTerm(key, trigger) {
+    activeTerm = key;
+    returnFocus = trigger;
+    const item = glossary[key];
+    get("ml-term-title").textContent = item.title;
+    let context = assets[state.asset].name;
+    if (["pe","pb","face"].includes(key) && state.asset === "gold") context = "Illustrative equity example";
+    if (["real","currency","ounce"].includes(key)) context = "Gold";
+    if (key === "order") context = "Technocraft Ventures";
+    get("ml-term-context").textContent = context + " · Learn in context";
+    get("ml-term-meaning").textContent = item.meaning;
+    get("ml-term-why").textContent = item.why;
+    get("ml-term-limit").textContent = item.limit;
+    get("ml-question").textContent = item.question;
+    get("ml-feedback").textContent = "";
+    get("ml-save").textContent = state.saved.includes(key) ? "Saved for review" : "Save for review";
+    get("ml-term-source").href = item.source;
+    get("ml-options").innerHTML = item.choices.map((choice,index) => '<button type="button" data-answer="' + index + '" aria-pressed="false">' + choice + '</button>').join("");
+    if (item.kind) {
+      calculatorValue = item.value;
+      if (state.asset === "tech" && (key === "pe" || key === "pb")) calculatorValue *= 2;
+      get("ml-example").innerHTML = '<div class="ml-label">Try an illustrative calculation</div><p>' + item.formula + '</p><label for="ml-slider"><span>' + item.input + '</span><output id="ml-input-value"></output></label><input id="ml-slider" type="range" min="' + item.min + '" max="' + item.max + '" step="' + item.step + '" value="' + calculatorValue + '"><div class="ml-result" id="ml-calculation" aria-live="polite"></div>';
+      calculate();
+    } else {
+      get("ml-example").innerHTML = '<div class="ml-label">Worked example</div><p>' + item.example + '</p>';
+    }
+    const triggerTop = trigger.getBoundingClientRect().top + window.scrollY;
+    dialog.style.top = Math.max(20, Math.min(triggerTop, root.scrollHeight - 660)) + "px";
+    dialog.showModal();
+    get("ml-close").focus({preventScroll:true});
+  }
+  function closeTerm() {
+    dialog.close();
+    const focusTarget = returnFocus && returnFocus.isConnected ? returnFocus :
+      get("ml-notebook-list").querySelector('[data-term="' + activeTerm + '"]');
+    if (focusTarget) focusTarget.focus({preventScroll:true});
+  }
+  root.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.asset) { state.asset = button.dataset.asset; state.view = "analysis"; render(); persist(); }
+    if (button.dataset.period !== undefined) { state.period = Number(button.dataset.period); renderOutlook(); persist(); }
+    if (button.dataset.view) { state.view = button.dataset.view; render(); persist(); }
+    if (button.dataset.term) openTerm(button.dataset.term,button);
+    if (button.id === "ml-start-lesson") openTerm(assets[state.asset].lessonTerm,button);
+    if (button.id === "ml-close") closeTerm();
+    if (button.id === "ml-save") {
+      if (!state.saved.includes(activeTerm)) state.saved.push(activeTerm);
+      button.textContent = "Saved for review";
+      renderNotebook();
+      persist();
+    }
+    if (button.dataset.answer !== undefined) {
+      const item = glossary[activeTerm];
+      const correct = Number(button.dataset.answer) === item.answer;
+      get("ml-options").querySelectorAll("button").forEach(option => option.setAttribute("aria-pressed", option === button));
+      get("ml-feedback").textContent = correct ? "That's right. " + item.feedback : "Try again. " + item.feedback;
+      if (correct && !state.passed.includes(activeTerm)) state.passed.push(activeTerm);
+      renderNotebook();
+      persist();
+    }
+  });
+  root.addEventListener("input", event => {
+    if (event.target.id === "ml-slider") { calculatorValue = Number(event.target.value); calculate(); }
+  });
+  dialog.addEventListener("cancel", event => { event.preventDefault(); closeTerm(); });
+  restore(window.openai && window.openai.widgetState);
+  render();
+  window.addEventListener("openai:set_globals", event => {
+    const saved = event.detail && event.detail.globals && event.detail.globals.widgetState;
+    if (saved) { restore(saved); render(); }
+  });
+  if (globalThis.Tweak) {
+    const design = {prominence:"Balanced"};
+    const summary = root.querySelector(".ml-top");
+    const tweak = new Tweak({container:summary,onChange:() => {
+      summary.style.gridTemplateColumns = window.innerWidth > 580 && design.prominence === "More room for summary" ? ".9fr 1.1fr" : "";
+    }});
+    tweak.addSelect(design,"prominence",{label:"Top section balance",options:["Balanced","More room for summary"]});
+  }
+})();
+</script>
