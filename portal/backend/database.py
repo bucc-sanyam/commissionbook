@@ -25,6 +25,9 @@ SQLITE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS analysis_portal_state (
     id INTEGER PRIMARY KEY CHECK (id = 1), payload TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS analysis_market_snapshots (
+    asset_id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

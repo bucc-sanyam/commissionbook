@@ -213,6 +213,90 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         applicability=["commodity"],
         calculator_kind=None,
     ),
+    "operating_margin": GlossaryEntry(
+        term_id="operating_margin", version=1, term="Operating Margin",
+        short_definition="Operating profit as a percentage of sales. It shows how many rupees of operating profit a company keeps from every ₹100 of sales.",
+        why_it_matters="A rising margin means each rupee of sales leaves more profit, which can come from better prices, a richer product mix or lower costs.",
+        formula="Operating Margin (%) = Operating Profit ÷ Sales × 100",
+        example_inputs={"operating_profit": 42, "sales": 349, "unit": "₹ crore", "period": "FY2026"},
+        limitation="Margins differ by industry, and one-off items or accounting changes can move them. Compare similar companies and periods.",
+        check_question="A company has sales of ₹200 crore and operating profit of ₹30 crore. What is its operating margin?",
+        check_options=["6.7%", "15%", "30%"], check_answer_index=1,
+        check_explanation="₹30 crore ÷ ₹200 crore = 0.15, which is 15%.",
+        source_url="https://zerodha.com/varsity/", reviewed_at="2026-12-08", applicability=["equity"], calculator_kind="operating_margin",
+    ),
+    "cagr": GlossaryEntry(
+        term_id="cagr", version=1, term="CAGR (Compound Annual Growth Rate)",
+        short_definition="The steady yearly growth rate that would take a value from its starting level to its ending level over a period.",
+        why_it_matters="It summarises several years of uneven growth in one number, so companies and periods are easier to compare.",
+        formula="CAGR = (Ending value ÷ Starting value)^(1 ÷ years) − 1",
+        example_inputs={"start": 230, "end": 349, "years": 4, "unit": "₹ crore"},
+        limitation="CAGR hides the path. A dip in a middle year does not show up in the single number.",
+        check_question="Sales grow from ₹100 crore to ₹121 crore over two years. What is the CAGR?",
+        check_options=["10%", "10.5%", "21%"], check_answer_index=0,
+        check_explanation="(121 ÷ 100)^(1/2) − 1 = 1.1 − 1 = 10% a year.",
+        source_url="https://zerodha.com/varsity/", reviewed_at="2026-12-08", applicability=["equity", "commodity"], calculator_kind="cagr",
+    ),
+    "moving_average": GlossaryEntry(
+        term_id="moving_average", version=1, term="Moving Average",
+        short_definition="The average closing price over a fixed number of recent sessions, recalculated every day.",
+        why_it_matters="It smooths out daily noise so the direction of the trend is easier to see. Analysts often compare a short and a long average.",
+        formula="20-day average = sum of the last 20 closes ÷ 20",
+        example_inputs={"window": 20},
+        limitation="It lags the price and needs enough history: a 200-day average needs at least 200 sessions.",
+        check_question="Price is above its 20-day average, which is above its 50-day average. How is that usually described?",
+        check_options=["An uptrend", "A downtrend", "A guaranteed rise tomorrow"], check_answer_index=0,
+        check_explanation="That arrangement is the usual description of an uptrend. It describes the past, not what happens next.",
+        source_url="https://zerodha.com/varsity/", reviewed_at="2026-12-08", applicability=["equity", "commodity"],
+    ),
+    "volatility": GlossaryEntry(
+        term_id="volatility", version=1, term="Volatility",
+        short_definition="How much a price typically moves up or down over a period.",
+        why_it_matters="Higher volatility means wider swings in both directions and usually a bumpier ride for an investor.",
+        formula="Daily volatility ≈ standard deviation of daily % changes",
+        example_inputs={"window": 20},
+        limitation="Volatility measures the size of moves, not their direction, and it changes over time.",
+        check_question="One share typically moves about ±3.6% a day, another about ±1%. The first is…",
+        check_options=["More volatile", "Less volatile", "Certain to rise"], check_answer_index=0,
+        check_explanation="Larger typical moves mean higher volatility. It says nothing about direction.",
+        source_url="https://zerodha.com/varsity/", reviewed_at="2026-12-08", applicability=["equity", "commodity"],
+    ),
+    "drawdown": GlossaryEntry(
+        term_id="drawdown", version=1, term="Drawdown",
+        short_definition="The fall from a previous high to a later low, shown as a percentage.",
+        why_it_matters="It shows how painful the worst stretch was for someone who bought at the high.",
+        formula="Drawdown (%) = (Low − Previous high) ÷ Previous high × 100",
+        example_inputs={"high": 300, "low": 240},
+        limitation="Past drawdowns do not cap future ones. A new fall can be deeper.",
+        check_question="A price falls from ₹300 to ₹240. What is the drawdown?",
+        check_options=["−20%", "−25%", "−60%"], check_answer_index=0,
+        check_explanation="(240 − 300) ÷ 300 = −0.20, a 20% drawdown.",
+        source_url="https://zerodha.com/varsity/", reviewed_at="2026-12-08", applicability=["equity", "commodity"],
+    ),
+    "receivable_days": GlossaryEntry(
+        term_id="receivable_days", version=1, term="Receivable (Debtor) Days",
+        short_definition="Roughly how many days, on average, customers take to pay what they owe.",
+        why_it_matters="When customers take longer to pay, profit can be booked while cash stays tied up, which may need borrowing.",
+        formula="Debtor days ≈ Trade receivables ÷ Sales × 365",
+        example_inputs={"previous": 76, "latest": 125},
+        limitation="Year-end balances can be distorted by timing. Check the trend over several periods and the company's explanation.",
+        check_question="Debtor days rise from 76 to 125. What does that suggest?",
+        check_options=["Customers are taking longer to pay", "Sales doubled", "The company paid its suppliers faster"], check_answer_index=0,
+        check_explanation="More debtor days means money owed by customers is taking longer to arrive.",
+        source_url="https://zerodha.com/varsity/", reviewed_at="2026-12-08", applicability=["equity"],
+    ),
+    "real_yield": GlossaryEntry(
+        term_id="real_yield", version=1, term="Real Yield",
+        short_definition="A bond's interest rate minus expected inflation: the return left after rising prices are taken into account.",
+        why_it_matters="Gold pays no interest. When real yields rise, holding gold gives up more income, which can weigh on its price.",
+        formula="Real yield ≈ Nominal yield − Expected inflation",
+        example_inputs={"nominal_yield_pct": 6, "expected_inflation_pct": 4},
+        limitation="The link between real yields and gold is strong at times and weak at others; currencies and demand also matter.",
+        check_question="A bond yields 6% and expected inflation is 4%. What is the approximate real yield?",
+        check_options=["2%", "10%", "4%"], check_answer_index=0,
+        check_explanation="6% − 4% ≈ 2%.",
+        source_url="https://www.cmegroup.com/education/lessons/product-gold", reviewed_at="2026-12-08", applicability=["commodity"],
+    ),
 }
 
 
@@ -262,6 +346,21 @@ def evaluate_calculator(kind: str, inputs: dict[str, Any]) -> dict[str, Any]:
             "unit": "₹",
             "note": f"₹{move_per_10g:,.2f} per 10 g × 100 × {lots:g} lot(s) = ₹{impact:,.2f} before costs",
         }
+    if kind == "operating_margin":
+        op = float(inputs.get("operating_profit", 0))
+        sales = float(inputs.get("sales", 0))
+        if sales <= 0:
+            return {"ok": False, "error": "Sales must be positive."}
+        margin = op / sales * 100
+        return {"ok": True, "result": round(margin, 2), "unit": "%", "note": f"₹{op:,.2f} ÷ ₹{sales:,.2f} × 100 = {margin:.1f}%"}
+    if kind == "cagr":
+        start = float(inputs.get("start", 0))
+        end = float(inputs.get("end", 0))
+        years = float(inputs.get("years", 0))
+        if start <= 0 or end <= 0 or years <= 0:
+            return {"ok": False, "error": "Start value, end value and years must all be positive."}
+        growth = ((end / start) ** (1 / years) - 1) * 100
+        return {"ok": True, "result": round(growth, 2), "unit": "% a year", "note": f"({end:,.2f} ÷ {start:,.2f})^(1/{years:g}) − 1 = {growth:.1f}% a year"}
     return {"ok": False, "error": f"Unknown calculator kind: {kind}"}
 
 

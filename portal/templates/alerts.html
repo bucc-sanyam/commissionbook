@@ -10,7 +10,7 @@
       <p class="muted">Send compliant buy/sell trade popups directly to client portals (admin portal only).</p>
     </div>
     <div class="header-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-      <span class="badge" style="background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9; font-weight: 600; padding: 5px 10px;" title="Active client devices receiving Web Push alerts">
+      <span class="badge" style="background: var(--dk-pos-soft, #e8f5e9); color: var(--dk-pos, #1b5e20); border: 1px solid var(--dk-pos-line, #c8e6c9); font-weight: 600; padding: 5px 10px;" title="Active client devices receiving Web Push alerts">
         {{ icon('send', 12) }} {{ push_subs_count }} client device{{ 's' if push_subs_count != 1 }} subscribed
       </span>
       <button type="button" class="btn btn-secondary" data-dialog="test-push-dialog">
@@ -55,7 +55,7 @@
             {% if a.client_id %}
               <span class="client-cell">{{ avatar(a.client_name, a.client_id) }}<span>{{ a.client_name }}</span></span>
             {% else %}
-              <span class="badge" style="background: #eef3e8; color: #215935; font-weight: 600;">
+              <span class="badge" style="background: var(--dk-surface-2, #eef3e8); color: var(--dk-pos, #215935); font-weight: 600;">
                 {{ icon('users', 12) }} All Clients (Broadcast)
               </span>
             {% endif %}
@@ -71,26 +71,26 @@
           </td>
           <td class="r tabular">
             {% if a.target_count == 0 %}
-              <span class="badge" style="background:#f5f5f5; color:#777; font-weight:600; border:1px solid #ddd;">
+              <span class="badge" style="background:var(--dk-surface-2, #f5f5f5); color:var(--dk-muted, #777); font-weight:600; border:1px solid var(--dk-line, #ddd);">
                 0 Recipients
               </span>
             {% elif a.all_acknowledged %}
-              <span class="badge" style="background:#e8f5e9; color:#1b5e20; font-weight:700; border:1px solid #c8e6c9; display:inline-flex; align-items:center; gap:4px;">
+              <span class="badge" style="background:var(--dk-pos-soft, #e8f5e9); color:var(--dk-pos, #1b5e20); font-weight:700; border:1px solid var(--dk-pos-line, #c8e6c9); display:inline-flex; align-items:center; gap:4px;">
                 {{ icon('check-circle', 13) }} {{ a.ack_count }}/{{ a.target_count }} Done
               </span>
             {% else %}
-              <span class="badge" style="background:#fff3e0; color:#b76e00; font-weight:700; border:1px solid #ffe0b2; display:inline-flex; align-items:center; gap:4px;">
+              <span class="badge" style="background:var(--dk-warn-soft, #fff3e0); color:var(--dk-warn, #b76e00); font-weight:700; border:1px solid var(--dk-warn-line, #ffe0b2); display:inline-flex; align-items:center; gap:4px;">
                 {{ icon('clock', 13) }} {{ a.ack_count }}/{{ a.target_count }} Acked
               </span>
             {% endif %}
           </td>
           <td>
             {% if a.is_expired %}
-              <span class="badge" style="background:#fff3e0; color:#b76e00; border:1px solid #ffe0b2; font-weight:700;">Expired</span>
+              <span class="badge" style="background:var(--dk-warn-soft, #fff3e0); color:var(--dk-warn, #b76e00); border:1px solid var(--dk-warn-line, #ffe0b2); font-weight:700;">Expired</span>
             {% elif a.active %}
               <span class="badge badge-pos">Active</span>
             {% else %}
-              <span class="badge" style="background:#f0f0f0; color:#888;">Archived</span>
+              <span class="badge" style="background:var(--dk-surface-2, #f0f0f0); color:var(--dk-muted, #888);">Archived</span>
             {% endif %}
           </td>
           <td class="r">
@@ -115,18 +115,18 @@
         <!-- Expandable Client Acknowledgment Sub-row -->
         <tr class="ack-subrow {{ 'row-all-acknowledged' if a.all_acknowledged else '' }}" id="ack-subrow-{{ a.id }}">
           <td colspan="9" style="padding: 4px 20px 14px; border-top: 0;">
-            <details class="ack-accordion" {{ 'open' if not a.all_acknowledged else '' }} style="border-radius: 8px; border: 1px solid {{ '#b7dfba' if a.all_acknowledged else '#e2e8df' }}; background: {{ '#f4faf3' if a.all_acknowledged else '#fafbf9' }}; padding: 8px 14px; transition: all 0.2s ease;">
-              <summary style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: #2e4438; list-style: none;">
+            <details class="ack-accordion" {{ 'open' if not a.all_acknowledged else '' }} style="border-radius: 8px; border: 1px solid {{ 'var(--dk-pos-line, #b7dfba)' if a.all_acknowledged else 'var(--dk-line, #e2e8df)' }}; background: {{ 'var(--dk-surface-2, #f4faf3)' if a.all_acknowledged else 'var(--dk-surface-2, #fafbf9)' }}; padding: 8px 14px; transition: all 0.2s ease;">
+              <summary style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--dk-ink, #2e4438); list-style: none;">
                 <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ '#2e7d32' if a.all_acknowledged else '#e65100' }}; display: inline-block;"></span>
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ 'var(--dk-pos, #2e7d32)' if a.all_acknowledged else 'var(--dk-warn, #e65100)' }}; display: inline-block;"></span>
                   <strong>Client Status:</strong>
-                  <span style="color: #1b5e20; font-weight: 700;">{{ a.ack_count }} Acknowledged</span>
-                  <span style="color: #bbb;">·</span>
-                  <span style="color: #b76e00; font-weight: 700;">{{ a.pending_clients|length }} Yet to Acknowledge</span>
+                  <span style="color: var(--dk-pos, #1b5e20); font-weight: 700;">{{ a.ack_count }} Acknowledged</span>
+                  <span style="color: var(--dk-faint, #bbb);">·</span>
+                  <span style="color: var(--dk-warn, #b76e00); font-weight: 700;">{{ a.pending_clients|length }} Yet to Acknowledge</span>
                   {% if a.target_count == 0 %}
-                    <span class="badge" style="background:#fff8e1; color:#855700; font-size:10px; font-weight:600; border:1px solid #ffe082;">No active recipients</span>
+                    <span class="badge" style="background:var(--dk-warn-soft, #fff8e1); color:var(--dk-warn, #855700); font-size:10px; font-weight:600; border:1px solid var(--dk-warn-line, #ffe082);">No active recipients</span>
                   {% elif a.all_acknowledged %}
-                    <span class="badge" style="background:#e8f5e9; color:#1b5e20; font-size:10px; font-weight:700; border:1px solid #c8e6c9;">✓ 100% Target Acknowledged</span>
+                    <span class="badge" style="background:var(--dk-pos-soft, #e8f5e9); color:var(--dk-pos, #1b5e20); font-size:10px; font-weight:700; border:1px solid var(--dk-pos-line, #c8e6c9);">✓ 100% Target Acknowledged</span>
                   {% endif %}
                 </span>
                 <span class="muted" style="font-size: 11px; display: flex; align-items: center; gap: 4px;">
@@ -136,52 +136,52 @@
               </summary>
 
               <div class="ack-chips-wrapper" style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                <div class="ack-col-acked" style="background: #ffffff; padding: 10px 12px; border-radius: 6px; border: 1px solid #c8e6c9;">
-                  <div style="font-size: 11px; font-weight: 700; color: #1b5e20; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
+                <div class="ack-col-acked" style="background: var(--dk-surface, #ffffff); padding: 10px 12px; border-radius: 6px; border: 1px solid var(--dk-pos-line, #c8e6c9);">
+                  <div style="font-size: 11px; font-weight: 700; color: var(--dk-pos, #1b5e20); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
                     <span style="display:flex; align-items:center; gap:5px;">{{ icon('check-circle', 13) }} Acknowledged ({{ a.ack_count }})</span>
-                    <small style="color: #558b2f; font-weight: 500;">Saved in profile</small>
+                    <small style="color: var(--dk-pos, #558b2f); font-weight: 500;">Saved in profile</small>
                   </div>
                   {% if a.acknowledged_clients %}
                     <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                       {% for c in a.acknowledged_clients %}
-                        <span class="chip-acked" title="{{ c.acknowledged_at|ist('full') }}" style="background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; border-radius: 16px; padding: 3px 10px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
-                          <span style="color: #2e7d32; font-weight: 900;">✓</span>
+                        <span class="chip-acked" title="{{ c.acknowledged_at|ist('full') }}" style="background: var(--dk-pos-soft, #e8f5e9); color: var(--dk-pos, #1b5e20); border: 1px solid var(--dk-pos-line, #a5d6a7); border-radius: 16px; padding: 3px 10px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                          <span style="color: var(--dk-pos, #2e7d32); font-weight: 900;">✓</span>
                           <span>{{ c.name }}</span>
                           {% if c.acknowledged_at %}
-                            <small style="color: #558b2f; font-size: 9px; opacity: 0.85;">{{ c.acknowledged_at|ist('date_time') }}</small>
+                            <small style="color: var(--dk-pos, #558b2f); font-size: 9px; opacity: 0.85;">{{ c.acknowledged_at|ist('date_time') }}</small>
                           {% endif %}
                         </span>
                       {% endfor %}
                     </div>
                   {% else %}
-                    <p style="margin: 0; font-size: 11px; color: #888; font-style: italic;">No clients have acknowledged yet.</p>
+                    <p style="margin: 0; font-size: 11px; color: var(--dk-muted, #888); font-style: italic;">No clients have acknowledged yet.</p>
                   {% endif %}
                 </div>
 
-                <div class="ack-col-pending" style="background: #ffffff; padding: 10px 12px; border-radius: 6px; border: 1px solid #ffe082;">
-                  <div style="font-size: 11px; font-weight: 700; color: #b76e00; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
+                <div class="ack-col-pending" style="background: var(--dk-surface, #ffffff); padding: 10px 12px; border-radius: 6px; border: 1px solid var(--dk-warn-line, #ffe082);">
+                  <div style="font-size: 11px; font-weight: 700; color: var(--dk-warn, #b76e00); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
                     <span style="display:flex; align-items:center; gap:5px;">{{ icon('clock', 13) }} Yet to Acknowledge ({{ a.pending_clients|length }})</span>
                     {% if a.is_expired %}
-                      <small style="color: #b76e00; font-weight: 600;">Expired</small>
+                      <small style="color: var(--dk-warn, #b76e00); font-weight: 600;">Expired</small>
                     {% elif a.active %}
-                      <small style="color: #e65100; font-weight: 500;">Popup active</small>
+                      <small style="color: var(--dk-warn, #e65100); font-weight: 500;">Popup active</small>
                     {% else %}
-                      <small style="color: #888; font-weight: 500;">Archived</small>
+                      <small style="color: var(--dk-muted, #888); font-weight: 500;">Archived</small>
                     {% endif %}
                   </div>
                   {% if a.pending_clients %}
                     <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                       {% for c in a.pending_clients %}
-                        <span class="chip-pending" style="background: #fff3e0; color: #b76e00; border: 1px solid #ffcc80; border-radius: 16px; padding: 3px 10px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
-                          <span style="color: #e65100; font-weight: 800;">⏳</span>
+                        <span class="chip-pending" style="background: var(--dk-warn-soft, #fff3e0); color: var(--dk-warn, #b76e00); border: 1px solid var(--dk-warn-line, #ffcc80); border-radius: 16px; padding: 3px 10px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                          <span style="color: var(--dk-warn, #e65100); font-weight: 800;">⏳</span>
                           <span>{{ c.name }}</span>
                         </span>
                       {% endfor %}
                     </div>
                   {% elif a.target_count == 0 %}
-                    <p style="margin: 0; font-size: 11px; color: #888; font-style: italic;">No active recipients.</p>
+                    <p style="margin: 0; font-size: 11px; color: var(--dk-muted, #888); font-style: italic;">No active recipients.</p>
                   {% else %}
-                    <p style="margin: 0; font-size: 11px; color: #2e7d32; font-weight: 600;">All target clients have acknowledged! 🎉</p>
+                    <p style="margin: 0; font-size: 11px; color: var(--dk-pos, #2e7d32); font-weight: 600;">All target clients have acknowledged! 🎉</p>
                   {% endif %}
                 </div>
               </div>
@@ -209,11 +209,11 @@
         </div>
         <div class="mac-header-right">
           {% if a.is_expired %}
-            <span class="badge" style="background:#fff3e0; color:#b76e00; border:1px solid #ffe0b2; font-weight:700;">Expired</span>
+            <span class="badge" style="background:var(--dk-warn-soft, #fff3e0); color:var(--dk-warn, #b76e00); border:1px solid var(--dk-warn-line, #ffe0b2); font-weight:700;">Expired</span>
           {% elif a.active %}
             <span class="badge badge-pos">Active</span>
           {% else %}
-            <span class="badge" style="background:#f0f0f0; color:#888;">Archived</span>
+            <span class="badge" style="background:var(--dk-surface-2, #f0f0f0); color:var(--dk-muted, #888);">Archived</span>
           {% endif %}
           <div class="mac-actions">
             {% if not a.is_expired %}
@@ -256,7 +256,7 @@
         {% if a.client_id %}
           <span class="client-cell" style="font-size:12px;">{{ avatar(a.client_name, a.client_id) }}<span>{{ a.client_name }}</span></span>
         {% else %}
-          <span class="badge" style="background: #eef3e8; color: #215935; font-size:11px; font-weight: 600;">
+          <span class="badge" style="background: var(--dk-surface-2, #eef3e8); color: var(--dk-pos, #215935); font-size:11px; font-weight: 600;">
             {{ icon('users', 11) }} All Clients (Broadcast)
           </span>
         {% endif %}
@@ -286,7 +286,7 @@
             {% if a.acknowledged_clients %}
               <div class="mac-chips">
                 {% for c in a.acknowledged_clients %}
-                  <span class="chip-acked" title="{{ c.acknowledged_at|ist('full') }}" style="background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; border-radius: 14px; padding: 2px 8px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                  <span class="chip-acked" title="{{ c.acknowledged_at|ist('full') }}" style="background: var(--dk-pos-soft, #e8f5e9); color: var(--dk-pos, #1b5e20); border: 1px solid var(--dk-pos-line, #a5d6a7); border-radius: 14px; padding: 2px 8px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                     <span>✓</span>
                     <span>{{ c.name }}</span>
                     {% if c.acknowledged_at %}<small style="font-size:9px; opacity:0.85;">{{ c.acknowledged_at|ist('chip') }}</small>{% endif %}
@@ -301,19 +301,19 @@
           <!-- Pending section -->
           <div class="mac-ack-group">
             <div class="mac-group-title">
-              <span class="amber" style="display:flex; align-items:center; gap:4px; color:#b76e00;">{{ icon('clock', 12) }} Pending ({{ a.pending_clients|length }})</span>
+              <span class="amber" style="display:flex; align-items:center; gap:4px; color:var(--dk-warn, #b76e00);">{{ icon('clock', 12) }} Pending ({{ a.pending_clients|length }})</span>
             </div>
             {% if a.pending_clients %}
               <div class="mac-chips">
                 {% for c in a.pending_clients %}
-                  <span class="chip-pending" style="background: #fff3e0; color: #b76e00; border: 1px solid #ffcc80; border-radius: 14px; padding: 2px 8px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                  <span class="chip-pending" style="background: var(--dk-warn-soft, #fff3e0); color: var(--dk-warn, #b76e00); border: 1px solid var(--dk-warn-line, #ffcc80); border-radius: 14px; padding: 2px 8px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                     <span>⏳</span>
                     <span>{{ c.name }}</span>
                   </span>
                 {% endfor %}
               </div>
             {% else %}
-              <p class="mac-empty-text" style="color: #2e7d32; font-weight: 600;">All target clients acknowledged! 🎉</p>
+              <p class="mac-empty-text" style="color: var(--dk-pos, #2e7d32); font-weight: 600;">All target clients acknowledged! 🎉</p>
             {% endif %}
           </div>
         </div>
@@ -386,8 +386,8 @@
       <textarea name="message" rows="3" placeholder="e.g. Breakout on high daily volume. Hold for 2-3 weeks."></textarea>
     </label>
 
-    <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 600; color: #164237; background: #e8f5e9; padding: 9px 12px; border-radius: 8px; border: 1px solid #c8e6c9; cursor: pointer;">
-      <input type="checkbox" name="send_push" value="1" checked style="accent-color: #1b5e20; width: 17px; height: 17px; margin: 0;">
+    <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--dk-pos, #164237); background: var(--dk-pos-soft, #e8f5e9); padding: 9px 12px; border-radius: 8px; border: 1px solid var(--dk-pos-line, #c8e6c9); cursor: pointer;">
+      <input type="checkbox" name="send_push" value="1" checked style="accent-color: var(--dk-pos, #1b5e20); width: 17px; height: 17px; margin: 0;">
       <span>{{ icon('send', 14) }} Send instant Web Push notification to client device(s)</span>
     </label>
 

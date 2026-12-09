@@ -69,7 +69,7 @@
         <span class="badge">{{ (upload.platform or 'Manual entry')|capitalize }}</span>
         <span class="date-cell muted">{{ upload.created_at }}</span>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #edf4eb; padding-top:6px; margin-top:4px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--dk-line, #edf4eb); padding-top:6px; margin-top:4px;">
         <div class="image-links">
           {% for filename in (upload.filename or '').split(',') if filename %}
             <a class="image-link" href="{{ url_for('upload_file', name=filename) }}" target="_blank" rel="noopener noreferrer">{{ icon('image', 13) }} View Image {{ loop.index }}</a>

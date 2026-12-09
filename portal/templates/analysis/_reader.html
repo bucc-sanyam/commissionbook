@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, brand %}
+{% block body_class %}reader-body{% endblock %}
+{% block shell %}
+<header class="reader-topbar">
+  <a class="reader-back" href="{{ url_for('client_portal') }}">{{ icon('arrow-left', 16) }}<span>My portfolio</span></a>
+  <a class="reader-brand" href="{{ url_for('analysis.analysis_index') }}" aria-label="Research stories">{{ brand() }}</a>
+  <div class="reader-actions">{% include "_theme_toggle.html" %}</div>
+</header>
+<main id="main" class="reader-main">
+  {% include "_flashes.html" %}
+  {% block content %}{% endblock %}
+  <footer class="reader-footer">Educational research. Not investment advice.</footer>
+</main>
+{% endblock %}

@@ -36,6 +36,19 @@ Dates and screenshots are optional. Takes less than a minute! 🙏</textarea><bu
       <details style="margin-bottom:16px"><summary style="cursor:pointer;font-size:0.85em;color:var(--text-secondary);list-style:none;display:flex;align-items:center;gap:6px">{{ icon('chevron-right', 12) }} Show full token link</summary><div class="copy-field" style="margin-top:10px"><input readonly value="{{ upload_url }}" id="portal-url"><button class="btn" type="button" data-copy="portal-url">{{ icon('copy', 15) }}Copy</button></div><span class="field-hint" style="font-size:0.8em">Full link with security token. Anyone with this link can submit trades without seeing your ledger.</span></details>
       <label class="field">Extra upload code <span class="optional">Optional</span><input name="upload_code" value="{{ s.upload_code }}" maxlength="100" placeholder="An extra code to share with your clients" autocomplete="off"><span class="field-hint">Clients must enter this code before scanning or submitting. Leave blank to use the private link alone.</span></label>
     </section>
+    <section class="card card-pad" id="research-stories">
+      <div class="settings-heading"><span class="settings-glyph">{{ icon('book', 20) }}</span><div><h2>Research stories</h2><p>Published stories can appear in every client portal.</p></div></div>
+      <label class="check-row"><input type="checkbox" name="analysis_client_access" value="on" {{ 'checked' if s.analysis_client_access == 'on' }}><span>Let signed-in clients read published research stories</span></label>
+      <p class="field-hint">Clients see published stories, their own vocabulary and their own research requests. Drafts, sample scenario numbers and admin controls stay private.</p>
+    </section>
+    <section class="card card-pad" id="appearance">
+      <div class="settings-heading"><span class="settings-glyph">{{ icon('sun', 20) }}</span><div><h2>Appearance</h2><p>Saved on this device.</p></div></div>
+      <fieldset class="theme-choice"><legend class="sr-only">Theme</legend>
+        <label><input type="radio" name="theme_choice" value="light" data-theme-option form="theme-choice-none"><span>Light</span></label>
+        <label><input type="radio" name="theme_choice" value="dark" data-theme-option form="theme-choice-none"><span>Dark</span></label>
+        <label><input type="radio" name="theme_choice" value="system" data-theme-option form="theme-choice-none"><span>Match device</span></label>
+      </fieldset>
+    </section>
     <section class="card card-pad" id="stock-aliases">
       <div class="settings-heading">
         <span class="settings-glyph">{{ icon('trend', 20) }}</span>

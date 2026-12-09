@@ -14,14 +14,14 @@
 </div>
 
 {% if pending_reconciliations %}
-<div class="alert-banner" style="background: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 8px; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+<div class="alert-banner" style="background: var(--dk-warn-soft, #fffbeb); border: 1px solid var(--dk-warn-line, #fef3c7); border-left: 4px solid var(--dk-warn, #f59e0b); padding: 12px 16px; border-radius: 8px; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
   <div style="display: flex; align-items: center; gap: 10px;">
-    <span style="color: #d97706; display: flex; align-items: center;">{{ icon('clock', 18) }}</span>
-    <span style="font-size: 13px; color: #92400e; font-weight: 500;">
+    <span style="color: var(--dk-warn, #d97706); display: flex; align-items: center;">{{ icon('clock', 18) }}</span>
+    <span style="font-size: 13px; color: var(--dk-warn, #92400e); font-weight: 500;">
       <strong>Action needed:</strong> {{ pending_reconciliations|length }} holding reconciliation{{ 's' if pending_reconciliations|length != 1 }} pending admin confirmation (e.g. {{ pending_reconciliations[0].stock }} for {{ pending_reconciliations[0].client_name }}).
     </span>
   </div>
-  <a href="{{ url_for('client_detail', cid=pending_reconciliations[0].client_id) }}" class="btn btn-sm btn-primary" style="white-space: nowrap; background: #b45309; border-color: #b45309; color: #ffffff;">
+  <a href="{{ url_for('client_detail', cid=pending_reconciliations[0].client_id) }}" class="btn btn-sm btn-primary" style="white-space: nowrap; background: var(--dk-warn, #b45309); border-color: var(--dk-warn, #b45309); color: var(--dk-on-warn, #ffffff);">
     Review {{ pending_reconciliations[0].stock }} &rarr;
   </a>
 </div>

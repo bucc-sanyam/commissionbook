@@ -96,6 +96,99 @@ class TestAnalysisPortal(unittest.TestCase):
         self.assertTrue(chk.get_json()["result"]["correct"])
         self.assertEqual(chk.get_json()["result"]["next_review_days"], 1)
 
+    def test_analysis_pages_render_and_request_forms_include_csrf(self):
+        from html.parser import HTMLParser
+
+        class FormTokens(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.forms = []
+                self.current = None
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "form":
+                    self.current = {"action": attrs.get("action", ""), "csrf": False}
+                elif tag == "input" and self.current is not None and attrs.get("name") == "csrf_token":
+                    self.current["csrf"] = bool(attrs.get("value"))
+
+            def handle_endtag(self, tag):
+                if tag == "form" and self.current is not None:
+                    self.forms.append(self.current)
+                    self.current = None
+
+        token = self._login_admin()
+        self.client.post("/analysis/requests", data={"asset_text": "Example", "csrf_token": token})
+        page = self.client.get("/analysis")
+        parser = FormTokens()
+        parser.feed(page.get_data(as_text=True))
+        request_forms = [form for form in parser.forms if "/analysis/" in form["action"]]
+        self.assertGreaterEqual(len(request_forms), 2)
+        self.assertTrue(all(form["csrf"] for form in request_forms))
+
+        for path in ("/analysis/eq_bls_polymers", "/analysis/glossary"):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+
+    def test_learning_progress_accepts_csrf_header(self):
+        token = self._login_admin()
+        result = self.client.post(
+            "/analysis/api/learning/progress",
+            json={"term_id": "pe", "saved": True},
+            headers={"X-CSRF-Token": token},
+        )
+        self.assertEqual(result.status_code, 200)
+        self.assertTrue(result.get_json()["progress"]["saved_at"])
+
+    def test_research_profiles_separate_sources_from_fixture_forecasts(self):
+        self._login_admin()
+        for asset, expected in (
+            ("eq_bls_polymers", "BLS Polymers"),
+            ("eq_technocraft_ventures", "Technocraft Ventures"),
+            ("cmd_mcx_gold", "World Gold Council"),
+        ):
+            with self.subTest(asset=asset):
+                response = self.client.get("/analysis/" + asset)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(expected, response.text)
+                self.assertIn("Sources and method", response.text)
+                self.assertIn("Educational content, not investment advice", response.text)
+                self.assertIn("Scenarios describe possibilities to watch, not predictions or price targets.", response.text)
+                self.assertIn("Technical readings describe historical end-of-day data.", response.text)
+                self.assertIn("it is not a validated forecast.", response.text)
+                self.assertNotIn("What changed today?", response.text)
+                self.assertNotIn("Fixture report:", response.text)
+
+    def test_client_access_to_analysis_remains_restricted(self):
+        import re
+        from werkzeug.security import generate_password_hash
+        from portal.backend.database import get_db
+
+        with self.app.app_context():
+            get_db().execute(
+                "INSERT INTO clients(name,username,password_hash) VALUES (?,?,?)",
+                ("Example client", "example", generate_password_hash("sample-client-password")),
+            )
+            get_db().commit()
+        login = self.client.get("/login")
+        token = re.search(r'name="csrf_token" value="([^"]+)"', login.text).group(1)
+        self.client.post("/login", data={
+            "csrf_token": token, "login_type": "client",
+            "identifier": "@example", "client_password": "sample-client-password",
+        })
+        self.assertEqual(self.client.get("/analysis").status_code, 403)
+
+    def test_fixture_reports_do_not_mix_in_ledger_quotes(self):
+        from unittest.mock import patch
+        from portal.backend import analysis_repository as repository
+
+        with self.app.app_context(), patch.object(repository, "_get_live_ticker_quote") as quote:
+            items = repository.list_assets(include_drafts=True)
+            bundle = repository.get_asset_bundle("cmd_mcx_gold", include_drafts=True)
+            quote.assert_not_called()
+            self.assertTrue(all(item["latest_quote"]["delay_status"] == "fixture" for item in items))
+            self.assertTrue(all(item["delay_status"] == "fixture" for item in bundle["quotes"]))
+
 
 if __name__ == "__main__":
     unittest.main()

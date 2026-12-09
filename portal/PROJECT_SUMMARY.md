@@ -22,7 +22,7 @@
   - Jinja2 server-rendered templates (`portal/templates/`)
   - Vanilla JavaScript (`portal/static/app.js`, `portal/static/dashboard.js`, `portal/static/upload.js`)
   - Charts: TradingView Lightweight Charts (`portal/static/lightweight-charts.js`)
-  - CSS: Warm ivory and aubergine visual system with statement-style summaries and ruled ledgers (`portal/static/style.css`) with airport departure-board (Solari flap) live number animations
+  - CSS: Warm ivory and aubergine visual system with statement-style summaries and ruled ledgers (`portal/static/style.css`), airport departure-board (Solari flap) live number animations, and a token-bridged dark theme (`portal/static/theme-dark.css`) that preserves light-mode colors
 - **Market Data & Prices:**
   - Real-time stock prices fetched from Yahoo Finance via the Yahoo chart HTTP endpoint (`portal/backend/prices.py`, `portal/update_prices.py`) with caching and NSE ticker normalization
 - **Deployment:**
@@ -74,6 +74,7 @@ Comprehensive transaction cost breakup for client demat sales:
 - **Deduct from Funds (Available Cash):** Optional toggle on buy trades to subtract purchase cost directly from the client's available cash fund balance, preventing negative drift when unchecked.
 - **Trade Reconciliation:** Bulk trade reconciliation module that detects duplicate entries and matches trade confirmations against open holdings before committing.
 - **Client Portal App Shell:** Docked dark navigation sidebar on desktop with a full mobile drawer (`#portal-sidebar`) and tabbed interface (Overview, Current Holdings, Past Trades, Stock Charts, Advisory & Charges). Clean minimal breadcrumb topbar with privacy mode toggle.
+- **Analysis workspace:** The research library links to responsive stories for BLS Polymers, Technocraft Ventures and MCX gold, with charts, beginner-friendly explanations, a vocabulary notebook and research requests. An admin-controlled client-access switch is off by default; when enabled, signed-in clients can read published stories and use their own vocabulary and requests, while admin controls and sample scenarios remain private. Market snapshots can be refreshed by the admin or the scheduled `analysis-news.yml` workflow; story page views make no provider calls. The gold chart is explicitly labelled as a GOLDBEES proxy, and short price histories are explained. The scenario chart shows illustrative end values rather than predicted daily paths. The shared light/dark theme carries through the analysis workspace, dashboard and candlestick charts; `theme-dark.css` layers dark tokens over the existing light theme without changing its colors.
 
 ---
 
@@ -101,3 +102,32 @@ Comprehensive transaction cost breakup for client demat sales:
   graphify update .
   ```
 - **Vercel Deployments:** Vercel builds production from `master`. The repository syncs `main` and `master`. The public origin is `https://alder-vane.vercel.app`. Existing client links on `aldervain.vercel.app`, `ordervain.vercel.app` and `commissionbook.vercel.app` are supported. Background threading is disabled on Vercel serverless to prevent invocation timeout issues.
+# EPS lesson interaction
+
+The admin sidebar menu text and icons match the Personal workspace title in
+both themes (white), with muted neutral section labels. Light mode keeps dark
+plum text on its pale active item; dark mode keeps white on its plum highlight.
+
+Research stories now end with an "Our outlook" chapter after Takeaways. Bull,
+base and bear ranges are visualised in a responsive SVG fan chart alongside
+recent recorded closes, with a concise hypothetical-scenarios caption.
+The illustrations use the last 20 daily log returns (minimum 10)
+and a 21-session horizon with zero drift. Ranges use +/- one and two volatility
+units in log-price space; story conditions are qualitative, not valuation inputs.
+No probabilities or recommendations are assigned. Missing/flat/invalid price
+history gets an explicit unavailable state; gold ranges remain GOLDBEES ETF
+prices, never MCX contract targets. Refresh uses the existing stored snapshots.
+
+Outlook methodology uses readable metric cards and three plain-language steps,
+with formulas in a secondary disclosure. "Current leaning" highlights bull when
+the close exceeds its 20-session average and RSI >=55, bear below the average
+with RSI <=45, or base for mixed/neutral signals. Missing indicators produce no
+highlight. This uncalibrated technical rule supplies reasons, never probability.
+
+The valuation chapters retain their explanations and glossary links but no longer
+include the price-dependent P/E slider box. The separate EPS vocabulary sliders remain.
+
+The vocabulary dialog uses two keyboard- and touch-accessible sliders for EPS:
+illustrative net profit (-100 to 100 crore) and weighted average shares
+(10 lakh to 10 crore). It starts at Rs 10 EPS, updates immediately on-device,
+and explains dilution and losses. Other lesson calculators retain numeric inputs.

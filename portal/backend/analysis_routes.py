@@ -1,10 +1,18 @@
 """Flask routes for the private Analysis & Learning portal."""
 from __future__ import annotations
 
+import json
+from typing import Optional
+from pathlib import Path
+
 from functools import wraps
 from flask import Blueprint, abort, jsonify, redirect, render_template, request, session, url_for
 
 from portal.backend import analysis_repository as repo
+from portal.backend.research_profiles import RESEARCH_PROFILES
+from portal.backend.research_stories import ACTS, STORIES
+from portal.backend.analysis_market import build_illustrative_outlook
+from stock_analysis.calculations.fundamentals import build_fundamental_story
 from stock_analysis.learning import (
     evaluate_calculator,
     evaluate_concept_check,
@@ -24,6 +32,24 @@ def _current_principal() -> tuple[Optional[str], Optional[str]]:
     return (None, None)
 
 
+def sparkline_points(snapshot: Optional[dict], width: int = 120, height: int = 36, samples: int = 60) -> str:
+    closes = (snapshot or {}).get("series", {}).get("close") or []
+    if len(closes) < 2:
+        return ""
+    step = max(1, len(closes) // samples)
+    values = closes[::step] + ([closes[-1]] if (len(closes) - 1) % step else [])
+    low, high = min(values), max(values)
+    span = (high - low) or 1
+    return " ".join(
+        f"{i / (len(values) - 1) * width:.1f},{height - 2 - (v - low) / span * (height - 4):.1f}" for i, v in enumerate(values)
+    )
+
+
+def client_access_enabled() -> bool:
+    from portal.backend.web import setting
+    return setting("analysis_client_access", "off") == "on"
+
+
 def admin_or_client_required(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
@@ -32,8 +58,8 @@ def admin_or_client_required(function):
             if request.path.startswith("/analysis/api/"):
                 abort(401, description="Authentication required.")
             return redirect(url_for("login", next=request.path))
-        if ptype != "admin":
-            abort(403, description="Analysis is currently enabled for administrators only.")
+        if ptype != "admin" and not client_access_enabled():
+            abort(403, description="Research stories are not available to clients yet.")
         return function(*args, **kwargs)
     return wrapper
 
@@ -57,12 +83,17 @@ def analysis_index():
     items = repo.list_assets(include_drafts=is_admin)
     requests_list = repo.list_research_requests(client_id=None if is_admin else pid)
     progress = repo.get_learning_progress(ptype, pid)
+    snapshots = {item["asset"]["asset_id"]: repo.get_market_snapshot(item["asset"]["asset_id"]) for item in items}
     return render_template(
         "analysis/index.html",
+        stories=STORIES,
+        snapshots=snapshots,
+        sparklines={asset_id: sparkline_points(snap) for asset_id, snap in snapshots.items()},
         items=items,
         requests_list=requests_list,
         is_admin=is_admin,
         saved_count=sum(1 for p in progress.values() if p.saved_at),
+        research_profiles=RESEARCH_PROFILES,
         active_nav="analysis",
     )
 
@@ -78,9 +109,23 @@ def analysis_detail(asset_id: str):
     progress = repo.get_learning_progress(ptype, pid)
     daily_concept = pick_daily_concept(bundle["asset"]["asset_type"], progress)
     glossary_terms = [e.to_dict() for e in list_glossary_entries(bundle["asset"]["asset_type"])]
+    story = STORIES.get(asset_id)
+    if story:
+        rows = story.get("fundamentals", {}).get("rows")
+        fundamentals = build_fundamental_story(rows, subject=bundle["asset"]["name"]) if rows else None
+        market = repo.get_market_snapshot(asset_id)
+        terms = {e.term_id: e.to_dict() for e in list_glossary_entries()}
+        return render_template(
+            "analysis/story.html", bundle=bundle, research=RESEARCH_PROFILES.get(asset_id), story=story, acts=ACTS,
+            fundamentals=fundamentals, market=market, outlook=build_illustrative_outlook(market),
+            terms=terms, is_admin=is_admin,
+            asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
+            daily_concept=daily_concept.to_dict() if daily_concept else None, active_nav="analysis",
+        )
     return render_template(
         "analysis/detail.html",
         bundle=bundle,
+        research=RESEARCH_PROFILES.get(asset_id),
         asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
         is_admin=is_admin,
         daily_concept=daily_concept.to_dict() if daily_concept else None,
@@ -221,4 +266,32 @@ def api_daily_update():
         except (httpx.HTTPError, ValueError):
             failed.append(asset_id)
     repo.save_public_news(updates)
-    return jsonify(completed=len(updates), failed=failed), 503 if failed and not updates else 200
+    from portal.backend.analysis_market import refresh_market_snapshot
+    refreshed, market_failed = [], []
+    for item in repo.list_assets():
+        asset_id = item["asset"]["asset_id"]
+        if asset_id not in STORIES:
+            continue
+        try:
+            refresh_market_snapshot(asset_id)
+            refreshed.append(asset_id)
+        except (httpx.HTTPError, ValueError):
+            market_failed.append(asset_id)
+    status = 503 if (failed or market_failed) and not (updates or refreshed) else 200
+    return jsonify(completed=len(updates), failed=failed, market_refreshed=refreshed, market_failed=market_failed), status
+
+
+@analysis_bp.route("/admin/assets/<asset_id>/refresh-market", methods=["POST"])
+@admin_only_required
+def refresh_market(asset_id: str):
+    import httpx
+    from flask import flash
+    from portal.backend.analysis_market import refresh_market_snapshot
+    if asset_id not in STORIES:
+        abort(404)
+    try:
+        refresh_market_snapshot(asset_id)
+        flash("Market data refreshed.", "success")
+    except (httpx.HTTPError, ValueError) as exc:
+        flash(f"Market data could not be refreshed: {exc}", "error")
+    return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))

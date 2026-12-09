@@ -1,0 +1,223 @@
+/* =========================================================================
+   Alder & Vane: dark theme layer ("Aubergine Night")
+   Loaded after style.css on every page. Every selector is scoped to
+   [data-theme="dark"], so light mode never reads this file.
+   ========================================================================= */
+
+/* 1. Dark-only semantic tokens. Light mode leaves them undefined, so every
+      var(--dk-*, <light colour>) falls back to its original light colour. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --dk-bg: #211e22;
+  --dk-surface: #2c272d;
+  --dk-surface-2: #342e35;
+  --dk-surface-3: #3d363e;
+  --dk-sunken: #1c191d;
+  --dk-ink: #eee7ed;
+  --dk-ink-2: #d9d0d8;
+  --dk-muted: #bbb0bc;
+  --dk-faint: #a196a2;
+  --dk-line-soft: #3a333b;
+  --dk-line: #4b424d;
+  --dk-line-strong: #7d717f;
+  --dk-overlay: rgba(44, 39, 45, .92);
+  --dk-backdrop: rgba(10, 8, 11, .66);
+
+  --dk-accent: #deb4d1;
+  --dk-accent-strong: #ecc9e2;
+  --dk-accent-fill: #c995bb;
+  --dk-accent-fill-hover: #d6a9c9;
+  --dk-accent-soft: #3b2e39;
+  --dk-accent-line: #6b4f64;
+  --dk-on-accent: #211e22;
+
+  --dk-pos: #9cd6bc;
+  --dk-pos-soft: #1e3128;
+  --dk-pos-line: #345c4a;
+  --dk-on-pos: #0f2219;
+  --dk-neg: #f3b2a6;
+  --dk-neg-soft: #3a2427;
+  --dk-neg-line: #6e3f41;
+  --dk-on-neg: #2b1313;
+  --dk-warn: #dec17f;
+  --dk-warn-soft: #362d1c;
+  --dk-warn-line: #6b5528;
+  --dk-on-warn: #241b08;
+  --dk-info: #9ccbf0;
+  --dk-info-soft: #1c2934;
+  --dk-info-line: #2f4c66;
+  --dk-on-info: #0c1a25;
+
+  --dk-chart-up: #5fbf94;
+  --dk-chart-down: #e8806f;
+  --dk-chart-up-volume: rgba(95, 191, 148, .32);
+  --dk-chart-down-volume: rgba(232, 128, 111, .32);
+  --dk-chart-bg: #211e22;
+  --dk-chart-grid: #302a31;
+  --dk-chart-text: #bbb0bc;
+  --dk-chart-crosshair: #6a5f6c;
+
+  /* 2. Legacy light tokens remapped for dark mode. */
+  --bg: var(--dk-bg);
+  --card: var(--dk-surface);
+  --surface: var(--dk-surface);
+  --ink: var(--dk-ink);
+  --text: var(--dk-ink);
+  --muted: var(--dk-muted);
+  --subtle: var(--dk-muted);
+  --line: var(--dk-line);
+  --border: var(--dk-line);
+  --border-light: var(--dk-line-soft);
+  --text-dark: var(--dk-ink);
+  --green: var(--dk-accent);
+  --green-dark: var(--dk-accent);
+  --mint: var(--dk-accent-soft);
+  --lime: var(--dk-accent-soft);
+  --soft-accent: var(--dk-accent-soft);
+  --accent: var(--dk-accent);
+  --accent-hover: var(--dk-accent-strong);
+  --on-accent: var(--dk-on-accent);
+  --positive: var(--dk-pos);
+  --negative: var(--dk-neg);
+  --amber: var(--dk-warn);
+  --sidebar: #19161a;
+  --shadow: none;
+}
+
+/* 3. Page, focus and selection */
+[data-theme="dark"] body { background: var(--dk-bg); color: var(--dk-ink); }
+[data-theme="dark"] ::selection { background: var(--dk-accent-line); color: #fff; }
+[data-theme="dark"] :is(button, a, summary):focus-visible { outline-color: var(--dk-accent); }
+[data-theme="dark"] :is(input, select, textarea):focus-visible {
+  outline: 3px solid rgba(222, 180, 209, .28);
+  border-color: var(--dk-accent);
+}
+
+/* 4. Shell: sidebar, top bars, drawers */
+[data-theme="dark"] :is(.sidebar, .portal-sidebar) { border-right: 1px solid var(--dk-line-soft); }
+[data-theme="dark"] .sidebar :is(.nav-link, .workspace-title, .workspace-icon, .sidebar-account strong) {
+  color: #fff;
+}
+[data-theme="dark"] .sidebar :is(.nav-label, .workspace-switch small, .sidebar-account small, .sidebar-account .icon-btn) {
+  color: #d3cbd2;
+}
+[data-theme="dark"] .sidebar .nav-link:hover { color: #fff; }
+[data-theme="dark"] .sidebar .nav-link.active,
+[data-theme="dark"] .portal-nav-btn.active {
+  background: var(--dk-accent-soft);
+  color: var(--dk-ink);
+  border-color: var(--dk-accent-line);
+  box-shadow: inset 3px 0 0 var(--dk-accent);
+}
+[data-theme="dark"] .sidebar .nav-link.active { color: #fff; }
+[data-theme="dark"] .sidebar .nav-active-dot { background: var(--dk-accent); }
+[data-theme="dark"] .portal-nav-btn.active .tiny-tag { background: var(--dk-accent); color: var(--dk-on-accent); }
+[data-theme="dark"] .portal-sidebar-brand .portal-avatar-large { background: var(--dk-accent-soft); color: var(--dk-accent); }
+[data-theme="dark"] .client-sidebar-btn.active .tiny-tag { background: rgba(33, 30, 34, .16); color: var(--dk-on-accent); }
+[data-theme="dark"] :is(.topbar, .client-portal-topbar) {
+  background: rgba(33, 30, 34, .88);
+  border-bottom-color: var(--dk-line-soft);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+[data-theme="dark"] :is(.portal-breadcrumb-current, .breadcrumb > span:last-child) { color: var(--dk-ink); }
+[data-theme="dark"] :is(.topbar-date, .private-label, .theme-toggle, #privacy-toggle, .breadcrumb-root, .portal-breadcrumb-root) { color: var(--dk-muted); }
+[data-theme="dark"] .portal-body { background: var(--dk-bg); }
+
+/* 5. Buttons */
+[data-theme="dark"] .btn { background: var(--dk-surface); color: var(--dk-ink); border-color: var(--dk-line); }
+[data-theme="dark"] .btn:hover { background: var(--dk-surface-2); border-color: var(--dk-line-strong); }
+[data-theme="dark"] .btn-primary { background: var(--dk-accent-fill); border-color: var(--dk-accent-fill); color: var(--dk-on-accent); box-shadow: none; }
+[data-theme="dark"] .btn-primary:hover { background: var(--dk-accent-fill-hover); border-color: var(--dk-accent-fill-hover); color: var(--dk-on-accent); }
+[data-theme="dark"] .btn-primary .spinner-circle { border-color: var(--dk-on-accent); }
+[data-theme="dark"] .btn-ghost { background: transparent; border-color: transparent; color: var(--dk-muted); }
+[data-theme="dark"] :is(.btn-ghost, .icon-btn):hover { background: var(--dk-surface-2); color: var(--dk-ink); }
+[data-theme="dark"] .btn-danger { background: var(--dk-neg-soft); border-color: var(--dk-neg-line); color: var(--dk-neg); }
+[data-theme="dark"] .btn-danger:hover { background: #4a2a2e; }
+[data-theme="dark"] .icon-btn { color: var(--dk-muted); }
+[data-theme="dark"] .icon-btn-danger:hover { background: var(--dk-neg-soft); color: var(--dk-neg); }
+[data-theme="dark"] .text-link, [data-theme="dark"] .breakdown-action { color: var(--dk-accent); }
+/* Native buttons without a background would show the browser's dark ButtonFace grey. */
+[data-theme="dark"] .portal-step { background-color: var(--dk-surface-2); }
+[data-theme="dark"] .text-link:hover { color: var(--dk-accent-strong); }
+
+/* 6. Surfaces: cards stay unboxed on the canvas; dialogs and popovers rise */
+[data-theme="dark"] :is(.main-content .card, .client-portal-main .portal-card) { background: transparent; }
+[data-theme="dark"] :is(.modal, dialog, .analysis-dialog, .popover-panel, .stock-autocomplete-dropdown) {
+  background: var(--dk-surface);
+  color: var(--dk-ink);
+  border-color: var(--dk-line);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .55);
+}
+[data-theme="dark"] :is(.modal, dialog, .analysis-dialog)::backdrop { background: var(--dk-backdrop); }
+[data-theme="dark"] .chart-tooltip { background: var(--dk-surface-3); color: var(--dk-ink); border-color: var(--dk-line); }
+[data-theme="dark"] .toast { box-shadow: 0 12px 32px rgba(0, 0, 0, .6); border: 1px solid var(--dk-line-strong); }
+
+/* 7. Forms */
+[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: var(--dk-sunken);
+  color: var(--dk-ink);
+  border-color: var(--dk-line-strong);
+}
+[data-theme="dark"] :is(input, textarea)::placeholder { color: var(--dk-faint); }
+[data-theme="dark"] :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--dk-accent); }
+
+/* 8. Tables and lists */
+[data-theme="dark"] :is(.data-table th, .data-table tfoot td) { background: transparent; color: var(--dk-muted); border-color: var(--dk-line); }
+[data-theme="dark"] .data-table td { border-color: var(--dk-line-soft); }
+[data-theme="dark"] .data-table tbody tr:hover { background: var(--dk-surface); }
+[data-theme="dark"] .data-table tbody tr.selected { background: var(--dk-accent-soft); }
+[data-theme="dark"] :is(.client-cell, .client-cell span, .mcc-name) { color: var(--dk-ink); }
+
+/* 9. Status, badges, pills */
+[data-theme="dark"] :is(.badge, .broker-chip, .stat-pill) { background: var(--dk-surface-3); color: var(--dk-ink); }
+[data-theme="dark"] .badge-green { background: var(--dk-pos-soft); color: var(--dk-pos); }
+[data-theme="dark"] .badge-amber { background: var(--dk-warn-soft); color: var(--dk-warn); }
+[data-theme="dark"] .segmented { background: var(--dk-sunken); border-color: var(--dk-line); }
+[data-theme="dark"] .segmented :is(button, a) { color: var(--dk-muted); }
+[data-theme="dark"] .segmented :is([aria-selected="true"], .selected) { background: var(--dk-surface-3); color: var(--dk-ink); box-shadow: none; }
+[data-theme="dark"] code { background: var(--dk-surface-3); color: var(--dk-ink); }
+
+/* 10. Charts drawn with CSS/SVG */
+[data-theme="dark"] .chart-empty {
+  background: repeating-linear-gradient(0deg, transparent, transparent 44px, var(--dk-line-soft) 45px, transparent 46px);
+}
+[data-theme="dark"] .legend-dot { background: var(--dk-accent); }
+[data-theme="dark"] .donut-track { stroke: var(--dk-surface-3); }
+[data-theme="dark"] #lw-chart-loading { background: var(--dk-overlay); color: var(--dk-muted); }
+
+/* 11. Brand marks, avatars, overlays and toasts */
+[data-theme="dark"] .brand .brand-mark,
+[data-theme="dark"] .portal-header .brand-mark { background: #542d49; color: #ede3eb; }
+[data-theme="dark"] .portal-avatar { color: var(--dk-on-accent); }
+[data-theme="dark"] :is(.mobile-scrim, .portal-mobile-scrim) { background: var(--dk-backdrop); }
+[data-theme="dark"] .dropzone:focus-visible { outline-color: rgba(222, 180, 209, .45); }
+[data-theme="dark"] #toast-container > div { border: 1px solid var(--dk-line-strong); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
+[data-theme="dark"] .theme-choice input:checked + span { background: var(--dk-accent-fill); color: var(--dk-on-accent); }
+
+/* 12. Brand story */
+[data-theme="dark"] .brand-story summary { color: var(--dk-accent); }
+
+/* 13. Theme toggle icon state */
+[data-theme="dark"] .theme-toggle .theme-sun { display: none; }
+[data-theme="dark"] .theme-toggle .theme-moon { display: inline-flex; }
+
+/* 14. Print always uses the light colours */
+@media print {
+  [data-theme="dark"] {
+    color-scheme: light;
+    --dk-bg: initial; --dk-surface: initial; --dk-surface-2: initial; --dk-surface-3: initial; --dk-sunken: initial;
+    --dk-ink: initial; --dk-ink-2: initial; --dk-muted: initial; --dk-faint: initial;
+    --dk-line-soft: initial; --dk-line: initial; --dk-line-strong: initial; --dk-overlay: initial;
+    --dk-accent: initial; --dk-accent-strong: initial; --dk-accent-fill: initial; --dk-accent-fill-hover: initial; --dk-accent-soft: initial; --dk-accent-line: initial; --dk-on-accent: initial;
+    --dk-pos: initial; --dk-pos-soft: initial; --dk-pos-line: initial; --dk-on-pos: initial;
+    --dk-neg: initial; --dk-neg-soft: initial; --dk-neg-line: initial; --dk-on-neg: initial;
+    --dk-warn: initial; --dk-warn-soft: initial; --dk-warn-line: initial; --dk-on-warn: initial;
+    --dk-info: initial; --dk-info-soft: initial; --dk-info-line: initial; --dk-on-info: initial;
+    --dk-backdrop: initial; --dk-chart-bg: initial; --dk-chart-up: initial; --dk-chart-down: initial;
+    --dk-chart-up-volume: initial; --dk-chart-down-volume: initial; --dk-chart-grid: initial; --dk-chart-text: initial; --dk-chart-crosshair: initial;
+    --bg: #f8f6f0; --card: #fff; --surface: #fff; --ink: #202529; --text: #202529; --muted: #565f62; --subtle: #565f62;
+    --line: #dcd8cf; --border: #dcd8cf; --green: #542d49; --green-dark: #402238; --mint: #ede3eb; --lime: #ede3eb;
+    --positive: #236146; --negative: #913e42; --amber: #906527; --sidebar: #29232b;
+  }
+}

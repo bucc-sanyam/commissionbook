@@ -1,94 +1,94 @@
-{% extends "base.html" %}
-{% block title %}Analysis Library · Alder & Vane{% endblock %}
+{% extends "base.html" if is_admin else "analysis/_reader.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Research stories{% endblock %}
+{% block breadcrumb %}Research stories{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=2) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=2) }}">
 {% endblock %}
 
 {% block content %}
-<div class="analysis-shell">
-  <header class="analysis-page-header">
-    <div>
-      <h1>Market Analysis &amp; Learning</h1>
-      <p class="muted">Published research, multi-horizon scenarios, and interactive market concepts.</p>
-    </div>
-    <div class="analysis-header-actions">
-      <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_glossary') }}">Vocabulary Notebook ({{ saved_count }})</a>
-    </div>
+<div class="story library">
+  <header class="library-hero">
+    <p class="story-kicker">Research stories</p>
+    <h1>Learn the market one story at a time</h1>
+    <p class="story-hook">Each story follows a business or a commodity from what it does, through its numbers and its price chart, to what could go right or wrong.</p>
+    <div class="library-actions"><a class="btn" href="{{ url_for('analysis.analysis_glossary') }}">My vocabulary · {{ saved_count }} saved</a></div>
   </header>
 
-  <section class="analysis-grid">
+  <section class="library-grid" aria-label="Stories">
     {% for item in items %}
-      {% set asset = item.asset %}
-      {% set report = item.report %}
-      {% set quote = item.latest_quote %}
-      <article class="card analysis-card">
-        <div class="analysis-card-top">
-          <div>
-            <span class="badge">{{ asset.exchange }}</span>
-            {% if asset.is_fixture %}
-              <span class="badge badge-amber">Fixture</span>
-            {% endif %}
-            {% if report and report.publication_state != 'published' %}
-              <span class="badge badge-warn">{{ report.publication_state }}</span>
-            {% endif %}
-          </div>
-          {% if quote %}
-            <div class="analysis-price">{{ quote.close }} <span class="muted">{{ asset.units }}</span></div>
+    {% set asset = item.asset %}
+    {% set story = stories.get(asset.asset_id) %}
+    {% set snap = snapshots.get(asset.asset_id) %}
+    <article class="story-card">
+      <a class="story-card-link" href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">
+        <p class="story-kicker">{{ story.kicker if story else asset.exchange }}</p>
+        <h2>{{ asset.name }}</h2>
+        <p class="story-card-hook">{{ story.hook if story else (item.report.summary if item.report else '') }}</p>
+        {% if sparklines.get(asset.asset_id) %}
+        <svg class="story-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ sparklines[asset.asset_id] }}"/></svg>
+        {% endif %}
+        <dl class="story-card-stats">
+          {% if snap %}
+          <div><dt>Latest close{{ ' (proxy)' if snap.is_proxy }}</dt><dd class="tabular">₹{{ '{:,.2f}'.format(snap.last.close) }}</dd></div>
+          <div><dt>{{ 'Past year' if snap.sessions >= 240 else 'Since first session' }}</dt><dd class="tabular {{ 'pos' if snap.returns.since_start > 0 else 'neg' }}">{{ '%+.1f'|format(snap.returns.since_start) }}%</dd></div>
           {% endif %}
-        </div>
-        <h2><a href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">{{ asset.name }}</a></h2>
-        <p class="muted">{{ report.summary if report else 'No report generated yet.' }}</p>
-        <div class="analysis-card-meta">
-          <span>Updated: {{ report.published_at or report.cutoff if report else 'Pending' }}</span>
-          <a class="btn btn-primary btn-sm" href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">Open Report</a>
-        </div>
-      </article>
+          {% if story %}<div><dt>Chapters</dt><dd>{{ story.chapters|length }}</dd></div>{% endif %}
+        </dl>
+        <span class="story-card-cta">Read the story <span aria-hidden="true">→</span></span>
+      </a>
+      <p class="story-card-progress" data-progress-for="{{ asset.asset_id }}" data-total="{{ story.chapters|length if story else 0 }}"></p>
+      {% if is_admin and item.report and item.report.publication_state != 'published' %}<span class="badge badge-amber">{{ item.report.publication_state }}</span>{% endif %}
+    </article>
     {% else %}
-      <div class="card"><p class="muted">No published analysis reports available yet.</p></div>
+    <p class="story-empty">No stories are published yet.</p>
     {% endfor %}
   </section>
 
-  <section class="analysis-two-col">
-    <div class="card">
-      <h3>Request Research</h3>
-      <p class="muted">Submit an asset request for admin review. Requests are queued without triggering automatic provider calls.</p>
+  <section class="library-requests">
+    <div>
+      <h2>Ask for a story</h2>
+      <p class="muted">Tell us which stock or commodity you would like explained. Requests go to your adviser for review.</p>
       <form method="post" action="{{ url_for('analysis.submit_research_request') }}" class="analysis-form">
-        <label>Asset name or symbol
-          <input type="text" name="asset_text" required placeholder="e.g. Tata Elxsi or MCX SILVER">
-        </label>
-        <label>Note (optional)
-          <textarea name="note" rows="2" placeholder="What would you like covered?"></textarea>
-        </label>
-        <button type="submit" class="btn btn-primary">Submit Request</button>
+        {{ csrf() }}
+        <label>Stock or commodity<input type="text" name="asset_text" required maxlength="120" placeholder="For example, Tata Elxsi or MCX SILVER"></label>
+        <label>What would you like to understand? <span class="optional">Optional</span><textarea name="note" rows="2" maxlength="1000"></textarea></label>
+        <button type="submit" class="btn btn-primary">Send request</button>
       </form>
     </div>
-
-    <div class="card">
-      <h3>{{ 'All Research Requests (Admin)' if is_admin else 'Your Research Requests' }}</h3>
+    <div>
+      <h2>{{ 'All requests' if is_admin else 'Your requests' }}</h2>
       {% if requests_list %}
-        <ul class="analysis-request-list">
-          {% for req in requests_list %}
-            <li>
-              <div>
-                <strong>{{ req.asset_text }}</strong>
-                <span class="badge">{{ req.status }}</span>
-                {% if req.note %}<p class="muted">{{ req.note }}</p>{% endif %}
-                {% if req.admin_decision %}<p class="muted">Decision: {{ req.admin_decision }}</p>{% endif %}
-              </div>
-              {% if is_admin and req.status in ['requested', 'under_review'] %}
-                <form method="post" action="{{ url_for('analysis.decide_research_request', request_id=req.request_id) }}" class="analysis-inline-actions">
-                  <input type="hidden" name="admin_decision" value="Reviewed in portal">
-                  <button type="submit" name="status" value="approved" class="btn btn-primary btn-sm">Approve</button>
-                  <button type="submit" name="status" value="declined" class="btn btn-secondary btn-sm">Decline</button>
-                </form>
-              {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
+      <ul class="analysis-request-list">
+        {% for req in requests_list %}
+        <li>
+          <div><strong>{{ req.asset_text }}</strong> <span class="badge">{{ req.status|replace('_', ' ') }}</span>
+            {% if req.note %}<p class="muted">{{ req.note }}</p>{% endif %}
+            {% if req.admin_decision %}<p class="muted">Decision: {{ req.admin_decision }}</p>{% endif %}</div>
+          {% if is_admin and req.status in ['requested', 'under_review'] %}
+          <form method="post" action="{{ url_for('analysis.decide_research_request', request_id=req.request_id) }}" class="analysis-inline-actions">
+            {{ csrf() }}
+            <input type="hidden" name="admin_decision" value="Reviewed in portal">
+            <button type="submit" name="status" value="approved" class="btn btn-primary btn-sm">Approve</button>
+            <button type="submit" name="status" value="declined" class="btn btn-sm">Decline</button>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
       {% else %}
-        <p class="muted">No research requests yet.</p>
+      <p class="muted">No requests yet.</p>
       {% endif %}
     </div>
   </section>
 </div>
+<script nonce="{{ g.csp_nonce }}">
+  document.querySelectorAll("[data-progress-for]").forEach((node) => {
+    let read = [];
+    try { read = JSON.parse(localStorage.getItem("av_story_read:" + node.dataset.progressFor) || "[]"); } catch (_) { read = []; }
+    const total = Number(node.dataset.total);
+    if (read.length && total) node.textContent = read.length >= total ? "Finished" : `${read.length} of ${total} chapters read`;
+  });
+</script>
 {% endblock %}

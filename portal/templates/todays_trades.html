@@ -7,7 +7,7 @@
   <div>
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
       <h1 style="margin: 0;">Today's Trade<span class="accent-period">.</span></h1>
-      <span class="badge" style="background: #eef5eb; color: #173d34; border: 1px solid #d4e5d0; font-weight: 700;">
+      <span class="badge" style="background: var(--dk-surface-2, #eef5eb); color: var(--dk-ink, #173d34); border: 1px solid var(--dk-pos-line, #d4e5d0); font-weight: 700;">
         {{ icon('calendar', 12) }} {{ today_label }}
       </span>
     </div>
@@ -54,7 +54,7 @@
       <h2>Today's Sent Trade Push Notifications</h2>
       <p class="muted">Saved for {{ today_label }} only — expires at {{ tomorrow_midnight_label }}.</p>
     </div>
-    <span class="badge" style="background: #fff8e1; color: #855700; border: 1px solid #ffe082; font-size: 11px; font-weight: 600;">
+    <span class="badge" style="background: var(--dk-warn-soft, #fff8e1); color: var(--dk-warn, #855700); border: 1px solid var(--dk-warn-line, #ffe082); font-size: 11px; font-weight: 600;">
       {{ icon('clock', 12) }} Resets daily at 12:00 AM IST
     </span>
   </div>
@@ -92,7 +92,7 @@
             {% if a.client_id %}
               <span class="client-cell">{{ avatar(a.client_name, a.client_id) }}<span>{{ a.client_name }}</span></span>
             {% else %}
-              <span class="badge" style="background: #eef3e8; color: #215935; font-weight: 600;">
+              <span class="badge" style="background: var(--dk-surface-2, #eef3e8); color: var(--dk-pos, #215935); font-weight: 600;">
                 {{ icon('users', 12) }} All Clients (Broadcast)
               </span>
             {% endif %}
@@ -108,13 +108,13 @@
           </td>
           <td class="r tabular">
             {% if a.target_count == 0 %}
-              <span class="badge" style="background:#f5f5f5; color:#777; font-weight:600; border:1px solid #ddd;">0 Recipients</span>
+              <span class="badge" style="background:var(--dk-surface-2, #f5f5f5); color:var(--dk-muted, #777); font-weight:600; border:1px solid var(--dk-line, #ddd);">0 Recipients</span>
             {% elif a.all_acknowledged %}
-              <span class="badge" style="background:#e8f5e9; color:#1b5e20; font-weight:700; border:1px solid #c8e6c9;">
+              <span class="badge" style="background:var(--dk-pos-soft, #e8f5e9); color:var(--dk-pos, #1b5e20); font-weight:700; border:1px solid var(--dk-pos-line, #c8e6c9);">
                 {{ icon('check-circle', 13) }} {{ a.ack_count }}/{{ a.target_count }} Done
               </span>
             {% else %}
-              <span class="badge" style="background:#fff3e0; color:#b76e00; font-weight:700; border:1px solid #ffe0b2;">
+              <span class="badge" style="background:var(--dk-warn-soft, #fff3e0); color:var(--dk-warn, #b76e00); font-weight:700; border:1px solid var(--dk-warn-line, #ffe0b2);">
                 {{ icon('clock', 13) }} {{ a.ack_count }}/{{ a.target_count }} Acked
               </span>
             {% endif %}
@@ -147,7 +147,7 @@
           </div>
         </div>
         <div class="mac-header-right">
-          <span class="badge" style="background:#eef5eb; color:#173d34; font-size:11px;">{{ a.ack_count }}/{{ a.target_count }} Acked</span>
+          <span class="badge" style="background:var(--dk-surface-2, #eef5eb); color:var(--dk-ink, #173d34); font-size:11px;">{{ a.ack_count }}/{{ a.target_count }} Acked</span>
           <form method="post" action="{{ url_for('alert_delete', aid=a.id) }}" data-confirm="Delete this today's trade notification?" style="display:inline;">
             {{ csrf() }}
             <input type="hidden" name="back" value="{{ url_for('todays_trades') }}">
@@ -173,7 +173,7 @@
         </div>
       </div>
 
-      <div style="font-size: 12px; color: #334155; margin-top: 6px;">
+      <div style="font-size: 12px; color: var(--dk-ink, #334155); margin-top: 6px;">
         <strong>To:</strong>
         {% if a.client_id %}
           {{ a.client_name }}

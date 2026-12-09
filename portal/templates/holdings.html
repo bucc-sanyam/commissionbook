@@ -4,14 +4,14 @@
 {% block breadcrumb %}Holdings{% endblock %}
 {% block content %}
 {% if client_mismatch_summary %}
-<div class="alert-banner" style="background: #fffafa; border: 1px solid #fecaca; border-left: 4px solid #dc2626; padding: 12px 16px; border-radius: 8px; margin-bottom: 1.25rem;">
-  <div style="display: flex; align-items: center; gap: 8px; color: #991b1b; font-weight: 700; font-size: 13px; margin-bottom: 8px;">
+<div class="alert-banner" style="background: var(--dk-surface, #fffafa); border: 1px solid var(--dk-neg-line, #fecaca); border-left: 4px solid var(--dk-neg, #dc2626); padding: 12px 16px; border-radius: 8px; margin-bottom: 1.25rem;">
+  <div style="display: flex; align-items: center; gap: 8px; color: var(--dk-neg, #991b1b); font-weight: 700; font-size: 13px; margin-bottom: 8px;">
     {{ icon('alert', 16) }}
     <span>Trades vs Holdings Mismatch Audit: {{ client_mismatch_summary|length }} client{{ 's' if client_mismatch_summary|length != 1 }} need admin review</span>
   </div>
   <div style="display: flex; flex-wrap: wrap; gap: 8px;">
     {% for cm in client_mismatch_summary %}
-    <a href="{{ url_for('client_detail', cid=cm.client_id) }}#mismatch-audit" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #fecaca; color: #991b1b; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none;">
+    <a href="{{ url_for('client_detail', cid=cm.client_id) }}#mismatch-audit" style="display: inline-flex; align-items: center; gap: 6px; background: var(--dk-surface, #ffffff); border: 1px solid var(--dk-neg-line, #fecaca); color: var(--dk-neg, #991b1b); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none;">
       <span>{{ cm.client_name }}: {{ cm.stocks|join(', ') }} ({{ cm.total_count }})</span>
       <span>Review &rarr;</span>
     </a>
@@ -20,14 +20,14 @@
 </div>
 {% endif %}
 {% if pending_reconciliations %}
-<div class="alert-banner" style="background: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 8px; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+<div class="alert-banner" style="background: var(--dk-warn-soft, #fffbeb); border: 1px solid var(--dk-warn-line, #fef3c7); border-left: 4px solid var(--dk-warn, #f59e0b); padding: 12px 16px; border-radius: 8px; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
   <div style="display: flex; align-items: center; gap: 10px;">
-    <span style="color: #d97706; display: flex; align-items: center;">{{ icon('clock', 18) }}</span>
-    <span style="font-size: 13px; color: #92400e; font-weight: 500;">
+    <span style="color: var(--dk-warn, #d97706); display: flex; align-items: center;">{{ icon('clock', 18) }}</span>
+    <span style="font-size: 13px; color: var(--dk-warn, #92400e); font-weight: 500;">
       <strong>Action needed:</strong> {{ pending_reconciliations|length }} holding reconciliation{{ 's' if pending_reconciliations|length != 1 }} pending admin confirmation (e.g. {{ pending_reconciliations[0].stock }} for {{ pending_reconciliations[0].client_name }}).
     </span>
   </div>
-  <a href="{{ url_for('client_detail', cid=pending_reconciliations[0].client_id) }}" class="btn btn-sm btn-primary" style="white-space: nowrap; background: #b45309; border-color: #b45309; color: #ffffff;">
+  <a href="{{ url_for('client_detail', cid=pending_reconciliations[0].client_id) }}" class="btn btn-sm btn-primary" style="white-space: nowrap; background: var(--dk-warn, #b45309); border-color: var(--dk-warn, #b45309); color: var(--dk-on-warn, #ffffff);">
     Review {{ pending_reconciliations[0].stock }} &rarr;
   </a>
 </div>
@@ -139,14 +139,14 @@
           <td>
             <div style="display: flex; align-items: center; gap: 8px;">
               {% if h.lots and h.lots|length > 1 %}
-              <button type="button" class="lots-toggle-btn icon-btn" data-target="admin-lots-{{ loop.index }}" aria-label="Toggle trades for {{ h.stock }}" title="View {{ h.lots|length }} open trades" style="width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: #eaf1e5; color: #2e5a36; border: none; cursor: pointer;">
+              <button type="button" class="lots-toggle-btn icon-btn" data-target="admin-lots-{{ loop.index }}" aria-label="Toggle trades for {{ h.stock }}" title="View {{ h.lots|length }} open trades" style="width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: var(--dk-pos-soft, #eaf1e5); color: var(--dk-pos, #2e5a36); border: none; cursor: pointer;">
                 {{ icon('chevron-down', 14) }}
               </button>
               {% endif %}
               <div>
                 <strong>{{ h.stock }}</strong>
                 {% if h.lots and h.lots|length > 1 %}
-                  <span class="lots-pill" style="font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 8px; background: #e8f0e4; color: #2e5a36; margin-left: 4px;">{{ h.lots|length }} lots</span>
+                  <span class="lots-pill" style="font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 8px; background: var(--dk-pos-soft, #e8f0e4); color: var(--dk-pos, #2e5a36); margin-left: 4px;">{{ h.lots|length }} lots</span>
                 {% endif %}
                 <span class="daily-change {{ 'pos' if (h.price_change is defined and h.price_change > 0) else 'neg' }}" data-change="{{ h.stock }}" style="display: {{ 'block' if (h.price_change is defined and h.price_change != 0) else 'none' }}; font-size: 10px;">
                   {{ '+' if (h.price_change is defined and h.price_change > 0) else '' }}{{ (h.price_change_pct|round(2)) if h.price_change_pct is defined else 0 }}% today
@@ -158,7 +158,7 @@
           <td class="r tabular"><strong>{{ h.quantity|num if h.quantity else '—' }}</strong></td>
           <td class="r tabular">
             <span title="Weighted Average Buy Price">{{ h.buy_price|money if h.buy_price else '—' }}</span>
-            {% if h.lots and h.lots|length > 1 %}<small class="muted" style="display: block; font-size: 9px; color: #6b7c62;">Avg</small>{% endif %}
+            {% if h.lots and h.lots|length > 1 %}<small class="muted" style="display: block; font-size: 9px; color: var(--dk-muted, #6b7c62);">Avg</small>{% endif %}
           </td>
           <td class="r tabular">
             {% if h.cmp %}
@@ -184,14 +184,14 @@
           <td class="r"><a class="icon-btn" href="{{ url_for('client_detail', cid=h.client_id) }}" aria-label="View {{ h.client_name }}">{{ icon('arrow-up-right', 17) }}</a></td>
         </tr>
         {% if h.lots and h.lots|length > 1 %}
-        <tr class="holding-lots-subrow" id="admin-lots-{{ loop.index }}" style="display: none; background: #fafbf7;">
-          <td colspan="9" style="padding: 10px 18px 14px 44px; border-bottom: 1px solid #edf1e8;">
-            <div style="font-size: 11px; font-weight: 600; color: #405738; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+        <tr class="holding-lots-subrow" id="admin-lots-{{ loop.index }}" style="display: none; background: var(--dk-surface-2, #fafbf7);">
+          <td colspan="9" style="padding: 10px 18px 14px 44px; border-bottom: 1px solid var(--dk-line, #edf1e8);">
+            <div style="font-size: 11px; font-weight: 600; color: var(--dk-ink, #405738); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
               {{ icon('book', 12) }} Open Trades for {{ h.stock }} ({{ h.client_name }}) &bull; Accumulated {{ h.quantity }} shares at average {{ h.buy_price|money }}
             </div>
-            <table class="lots-nested-table" style="width: 100%; max-width: 650px; font-size: 11px; border-collapse: collapse; background: #ffffff; border: 1px solid #e0e7da; border-radius: 6px; overflow: hidden;">
+            <table class="lots-nested-table" style="width: 100%; max-width: 650px; font-size: 11px; border-collapse: collapse; background: var(--dk-surface, #ffffff); border: 1px solid var(--dk-line, #e0e7da); border-radius: 6px; overflow: hidden;">
               <thead>
-                <tr style="background: #f2f6ee; color: #5b6d52; font-size: 10px; text-transform: uppercase;">
+                <tr style="background: var(--dk-surface-2, #f2f6ee); color: var(--dk-muted, #5b6d52); font-size: 10px; text-transform: uppercase;">
                   <th style="padding: 6px 12px; text-align: left;">Buy Date</th>
                   <th style="padding: 6px 12px; text-align: right;">Quantity</th>
                   <th style="padding: 6px 12px; text-align: right;">Buy Price</th>
@@ -201,12 +201,12 @@
               </thead>
               <tbody>
                 {% for lot in h.lots %}
-                <tr style="border-top: 1px solid #edf1e8;">
-                  <td style="padding: 6px 12px; color: #555;">{{ lot.added_on or '—' }}</td>
+                <tr style="border-top: 1px solid var(--dk-line, #edf1e8);">
+                  <td style="padding: 6px 12px; color: var(--dk-ink, #555);">{{ lot.added_on or '—' }}</td>
                   <td class="r tabular" style="padding: 6px 12px; font-weight: 600;">{{ lot.quantity }}</td>
                   <td class="r tabular" style="padding: 6px 12px;">{{ lot.buy_price|money }}</td>
                   <td class="r tabular" style="padding: 6px 12px; font-weight: 600;">{{ lot.total_cost|money }}</td>
-                  <td style="padding: 6px 12px; color: #888; font-size: 10px;">{{ lot.notes or ('Trade #' ~ lot.id) }}</td>
+                  <td style="padding: 6px 12px; color: var(--dk-muted, #888); font-size: 10px;">{{ lot.notes or ('Trade #' ~ lot.id) }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -276,19 +276,19 @@
           </div>
         </div>
         {% if h.lots and h.lots|length > 1 %}
-        <div class="mobile-lots-breakdown" style="margin-top: 10px; padding: 8px 10px; background: #fbfdf9; border: 1px solid #e8ede3; border-radius: 6px;">
-          <span style="font-size: 10px; font-weight: 700; color: #405738; text-transform: uppercase; display: block; margin-bottom: 4px;">
+        <div class="mobile-lots-breakdown" style="margin-top: 10px; padding: 8px 10px; background: var(--dk-surface-2, #fbfdf9); border: 1px solid var(--dk-line, #e8ede3); border-radius: 6px;">
+          <span style="font-size: 10px; font-weight: 700; color: var(--dk-ink, #405738); text-transform: uppercase; display: block; margin-bottom: 4px;">
             Open Trades Breakdown ({{ h.lots|length }} trades at avg {{ h.buy_price|money }}):
           </span>
           {% for lot in h.lots %}
-          <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px solid #f0f4ec;">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px solid var(--dk-line, #f0f4ec);">
             <span class="muted">{{ lot.added_on or '—' }} &bull; {{ lot.quantity }} sh @ {{ lot.buy_price|money }}</span>
-            <strong class="tabular" style="color: #173d34;">{{ lot.total_cost|money }}</strong>
+            <strong class="tabular" style="color: var(--dk-ink, #173d34);">{{ lot.total_cost|money }}</strong>
           </div>
           {% endfor %}
         </div>
         {% endif %}
-        <div class="mtd-actions" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid #e7efe5;">
+        <div class="mtd-actions" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--dk-line, #e7efe5);">
           <span class="muted" style="font-size:11px;" data-updated="{{ h.stock }}">
             {% if h.price_updated_at %}Updated {{ h.price_updated_at[11:16] }} IST{% endif %}
           </span>
@@ -325,11 +325,11 @@
     </p>
 
     <!-- Add/Update Mapping Form -->
-    <form id="stock-alias-form" method="post" action="{{ url_for('admin_save_stock_alias') }}" style="background: #fafbf9; border: 1.5px solid #d4ded2; border-radius: 12px; padding: 16px 18px; margin-bottom: 20px;">
+    <form id="stock-alias-form" method="post" action="{{ url_for('admin_save_stock_alias') }}" style="background: var(--dk-surface-2, #fafbf9); border: 1.5px solid var(--dk-line, #d4ded2); border-radius: 12px; padding: 16px 18px; margin-bottom: 20px;">
       {{ csrf() }}
       <input type="hidden" name="redirect_to" value="{{ url_for('holdings_list') }}">
       
-      <div style="font-weight: 700; font-size: 13px; color: #173d34; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+      <div style="font-weight: 700; font-size: 13px; color: var(--dk-ink, #173d34); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
         <span style="display: flex; align-items: center; gap: 6px;">
           {{ icon('plus', 14) }} Add or Update Stock Mapping
         </span>
@@ -349,10 +349,10 @@
         <!-- Selectable Client Stocks for Aliases -->
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span class="field-title" style="font-weight: 600; font-size: 12.5px; color: #173d34;">
+            <span class="field-title" style="font-weight: 600; font-size: 12.5px; color: var(--dk-ink, #173d34);">
               Select Client Stocks to Map as Aliases
             </span>
-            <span id="selected-aliases-count" class="badge" style="background: #eef5eb; color: #245c4d; font-size: 11px; border: 1px solid #d4e5d0;">
+            <span id="selected-aliases-count" class="badge" style="background: var(--dk-surface-2, #eef5eb); color: var(--dk-pos, #245c4d); font-size: 11px; border: 1px solid var(--dk-pos-line, #d4e5d0);">
               0 selected
             </span>
           </div>
@@ -363,7 +363,7 @@
           <!-- Search & Filter Controls -->
           <div style="display: flex; gap: 6px; align-items: center; margin-top: 4px;">
             <input type="text" id="filter-client-stocks" placeholder="🔍 Search client stocks (e.g. SBC)..." autocomplete="off"
-                   style="flex: 1; padding: 6px 10px; font-size: 11.5px; border-radius: 7px; border: 1px solid #d4ded2; background: #fff;">
+                   style="flex: 1; padding: 6px 10px; font-size: 11.5px; border-radius: 7px; border: 1px solid var(--dk-line, #d4ded2); background: var(--dk-surface, #fff);">
             <button type="button" class="btn btn-ghost btn-xs" id="btn-select-all-filtered" style="font-size: 10.5px; padding: 5px 8px; white-space: nowrap;">
               Select All
             </button>
@@ -373,28 +373,28 @@
           </div>
 
           <!-- Selectable Client Stock List -->
-          <div id="client-stocks-container" style="max-height: 200px; overflow-y: auto; background: #ffffff; border: 1px solid #d4ded2; border-radius: 8px; padding: 4px 6px; display: flex; flex-direction: column; gap: 4px;">
+          <div id="client-stocks-container" style="max-height: 200px; overflow-y: auto; background: var(--dk-surface, #ffffff); border: 1px solid var(--dk-line, #d4ded2); border-radius: 8px; padding: 4px 6px; display: flex; flex-direction: column; gap: 4px;">
             {% if client_entered_stocks %}
               {% for s in client_entered_stocks %}
-              <div class="alias-stock-item" data-stock="{{ s.stock }}" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 6px; transition: background 0.15s; border-bottom: 1px solid #f4f7f2; gap: 8px;">
+              <div class="alias-stock-item" data-stock="{{ s.stock }}" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 6px; transition: background 0.15s; border-bottom: 1px solid var(--dk-line, #f4f7f2); gap: 8px;">
                 <label style="display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; flex: 1; min-width: 0; user-select: none;">
-                  <input type="checkbox" name="selected_aliases" value="{{ s.stock }}" class="alias-stock-checkbox" style="width: 15px; height: 15px; accent-color: #173d34; cursor: pointer; flex-shrink: 0;">
-                  <strong style="font-size: 12px; color: #173d34; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ s.stock }}</strong>
+                  <input type="checkbox" name="selected_aliases" value="{{ s.stock }}" class="alias-stock-checkbox" style="width: 15px; height: 15px; accent-color: var(--dk-pos, #173d34); cursor: pointer; flex-shrink: 0;">
+                  <strong style="font-size: 12px; color: var(--dk-ink, #173d34); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ s.stock }}</strong>
                   {% if s.mapped_to %}
-                    <span class="badge" style="font-size: 9.5px; background: #eef2f6; color: #475569; border: 1px solid #cbd5e1; flex-shrink: 0;">
+                    <span class="badge" style="font-size: 9.5px; background: var(--dk-surface-2, #eef2f6); color: var(--dk-ink, #475569); border: 1px solid var(--dk-info-line, #cbd5e1); flex-shrink: 0;">
                       Mapped &rarr; {{ s.mapped_to }}
                     </span>
                   {% elif s.is_canonical %}
-                    <span class="badge" style="font-size: 9.5px; background: #eef5eb; color: #245c4d; border: 1px solid #d4e5d0; flex-shrink: 0;">
+                    <span class="badge" style="font-size: 9.5px; background: var(--dk-surface-2, #eef5eb); color: var(--dk-pos, #245c4d); border: 1px solid var(--dk-pos-line, #d4e5d0); flex-shrink: 0;">
                       Standard
                     </span>
                   {% else %}
-                    <span class="badge" style="font-size: 9.5px; background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; flex-shrink: 0;">
+                    <span class="badge" style="font-size: 9.5px; background: var(--dk-warn-soft, #fff7ed); color: var(--dk-warn, #9a3412); border: 1px solid var(--dk-warn-line, #fed7aa); flex-shrink: 0;">
                       Unmapped
                     </span>
                   {% endif %}
                 </label>
-                <button type="button" class="btn btn-ghost btn-xs" data-set-canonical="{{ s.stock }}" style="font-size: 10px; padding: 2px 6px; color: #245c4d; border: 1px solid #d4e5d0; white-space: nowrap; flex-shrink: 0;" title="Set as Single Standard Term">
+                <button type="button" class="btn btn-ghost btn-xs" data-set-canonical="{{ s.stock }}" style="font-size: 10px; padding: 2px 6px; color: var(--dk-pos, #245c4d); border: 1px solid var(--dk-pos-line, #d4e5d0); white-space: nowrap; flex-shrink: 0;" title="Set as Single Standard Term">
                   Set as Standard
                 </button>
               </div>
@@ -404,7 +404,7 @@
                 No stocks entered by clients yet. You can enter a standard term and optional aliases below.
               </div>
             {% endif %}
-            <div id="no-filtered-stocks" style="display: none; padding: 12px; text-align: center; font-size: 11px; color: #889988;">
+            <div id="no-filtered-stocks" style="display: none; padding: 12px; text-align: center; font-size: 11px; color: var(--dk-muted, #889988);">
               No matching client stocks found.
             </div>
           </div>
@@ -428,21 +428,21 @@
     <!-- Currently Configured Stocks & Aliases List -->
     <div style="margin-top: 10px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <strong style="font-size: 13px; color: #173d34;">Configured Stocks ({{ known_stocks|default([])|length }})</strong>
+        <strong style="font-size: 13px; color: var(--dk-ink, #173d34);">Configured Stocks ({{ known_stocks|default([])|length }})</strong>
         <small class="muted" style="font-size: 11px;">Auto-suggested to clients</small>
       </div>
 
       {% if known_stocks %}
       <div style="display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; padding-right: 4px;">
         {% for s in known_stocks %}
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #fff; border: 1px solid #e1e9de; border-radius: 8px; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--dk-surface, #fff); border: 1px solid var(--dk-line, #e1e9de); border-radius: 8px; gap: 12px;">
           <div style="flex: 1; min-width: 0;">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span class="badge" style="background: #173d34; color: #d1f29c; font-size: 12px; font-weight: 750; letter-spacing: 0.5px;">{{ s.canonical_name }}</span>
+              <span class="badge" style="background: var(--dk-pos, #173d34); color: var(--dk-pos, #d1f29c); font-size: 12px; font-weight: 750; letter-spacing: 0.5px;">{{ s.canonical_name }}</span>
               {% if s.alias_list %}
-                <span style="font-size: 11px; color: #5d6e65;">Aliases:</span>
+                <span style="font-size: 11px; color: var(--dk-muted, #5d6e65);">Aliases:</span>
                 {% for a in s.alias_list %}
-                  <span class="badge" style="background: #eef5eb; color: #245c4d; font-size: 11px; border: 1px solid #d4e5d0;">{{ a }}</span>
+                  <span class="badge" style="background: var(--dk-surface-2, #eef5eb); color: var(--dk-pos, #245c4d); font-size: 11px; border: 1px solid var(--dk-pos-line, #d4e5d0);">{{ a }}</span>
                 {% endfor %}
               {% else %}
                 <span class="muted" style="font-size: 11px;">No aliases mapped yet</span>

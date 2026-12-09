@@ -212,7 +212,7 @@
             {% if t.sell_price %}
               {{ t.sell_price|money }}
             {% else %}
-              <span style="color: #b7791f; font-weight: 700;">Open Position</span>
+              <span style="color: var(--dk-warn, #b7791f); font-weight: 700;">Open Position</span>
             {% endif %}
           </strong>
         </div>
@@ -230,7 +230,7 @@
           <span class="mtd-label">Commission</span>
           <strong class="mtd-val strong">
             {{ t.commission|money }}
-            {% if t.commission_override is not none %}<small style="display:block; font-size:10px; color:#856404;">(Custom fee)</small>{% endif %}
+            {% if t.commission_override is not none %}<small style="display:block; font-size:10px; color:var(--dk-warn, #856404);">(Custom fee)</small>{% endif %}
           </strong>
         </div>
         <div class="mtd-item">
@@ -250,11 +250,11 @@
         </div>
       </div>
       {% if t.notes %}
-      <div style="margin-top: 8px; font-size: 11.5px; color: #4b6354; background: #f2f7ef; padding: 6px 10px; border-radius: 6px;">
+      <div style="margin-top: 8px; font-size: 11.5px; color: var(--dk-ink, #4b6354); background: var(--dk-surface-2, #f2f7ef); padding: 6px 10px; border-radius: 6px;">
         <strong>Note:</strong> {{ t.notes }}
       </div>
       {% endif %}
-      <div class="mtd-actions" style="display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e7efe5; flex-wrap: wrap;">
+      <div class="mtd-actions" style="display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--dk-line, #e7efe5); flex-wrap: wrap;">
         {% if selectable %}
         <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; margin-right:auto; cursor:pointer;">
           <input type="checkbox" data-trade-select="{{ t.id }}">

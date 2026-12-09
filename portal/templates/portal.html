@@ -25,7 +25,7 @@
         {% else %}
         <button type="button" class="btn btn-ghost btn-xs"
           data-dialog="claim-username-dialog"
-          style="font-size: 10px; padding: 1px 5px; color: #1b5e20; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 4px; font-weight: 600; margin-top: 2px;">
+          style="font-size: 10px; padding: 1px 5px; color: var(--dk-pos, #1b5e20); background: var(--dk-pos-soft, #e8f5e9); border: 1px solid var(--dk-pos-line, #c8e6c9); border-radius: 4px; font-weight: 600; margin-top: 2px;">
           + Set @username
         </button>
         {% endif %}
@@ -58,13 +58,20 @@
       </button>
     </nav>
 
+    {% if analysis_client_access %}
+    <p class="nav-label">Learn</p>
+    <nav class="portal-sidebar-nav">
+      <a class="portal-nav-btn" href="{{ url_for('analysis.analysis_index') }}"><span class="btn-left">{{ icon('book', 16) }} <span>Research stories</span></span></a>
+    </nav>
+    {% endif %}
+
     <div class="portal-sidebar-bottom" style="margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);">
       <button type="button" class="portal-sidebar-action-btn" data-dialog="update-password-dialog">
         {{ icon('lock', 14) }} <span>Change Password</span>
       </button>
       <form method="post" action="{{ url_for('logout') }}" style="margin: 4px 0 0;">
         {{ csrf() }}
-        <button type="submit" class="portal-sidebar-action-btn" style="color: #fca5a5;">
+        <button type="submit" class="portal-sidebar-action-btn" style="color: var(--dk-neg, #fca5a5);">
           {{ icon('logout', 14) }} <span>Sign out</span>
         </button>
       </form>
@@ -88,7 +95,7 @@
         {% else %}
         <button type="button" class="btn btn-ghost btn-xs"
           data-dialog="claim-username-dialog"
-          style="font-size: 10px; padding: 1px 6px; color: #1b5e20; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 4px; font-weight: 600;">
+          style="font-size: 10px; padding: 1px 6px; color: var(--dk-pos, #1b5e20); background: var(--dk-pos-soft, #e8f5e9); border: 1px solid var(--dk-pos-line, #c8e6c9); border-radius: 4px; font-weight: 600;">
           + Set @username
         </button>
         {% endif %}
@@ -103,7 +110,7 @@
       <button type="button" class="btn btn-ghost btn-sm" id="client-push-toggle"
          aria-label="Enable trade alert notifications"
         title="Get notified when trade recommendations are posted"
-        style="display: none; gap: 5px; color: #1b5e20; background: #e8f5e9; border: 1px solid #c8e6c9; padding: 6px 10px; font-size: 12px; font-weight: 600; flex-shrink: 0;">
+        style="display: none; gap: 5px; color: var(--dk-pos, #1b5e20); background: var(--dk-pos-soft, #e8f5e9); border: 1px solid var(--dk-pos-line, #c8e6c9); padding: 6px 10px; font-size: 12px; font-weight: 600; flex-shrink: 0;">
         <span class="push-icon-inactive">{{ icon('send', 13) }}</span>
         <span class="push-label"><span class="desktop-only">Enable </span>Alerts</span>
       </button>
@@ -118,17 +125,17 @@
     {% if not client.password_changed %}
     <!-- First Login Password Update Banner -->
     <div class="card"
-      style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #fffbf0 0%, #fff3e0 100%); border: 1.5px solid #ffcc80; border-radius: 12px; padding: 16px 20px;">
+      style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--dk-warn-soft, #fffbf0) 0%, var(--dk-warn-soft, #fff3e0) 100%); border: 1.5px solid var(--dk-warn-line, #ffcc80); border-radius: 12px; padding: 16px 20px;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div style="display: flex; gap: 14px; align-items: center;">
           <span style="font-size: 26px; line-height: 1;">🔐</span>
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <strong style="font-size: 15px; color: #b76e00;">First Login: Update Your Password</strong>
+              <strong style="font-size: 15px; color: var(--dk-warn, #b76e00);">First Login: Update Your Password</strong>
               <span class="badge"
-                style="background: #e65100; color: #fff; font-size: 10px; font-weight: 700; text-transform: uppercase;">Required</span>
+                style="background: var(--dk-warn, #e65100); color: var(--dk-on-warn, #fff); font-size: 10px; font-weight: 700; text-transform: uppercase;">Required</span>
             </div>
-            <p style="margin: 4px 0 0; font-size: 13px; color: #5d4037; line-height: 1.4;">
+            <p style="margin: 4px 0 0; font-size: 13px; color: var(--dk-ink, #5d4037); line-height: 1.4;">
               You are signed in with a temporary password. Please set your personal
               password to protect your account.
             </p>
@@ -136,7 +143,7 @@
         </div>
         <button type="button" class="btn btn-primary btn-sm"
           data-dialog="update-password-dialog"
-          style="white-space: nowrap; background: #e65100; border-color: #e65100;">
+          style="white-space: nowrap; background: var(--dk-warn, #e65100); border-color: var(--dk-warn, #e65100);">
           {{ icon('lock', 14) }} Set Personal Password
         </button>
       </div>
@@ -146,18 +153,18 @@
     {% if not client.username %}
     <!-- One-Time Username Setup Banner -->
     <div class="card"
-      style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #f0f7ee 0%, #e8f5e9 100%); border: 1.5px solid #a3d9a5; border-radius: 12px; padding: 16px 20px;">
+      style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--dk-surface-2, #f0f7ee) 0%, var(--dk-pos-soft, #e8f5e9) 100%); border: 1.5px solid var(--dk-pos-line, #a3d9a5); border-radius: 12px; padding: 16px 20px;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div style="display: flex; gap: 14px; align-items: center;">
           <span style="font-size: 26px; line-height: 1;">✨</span>
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <strong style="font-size: 15px; color: #164237;">Set Your Permanent Username</strong>
+              <strong style="font-size: 15px; color: var(--dk-pos, #164237);">Set Your Permanent Username</strong>
               <span class="badge"
-                style="background: #1b5e20; color: #fff; font-size: 10px; font-weight: 700; text-transform: uppercase;">One-time
+                style="background: var(--dk-pos, #1b5e20); color: var(--dk-on-pos, #fff); font-size: 10px; font-weight: 700; text-transform: uppercase;">One-time
                 only</span>
             </div>
-            <p style="margin: 4px 0 0; font-size: 13px; color: #37533b; line-height: 1.4;">
+            <p style="margin: 4px 0 0; font-size: 13px; color: var(--dk-ink, #37533b); line-height: 1.4;">
               Create your unique login handle (e.g. <code>@batman</code>). Once set, it is permanently locked and only
               an administrator can modify it.
             </p>
@@ -314,6 +321,7 @@
             {% endif %}
           </section>
 
+          <footer class="portal-brand-footer">{{ brand_story() }}</footer>
         </div> <!-- Close portal-tab-overview -->
 
         <!-- ===== TAB 2: CURRENT HOLDINGS ===== -->
@@ -369,7 +377,7 @@
                   {% if h.lots and h.lots|length > 1 %}
                   <button type="button" class="lots-toggle-btn icon-btn" data-target="portal-lots-{{ loop.index }}"
                     aria-label="Toggle trade lots for {{ h.stock }}" title="View {{ h.lots|length }} open trades"
-                    style="width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: var(--bg); color: #2e5a36; border: none; cursor: pointer;">
+                    style="width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: var(--bg); color: var(--dk-pos, #2e5a36); border: none; cursor: pointer;">
                     {{ icon('chevron-down', 14) }}
                   </button>
                   {% endif %}
@@ -377,7 +385,7 @@
                     <strong style="font-size: 13px;">{{ h.stock }}</strong>
                     {% if h.lots and h.lots|length > 1 %}
                     <span class="lots-pill"
-                      style="font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 8px; background: #e8f0e4; color: #2e5a36; margin-left: 4px;">{{
+                      style="font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 8px; background: var(--dk-pos-soft, #e8f0e4); color: var(--dk-pos, #2e5a36); margin-left: 4px;">{{
                       h.lots|length }} trades</span>
                     {% endif %}
                     <span
@@ -394,7 +402,7 @@
               <td class="r tabular">
                 <span title="Weighted Average Price">{{ h.buy_price|money if h.buy_price else '—' }}</span>
                 {% if h.lots and h.lots|length > 1 %}<small class="muted"
-                  style="display: block; font-size: 9px; color: #6b7c62;">Avg</small>{% endif %}
+                  style="display: block; font-size: 9px; color: var(--dk-muted, #6b7c62);">Avg</small>{% endif %}
               </td>
               <td class="r tabular">
                 {% if h.cmp %}
@@ -422,14 +430,14 @@
             {% if h.lots and h.lots|length > 1 %}
             <tr class="holding-lots-subrow" id="portal-lots-{{ loop.index }}"
               style="display: none; background: var(--bg);">
-              <td colspan="7" style="padding: 10px 18px 14px 44px; border-bottom: 1px solid #edf1e8;">
+              <td colspan="7" style="padding: 10px 18px 14px 44px; border-bottom: 1px solid var(--dk-line, #edf1e8);">
                 <div
-                  style="font-size: 11px; font-weight: 600; color: #405738; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                  style="font-size: 11px; font-weight: 600; color: var(--dk-ink, #405738); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                   {{ icon('book', 12) }} Open Trades for {{ h.stock }} &bull; Accumulated {{ h.quantity }} shares at
                   average {{ h.buy_price|money }}
                 </div>
                 <table class="lots-nested-table"
-                  style="width: 100%; max-width: 650px; font-size: 11px; border-collapse: collapse; background: var(--card); border: 1px solid #e0e7da; border-radius: 6px; overflow: hidden;">
+                  style="width: 100%; max-width: 650px; font-size: 11px; border-collapse: collapse; background: var(--card); border: 1px solid var(--dk-line, #e0e7da); border-radius: 6px; overflow: hidden;">
                   <thead>
                     <tr style="background: var(--bg); color: var(--muted); font-size: 10px; text-transform: uppercase;">
                       <th style="padding: 6px 12px; text-align: left;">Buy Date</th>
@@ -441,12 +449,12 @@
                   </thead>
                   <tbody>
                     {% for lot in h.lots %}
-                    <tr style="border-top: 1px solid #edf1e8;">
-                      <td style="padding: 6px 12px; color: #555;">{{ lot.added_on or '—' }}</td>
+                    <tr style="border-top: 1px solid var(--dk-line, #edf1e8);">
+                      <td style="padding: 6px 12px; color: var(--dk-ink, #555);">{{ lot.added_on or '—' }}</td>
                       <td class="r tabular" style="padding: 6px 12px; font-weight: 600;">{{ lot.quantity }}</td>
                       <td class="r tabular" style="padding: 6px 12px;">{{ lot.buy_price|money }}</td>
                       <td class="r tabular" style="padding: 6px 12px; font-weight: 600;">{{ lot.total_cost|money }}</td>
-                      <td style="padding: 6px 12px; color: #888; font-size: 10px;">{{ lot.notes or ('Trade #' ~ lot.id)
+                      <td style="padding: 6px 12px; color: var(--dk-muted, #888); font-size: 10px;">{{ lot.notes or ('Trade #' ~ lot.id)
                         }}</td>
                     </tr>
                     {% endfor %}
@@ -522,13 +530,13 @@
             </div>
             {% if h.lots and h.lots|length > 1 %}
             <div class="mobile-lots-breakdown"
-              style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #d4ded2;">
-              <span style="font-size: 11px; font-weight: 600; color: #44593c; display: block; margin-bottom: 6px;">
+              style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--dk-line, #d4ded2);">
+              <span style="font-size: 11px; font-weight: 600; color: var(--dk-ink, #44593c); display: block; margin-bottom: 6px;">
                 Open Trades Breakdown ({{ h.lots|length }} trades at avg {{ h.buy_price|money }}):
               </span>
               {% for lot in h.lots %}
               <div
-                style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0; border-bottom: 1px solid #edf1e8;">
+                style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0; border-bottom: 1px solid var(--dk-line, #edf1e8);">
                 <span class="muted">{{ lot.added_on or '—' }} &bull; {{ lot.quantity }} sh @ {{ lot.buy_price|money
                   }}</span>
                 <strong class="tabular" style="color: var(--ink);">{{ lot.total_cost|money }}</strong>
@@ -589,7 +597,7 @@
                 {% if t.sell_price %}
                 {{ t.sell_price|money }}
                 {% else %}
-                <span style="color: #b7791f; font-weight: 600;">Open</span>
+                <span style="color: var(--dk-warn, #b7791f); font-weight: 600;">Open</span>
                 {% endif %}
               </td>
               <td class="r tabular {{ 'pos' if t.pnl > 0 else 'neg' if t.pnl < 0 else '' }}">
@@ -608,7 +616,7 @@
                     data-confirm="Remove proof screenshot for {{ t.stock }}?">
                     {{ csrf() }}
                     <button class="icon-btn icon-btn-danger" type="submit" title="Delete screenshot proof"
-                      style="display:inline-flex; width:26px; height:26px; color:#c53030; cursor:pointer;"
+                      style="display:inline-flex; width:26px; height:26px; color:var(--dk-neg, #c53030); cursor:pointer;"
                       aria-label="Delete screenshot proof">{{ icon('trash', 13) }}</button>
                   </form>
                 </div>
@@ -669,7 +677,7 @@
                   {% if t.sell_price %}
                   {{ t.sell_price|money }}
                   {% else %}
-                  <span style="color: #b7791f; font-weight: 700;">Open</span>
+                  <span style="color: var(--dk-warn, #b7791f); font-weight: 700;">Open</span>
                   {% endif %}
                 </strong>
               </div>
@@ -692,7 +700,7 @@
 
             {% if t.upload_filename %}
             <div class="mtd-proof"
-              style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #e2e8f0;">
+              style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--dk-line, #e2e8f0);">
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                 <span class="muted" style="font-size:11px;">Proof:</span>
                 {% for fn in t.upload_filename.split(',') if fn %}
@@ -707,7 +715,7 @@
                 data-confirm="Remove proof screenshot for {{ t.stock }}?">
                 {{ csrf() }}
                 <button type="submit" class="btn btn-ghost btn-sm"
-                  style="color: #c53030; font-size:11px; padding: 2px 8px;" title="Delete proof screenshot">
+                  style="color: var(--dk-neg, #c53030); font-size:11px; padding: 2px 8px;" title="Delete proof screenshot">
                   {{ icon('trash', 12) }} Remove Proof
                 </button>
               </form>
@@ -730,7 +738,7 @@
         <div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <h2 style="margin: 0;">{{ icon('calendar', 18) }} Today's Trade</h2>
-            <span class="badge" style="background: #eef5eb; color: #173d34; border: 1px solid #d4e5d0; font-weight: 700;">{{ today_label }}</span>
+            <span class="badge" style="background: var(--dk-surface-2, #eef5eb); color: var(--dk-ink, #173d34); border: 1px solid var(--dk-pos-line, #d4e5d0); font-weight: 700;">{{ today_label }}</span>
           </div>
           <p class="muted">Trade recommendations &amp; push notifications sent today. Expires automatically at 12:00 AM IST tonight.</p>
         </div>
@@ -739,7 +747,7 @@
       {% if todays_trades_alerts %}
       <div style="display: flex; flex-direction: column; gap: 12px;">
         {% for a in todays_trades_alerts %}
-        <div style="border: 1px solid #e2e8df; border-radius: 10px; padding: 14px 16px; background: #fafbf9;">
+        <div style="border: 1px solid var(--dk-line, #e2e8df); border-radius: 10px; padding: 14px 16px; background: var(--dk-surface-2, #fafbf9);">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="advisory-action-pill {{ 'pill-buy' if a.action == 'BUY' else 'pill-sell' }}">{{ a.action }}</span>
@@ -748,11 +756,11 @@
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="muted" style="font-size: 11px;">{{ a.sent_time_ist }} IST</span>
               {% if a.acknowledged %}
-                <span class="badge" style="background: #e8f5e9; color: #1b5e20; font-size: 10px;">Acknowledged</span>
+                <span class="badge" style="background: var(--dk-pos-soft, #e8f5e9); color: var(--dk-pos, #1b5e20); font-size: 10px;">Acknowledged</span>
               {% endif %}
             </div>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; padding: 8px 10px; background: #ffffff; border: 1px solid #edf1e8; border-radius: 8px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; padding: 8px 10px; background: var(--dk-surface, #ffffff); border: 1px solid var(--dk-line, #edf1e8); border-radius: 8px;">
             <div>
               <span class="muted" style="font-size: 11px; display: block;">Entry Price</span>
               <strong class="tabular">{{ a.price|money if a.price else 'CMP' }}</strong>
@@ -767,7 +775,7 @@
             </div>
           </div>
           {% if a.message %}
-          <p style="margin: 8px 0 0; font-size: 13px; color: #334155; line-height: 1.45;">{{ a.message }}</p>
+          <p style="margin: 8px 0 0; font-size: 13px; color: var(--dk-ink, #334155); line-height: 1.45;">{{ a.message }}</p>
           {% endif %}
         </div>
         {% endfor %}
@@ -785,7 +793,7 @@
         <div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <h2>{{ icon('candlestick', 18) }} Stock Candlestick Chart &amp; Targets</h2>
-            <span class="badge" style="background: #e8f5e9; color: #1b5e20;">Live Indian Markets</span>
+            <span class="badge" style="background: var(--dk-pos-soft, #e8f5e9); color: var(--dk-pos, #1b5e20);">Live Indian Markets</span>
           </div>
           <p class="muted">Live interactive candlestick chart and advisor price targets for your holdings.</p>
         </div>
@@ -815,7 +823,7 @@
         </div>
 
         <!-- 2. Active Stock Header -->
-        <div id="chart-active-header" style="background: var(--bg); border: 1px solid #e1e9de; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div id="chart-active-header" style="background: var(--bg); border: 1px solid var(--dk-line, #e1e9de); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div>
             <span id="chart-active-symbol" style="font-size: 18px; font-weight: 800; color: var(--ink);">{{ shares[0].stock }}</span>
             <span id="chart-active-meta" class="muted" style="font-size: 13px; margin-left: 8px;">
@@ -853,12 +861,12 @@
               <div class="portal-desktop-table-wrap table-wrap" style="margin: 0;">
                 <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 14px;">
                   <thead>
-                    <tr style="background: var(--bg); color: #435443; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <tr style="background: var(--bg); color: var(--dk-ink, #435443); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
                       <th style="padding: 12px 16px; text-align: left;">Target</th>
                       <th class="r" style="padding: 12px 16px;">Target Price</th>
                       <th class="r" style="padding: 12px 16px;">Gain / Share</th>
                       <th class="r" style="padding: 12px 16px;">Upside from CMP</th>
-                      <th class="r" style="padding: 12px 16px; background: #f0fdf4; color: #166534; font-weight: 700;">Total Potential Profit</th>
+                      <th class="r" style="padding: 12px 16px; background: var(--dk-pos-soft, #f0fdf4); color: var(--dk-pos, #166534); font-weight: 700;">Total Potential Profit</th>
                       <th class="r" style="padding: 12px 16px;">Expected Return %</th>
                       <th style="padding: 12px 16px; text-align: left;">Advisory Notes</th>
                     </tr>
@@ -873,14 +881,14 @@
                     {% set upside_from_cmp = ((tp - scmp) / scmp * 100) if scmp else 0 %}
                     {% set tot_gain = gain_per_sh * sqty %}
                     {% set ret_pct = ((tp - sbp) / sbp * 100) if sbp else 0 %}
-                    <tr style="border-bottom: 1px solid #edf2e8; height: 50px;">
+                    <tr style="border-bottom: 1px solid var(--dk-line, #edf2e8); height: 50px;">
                       <td style="padding: 12px 16px;">
-                        <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 6px;">
+                        <span class="badge" style="background: var(--dk-info-soft, #e0f2fe); color: var(--dk-info, #0369a1); font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 6px;">
                           {{ t.label }}
                         </span>
                       </td>
                       <td class="r tabular" style="padding: 12px 16px;">
-                        <strong style="font-size: 16px; color: #15803d; font-family: monospace;">{{ tp|money }}</strong>
+                        <strong style="font-size: 16px; color: var(--dk-pos, #15803d); font-family: monospace;">{{ tp|money }}</strong>
                       </td>
                       <td class="r tabular" style="padding: 12px 16px; font-family: monospace; font-size: 14px;">
                         <span class="{{ 'pos' if gain_per_sh >= 0 else 'neg' }}" style="font-weight: 600;">
@@ -892,8 +900,8 @@
                           {{ '+' if upside_from_cmp > 0 else '' }}{{ '%.1f'|format(upside_from_cmp) }}%
                         </span>
                       </td>
-                      <td class="r tabular" style="padding: 12px 16px; background: #f0fdf4;">
-                        <strong style="font-size: 17px; font-weight: 800; color: {{ '#16a34a' if tot_gain >= 0 else '#dc2626' }};">
+                      <td class="r tabular" style="padding: 12px 16px; background: var(--dk-pos-soft, #f0fdf4);">
+                        <strong style="font-size: 17px; font-weight: 800; color: {{ 'var(--dk-pos, #16a34a)' if tot_gain >= 0 else 'var(--dk-neg, #dc2626)' }};">
                           {{ '+' if tot_gain > 0 else '' }}{{ tot_gain|money }}
                         </strong>
                       </td>
@@ -902,7 +910,7 @@
                           {{ '+' if ret_pct > 0 else '' }}{{ '%.1f'|format(ret_pct) }}%
                         </span>
                       </td>
-                      <td style="padding: 12px 16px; color: #556b4f; font-size: 13px;">
+                      <td style="padding: 12px 16px; color: var(--dk-muted, #556b4f); font-size: 13px;">
                         {{ t.notes or '—' }}
                       </td>
                     </tr>
@@ -927,7 +935,7 @@
                     <div class="mts-left">
                       <div class="mts-stock">
                         <strong>{{ t.label }}</strong>
-                        <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 11px;">{{ tp|money }}</span>
+                        <span class="badge" style="background: var(--dk-info-soft, #e0f2fe); color: var(--dk-info, #0369a1); font-size: 11px;">{{ tp|money }}</span>
                       </div>
                       <div class="mts-dates">
                         Upside {{ '+' if upside_from_cmp > 0 else '' }}{{ '%.1f'|format(upside_from_cmp) }}% from CMP
@@ -976,10 +984,10 @@
               </div>
             </div>
             {% else %}
-            <div style="background: var(--bg); border: 1.5px dashed #d5ded2; border-radius: 10px; padding: 20px; text-align: center; color: #5c705c; font-size: 13px; margin-bottom: 16px;">
+            <div style="background: var(--bg); border: 1.5px dashed var(--dk-line, #d5ded2); border-radius: 10px; padding: 20px; text-align: center; color: var(--dk-muted, #5c705c); font-size: 13px; margin-bottom: 16px;">
               <span style="font-size: 22px; display: block; margin-bottom: 4px;">📈</span>
               <strong style="color: var(--ink); font-size: 14px;">No advisory price targets set yet for {{ sh.stock }}</strong>
-              <p style="margin: 4px 0 0; color: #64786a; font-size: 12px;">When your advisor publishes price target levels for this share, the full targets table and profit calculations will display here.</p>
+              <p style="margin: 4px 0 0; color: var(--dk-muted, #64786a); font-size: 12px;">When your advisor publishes price target levels for this share, the full targets table and profit calculations will display here.</p>
             </div>
             {% endif %}
           </div>
@@ -987,28 +995,28 @@
         </div>
 
         <!-- 4. Interactive Native Candlestick Chart (Same robust engine as Admin) -->
-        <div class="card" style="margin: 0; padding: 0; overflow: hidden; border: 1px solid #d5ded2; border-radius: 10px; background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        <div class="card" style="margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--dk-line, #d5ded2); border-radius: 10px; background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
           <!-- Chart Controls Toolbar -->
           <div class="chart-toolbar">
             <!-- Left: Timeframe Range Buttons -->
             <div class="range-controls" style="display: flex; align-items: center; gap: 4px;">
-              <button type="button" class="portal-range-btn" data-range="5d" data-interval="15m" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid #d4ded2; border-radius: 4px; background: var(--card); cursor: pointer;">5D</button>
-              <button type="button" class="portal-range-btn active" data-range="1mo" data-interval="1d" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid #285933; border-radius: 4px; background: #285933; color: #fff; cursor: pointer;">1M</button>
-              <button type="button" class="portal-range-btn" data-range="3mo" data-interval="1d" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid #d4ded2; border-radius: 4px; background: var(--card); cursor: pointer;">3M</button>
-              <button type="button" class="portal-range-btn" data-range="6mo" data-interval="1d" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid #d4ded2; border-radius: 4px; background: var(--card); cursor: pointer;">6M</button>
-              <button type="button" class="portal-range-btn" data-range="1y" data-interval="1d" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid #d4ded2; border-radius: 4px; background: var(--card); cursor: pointer;">1Y</button>
+              <button type="button" class="portal-range-btn" data-range="5d" data-interval="15m" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid var(--dk-line, #d4ded2); border-radius: 4px; background: var(--card); cursor: pointer;">5D</button>
+              <button type="button" class="portal-range-btn active" data-range="1mo" data-interval="1d" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid var(--dk-pos, #285933); border-radius: 4px; background: var(--dk-pos, #285933); color: var(--dk-on-pos, #fff); cursor: pointer;">1M</button>
+              <button type="button" class="portal-range-btn" data-range="3mo" data-interval="1d" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid var(--dk-line, #d4ded2); border-radius: 4px; background: var(--card); cursor: pointer;">3M</button>
+              <button type="button" class="portal-range-btn" data-range="6mo" data-interval="1d" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid var(--dk-line, #d4ded2); border-radius: 4px; background: var(--card); cursor: pointer;">6M</button>
+              <button type="button" class="portal-range-btn" data-range="1y" data-interval="1d" style="padding: 4px 10px; font-size: 11px; font-weight: 600; border: 1px solid var(--dk-line, #d4ded2); border-radius: 4px; background: var(--card); cursor: pointer;">1Y</button>
             </div>
 
             <!-- Right: Price Scale Controls & Live Status -->
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="display: flex; align-items: center; gap: 3px; background: #eef4eb; border: 1px solid #d2ded0; border-radius: 5px; padding: 2px 4px;">
-                <span style="font-size: 10px; font-weight: 700; color: #4b664d; margin-right: 2px;">Price Scale:</span>
-                <button type="button" class="btn btn-ghost btn-xs" id="portal-btn-scale-up" title="Expand Price Scale (+)" style="padding: 1px 6px; font-size: 12px; font-weight: 800; line-height: 1.2; background: var(--card); border: 1px solid #cbd8ca; border-radius: 3px; cursor: pointer;">+</button>
-                <button type="button" class="btn btn-ghost btn-xs" id="portal-btn-scale-down" title="Compress Price Scale (-)" style="padding: 1px 6px; font-size: 12px; font-weight: 800; line-height: 1.2; background: var(--card); border: 1px solid #cbd8ca; border-radius: 3px; cursor: pointer;">−</button>
-                <button type="button" class="btn btn-ghost btn-xs" id="portal-btn-scale-reset" title="Auto Scale / Reset Chart" style="padding: 1px 6px; font-size: 10px; font-weight: 700; background: var(--card); border: 1px solid #cbd8ca; border-radius: 3px; cursor: pointer;">↺ Auto</button>
+              <div style="display: flex; align-items: center; gap: 3px; background: var(--dk-surface-2, #eef4eb); border: 1px solid var(--dk-line, #d2ded0); border-radius: 5px; padding: 2px 4px;">
+                <span style="font-size: 10px; font-weight: 700; color: var(--dk-ink, #4b664d); margin-right: 2px;">Price Scale:</span>
+                <button type="button" class="btn btn-ghost btn-xs" id="portal-btn-scale-up" title="Expand Price Scale (+)" style="padding: 1px 6px; font-size: 12px; font-weight: 800; line-height: 1.2; background: var(--card); border: 1px solid var(--dk-line, #cbd8ca); border-radius: 3px; cursor: pointer;">+</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="portal-btn-scale-down" title="Compress Price Scale (-)" style="padding: 1px 6px; font-size: 12px; font-weight: 800; line-height: 1.2; background: var(--card); border: 1px solid var(--dk-line, #cbd8ca); border-radius: 3px; cursor: pointer;">−</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="portal-btn-scale-reset" title="Auto Scale / Reset Chart" style="padding: 1px 6px; font-size: 10px; font-weight: 700; background: var(--card); border: 1px solid var(--dk-line, #cbd8ca); border-radius: 3px; cursor: pointer;">↺ Auto</button>
               </div>
-              <span class="live-dot-wrap" style="display: flex; align-items: center; gap: 5px; font-size: 11px; color: #2e7d32; font-weight: 600;">
-                <span class="live-pulse" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2e7d32;"></span>
+              <span class="live-dot-wrap" style="display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dk-pos, #2e7d32); font-weight: 600;">
+                <span class="live-pulse" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dk-pos, #2e7d32);"></span>
                 Live Market Data
               </span>
             </div>
@@ -1017,13 +1025,13 @@
           <!-- Chart Area -->
           <div id="portal-lw-chart-outer" style="position: relative; width: 100%; background: var(--card);">
             <!-- Floating Crosshair HUD / Legend -->
-            <div id="portal-lw-chart-legend" style="padding: 8px 18px; font-size: 12px; background: var(--bg); border-bottom: 1px solid #edf2e8; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 20px;">
+            <div id="portal-lw-chart-legend" style="padding: 8px 18px; font-size: 12px; background: var(--bg); border-bottom: 1px solid var(--dk-line, #edf2e8); display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 20px;">
               <span class="muted">Loading candle history...</span>
             </div>
 
             <div id="portal-lw-chart-wrapper" class="candle-canvas"></div>
             
-            <div id="portal-lw-chart-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; font-size: 13px; color: #556b4f; background: rgba(255,255,255,0.92); padding: 10px 18px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div id="portal-lw-chart-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dk-muted, #556b4f); background: var(--dk-overlay, rgba(255,255,255,0.92)); padding: 10px 18px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
               <span>Loading candlestick data...</span>
             </div>
           </div>
@@ -1053,23 +1061,23 @@
               <summary>Commission slab {{ icon('chevron-down', 16) }}</summary>
               <div class="charge-section-body">
               <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px;">
-                <div style="background: var(--bg); border:1px solid #d6e8cf; border-radius:8px; padding:8px 14px; font-size:12px;">
-                  <span style="color:#64786a;">Rule:</span> <strong>{{ rule }}</strong>
+                <div style="background: var(--bg); border:1px solid var(--dk-pos-line, #d6e8cf); border-radius:8px; padding:8px 14px; font-size:12px;">
+                  <span style="color:var(--dk-muted, #64786a);">Rule:</span> <strong>{{ rule }}</strong>
                 </div>
-                <div style="background: var(--bg); border:1px solid #d6e8cf; border-radius:8px; padding:8px 14px; font-size:12px;">
-                  <span style="color:#64786a;">Commission Rate:</span> <strong>{{ client.commission_rate if client.commission_rate is not none else 10 }}%</strong>
+                <div style="background: var(--bg); border:1px solid var(--dk-pos-line, #d6e8cf); border-radius:8px; padding:8px 14px; font-size:12px;">
+                  <span style="color:var(--dk-muted, #64786a);">Commission Rate:</span> <strong>{{ client.commission_rate if client.commission_rate is not none else 10 }}%</strong>
                 </div>
               </div>
               <div class="portal-desktop-table-wrap table-wrap">
                 <table style="width:100%; font-size:12px; border-collapse:collapse; margin-top:6px;">
                   <thead>
                     <tr style="background: var(--bg); color: var(--muted); font-size:11px; text-transform:uppercase;">
-                      <th style="padding:6px 10px; text-align:left; border-bottom:1px solid #e1e9de;">Stock</th>
-                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid #e1e9de;">Qty</th>
-                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid #e1e9de;">Avg Buy</th>
-                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid #e1e9de;">CMP</th>
-                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid #e1e9de;">Unrealised P&amp;L</th>
-                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid #e1e9de;">Commission Owed</th>
+                      <th style="padding:6px 10px; text-align:left; border-bottom:1px solid var(--dk-line, #e1e9de);">Stock</th>
+                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid var(--dk-line, #e1e9de);">Qty</th>
+                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid var(--dk-line, #e1e9de);">Avg Buy</th>
+                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid var(--dk-line, #e1e9de);">CMP</th>
+                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid var(--dk-line, #e1e9de);">Unrealised P&amp;L</th>
+                      <th style="padding:6px 10px; text-align:right; border-bottom:1px solid var(--dk-line, #e1e9de);">Commission Owed</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1089,7 +1097,7 @@
                     {% endif %}
                     {% set ns_total_comm.val = ns_total_comm.val + my_commission %}
                     {% set ns_total_pnl.val = ns_total_pnl.val + profit %}
-                    <tr style="border-bottom:1px solid #f0f4ec;">
+                    <tr style="border-bottom:1px solid var(--dk-line, #f0f4ec);">
                       <td style="padding:7px 10px;"><strong>{{ sh.stock }}</strong></td>
                       <td style="padding:7px 10px; text-align:right; font-family:monospace;">{{ sh.quantity|num }}</td>
                       <td style="padding:7px 10px; text-align:right; font-family:monospace;">{{ sh.buy_price|money if sh.buy_price else '—' }}</td>
@@ -1097,7 +1105,7 @@
                       <td style="padding:7px 10px; text-align:right; font-family:monospace; font-weight:600;" class="{{ 'pos' if profit >= 0 else 'neg' }}">
                         {{ '+' if profit > 0 else '' }}{{ profit|money }}
                       </td>
-                      <td style="padding:7px 10px; text-align:right; font-family:monospace; font-weight:700; color:#1e4620;">
+                      <td style="padding:7px 10px; text-align:right; font-family:monospace; font-weight:700; color:var(--dk-pos, #1e4620);">
                         {{ my_commission|money }}
                         {% if profit <= 0 %}<small class="muted" style="display:block; font-size:10px; font-weight:400;">(Loss: ₹0 fee)</small>{% endif %}
                       </td>
@@ -1105,10 +1113,10 @@
                     {% endfor %}
                   </tbody>
                   <tfoot>
-                    <tr style="background:#f0fdf4; border-top:2px solid #bbf7d0;">
-                      <td colspan="4" style="padding:8px 10px; font-weight:700; font-size:12px; color:#166534;">Total</td>
+                    <tr style="background:var(--dk-pos-soft, #f0fdf4); border-top:2px solid var(--dk-pos-line, #bbf7d0);">
+                      <td colspan="4" style="padding:8px 10px; font-weight:700; font-size:12px; color:var(--dk-pos, #166534);">Total</td>
                       <td style="padding:8px 10px; text-align:right; font-weight:700; font-family:monospace;" class="{{ 'pos' if ns_total_pnl.val >= 0 else 'neg' }}">{{ '+' if ns_total_pnl.val > 0 else '' }}{{ ns_total_pnl.val|money }}</td>
-                      <td style="padding:8px 10px; text-align:right; font-weight:700; font-family:monospace; color:#166534;">{{ ns_total_comm.val|money }}</td>
+                      <td style="padding:8px 10px; text-align:right; font-weight:700; font-family:monospace; color:var(--dk-pos, #166534);">{{ ns_total_comm.val|money }}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -1140,7 +1148,7 @@
                     </div>
                     <div class="mts-right">
                       <div class="mts-pnl">
-                        <strong style="color:#1e4620;">{{ my_commission|money }}</strong>
+                        <strong style="color:var(--dk-pos, #1e4620);">{{ my_commission|money }}</strong>
                         <small class="{{ 'pos' if profit >= 0 else 'neg' }}">{{ '+' if profit > 0 else '' }}{{ profit|money }}</small>
                       </div>
                       <span class="mts-chevron">{{ icon('chevron-down', 16) }}</span>
@@ -1166,13 +1174,13 @@
                       </div>
                       <div class="mtd-item">
                         <span class="mtd-label">Commission Owed</span>
-                        <strong class="mtd-val" style="color:#1e4620;">{{ my_commission|money }}{% if profit <= 0 %} (₹0 fee){% endif %}</strong>
+                        <strong class="mtd-val" style="color:var(--dk-pos, #1e4620);">{{ my_commission|money }}{% if profit <= 0 %} (₹0 fee){% endif %}</strong>
                       </div>
                     </div>
                   </div>
                 </details>
                 {% endfor %}
-                <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:#166534;">
+                <div style="background:var(--dk-pos-soft, #f0fdf4); border:1px solid var(--dk-pos-line, #bbf7d0); border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:var(--dk-pos, #166534);">
                   <span>Total Commission Owed</span>
                   <span style="font-family:monospace;">{{ ns_total_comm.val|money }}</span>
                 </div>
@@ -1228,16 +1236,16 @@
                       {{ 'LTCG 12.5%' if is_ltcg else 'STCG 20%' }}
                     </span>
                     {% if buy_date_str %}
-                    <span style="font-size:11px; color:#64786a;">Held since {{ buy_date_str[:10] }}</span>
+                    <span style="font-size:11px; color:var(--dk-muted, #64786a);">Held since {{ buy_date_str[:10] }}</span>
                     {% endif %}
                   </div>
-                  <div style="text-align:right; font-size:12px; color:#64786a;">
+                  <div style="text-align:right; font-size:12px; color:var(--dk-muted, #64786a);">
                     {{ sh.quantity|num }} shares &bull; CMP {{ sh.cmp|money }}
                   </div>
                 </div>
 
                 <div class="breakup-row">
-                  <span class="label">Gross Profit <small style="color:#9eb09e;">(CMP − Avg Buy) × Qty</small></span>
+                  <span class="label">Gross Profit <small style="color:var(--dk-faint, #9eb09e);">(CMP − Avg Buy) × Qty</small></span>
                   <span class="value {{ 'pos' if profit >= 0 else 'neg' }}">{{ '+' if profit > 0 else '' }}{{ profit|money }}</span>
                 </div>
 
@@ -1256,32 +1264,32 @@
                 <hr class="breakup-divider">
 
                 <div class="breakup-row">
-                  <span class="label">STT <small style="color:#9eb09e;">(0.1% of buy + sell value)</small></span>
+                  <span class="label">STT <small style="color:var(--dk-faint, #9eb09e);">(0.1% of buy + sell value)</small></span>
                   <span class="value neg">−{{ stt|money }}</span>
                 </div>
                 <div class="breakup-row">
-                  <span class="label">Exchange Transaction Charges <small style="color:#9eb09e;">(0.00345% buy + sell)</small></span>
+                  <span class="label">Exchange Transaction Charges <small style="color:var(--dk-faint, #9eb09e);">(0.00345% buy + sell)</small></span>
                   <span class="value neg">−{{ exch|money }}</span>
                 </div>
                 <div class="breakup-row">
-                  <span class="label">SEBI Turnover Fee <small style="color:#9eb09e;">(0.0001% buy + sell)</small></span>
+                  <span class="label">SEBI Turnover Fee <small style="color:var(--dk-faint, #9eb09e);">(0.0001% buy + sell)</small></span>
                   <span class="value neg">−{{ sebi|money }}</span>
                 </div>
                 <div class="breakup-row">
-                  <span class="label">Stamp Duty <small style="color:#9eb09e;">(0.015% of buy value)</small></span>
+                  <span class="label">Stamp Duty <small style="color:var(--dk-faint, #9eb09e);">(0.015% of buy value)</small></span>
                   <span class="value neg">−{{ stamp_duty|money }}</span>
                 </div>
                 <div class="breakup-row">
-                  <span class="label">DP Charges <small style="color:#9eb09e;">(₹9.50 Zerodha + ₹3.50 CDSL = ₹13 + 18% GST = ₹15.34/scrip)
+                  <span class="label">DP Charges <small style="color:var(--dk-faint, #9eb09e);">(₹9.50 Zerodha + ₹3.50 CDSL = ₹13 + 18% GST = ₹15.34/scrip)
                     <button type="button" class="breakup-info-btn" title="DP (Depository Participant) charge is levied by CDSL each time shares leave your demat on a sell.&#10;&#10;Standard / Male primary holder: ₹9.50 (Zerodha) + ₹3.50 (CDSL) = ₹13 + 18% GST = ₹15.34&#10;Female primary holder: ₹9.50 (Zerodha) + ₹3.25 (CDSL) = ₹12.75 + 18% GST = ₹15.045&#10;&#10;Charged once per scrip per sell day, regardless of quantity. This is separate from the annual AMC (₹100–₹300/yr) you pay to maintain your demat account.">ⓘ</button>
                   </small></span>
                   <span class="value neg">−{{ dp|money }}</span>
                 </div>
                 <div class="breakup-row">
-                  <span class="label">GST on Charges <small style="color:#9eb09e;">(18% on exch+SEBI only; DP GST already included)</small></span>
+                  <span class="label">GST on Charges <small style="color:var(--dk-faint, #9eb09e);">(18% on exch+SEBI only; DP GST already included)</small></span>
                   <span class="value neg">−{{ gst|money }}</span>
                 </div>
-                <div class="breakup-row" style="background:#fef9ec;">
+                <div class="breakup-row" style="background:var(--dk-warn-soft, #fef9ec);">
                   <span class="label" style="font-weight:600;">Total Broker Charges</span>
                   <span class="value neg" style="font-weight:700;">−{{ broker_total|money }}</span>
                 </div>
@@ -1291,9 +1299,9 @@
                 <div class="breakup-row" style="background: var(--bg);">
                   <span class="label" style="font-weight:600;">
                     Advisor Commission
-                    <small style="color:#9eb09e; font-weight:400;">({{ comm_rate }}% of profit)</small>
+                    <small style="color:var(--dk-faint, #9eb09e); font-weight:400;">({{ comm_rate }}% of profit)</small>
                   </span>
-                  <span class="value" style="color:#1e4620; font-weight:700;">−{{ my_commission|money }}</span>
+                  <span class="value" style="color:var(--dk-pos, #1e4620); font-weight:700;">−{{ my_commission|money }}</span>
                 </div>
 
                 <div class="breakup-net-row">
@@ -1315,7 +1323,7 @@
                 {% set stock_key = sh.stock.strip().upper() %}
                 {% set tg_list = stock_targets.get(stock_key, []) %}
                 {% if tg_list and sh.quantity and sh.buy_price %}
-                <div style="background: var(--card); border: 1px solid #e1e9de; border-radius: 8px; padding: 12px 16px;">
+                <div style="background: var(--card); border: 1px solid var(--dk-line, #e1e9de); border-radius: 8px; padding: 12px 16px;">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <strong style="font-size: 14px; color: var(--ink);">{{ sh.stock }}</strong>
@@ -1329,21 +1337,21 @@
                     {% set tp = t.target_price|float %}
                     {% set pot_gain = (tp - sbp) * sqty %}
                     {% set pot_pct = ((tp - sbp) / sbp * 100) if sbp else 0 %}
-                    <div style="flex: 1; min-width: 170px; background: {{ '#f0fdf4' if pot_gain >= 0 else '#fff5f5' }}; border: 1px solid {{ '#bbf7d0' if pot_gain >= 0 else '#fecaca' }}; border-radius: 8px; padding: 10px 12px;">
+                    <div style="flex: 1; min-width: 170px; background: {{ 'var(--dk-pos-soft, #f0fdf4)' if pot_gain >= 0 else 'var(--dk-surface-2, #fff5f5)' }}; border: 1px solid {{ 'var(--dk-pos-line, #bbf7d0)' if pot_gain >= 0 else 'var(--dk-neg-line, #fecaca)' }}; border-radius: 8px; padding: 10px 12px;">
                       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <span style="font-size: 10px; font-weight: 700; color: {{ '#166534' if pot_gain >= 0 else '#991b1b' }}; text-transform: uppercase;">{{ t.label }}</span>
-                        <strong style="font-size: 14px; font-family: monospace; color: {{ '#15803d' if pot_gain >= 0 else '#dc2626' }};">{{ tp|money }}</strong>
+                        <span style="font-size: 10px; font-weight: 700; color: {{ 'var(--dk-pos, #166534)' if pot_gain >= 0 else 'var(--dk-neg, #991b1b)' }}; text-transform: uppercase;">{{ t.label }}</span>
+                        <strong style="font-size: 14px; font-family: monospace; color: {{ 'var(--dk-pos, #15803d)' if pot_gain >= 0 else 'var(--dk-neg, #dc2626)' }};">{{ tp|money }}</strong>
                       </div>
                       {% if t.notes %}
-                      <div style="font-size: 10px; color: #64786a; margin-bottom: 4px;">{{ t.notes }}</div>
+                      <div style="font-size: 10px; color: var(--dk-muted, #64786a); margin-bottom: 4px;">{{ t.notes }}</div>
                       {% endif %}
-                      <div style="font-size: 11px; border-top: 1px solid {{ '#d1fae5' if pot_gain >= 0 else '#fee2e2' }}; padding-top: 4px; margin-top: 4px;">
+                      <div style="font-size: 11px; border-top: 1px solid {{ 'var(--dk-pos-line, #d1fae5)' if pot_gain >= 0 else 'var(--dk-neg-line, #fee2e2)' }}; padding-top: 4px; margin-top: 4px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                          <span style="color: #64786a;">Potential Gain:</span>
+                          <span style="color: var(--dk-muted, #64786a);">Potential Gain:</span>
                           <strong class="{{ 'pos' if pot_gain >= 0 else 'neg' }}">{{ '+' if pot_gain > 0 else '' }}{{ pot_gain|money }}</strong>
                         </div>
                         <div style="display: flex; justify-content: space-between;">
-                          <span style="color: #64786a;">Projected Return:</span>
+                          <span style="color: var(--dk-muted, #64786a);">Projected Return:</span>
                           <strong class="{{ 'pos' if pot_pct >= 0 else 'neg' }}">{{ '+' if pot_pct > 0 else '' }}{{ '%.1f'|format(pot_pct) }}%</strong>
                         </div>
                       </div>
@@ -1381,7 +1389,7 @@
           </div>
         </div>
         <span class="badge"
-          style="background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9; font-size: 11px; padding: 3px 8px; font-weight: 600;">Active
+          style="background: var(--dk-pos-soft, #e8f5e9); color: var(--dk-pos, #1b5e20); border: 1px solid var(--dk-pos-line, #c8e6c9); font-size: 11px; padding: 3px 8px; font-weight: 600;">Active
           Account</span>
       </div>
       <div class="pma-card-actions">
@@ -1402,17 +1410,16 @@
 
     <!-- Client Profile Screen Disclaimer Footer with 'i' icon -->
     <footer class="portal-disclaimer-footer"
-      style="margin-top: 1.5rem; padding: 16px 20px; border-top: 1px solid #e1e9de; display: flex; gap: 12px; align-items: flex-start; color: #5c705c; font-size: 11px; line-height: 1.5; background: var(--bg); border-radius: 10px; margin-bottom: 1rem;">
-      <span style="color: #2e7d32; flex-shrink: 0; margin-top: 2px;">{{ icon('info', 18) }}</span>
+      style="margin-top: 1.5rem; padding: 16px 20px; border-top: 1px solid var(--dk-line, #e1e9de); display: flex; gap: 12px; align-items: flex-start; color: var(--dk-muted, #5c705c); font-size: 11px; line-height: 1.5; background: var(--bg); border-radius: 10px; margin-bottom: 1rem;">
+      <span style="color: var(--dk-pos, #2e7d32); flex-shrink: 0; margin-top: 2px;">{{ icon('info', 18) }}</span>
       <div>
-        <strong style="color: #1e4620; display: block; margin-bottom: 2px; font-size: 12px;">Regulatory &amp; Trading
+        <strong style="color: var(--dk-pos, #1e4620); display: block; margin-bottom: 2px; font-size: 12px;">Regulatory &amp; Trading
           Advisory Disclaimer</strong>
         Investments in securities market are subject to market risks. Read all trade and scheme documents carefully
         before trading. Trade recommendations provided in this portal are advisory in nature and do not guarantee
         profits. Real-time market valuations and portfolio ledger metrics are for private tracking purposes only.
       </div>
     </footer>
-    {{ brand_story() }}
   </main>
   </div> <!-- Close .portal-app-shell -->
 </div> <!-- Close .client-portal-wrapper -->
@@ -1432,7 +1439,7 @@
     </div>
 
     <div
-      style="padding: 10px 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; font-size: 12px; color: #166534; line-height: 1.45; margin-bottom: 12px;">
+      style="padding: 10px 12px; background: var(--dk-pos-soft, #f0fdf4); border: 1px solid var(--dk-pos-line, #bbf7d0); border-radius: 8px; font-size: 12px; color: var(--dk-pos, #166534); line-height: 1.45; margin-bottom: 12px;">
       <strong>Buy or Sell (both are optional, at least one required):</strong> Fill Buy details to record a new
       position, Sell details to record an exit, or both for a completed trade. You can add any number of trades freely.
     </div>
@@ -1458,7 +1465,7 @@
 
       <!-- Buy Section -->
       <div
-        style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+        style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: var(--dk-surface-2, #f8fafc); border: 1px solid var(--dk-line, #e2e8f0); border-radius: 8px;">
         <label class="field" for="trade-buy-price" style="margin-bottom: 0;">
           <span class="field-title">Buy Price (₹) <span class="optional">(Optional)</span></span>
           <input id="trade-buy-price" type="number" name="buy_price" step="any" min="0" inputmode="decimal"
@@ -1472,7 +1479,7 @@
 
       <!-- Sell Section -->
       <div
-        style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: #fafbf9; border: 1px dashed #d5ded2; border-radius: 8px;">
+        style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: var(--dk-surface-2, #fafbf9); border: 1px dashed var(--dk-line, #d5ded2); border-radius: 8px;">
         <label class="field" for="trade-sell-price" style="margin-bottom: 0;">
           <span class="field-title">Sell Price (₹) <span class="optional">(Optional)</span></span>
           <input id="trade-sell-price" type="number" name="sell_price" step="any" min="0" inputmode="decimal"
@@ -1486,7 +1493,7 @@
 
       <!-- Optional Screenshot Proof Dropzone -->
       <div class="field full" style="margin-top: 2px; margin-bottom: 0;">
-        <span style="font-weight: 600; font-size: 12px; display: block; margin-bottom: 3px; color: #2d3748;">
+        <span style="font-weight: 600; font-size: 12px; display: block; margin-bottom: 3px; color: var(--dk-ink, #2d3748);">
           Trade Screenshot Proof <span class="optional">(Optional)</span>
         </span>
         <div class="sell-upload-dropzone" id="trade-upload-dropzone"
@@ -1495,13 +1502,13 @@
           <input type="file" id="trade-proof-file" name="proof_image" accept="image/png,image/jpeg,image/webp"
             style="display: none;" >
           <div id="trade-dropzone-empty" style="text-align: center; padding: 6px;">
-            <span style="color: #4a5568; display: inline-block;">{{ icon('upload', 18) }}</span>
-            <div style="font-size: 12px; font-weight: 600; color: #2d3748;">Tap to attach broker screenshot</div>
+            <span style="color: var(--dk-ink, #4a5568); display: inline-block;">{{ icon('upload', 18) }}</span>
+            <div style="font-size: 12px; font-weight: 600; color: var(--dk-ink, #2d3748);">Tap to attach broker screenshot</div>
             <small class="muted" style="font-size: 10px;">PNG, JPG, or WebP</small>
           </div>
           <div id="trade-dropzone-preview" style="display: none; padding: 6px 10px; align-items: center; gap: 10px;">
             <img id="trade-preview-img" src="" alt="Proof preview"
-              style="width: 38px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e0;">
+              style="width: 38px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid var(--dk-info-line, #cbd5e0);">
             <div style="flex: 1; min-width: 0;">
               <div id="trade-file-name"
                 style="font-size: 12px; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
@@ -1509,7 +1516,7 @@
               <div id="trade-file-size" class="muted" style="font-size: 10px;">0 KB</div>
             </div>
             <button type="button" class="btn btn-ghost btn-sm" data-remove-proof aria-label="Remove screenshot"
-              style="color: #e53e3e; padding: 2px 6px;">
+              style="color: var(--dk-neg, #e53e3e); padding: 2px 6px;">
               {{ icon('x', 14) }}
             </button>
           </div>
@@ -1518,14 +1525,14 @@
 
       <!-- Deduct from Funds Checkbox/Button -->
       <div
-        style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-top: 4px;">
+        style="background: var(--dk-surface-2, #f8fafc); border: 1px solid var(--dk-line, #e2e8f0); border-radius: 8px; padding: 10px 12px; margin-top: 4px;">
         <label
           style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; user-select: none; margin: 0;">
           <input type="checkbox" name="deduct_from_funds" value="1" id="portal-deduct-funds-checkbox"
-            style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0f172a; cursor: pointer;">
+            style="width: 18px; height: 18px; margin-top: 2px; accent-color: var(--dk-info, #0f172a); cursor: pointer;">
           <div>
-            <div style="font-size: 13px; font-weight: 600; color: #1e293b;">Deduct from funds (Available Cash)</div>
-            <div style="font-size: 11px; color: #64748b; line-height: 1.35; margin-top: 1px;">
+            <div style="font-size: 13px; font-weight: 600; color: var(--dk-ink, #1e293b);">Deduct from funds (Available Cash)</div>
+            <div style="font-size: 11px; color: var(--dk-info, #64748b); line-height: 1.35; margin-top: 1px;">
               Tick only if you want the purchase cost deducted from your Available Cash. Leave unticked to keep
               Available Cash intact and prevent it from going negative.
             </div>
@@ -1556,32 +1563,32 @@
       upon closing.</p>
 
     <div class="sell-summary-box"
-      style="background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin: 10px 0 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      style="background: var(--dk-surface-2, #f7fafc); border: 1px solid var(--dk-line, #e2e8f0); border-radius: 10px; padding: 12px 14px; margin: 10px 0 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
       <div>
         <span class="muted"
           style="font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; display: block;">Available
           Cash</span>
-        <strong class="tabular" style="font-size: 18px; color: #1e8751;">{{ money_in_bank|money }}</strong>
+        <strong class="tabular" style="font-size: 18px; color: var(--dk-pos, #1e8751);">{{ money_in_bank|money }}</strong>
       </div>
       <div style="text-align: right;">
         <span class="muted" style="font-size: 11px; display: block;">Total Capital Added</span>
-        <strong class="tabular" style="font-size: 14px; color: #2d3748;">{{ total_funds|money }}</strong>
+        <strong class="tabular" style="font-size: 14px; color: var(--dk-ink, #2d3748);">{{ total_funds|money }}</strong>
       </div>
     </div>
 
     <!-- Action Selection: Add vs Remove -->
     <div style="margin-bottom: 12px;">
-      <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 6px; color: #2d3748;">Action
+      <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 6px; color: var(--dk-ink, #2d3748);">Action
         Type</label>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
         <label
-          style="display: flex; align-items: center; gap: 8px; border: 1px solid #c6e7cf; background: #f0faf2; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: #167e45;">
-          <input type="radio" name="action" value="add" checked style="accent-color: #167e45;">
+          style="display: flex; align-items: center; gap: 8px; border: 1px solid var(--dk-pos-line, #c6e7cf); background: var(--dk-surface-2, #f0faf2); padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--dk-pos, #167e45);">
+          <input type="radio" name="action" value="add" checked style="accent-color: var(--dk-pos, #167e45);">
           + Deposit / Add Funds
         </label>
         <label
-          style="display: flex; align-items: center; gap: 8px; border: 1px solid #fed7d7; background: #fff5f5; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: #c53030;">
-          <input type="radio" name="action" value="remove" style="accent-color: #c53030;">
+          style="display: flex; align-items: center; gap: 8px; border: 1px solid var(--dk-neg-line, #fed7d7); background: var(--dk-surface-2, #fff5f5); padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--dk-neg, #c53030);">
+          <input type="radio" name="action" value="remove" style="accent-color: var(--dk-neg, #c53030);">
           - Withdrawal / Remove Funds
         </label>
       </div>
@@ -1589,12 +1596,12 @@
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
       <label class="field" for="funds-amount">
-        Amount (₹) <span style="color:#e53e3e">*</span>
+        Amount (₹) <span style="color:var(--dk-neg, #e53e3e)">*</span>
         <input id="funds-amount" type="number" name="amount" step="0.01" min="0.01" required inputmode="decimal"
           placeholder="0.00">
       </label>
       <label class="field" for="funds-date">
-        Date <span style="color:#e53e3e">*</span>
+        Date <span style="color:var(--dk-neg, #e53e3e)">*</span>
         <input id="funds-date" type="date" name="date" value="{{ today }}" required>
       </label>
     </div>
@@ -1625,7 +1632,7 @@
       <button class="icon-btn" type="button" data-dialog-close aria-label="Cancel">{{ icon('x') }}</button>
     </div>
     <div class="helper-box"
-      style="margin: 10px 0 16px; background: #fff8e1; border: 1px solid #ffe082; color: #6d4c41;">
+      style="margin: 10px 0 16px; background: var(--dk-warn-soft, #fff8e1); border: 1px solid var(--dk-warn-line, #ffe082); color: var(--dk-warn, #6d4c41);">
       {{ icon('alert', 16) }}
       <span style="font-size: 12px; line-height: 1.4;">
         <strong>Important:</strong> You can only set your username <strong>one time</strong>. After saving, it cannot be
@@ -1636,7 +1643,7 @@
     <label class="field full" for="client-new-username">
       Desired Username Handle
       <div style="display: flex; align-items: center; gap: 6px;">
-        <span style="font-size: 17px; font-weight: 800; color: #2e4438;">@</span>
+        <span style="font-size: 17px; font-weight: 800; color: var(--dk-ink, #2e4438);">@</span>
         <input id="client-new-username" name="username" required minlength="3" maxlength="30" placeholder="e.g. batman"
           pattern="[a-zA-Z0-9_.]+" title="Letters, numbers, underscores and dots only" autocomplete="off"
           style="font-family: monospace; font-size: 15px; font-weight: 700; flex: 1;">
@@ -1711,15 +1718,15 @@
 <!-- MANDATORY POPUP ADVISORY MODAL (NO CLOSE / CROSS BUTTON - MUST BE ACKNOWLEDGED) -->
 {% if undismissed_alerts %}
 <dialog class="modal modal-md alert-popup-modal" id="popup-advisory-dialog" data-mandatory="true"
-  style="padding:0; overflow:hidden; border-radius:14px; border:2px solid #2e7d32; box-shadow:0 25px 60px rgba(0,0,0,0.35);">
+  style="padding:0; overflow:hidden; border-radius:14px; border:2px solid var(--dk-pos, #2e7d32); box-shadow:0 25px 60px rgba(0,0,0,0.35);">
   <div class="modal-inner advisory-modal-content" style="padding: 1.5rem;">
     <div class="advisory-top-banner"
-      style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid #edf2e5;">
+      style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--dk-line, #edf2e5);">
       <div class="advisory-banner-badge"
-        style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#1e4620; font-size:13px; text-transform:uppercase; letter-spacing:0.05em;">
+        style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--dk-pos, #1e4620); font-size:13px; text-transform:uppercase; letter-spacing:0.05em;">
         {{ icon('shield', 16) }} Official Trade Advisory
       </div>
-      <span class="badge" style="background:#e8f5e9; color:#1b5e20; font-size:11px; font-weight:700;">Mandatory
+      <span class="badge" style="background:var(--dk-pos-soft, #e8f5e9); color:var(--dk-pos, #1b5e20); font-size:11px; font-weight:700;">Mandatory
         Acknowledgment</span>
       <!-- NO CLOSE / CROSS BUTTON PER REQUIREMENT -->
     </div>
@@ -1741,38 +1748,38 @@
         style="display:grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap:10px; margin-bottom:1.25rem; background: var(--bg); padding:12px; border-radius:8px;">
         <div class="advisory-price-block">
           <small
-            style="display:block; font-size:10px; text-transform:uppercase; color:#5c705c; font-weight:700;">RECOMMENDED
+            style="display:block; font-size:10px; text-transform:uppercase; color:var(--dk-muted, #5c705c); font-weight:700;">RECOMMENDED
             PRICE</small>
           <strong style="font-size:16px;">{{ alert.price|money if alert.price else 'Market Price' }}</strong>
         </div>
         {% if alert.target_price %}
         <div class="advisory-price-block">
-          <small style="display:block; font-size:10px; text-transform:uppercase; color:#5c705c; font-weight:700;">TARGET
+          <small style="display:block; font-size:10px; text-transform:uppercase; color:var(--dk-muted, #5c705c); font-weight:700;">TARGET
             PRICE</small>
-          <strong class="pos" style="font-size:16px; color:#236146;">{{ alert.target_price|money }}</strong>
+          <strong class="pos" style="font-size:16px; color:var(--dk-pos, #236146);">{{ alert.target_price|money }}</strong>
         </div>
         {% endif %}
         {% if alert.stop_loss %}
         <div class="advisory-price-block">
-          <small style="display:block; font-size:10px; text-transform:uppercase; color:#5c705c; font-weight:700;">STOP
+          <small style="display:block; font-size:10px; text-transform:uppercase; color:var(--dk-muted, #5c705c); font-weight:700;">STOP
             LOSS</small>
-          <strong class="neg" style="font-size:16px; color:#d93025;">{{ alert.stop_loss|money }}</strong>
+          <strong class="neg" style="font-size:16px; color:var(--dk-neg, #d93025);">{{ alert.stop_loss|money }}</strong>
         </div>
         {% endif %}
       </div>
 
       {% if alert.message %}
       <div class="advisory-message-box"
-        style="margin-bottom:1rem; background: var(--card); border:1px solid #dce7db; padding:12px; border-radius:8px; font-size:13px; line-height:1.5;">
+        style="margin-bottom:1rem; background: var(--card); border:1px solid var(--dk-line, #dce7db); padding:12px; border-radius:8px; font-size:13px; line-height:1.5;">
         <p style="margin:0;">{{ alert.message }}</p>
       </div>
       {% endif %}
 
       <!-- Disclaimer with 'i' icon on Acknowledgment Screen -->
       <div class="advisory-disclaimer-notice"
-        style="display:flex; gap:8px; align-items:flex-start; background: var(--bg); border:1px solid #dce7db; border-radius:8px; padding:10px 12px; margin-bottom:1.15rem;">
-        <span style="color:#2e7d32; flex-shrink:0; margin-top:1px;">{{ icon('info', 16) }}</span>
-        <p style="margin:0; font-size:11px; line-height:1.45; color:#435443;">
+        style="display:flex; gap:8px; align-items:flex-start; background: var(--bg); border:1px solid var(--dk-line, #dce7db); border-radius:8px; padding:10px 12px; margin-bottom:1.15rem;">
+        <span style="color:var(--dk-pos, #2e7d32); flex-shrink:0; margin-top:1px;">{{ icon('info', 16) }}</span>
+        <p style="margin:0; font-size:11px; line-height:1.45; color:var(--dk-ink, #435443);">
           <strong>Trading &amp; Advisory Disclaimer:</strong> Stock market trading and securities investments involve
           substantial risk of loss. All price levels and recommendations are for advisory purposes only and do not
           guarantee returns. Clients must assess their risk appetite before execution.
@@ -1905,18 +1912,26 @@
         }
       }
     });
+    portalLwChart.applyOptions(window.chartThemeOptions());
+    window.addEventListener("themechange", function() {
+      if (portalLwChart) portalLwChart.applyOptions(window.chartThemeOptions());
+      const palette = window.chartPalette();
+      if (portalCandleSeries) portalCandleSeries.applyOptions({ upColor: palette.up, downColor: palette.down, borderUpColor: palette.up, borderDownColor: palette.down, wickUpColor: palette.up, wickDownColor: palette.down });
+      if (portalVolumeSeries && portalCurrentCandles.length) portalVolumeSeries.setData(portalCurrentCandles.map(c => ({ time: c.time, value: c.volume || 0, color: c.close >= c.open ? palette.upVolume : palette.downVolume })));
+      portalActivePriceLines.forEach(line => line.applyOptions({ color: palette.target }));
+    });
 
     portalCandleSeries = portalLwChart.addCandlestickSeries({
-      upColor: "#236146",
-      downColor: "#913e42",
-      borderUpColor: "#236146",
-      borderDownColor: "#913e42",
-      wickUpColor: "#236146",
-      wickDownColor: "#913e42"
+      upColor: window.chartPalette().up,
+      downColor: window.chartPalette().down,
+      borderUpColor: window.chartPalette().up,
+      borderDownColor: window.chartPalette().down,
+      wickUpColor: window.chartPalette().up,
+      wickDownColor: window.chartPalette().down
     });
 
     portalVolumeSeries = portalLwChart.addHistogramSeries({
-      color: "#8bc34a",
+      color: window.chartPalette().upVolume,
       priceFormat: {
         type: "volume"
       },
@@ -2016,16 +2031,17 @@
     const changePct = c.open > 0 ? (change / c.open) * 100 : 0;
     const isPos = change >= 0;
     const sign = isPos ? "+" : "";
-    const changeColor = isPos ? "#236146" : "#913e42";
+    const palette = window.chartPalette();
+    const changeColor = isPos ? palette.up : palette.down;
 
     hud.innerHTML = `
       <span style="font-weight:700; color: var(--ink); margin-right:6px;" data-candle-date></span>
-      <span class="muted" style="margin-right:8px;">O <strong style="color:#222;">₹${Number(c.open).toFixed(2)}</strong></span>
-      <span class="muted" style="margin-right:8px;">H <strong style="color:#222;">₹${Number(c.high).toFixed(2)}</strong></span>
-      <span class="muted" style="margin-right:8px;">L <strong style="color:#222;">₹${Number(c.low).toFixed(2)}</strong></span>
-      <span class="muted" style="margin-right:8px;">C <strong style="color:#222;">₹${Number(c.close).toFixed(2)}</strong></span>
+      <span class="muted" style="margin-right:8px;">O <strong style="color:${palette.legendValue};">₹${Number(c.open).toFixed(2)}</strong></span>
+      <span class="muted" style="margin-right:8px;">H <strong style="color:${palette.legendValue};">₹${Number(c.high).toFixed(2)}</strong></span>
+      <span class="muted" style="margin-right:8px;">L <strong style="color:${palette.legendValue};">₹${Number(c.low).toFixed(2)}</strong></span>
+      <span class="muted" style="margin-right:8px;">C <strong style="color:${palette.legendValue};">₹${Number(c.close).toFixed(2)}</strong></span>
       <span style="font-weight:700; color:${changeColor}; margin-right:8px;">${sign}₹${Number(change).toFixed(2)} (${sign}${Number(changePct).toFixed(2)}%)</span>
-      <span class="muted">Vol <strong style="color:#222;">${Number(c.volume || 0).toLocaleString("en-IN")}</strong></span>
+      <span class="muted">Vol <strong style="color:${palette.legendValue};">${Number(c.volume || 0).toLocaleString("en-IN")}</strong></span>
     `;
     hud.querySelector('[data-candle-date]').textContent = dateStr;
   }
@@ -2052,7 +2068,7 @@
         try {
           const pl = portalCandleSeries.createPriceLine({
             price: price,
-            color: '#2e7d32',
+            color: window.chartPalette().target,
             lineWidth: 2,
             lineStyle: 2,
             axisLabelVisible: true,
@@ -2102,7 +2118,7 @@
             volumeList.push({
               time: c.time,
               value: c.volume || 0,
-              color: c.close >= c.open ? "rgba(30, 151, 82, 0.35)" : "rgba(211, 47, 47, 0.35)"
+              color: c.close >= c.open ? window.chartPalette().upVolume : window.chartPalette().downVolume
             });
           });
 
@@ -2180,14 +2196,14 @@
       btn.addEventListener("click", function() {
         document.querySelectorAll(".portal-range-btn").forEach(b => {
           b.classList.remove("active");
-          b.style.background = "#fff";
+          b.style.background = "var(--dk-surface, #fff)";
           b.style.color = "inherit";
-          b.style.borderColor = "#d4ded2";
+          b.style.borderColor = "var(--dk-line, #d4ded2)";
         });
         this.classList.add("active");
-        this.style.background = "#285933";
-        this.style.color = "#fff";
-        this.style.borderColor = "#285933";
+        this.style.background = "var(--dk-pos, #285933)";
+        this.style.color = "var(--dk-on-pos, #fff)";
+        this.style.borderColor = "var(--dk-pos, #285933)";
 
         portalCurrentRange = this.dataset.range;
         portalCurrentInterval = this.dataset.interval;

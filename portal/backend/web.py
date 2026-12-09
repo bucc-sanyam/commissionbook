@@ -2031,6 +2031,12 @@ def create_app(config=None):
     app.jinja_env.globals["csrf_token"] = csrf_token
 
     @app.context_processor
+    def inject_analysis_access():
+        if session.get("client_id") and not g.get("error_response"):
+            return {"analysis_client_access": setting("analysis_client_access", "off") == "on"}
+        return {}
+
+    @app.context_processor
     def inject_admin_context():
         if session.get("admin") and not g.get("error_response"):
             return {"active_clients": get_db().execute(
@@ -4344,6 +4350,7 @@ def create_app(config=None):
                 "upload_code": text(request.form.get("upload_code"), "Upload code", limit=128),
                 "currency": text(request.form.get("currency"), "Currency", limit=12, required=True),
                 "business_name": text(request.form.get("business_name"), "Business name", limit=120),
+                "analysis_client_access": "on" if request.form.get("analysis_client_access") == "on" else "off",
             }
             new_password = request.form.get("new_password", "")
             if new_password:
@@ -4362,7 +4369,7 @@ def create_app(config=None):
                 session["_csrf"] = secrets.token_urlsafe(32)
             flash("Settings saved.", "success")
             return redirect(url_for("settings_page"))
-        keys = ("default_commission_type", "default_commission_rate", "upload_code", "currency", "business_name")
+        keys = ("default_commission_type", "default_commission_rate", "upload_code", "currency", "business_name", "analysis_client_access")
         legacy_count = get_db().execute(
             "SELECT COUNT(*) AS total FROM trades WHERE commission_type_snapshot IS NULL"
         ).fetchone()["total"]

@@ -1,0 +1,374 @@
+{% extends "base.html" if is_admin else "analysis/_reader.html" %}
+{% from "_macros.html" import csrf, icon with context %}
+{% block breadcrumb %}Research stories{% endblock %}
+{% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=3) }}">
+{% endblock %}
+
+{% macro money(value) -%}₹{{ '{:,.2f}'.format(value) }}{%- endmacro %}
+{% macro human(iso) -%}{{ iso[8:10]|int }} {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][iso[5:7]|int - 1] }} {{ iso[:4] }}{%- endmacro %}
+{% macro term_chips(ids) -%}
+  {% set known = ids|select('in', terms)|list %}
+  {% if known %}
+  <div class="story-terms"><span>Learn the terms</span>
+    {% for t in known %}<button type="button" class="term-chip" data-term-id="{{ t }}">{{ terms[t].term }}</button>{% endfor %}
+  </div>
+  {% endif %}
+{%- endmacro %}
+
+{% block content %}
+{% set asset = bundle.asset %}
+{% set chapters = story.chapters %}
+{% set roman = {1: 'I', 2: 'II', 3: 'III', 4: 'IV'} %}
+{% set change = market.returns.since_start if market and market.returns else None %}
+<div class="story" data-story="{{ asset.asset_id }}">
+  <div class="story-progress" aria-hidden="true"><span id="story-progress-bar"></span></div>
+
+  <header class="story-hero">
+    <nav class="story-crumbs" aria-label="Breadcrumb"><a href="{{ url_for('analysis.analysis_index') }}">Research stories</a><span aria-hidden="true">/</span><span>{{ asset.name }}</span></nav>
+    <p class="story-kicker">{{ story.kicker }}</p>
+    <h1>{{ asset.name }}</h1>
+    <p class="story-hook">{{ story.hook }}</p>
+    <p class="story-meta">Reviewed {{ research.reviewed }} · {{ chapters|length }} chapters · Educational content, not investment advice</p>
+    {% if is_admin %}
+    <form method="post" action="{{ url_for('analysis.refresh_market', asset_id=asset.asset_id) }}" class="story-admin">
+      {{ csrf() }}
+      <span>Market data {{ ('updated ' ~ (market.updated_at|ist('full'))) if market else 'not loaded yet' }}</span>
+      <button class="btn btn-sm" type="submit">Refresh market data</button>
+    </form>
+    {% endif %}
+
+    <dl class="story-stats">
+      {% if market and market.last %}
+      <div><dt>Latest close{{ " (proxy)" if story.market.is_proxy }}</dt><dd class="tabular">{{ money(market.last.close) }}</dd><small>{{ human(market.last.date) }} · {{ story.market.label }}</small></div>
+      <div><dt>{{ 'Past year' if market.sessions >= 240 else 'Since first session' }}</dt><dd class="tabular {{ 'pos' if change and change > 0 else 'neg' if change and change < 0 }}">{{ '%+.1f'|format(change) }}%</dd><small>{{ market.sessions }} sessions since {{ human(market.first.date) }}</small></div>
+      {% endif %}
+      {% for st in story.stats or [] %}
+      <div><dt>{{ st.label }}</dt><dd class="tabular">{{ st.value }}</dd><small>{{ st.note }}</small></div>
+      {% endfor %}
+      {% if fundamentals %}
+      <div><dt>Sales growth</dt><dd class="tabular">{{ '%.0f'|format(fundamentals.sales_cagr_pct) }}% a year</dd><small>{{ fundamentals.years[0] }}–{{ fundamentals.years[-1] }}</small></div>
+      <div><dt>Operating margin</dt><dd class="tabular">{{ '%.1f'|format(fundamentals.operating_margin_pct[-1]) }}%</dd><small>{{ fundamentals.years[-1] }}, from {{ '%.1f'|format(fundamentals.operating_margin_pct[0]) }}%</small></div>
+      {% endif %}
+    </dl>
+
+    {% if not market %}
+    <p class="story-empty">Price charts appear after the next daily market update.</p>
+    {% endif %}
+    {% if market and market.series %}
+    <figure class="story-hero-figure">
+      <div id="story-hero-chart" class="story-lwc story-lwc-hero" role="img"
+           aria-label="Daily closing price of {{ story.market.subject }} from {{ human(market.first.date) }} to {{ human(market.last.date) }}, {{ '%+.1f'|format(change) }}% overall."></div>
+      <figcaption>Daily closing prices, {{ story.market.unit }}. Green shading is above the first close, red below.{% if story.events|selectattr('date')|list %} Dots mark the developments in chapter {{ (chapters|map(attribute='id')|list).index('news') + 1 }}.{% endif %} Source: {{ market.source }}, end of day.</figcaption>
+    </figure>
+    {% endif %}
+  </header>
+
+  <div class="story-layout">
+    <nav class="story-toc" aria-label="Chapters">
+      <p class="story-toc-title">In this story</p>
+      {% for act_no, act_name in acts.items() %}
+        {% set act_chapters = chapters|selectattr('act', 'equalto', act_no)|list %}
+        {% if act_chapters %}
+        <p class="story-toc-act">{{ roman[act_no] }} · {{ act_name }}</p>
+        <ol>
+          {% for ch in act_chapters %}
+          <li><a href="#{{ ch.id }}" data-toc-link="{{ ch.id }}"><span class="story-toc-num">{{ (chapters|map(attribute='id')|list).index(ch.id) + 1 }}</span>{{ ch.short }}</a></li>
+          {% endfor %}
+        </ol>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
+    <article class="story-body">
+      {% for ch in chapters %}
+      {% if loop.first or ch.act != chapters[loop.index0 - 1].act %}
+      <div class="story-act">
+        <span>Act {{ roman[ch.act] }}</span>
+        <h2>{{ acts[ch.act] }}</h2>
+      </div>
+      {% endif %}
+      <section class="story-chapter" id="{{ ch.id }}" aria-labelledby="{{ ch.id }}-title" data-chapter="{{ ch.id }}">
+        <p class="story-chapter-kicker">Chapter {{ loop.index }}</p>
+        <h3 id="{{ ch.id }}-title">{{ ch.question }}</h3>
+        <p class="story-answer">{{ ch.answer }}</p>
+        {% if ch.key_number %}
+        <div class="story-key-number"><strong class="tabular">{{ ch.key_number.value }}</strong><span>{{ ch.key_number.label }}</span></div>
+        {% endif %}
+
+        {% if ch.kind == 'flow' %}
+          <ol class="story-flow">
+            {% for title, detail in ch.flow %}
+            <li><span class="story-flow-step">{{ loop.index }}</span><div><strong>{{ title }}</strong><p>{{ detail }}</p></div></li>
+            {% endfor %}
+          </ol>
+          <p class="story-text">{{ research.why }}</p>
+
+        {% elif ch.kind == 'sales_bars' and fundamentals %}
+          <figure class="story-figure">
+            <figcaption class="story-figure-title">Sales, ₹ crore</figcaption>
+            <div class="story-svg" data-chart="sales" role="img" aria-label="Sales by year: {% for y in fundamentals.years %}{{ y }} ₹{{ fundamentals.sales[loop.index0] }} crore{{ ', ' if not loop.last }}{% endfor %}."></div>
+            <figcaption class="story-source">{{ story.fundamentals.basis }}. Source [{{ story.fundamentals.source }}].</figcaption>
+          </figure>
+          <p class="story-text">{{ fundamentals.notes[0].text }}</p>
+
+        {% elif ch.kind == 'profit_margin' and fundamentals %}
+          <div class="story-figure-pair">
+            <figure class="story-figure">
+              <figcaption class="story-figure-title">Operating margin, %</figcaption>
+              <div class="story-svg" data-chart="margin" role="img" aria-label="Operating margin by year: {% for y in fundamentals.years %}{{ y }} {{ fundamentals.operating_margin_pct[loop.index0] }}%{{ ', ' if not loop.last }}{% endfor %}."></div>
+            </figure>
+            <figure class="story-figure">
+              <figcaption class="story-figure-title">Net profit, ₹ crore</figcaption>
+              <div class="story-svg" data-chart="profit" role="img" aria-label="Net profit by year: {% for y in fundamentals.years %}{{ y }} ₹{{ fundamentals.net_profit[loop.index0] }} crore{{ ', ' if not loop.last }}{% endfor %}."></div>
+            </figure>
+          </div>
+          <p class="story-source">{{ story.fundamentals.basis }}. Source [{{ story.fundamentals.source }}].</p>
+          <p class="story-text">{{ fundamentals.notes[1].text }}</p>
+
+        {% elif ch.kind == 'cash_vs_profit' and fundamentals %}
+          <figure class="story-figure">
+            <figcaption class="story-figure-title">Net profit and operating cash flow, ₹ crore</figcaption>
+            <div class="story-legend"><span class="story-swatch swatch-profit"></span>Net profit<span class="story-swatch swatch-cash"></span>Operating cash flow</div>
+            <div class="story-svg" data-chart="cash" role="img" aria-label="Net profit versus operating cash flow by year: {% for y in fundamentals.years %}{{ y }} profit ₹{{ fundamentals.net_profit[loop.index0] }} crore, cash ₹{{ fundamentals.operating_cash_flow[loop.index0] }} crore{{ '; ' if not loop.last }}{% endfor %}."></div>
+            <figcaption class="story-source">{{ story.fundamentals.basis }}. Source [{{ story.fundamentals.source }}].</figcaption>
+          </figure>
+          <p class="story-text">{{ fundamentals.notes[2].text }}</p>
+          {% if ch.extra %}<p class="story-text">{{ ch.extra }}</p>{% endif %}
+
+        {% elif ch.kind == 'demand_bars' and story.demand %}
+          <figure class="story-figure">
+            <figcaption class="story-figure-title">{{ story.demand.title }}</figcaption>
+            <div class="story-svg" data-chart="demand" role="img" aria-label="{% for label, value in story.demand.rows %}{{ label }} {{ value }} tonnes{{ ', ' if not loop.last }}{% endfor %}."></div>
+            <figcaption class="story-source">Quarterly demand estimates, not a price forecast. Source [{{ story.demand.source }}].</figcaption>
+          </figure>
+
+        {% elif ch.kind == 'drivers' %}
+          <div class="story-drivers">
+            {% for cause, mechanism, effect in ch.drivers %}
+            <article><p class="story-driver-if">{{ cause }}</p><p>{{ mechanism }}</p><span class="story-driver-effect">{{ effect }}</span></article>
+            {% endfor %}
+          </div>
+
+        {% elif ch.kind == 'lot_lesson' %}
+          <div class="story-calc story-lot">
+            <p class="story-calc-title">Try it: what a price move means for one lot</p>
+            <p class="story-calc-formula">Change in contract value = move per 10 g × 100 × lots</p>
+            <label for="story-move">Price move per 10 g <output id="story-move-out" for="story-move">₹100</output></label>
+            <input id="story-move" type="range" min="10" max="2000" step="10" value="100">
+            <label for="story-lots">Lots <output id="story-lots-out" for="story-lots">1</output></label>
+            <input id="story-lots" type="range" min="1" max="5" step="1" value="1">
+            <p class="story-calc-result" aria-live="polite"><span id="story-lot-sentence"></span></p>
+            <p class="story-calc-note">Before brokerage, taxes and other costs. Margin rules come from the exchange and your broker.</p>
+          </div>
+
+        {% elif ch.kind == 'technical' and market %}
+          {% if story.market.proxy_note %}<aside class="story-caveat"><strong>About this chart.</strong> {{ story.market.proxy_note }}</aside>{% endif %}
+          <figure class="story-figure story-figure-wide">
+            <div class="story-legend">
+              <span class="story-swatch swatch-candle"></span>Daily candles
+              <span class="story-swatch swatch-sma20"></span>20-day average
+              {% if market.sma50 %}<span class="story-swatch swatch-sma50"></span>50-day average{% endif %}
+              <span class="story-swatch swatch-volume"></span>Volume
+            </div>
+            <div id="story-tech-chart" class="story-lwc story-lwc-tech" role="img" aria-label="Candlestick chart with moving averages and volume for {{ story.market.subject }}."></div>
+            <p class="story-figure-title story-rsi-title">RSI (14), 0–100</p>
+            <div id="story-rsi-chart" class="story-lwc story-lwc-rsi" role="img" aria-label="RSI {{ '%.0f'|format(market.rsi14) if market.rsi14 is not none else 'unavailable' }}."></div>
+            <figcaption class="story-source">{{ story.market.unit }} · {{ market.sessions }} sessions · {{ market.source }}. Drag or pinch to explore.</figcaption>
+          </figure>
+          <div class="story-readings">
+            {% for item in market.narrative %}
+            <article class="story-reading"><h4>{{ item.title }}</h4><p>{{ item.text }}</p></article>
+            {% endfor %}
+          </div>
+          {% if market.limitations %}
+          <aside class="story-caveat"><strong>Read with care.</strong>{% for line in market.limitations %} {{ line }}{% endfor %}</aside>
+          {% endif %}
+
+        {% elif ch.kind == 'timeline' %}
+          <ol class="story-timeline">
+            {% if market and market.first and market.sessions < 240 %}
+            <li><time datetime="{{ market.first.date }}">{{ human(market.first.date) }}</time><div><strong>First session in our price history</strong><p>Daily price data for {{ story.market.subject }} begins here.</p></div></li>
+            {% endif %}
+            {% for ev in story.events %}
+            <li>{% if ev.date %}<time datetime="{{ ev.date }}">{{ human(ev.date) }}</time>{% else %}<span class="story-when">{{ ev.when }}</span>{% endif %}<div><strong>{{ ev.title }}</strong><p>{{ ev.text }}</p>
+              {% if ev.affects %}<p class="story-affects">Connects to {% for a in ev.affects %}<a href="#{{ a }}">{{ (chapters|selectattr('id', 'equalto', a)|first).short }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+            </div></li>
+            {% endfor %}
+          </ol>
+          {% if bundle.public_news and bundle.public_news.articles %}
+          <details class="story-more"><summary>Automatically discovered links ({{ bundle.public_news.articles|length }})</summary>
+            <p class="story-source">Found by GDELT, last checked {{ bundle.public_news.checked_at|ist('full') }}. Unverified and possibly irrelevant.</p>
+            <ul>{% for a in bundle.public_news.articles %}<li><a href="{{ a.url }}" target="_blank" rel="noopener noreferrer">{{ a.title }}</a></li>{% endfor %}</ul>
+          </details>
+          {% endif %}
+
+        {% elif ch.kind == 'verdict' %}
+          <div class="story-sides">
+            <section class="story-side story-side-up"><h4>Reasons for optimism</h4><ul>{% for line in story.optimism %}<li>{{ line }}</li>{% endfor %}</ul></section>
+            <section class="story-side story-side-down"><h4>Reasons for caution</h4><ul>{% for line in story.caution %}<li>{{ line }}</li>{% endfor %}</ul></section>
+          </div>
+          <h4 class="story-subhead">Three ways the next year could unfold</h4>
+          <div class="story-scenarios">
+            {% for s in story.scenarios %}<article><strong>{{ s.name }}</strong><p>{{ s.text }}</p></article>{% endfor %}
+          </div>
+          <p class="story-source">Scenarios describe possibilities to watch, not predictions or price targets.</p>
+          {% if is_admin and bundle.forecasts %}
+          <details class="story-more story-admin-model">
+            <summary>Sample scenario model (admins only, unvalidated)</summary>
+            <p class="story-source">Fixture scenarios from the development model. They are hidden from clients until a validated model replaces them.</p>
+            <div class="horizon-tabs" role="group" aria-label="Forecast horizons">
+              {% for h in ['1w', '1m', '3m', '6m', '1y'] %}<button type="button" class="horizon-btn {% if h == '1m' %}active{% endif %}" data-horizon="{{ h }}" aria-pressed="{{ 'true' if h == '1m' else 'false' }}">{{ h|upper }}</button>{% endfor %}
+            </div>
+            <div id="forecast-chart-container" class="forecast-chart-box" role="img" data-history-label="Sample" aria-describedby="forecast-chart-caption"></div>
+            <div id="forecast-unavailable-banner" class="analysis-empty-banner" hidden></div>
+            <div class="scenario-cards" id="scenario-cards"></div>
+            <p id="forecast-chart-caption" class="analysis-chart-caption">Sample prices and scenarios, not market data or validated predictions.</p>
+            <table class="data-table" id="forecast-data-table"><thead><tr><th>Series</th><th>Date</th><th>Value</th><th>Status</th></tr></thead><tbody></tbody></table>
+          </details>
+          {% endif %}
+          <h4 class="story-subhead">What would change the view</h4>
+          <p class="story-text">{{ research.watch }}</p>
+
+        {% elif ch.kind == 'outlook' %}
+          {% if outlook.available %}
+          <figure class="story-figure">
+            <figcaption class="story-figure-title">Recent closes and three possible paths · {{ story.market.label }}</figcaption>
+            <div id="story-outlook-chart" class="story-svg" role="img"
+                 aria-label="Recent closing prices followed by illustrative bull, base and bear ranges over {{ outlook.horizon }} trading sessions. Exact ranges are listed below."></div>
+            <figcaption class="story-source">Solid history line: recorded closes. Shaded bands: hypothetical ranges, not confidence intervals or price targets. {% if outlook.leaning %}* Stronger shading marks the current leaning, not a probability.{% endif %} Prices can move outside them. {{ story.market.unit }}.</figcaption>
+          </figure>
+          <p class="story-text">Starting from {{ money(outlook.anchor) }} on {{ human(outlook.date) }},
+            these ranges explore the next {{ outlook.horizon }} trading sessions (about one month).
+            Values are in {{ story.market.unit }} for {{ story.market.label }}.</p>
+          {% if story.market.is_proxy %}
+          <p class="story-caveat"><strong>Gold proxy only.</strong> These are GOLDBEES ETF prices per unit, not MCX GOLD prices per 10 g or futures targets. They cannot be applied to an MCX lot.</p>
+          {% endif %}
+          <aside class="outlook-leaning" aria-labelledby="outlook-leaning-title">
+            {% if outlook.leaning %}
+            <p class="story-chapter-kicker">Reading the signals</p>
+            <h4 id="outlook-leaning-title">Current leaning: {{ outlook.leaning|capitalize }}</h4>
+            <ul>{% for reason in outlook.leaning_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+            <p>This highlights the current technical setup, not the most probable outcome. Business developments may support or overturn it.</p>
+            {% else %}
+            <h4 id="outlook-leaning-title">No current leaning yet</h4>
+            <p>We need a 20-session average and RSI before highlighting a path. No scenario has been selected by default.</p>
+            {% endif %}
+          </aside>
+          <div class="story-scenarios">
+            {% for band in outlook.bands %}
+            {% set condition = story.scenarios|selectattr('case', 'equalto', band.case)|first %}
+            <article class="{{ 'is-leaning' if band.case == outlook.leaning }}">
+              {% if band.case == outlook.leaning %}<span class="outlook-badge">Current leaning</span>{% endif %}
+              <strong>{{ band.label }} scenario · {{ condition.name }}</strong>
+              <h4>{{ money(band.low) }}–{{ money(band.high) }}</h4>
+              <p>{{ '%+.1f'|format(band.low_pct) }}% to {{ '%+.1f'|format(band.high_pct) }}% from the starting close.</p>
+              <p><strong>Story conditions to watch:</strong> {{ condition.text }}</p>
+            </article>
+            {% endfor %}
+          </div>
+          <section class="outlook-method" aria-labelledby="outlook-method-title">
+            <h4 id="outlook-method-title">Behind the outlook</h4>
+            <dl class="outlook-metrics">
+              <div><dt>Recent daily variability</dt><dd>{{ '%.2f'|format(outlook.daily_sd_pct) }}%</dd><small>Based on {{ outlook.observations }} daily changes</small></div>
+              <div><dt>Looking ahead</dt><dd>About 1 month</dd><small>{{ outlook.horizon }} trading sessions from {{ human(outlook.date) }}</small></div>
+              <div><dt>Starting close</dt><dd>{{ money(outlook.anchor) }}</dd><small>{{ story.market.label }} · not a live quote</small></div>
+            </dl>
+            <ol class="outlook-steps">
+              <li><strong>Start with recorded prices</strong><p>We look at recent day-to-day percentage changes, rather than inventing a target price.</p></li>
+              <li><strong>Let the ranges widen</strong><p>Bigger recent swings create wider possible paths. The base range stays around the starting close.</p></li>
+              <li><strong>Connect the story</strong><p>The conditions on each card explain what to watch. Trend and RSI choose the highlighted path, not its price range.</p></li>
+            </ol>
+            <div class="outlook-limits">
+              <strong>What this cannot tell you</strong>
+              <p>These are untested scenarios, not odds or confidence intervals. They assume recent volatility continues. News, earnings and sudden gaps can take prices outside every band.</p>
+              {% if outlook.short_history %}<p><strong>Limited history:</strong> fewer than 60 sessions are available. Both the ranges and the current leaning deserve extra caution.</p>{% endif %}
+            </div>
+          <details class="story-more">
+            <summary>Technical calculation and signal rules</summary>
+            <p>We measure the population standard deviation of the most recent {{ outlook.observations }} daily
+              log returns ({{ '%.2f'|format(outlook.daily_sd_pct) }}% per day). Let s be that deviation
+              multiplied by √{{ outlook.horizon }}. For starting price P, bear is P × exp(−2s) to P × exp(−s),
+              base is P × exp(−s) to P × exp(s), and bull is P × exp(s) to P × exp(2s).</p>
+            <p>This assumes zero drift and unchanged volatility. Base means centred on the last close, not
+              “most likely”. The ranges are not confidence intervals and the method is not backtested.
+              Business conditions explain each story path; they do not mathematically determine these ranges.
+              Earnings surprises, news, gaps and changing volatility can invalidate them.</p>
+            {% if outlook.short_history %}<p><strong>Short history:</strong> fewer than 60 sessions are available, making these illustrations especially unstable.</p>{% endif %}
+            <p>Price source: {{ market.source }}. Snapshot retrieved {{ market.retrieved_at|ist('full') }}.
+              Ranges are anchored to the date shown, not to a live quote.</p>
+            <p>Highlight rules: bull when the close is above its 20-session average and RSI is at least 55;
+              bear when the close is below that average and RSI is at most 45; base otherwise.
+              Missing either indicator means no highlight. This rule is not a calibrated probability model.</p>
+          </details>
+          <p class="story-source">Source: {{ market.source }} · Retrieved {{ market.retrieved_at|ist('full') }}.</p>
+          </section>
+          {% else %}
+          <p class="story-empty">{{ outlook.reason }} No ranges are fabricated when prices are unavailable.</p>
+          <div class="story-scenarios">
+            {% for label, case in [('Bull', 'bull'), ('Base', 'base'), ('Bear', 'bear')] %}
+            {% set condition = story.scenarios|selectattr('case', 'equalto', case)|first %}
+            <article><strong>{{ label }} scenario</strong><p>{{ condition.text }}</p></article>
+            {% endfor %}
+          </div>
+          {% endif %}
+          <h4 class="story-subhead">What would change the view</h4>
+          <p class="story-text">{{ research.watch }}</p>
+
+        {% elif ch.kind == 'takeaways' %}
+          <ol class="story-takeaways">{% for line in story.takeaways %}<li>{{ line }}</li>{% endfor %}</ol>
+          {% if story.lesson_term and story.lesson_term in terms %}
+          <div class="story-lesson-card">
+            <p class="story-chapter-kicker">Concept to master today</p>
+            <h4>{{ terms[story.lesson_term].term }}</h4>
+            <p>{{ terms[story.lesson_term].short_definition }}</p>
+            <button type="button" class="btn btn-primary term-chip" data-term-id="{{ story.lesson_term }}">Open the lesson and check</button>
+            <a class="btn" href="{{ url_for('analysis.analysis_glossary') }}">My vocabulary</a>
+          </div>
+          {% endif %}
+        {% endif %}
+
+        {% if ch.lesson %}
+        <aside class="story-idea"><p class="story-idea-label">The idea</p><p>{{ ch.lesson }}</p></aside>
+        {% endif %}
+        {{ term_chips(ch.terms) }}
+        {% if not loop.last %}
+        <a class="story-next" href="#{{ chapters[loop.index].id }}">Next · {{ chapters[loop.index].question }}<span aria-hidden="true">→</span></a>
+        {% endif %}
+      </section>
+      {% endfor %}
+
+      <section class="story-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources and method</h2>
+        <p>This story is an editorial snapshot reviewed {{ research.reviewed }}. Annual figures are rounded and come from a third-party compilation; check company filings for authoritative numbers. Technical readings describe historical end-of-day data. The outlook separately illustrates hypothetical ranges using recent volatility; it is not a validated forecast.</p>
+        <ol>{% for number, label, url in research.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+<dialog id="glossary-dialog" class="analysis-dialog" aria-labelledby="glossary-dialog-title">
+  <div class="analysis-dialog-head">
+    <h3 id="glossary-dialog-title">Term</h3>
+    <button type="button" id="glossary-close-btn" class="btn btn-sm" aria-label="Close">Close</button>
+  </div>
+  <div id="glossary-dialog-body"></div>
+</dialog>
+
+<script type="application/json" id="story-data">{{ {
+  'fundamentals': fundamentals,
+  'outlook': outlook,
+  'market': {'series': market.series, 'first': market.first, 'unit': story.market.unit} if market else None,
+  'events': story.get('events', []), 'demand': story.get('demand'),
+  'subject': story.market.subject
+}|tojson }}</script>
+{% if is_admin and bundle.forecasts %}
+<script nonce="{{ g.csp_nonce }}">window.__ANALYSIS_BUNDLE__ = {{ {'asset': bundle.asset, 'series': bundle.series, 'quotes': bundle.quotes, 'forecasts': bundle.forecasts}|tojson }};</script>
+<script src="{{ url_for('static', filename='analysis-forecast.js', v=1) }}"></script>
+{% endif %}
+<script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
+<script src="{{ url_for('static', filename='analysis-story.js', v=4) }}"></script>
+<script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
+{% endblock %}

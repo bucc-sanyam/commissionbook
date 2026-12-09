@@ -8,14 +8,14 @@
   <div class="payment-statement">
     {% if outstanding <= 0 %}
       <div style="padding: 40px 0;">
-        <span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;background:#eafff3;color:#1e9752;border-radius:50%;margin-bottom:20px;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;background:var(--dk-pos-soft, #eafff3);color:var(--dk-pos, #1e9752);border-radius:50%;margin-bottom:20px;">
           {{ icon('check', 32) }}
         </span>
         <h1>Balance settled</h1>
         <p style="color:var(--muted);font-size:15px;">Your outstanding balance is completely cleared.</p>
       </div>
     {% else %}
-      <span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;background:#f3f4f6;color:var(--ink);border-radius:50%;margin-bottom:20px;">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;background:var(--dk-surface-2, #f3f4f6);color:var(--ink);border-radius:50%;margin-bottom:20px;">
         {{ icon('wallet', 32) }}
       </span>
       <h1>Payment for {{ client.name }}</h1>
@@ -24,29 +24,29 @@
           {{ outstanding|money }}
       </div>
       
-      <div style="background:#fafafa; border-radius: 8px; padding: 20px; margin-bottom: 30px; text-align: left; border: 1px solid #edf2e5;">
-        <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 15px; border-bottom: 1px solid #edf2e5; padding-bottom: 8px;">Summary Breakdown</h3>
+      <div style="background:var(--dk-surface-2, #fafafa); border-radius: 8px; padding: 20px; margin-bottom: 30px; text-align: left; border: 1px solid var(--dk-line, #edf2e5);">
+        <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 15px; border-bottom: 1px solid var(--dk-line, #edf2e5); padding-bottom: 8px;">Summary Breakdown</h3>
         <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
           <span>Total Commission</span>
           <strong>{{ s.commission|money }}</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #1e9752;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: var(--dk-pos, #1e9752);">
           <span>Payments Received</span>
           <strong>-{{ s.paid|money }}</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 1px solid #edf2e5; font-size: 16px; font-weight: bold;">
+        <div style="display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--dk-line, #edf2e5); font-size: 16px; font-weight: bold;">
           <span>Outstanding</span>
           <span>{{ outstanding|money }}</span>
         </div>
       </div>
 
       {% if trades %}
-      <div style="background:#fff; border-radius: 8px; border: 1px solid #edf2e5; margin-bottom: 30px; text-align: left; overflow: hidden;">
-        <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0; padding: 15px 20px; border-bottom: 1px solid #edf2e5; background: #fafafa;">Trade Ledger Details</h3>
+      <div style="background:var(--dk-surface, #fff); border-radius: 8px; border: 1px solid var(--dk-line, #edf2e5); margin-bottom: 30px; text-align: left; overflow: hidden;">
+        <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0; padding: 15px 20px; border-bottom: 1px solid var(--dk-line, #edf2e5); background: var(--dk-surface-2, #fafafa);">Trade Ledger Details</h3>
         <div style="max-height: 400px; overflow-y: auto;">
           {% for t in trades %}
             {% if t.status == 'Closed' %}
-            <div style="padding: 15px 20px; border-bottom: 1px solid #edf2e5;">
+            <div style="padding: 15px 20px; border-bottom: 1px solid var(--dk-line, #edf2e5);">
               <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px;">
                 <strong style="font-size: 15px;">{{ t.stock }}</strong>
                 <span style="font-weight: 600;">{{ t.commission|money }} fee</span>
@@ -56,7 +56,7 @@
                 <span>Sold @ {{ t.sell_price|money }}</span>
               </div>
               <div style="display: flex; justify-content: space-between; font-size: 13px;">
-                <span>Profit: {{ t.pnl|money }} <span style="color: {{ '#1e9752' if t.pnl > 0 else '#e53e3e' }}; font-weight: 500;">({{ '%+.2f'|format(t.pnl_pct) }}%)</span></span>
+                <span>Profit: {{ t.pnl|money }} <span style="color: {{ 'var(--dk-pos, #1e9752)' if t.pnl > 0 else 'var(--dk-neg, #e53e3e)' }}; font-weight: 500;">({{ '%+.2f'|format(t.pnl_pct) }}%)</span></span>
                 <span style="color: var(--muted);">Rule: {{ t.eff_rate|num }}{{ '%' if 'pct' in t.eff_type else ' flat' }}</span>
               </div>
             </div>

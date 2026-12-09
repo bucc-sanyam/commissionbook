@@ -3,8 +3,7 @@
 {% block breadcrumb %}Analysis{% endblock %}
 {% block title %}{{ bundle.asset.name }} · Analysis{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=2) }}">
-<script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=7) }}">
 {% endblock %}
 
 {% block content %}
@@ -14,6 +13,7 @@
 {% set primary_series = bundle.series[0] if bundle.series else None %}
 
 <div class="analysis-shell" data-asset-id="{{ asset.asset_id }}">
+  <a class="analysis-back" href="{{ url_for('analysis.analysis_index') }}">&#8592; Research library</a>
   <nav class="analysis-asset-picker" aria-label="Analysis assets">
     {% for option in asset_options %}
       <a href="{{ url_for('analysis.analysis_detail', asset_id=option.asset_id) }}"
@@ -28,7 +28,7 @@
         {% if asset.isin %}<span class="badge">ISIN: {{ asset.isin }}</span>{% endif %}
         {% if primary_series and primary_series.expiry %}<span class="badge">Expiry: {{ primary_series.expiry }}</span>{% endif %}
         {% if primary_series and primary_series.lot_size %}<span class="badge">Lot: {{ primary_series.lot_size }}</span>{% endif %}
-        {% if asset.is_fixture %}<span class="badge badge-amber">Illustrative analysis</span>{% endif %}
+        {% if asset.is_fixture %}<span class="badge badge-amber">Sample price &amp; scenarios</span>{% endif %}
       </div>
       <h1>{{ asset.name }}</h1>
       <p class="muted">
@@ -37,6 +37,7 @@
       </p>
     </div>
     <div class="analysis-price-hero">
+      <span class="analysis-price-label">{{ 'Sample price' if latest and latest.delay_status == 'fixture' else 'Latest price' }}</span>
       <div class="analysis-price-lg">{{ latest.close|money if latest else '—' }}</div>
       <div class="muted">{{ asset.units }}</div>
       {% if is_admin and report %}
@@ -56,19 +57,20 @@
   <section class="analysis-top-split">
     <div class="card analysis-chart-panel">
       <div class="analysis-panel-head">
-        <h2>Price outlook</h2>
+        <div><span class="analysis-chart-eyebrow">A look ahead</span><h2>Possible outcomes</h2><p class="analysis-chart-subtitle">A starting point for understanding uncertainty</p></div>
         <div class="horizon-tabs" role="group" aria-label="Forecast horizons">
           {% for h in ['1w', '1m', '3m', '6m', '1y'] %}
             <button type="button" class="horizon-btn {% if h == '1m' %}active{% endif %}" data-horizon="{{ h }}" aria-pressed="{{ 'true' if h == '1m' else 'false' }}">{{ h|upper }}</button>
           {% endfor %}
         </div>
       </div>
-      <p class="muted analysis-chart-note">Historical prices and scenario guides · {{ asset.units }}</p>
-      <div id="forecast-chart-container" class="forecast-chart-box" aria-label="Forecast price chart"></div>
+      <div class="analysis-chart-key"><span><i class="chart-key-history"></i>{{ 'Sample history' if asset.is_fixture else 'Price history' }}</span><span><i class="chart-key-scenario"></i>Example end values</span><span>{{ asset.units }}</span></div>
+      <div id="forecast-chart-container" class="forecast-chart-box" role="img" data-history-label="{{ 'Sample' if asset.is_fixture else 'Observed' }}" aria-describedby="forecast-chart-caption"></div>
       <div id="forecast-unavailable-banner" class="analysis-empty-banner" hidden></div>
       <div class="scenario-cards" id="scenario-cards"></div>
+      <p id="forecast-chart-caption" class="analysis-chart-caption">{% if asset.is_fixture %}<strong>Illustration only.</strong> These are sample prices, not real market data or validated predictions. {% endif %}The dotted lines connect the last shown price to the scenario starting price and three example end values; they do not predict the path or limit where the price could go. History and outcomes use different horizontal scales; prices after the issue date are excluded.</p>
       <details class="analysis-table-toggle">
-        <summary>View forecast data</summary>
+        <summary>See the numbers behind the chart</summary>
         <table class="data-table" id="forecast-data-table">
           <thead>
             <tr><th>Series</th><th>Date</th><th>Value ({{ asset.units }})</th><th>Status</th></tr>
@@ -79,9 +81,14 @@
     </div>
 
     <div class="card analysis-summary-panel">
-      <h2>The analysis, in plain English</h2>
-      <p>{{ report.summary if report else 'No summary available.' }}</p>
-      {% if report and report.sections %}
+      <span class="research-kicker">The short version</span>
+      <h2>{{ 'What is gold?' if asset.asset_type == 'commodity' else 'What does this company do?' }}</h2>
+      <p>{{ research.summary if research else (report.summary if report else 'No summary available.') }}</p>
+      {% if research %}
+        <h3>Why is it worth understanding?</h3>
+        <p>{{ research.why }}</p>
+        <p class="analysis-research-date">Research reviewed {{ research.reviewed }} · Not investment advice</p>
+      {% elif report and report.sections and not asset.is_fixture %}
         <dl class="analysis-dl">
           <dt>Strongest supporting evidence</dt>
           <dd>{{ report.sections.strongest_evidence }}</dd>
@@ -100,7 +107,57 @@
     </div>
   </section>
 
-  {% if report and report.sections %}
+  {% if research %}
+  <section class="research-intro" aria-labelledby="research-overview">
+    <div><span class="research-kicker">The bigger picture</span><h2 id="research-overview">{{ 'Understanding gold' if asset.asset_type == 'commodity' else 'Understanding the business' }}</h2></div>
+    <p>{{ research.overview }}</p>
+  </section>
+  <section class="research-section">
+    <div class="research-heading"><div><span class="research-kicker">A look back</span><h2>Historical fundamentals</h2></div><p>{{ research.history_intro }}</p></div>
+    <div class="research-table-wrap"><table class="research-table">
+      <thead><tr>{% for col in research.history_columns %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in research.history %}<tr>{% for value in row %}{% if loop.first %}<th scope="row">{{ value }}</th>{% else %}<td>{{ value }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="research-reading">{{ research.history_reading }}</p>
+    <p class="research-price-link"><a href="{{ research.price_history[1] }}" target="_blank" rel="noopener noreferrer">{{ research.price_history[0] }} ↗</a></p>
+  </section>
+  <section class="research-section">
+    <div class="research-heading"><div><span class="research-kicker">What matters</span><h2>Drivers and risks</h2></div><p>Factors to examine, not a prediction of which will dominate.</p></div>
+    <div class="research-drivers">{% for title, body in research.drivers %}<article><span class="research-number">{{ '%02d'|format(loop.index) }}</span><h3>{{ title }}</h3><p>{{ body }}</p></article>{% endfor %}</div>
+  </section>
+  <section class="research-section">
+    <div class="research-heading"><div><span class="research-kicker">Context, not a live feed</span><h2>Recent developments</h2></div><p>Selected dated developments reviewed {{ research.reviewed }}. These do not update automatically.</p></div>
+    <div class="research-news">{% for title, body in research.news %}<article><h3>{{ title }}</h3><p>{{ body }}</p></article>{% endfor %}</div>
+    {% if bundle.public_news %}
+      <h3>Discovery links</h3>
+      <p class="muted">Automatically discovered by GDELT; last checked {{ bundle.public_news.checked_at|ist('full') }}. Links are unverified and may not be relevant or current.</p>
+      <ul class="research-links">{% for article in bundle.public_news.articles %}<li><a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a>{% if article.seen_at %} <span class="muted">· Seen {{ article.seen_at }}</span>{% endif %}</li>{% else %}<li>No matching links found in the last search.</li>{% endfor %}</ul>
+    {% else %}
+      <p class="analysis-empty-banner">No recent news feed has been checked yet. Refer to the dated sources below for updates.</p>
+    {% endif %}
+  </section>
+  <section class="research-section">
+    <div class="research-heading"><div><span class="research-kicker">Learn the language</span><h2>How to read the signals</h2></div><p>Use measures together; none works as a standalone forecast.</p></div>
+    <div class="research-drivers">
+      {% if asset.asset_type == 'equity' %}
+      <article><h3>Growth and margins</h3><p>Revenue growth measures change in sales. Operating margin is operating profit divided by sales; rising sales with falling margins may not improve earnings. Compare similar periods and accounting bases.</p></article>
+      <article><h3>Cash and capital</h3><p>Compare operating cash flow with profit over several years. Receivable and inventory days indicate working capital tied up; return on capital employed helps assess operating returns, but can change with capital structure and timing.</p></article>
+      <article><h3>Valuation</h3><p>P/E is share price divided by earnings per share; P/B compares price with book value per share. Both depend on current price and accounting inputs and can mislead when profits are volatile or negative.</p></article>
+      {% else %}
+      <article><h3>Real yields and currency</h3><p>A real yield adjusts a nominal yield for expected inflation. Compare the direction of real yields and the dollar with gold, while remembering correlations change and causation is not guaranteed.</p></article>
+      <article><h3>Spot, futures and basis</h3><p>The basis is the difference between related spot and futures prices. Contract expiry, financing, local premiums and currencies affect comparisons; continuous series require an explicit roll and adjustment method.</p></article>
+      <article><h3>Positioning and flows</h3><p>ETF flows, reported central-bank purchases, open interest and volume measure different activity. Rising open interest alone does not establish whether the next price move will be up or down.</p></article>
+      {% endif %}
+      <article><h3>Technical context</h3><p>Moving averages describe the trend over a chosen window; RSI describes the speed of recent price changes, not intrinsic value. Volume and liquidity help interpret a move. Indicators need sufficient, correctly adjusted historical data and can produce false signals.</p></article>
+    </div>
+    <p class="research-reading"><strong>What to watch:</strong> {{ research.watch }}</p>
+  </section>
+  <section class="research-section">
+    <div class="research-heading"><div><span class="research-kicker">Read further</span><h2>Sources and limitations</h2></div></div>
+    <p>Research is a dated editorial snapshot. Financial figures are rounded and sourced from a third-party compilation; check company filings for authoritative figures and later changes. Sample charts and scenarios are not real historical prices or validated forecasts.</p>
+    <ol class="research-sources">{% for number, label, url in research.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} <span aria-hidden="true">↗</span></a></li>{% endfor %}</ol>
+  </section>
+  {% elif report and report.sections %}
   <section class="card analysis-update">
     <h2>What changed today?</h2>
     <p>{{ report.sections.what_changed_today }}</p>
@@ -190,7 +247,8 @@
 </dialog>
 
 <script nonce="{{ g.csp_nonce }}">
-  window.__ANALYSIS_BUNDLE__ = {{ bundle|tojson }};
+  window.__ANALYSIS_BUNDLE__ = {{ {'asset': bundle.asset, 'series': bundle.series, 'quotes': bundle.quotes, 'forecasts': bundle.forecasts}|tojson }};
 </script>
-<script src="{{ url_for('static', filename='analysis.js', v=2) }}"></script>
+<script src="{{ url_for('static', filename='analysis-forecast.js', v=1) }}"></script>
+<script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
 {% endblock %}

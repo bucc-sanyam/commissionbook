@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, avatar, pnl, empty_state with context %}
+{% from "_macros.html" import icon, avatar, pnl, empty_state, brand_story with context %}
 {% block title %}Overview{% endblock %}
 {% block content %}
 <div class="page-heading">
@@ -12,16 +12,16 @@
 </div>
 
 {% if client_mismatch_summary %}
-<section class="card" style="border: 1px solid #fecaca; background: #fffafa; margin-bottom: 1.25rem; border-left: 4px solid #dc2626; padding: 14px 16px;">
-  <div style="display: flex; align-items: center; gap: 8px; color: #991b1b; font-weight: 700; font-size: 14px; margin-bottom: 8px;">
+<section class="card" style="border: 1px solid var(--dk-neg-line, #fecaca); background: var(--dk-surface, #fffafa); margin-bottom: 1.25rem; border-left: 4px solid var(--dk-neg, #dc2626); padding: 14px 16px;">
+  <div style="display: flex; align-items: center; gap: 8px; color: var(--dk-neg, #991b1b); font-weight: 700; font-size: 14px; margin-bottom: 8px;">
     {{ icon('alert', 16) }}
     <span>Admin Audit Prompt: Trades vs Holdings Mismatch in {{ client_mismatch_summary|length }} Client{{ 's' if client_mismatch_summary|length != 1 }}</span>
   </div>
   <div style="display: flex; flex-wrap: wrap; gap: 8px;">
     {% for cm in client_mismatch_summary %}
-    <a href="{{ url_for('client_detail', cid=cm.client_id) }}#mismatch-audit" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #fecaca; color: #991b1b; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none;">
+    <a href="{{ url_for('client_detail', cid=cm.client_id) }}#mismatch-audit" style="display: inline-flex; align-items: center; gap: 6px; background: var(--dk-surface, #ffffff); border: 1px solid var(--dk-neg-line, #fecaca); color: var(--dk-neg, #991b1b); padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none;">
       <span>{{ cm.client_name }}</span>
-      <span class="badge" style="background: #fee2e2; color: #991b1b; font-size: 10px;">{{ cm.total_count }} · {{ cm.stocks|join(', ') }}</span>
+      <span class="badge" style="background: var(--dk-neg-soft, #fee2e2); color: var(--dk-neg, #991b1b); font-size: 10px;">{{ cm.total_count }} · {{ cm.stocks|join(', ') }}</span>
       <span>Fix &rarr;</span>
     </a>
     {% endfor %}
@@ -80,7 +80,7 @@
   <section class="card donut-card">
     <div class="card-header"><div><h2>Commission by client</h2></div>{{ icon('pie', 17) }}</div>
     <div class="donut-area" id="client-donut" data-privacy-value>
-      <svg viewBox="0 0 180 180" role="img" aria-label="Commission distribution by client"><circle cx="90" cy="90" r="66" fill="none" stroke="#eef2e8" stroke-width="22"/></svg>
+      <svg viewBox="0 0 180 180" role="img" aria-label="Commission distribution by client"><circle class="donut-track" cx="90" cy="90" r="66" fill="none" stroke-width="22"/></svg>
       <div class="donut-label"><strong data-privacy-value>{{ per_client|length }}</strong><small>client{{ 's' if per_client|length != 1 }}</small></div>
     </div>
     <div class="donut-legend" id="donut-legend" data-privacy-value>
@@ -208,7 +208,8 @@
   </div>
 </dialog>
 {% endblock %}
+{% block app_footer %}<footer class="app-footer">{{ brand_story() }}</footer>{% endblock %}
 {% block scripts %}
 <script id="dashboard-data" type="application/json">{{ {'chart': chart, 'currency': currency|default('₹'), 'totals': {'commission': total.commission, 'pnl': total.pnl}}|tojson }}</script>
-<script src="{{ url_for('static', filename='dashboard.js') }}?v=20261125-1" defer></script>
+<script src="{{ url_for('static', filename='dashboard.js') }}?v=20261208-2" defer></script>
 {% endblock %}

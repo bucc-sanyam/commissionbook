@@ -92,7 +92,7 @@ def list_assets(include_drafts: bool = False) -> list[dict[str, Any]]:
         series_list = PILOT_SERIES.get(asset_id, [])
         active_series = series_list[0] if series_list else None
         quotes = PILOT_QUOTES.get(active_series.series_id, []) if active_series else []
-        live_quote = _get_live_ticker_quote(asset_id, asset.units)
+        live_quote = None if asset.is_fixture else _get_live_ticker_quote(asset_id, asset.units)
         latest_quote = live_quote or (quotes[-1].to_dict() if quotes else None)
         items.append({
             "asset": asset.to_dict(),
@@ -115,7 +115,7 @@ def get_asset_bundle(asset_id: str, include_drafts: bool = False) -> Optional[di
     series_list = PILOT_SERIES.get(asset_id, [])
     primary_series = series_list[0] if series_list else None
     quotes = [q.to_dict() for q in PILOT_QUOTES.get(primary_series.series_id, [])] if primary_series else []
-    live_quote = _get_live_ticker_quote(asset_id, asset.units)
+    live_quote = None if asset.is_fixture else _get_live_ticker_quote(asset_id, asset.units)
     if live_quote:
         quotes.append(live_quote)
     forecasts = PILOT_FORECASTS.get(asset_id, [])
@@ -242,3 +242,22 @@ def save_public_news(updates: dict[str, list[dict[str, str]]]) -> None:
     for asset_id, articles in updates.items():
         news[asset_id] = {"checked_at": utc_now_iso(), "articles": articles}
     _save_state(state)
+
+
+def get_market_snapshot(asset_id: str) -> Optional[dict[str, Any]]:
+    row = get_db().execute(
+        "SELECT payload, updated_at FROM analysis_market_snapshots WHERE asset_id = ?", (asset_id,)
+    ).fetchone()
+    if not row:
+        return None
+    snapshot = json.loads(row["payload"])
+    snapshot["updated_at"] = str(row["updated_at"])
+    return snapshot
+
+
+def save_market_snapshot(asset_id: str, snapshot: dict[str, Any]) -> None:
+    get_db().execute(
+        "INSERT INTO analysis_market_snapshots (asset_id, payload, updated_at) VALUES (?, ?, ?) "
+        "ON CONFLICT (asset_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at",
+        (asset_id, json.dumps(snapshot), utc_now_iso()),
+    )

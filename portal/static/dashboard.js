@@ -30,6 +30,11 @@
 
   function drawEarnings() {
     if (!chart.months.length || !chartBox) return;
+    const styles = getComputedStyle(document.documentElement);
+    const lineColor = styles.getPropertyValue("--line").trim();
+    const mutedColor = styles.getPropertyValue("--muted").trim();
+    const accentColor = styles.getPropertyValue("--accent").trim() || "#542d49";
+    const negativeColor = styles.getPropertyValue("--negative").trim();
     const values = chart[metric].map(Number);
     const width = Math.max(chartBox.clientWidth, 270);
     const height = chartBox.clientHeight;
@@ -49,10 +54,10 @@
     for (let index = 0; index <= 4; index++) {
       const value = lower + (upper - lower) * index / 4;
       const yy = y(value);
-      svg.append(svgElement("line", { x1: left, y1: yy, x2: width - right, y2: yy, stroke: "#eaf0e3", "stroke-dasharray": "3 4", "stroke-width": 1 }));
-      svg.append(svgElement("text", { x: left - 9, y: yy + 3, "text-anchor": "end", fill: "#565f62", "font-size": 10, "font-family": "inherit" }, money(value, true)));
+      svg.append(svgElement("line", { x1: left, y1: yy, x2: width - right, y2: yy, stroke: lineColor, "stroke-dasharray": "3 4", "stroke-width": 1 }));
+      svg.append(svgElement("text", { x: left - 9, y: yy + 3, "text-anchor": "end", fill: mutedColor, "font-size": 10, "font-family": "inherit" }, money(value, true)));
     }
-    if (min < 0) svg.append(svgElement("line", { x1: left, y1: y(0), x2: width - right, y2: y(0), stroke: "#c5d4b6", "stroke-width": 1 }));
+    if (min < 0) svg.append(svgElement("line", { x1: left, y1: y(0), x2: width - right, y2: y(0), stroke: lineColor, "stroke-width": 1 }));
     const barWidth = Math.min(32, plotWidth / values.length * .55);
     const labelEvery = Math.max(1, Math.ceil(values.length / (width < 400 ? 4 : 8)));
     values.forEach((value, index) => {
@@ -62,7 +67,7 @@
         x: xx - barWidth / 2, y: Math.min(yy, y(0)),
         width: barWidth, height: Math.max(Math.abs(y(0) - yy), 2),
         rx: Math.min(4, barWidth / 4),
-        fill: value < 0 ? "#d49b86" : index === values.length - 1 ? "#542d49" : "#b297ab",
+        fill: value < 0 ? negativeColor : index === values.length - 1 ? accentColor : "#b297ab",
         tabindex: 0, role: "img", "aria-label": `${monthLabel(chart.months[index], true)}: ${money(value)}`,
       });
       bar.append(svgElement("title", {}, `${monthLabel(chart.months[index], true)}: ${money(value)}`));
@@ -79,7 +84,7 @@
       bar.addEventListener("blur", () => { tooltip.hidden = true; });
       svg.append(bar);
       if (index % labelEvery === 0) {
-        svg.append(svgElement("text", { x: xx, y: height - 12, "text-anchor": "middle", fill: "#565f62", "font-size": 10, "font-family": "inherit" }, monthLabel(chart.months[index], values.length > 12)));
+        svg.append(svgElement("text", { x: xx, y: height - 12, "text-anchor": "middle", fill: mutedColor, "font-size": 10, "font-family": "inherit" }, monthLabel(chart.months[index], values.length > 12)));
       }
     });
     chartBox.replaceChildren(svg, tooltip);
@@ -109,10 +114,15 @@
     });
   });
   if (chart.months.length) new ResizeObserver(drawEarnings).observe(chartBox);
+  window.addEventListener("themechange", drawEarnings);
 
   const donut = document.querySelector("#client-donut svg");
-  if (donut && chart.clients.length) {
-    const colors = ["#542d49", "#8b627e", "#b297ab", "#d6b996", "#e4dce3"];
+  function drawDonut() {
+    if (!donut || !chart.clients.length) return;
+    const dark = document.documentElement.dataset.theme === "dark";
+    const colors = dark
+      ? ["#deb4d1", "#aa87a1", "#d6b996", "#92c4ab", "#b5a6c4"]
+      : ["#542d49", "#8b627e", "#b297ab", "#d6b996", "#e4dce3"];
     const slices = chart.clients.map((name, index) => ({ name, value: Number(chart.client_commission[index]) }));
     const displayed = slices.slice(0, 4);
     if (slices.length > 4) displayed.push({ name: "Other clients", value: slices.slice(4).reduce((sum, slice) => sum + slice.value, 0) });
@@ -121,10 +131,13 @@
     const circumference = 2 * Math.PI * 66;
     let offset = 0;
     const legend = document.getElementById("donut-legend");
+    donut.querySelectorAll(".donut-segment").forEach((segment) => segment.remove());
+    legend.replaceChildren();
     displayed.forEach((slice, index) => {
       const length = slice.value / total * circumference;
       const segment = svgElement("circle", {
         cx: 90, cy: 90, r: 66, fill: "none", stroke: colors[index], "stroke-width": 22,
+        class: "donut-segment",
         "stroke-dasharray": `${Math.max(.1, length - (displayed.length > 1 ? 5 : 0))} ${circumference}`,
         "stroke-dashoffset": -offset, transform: "rotate(-90 90 90)",
       });
@@ -146,4 +159,6 @@
       legend.append(item);
     });
   }
+  drawDonut();
+  window.addEventListener("themechange", drawDonut);
 })();
