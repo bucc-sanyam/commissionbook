@@ -197,9 +197,14 @@ def build_imported_story_view_model(
         "forecasts": [],
     }
 
+    verdict = next((block for chapter in chapters if chapter["id"] == "verdict"
+                    for block in chapter.get("blocks", []) if block["type"] == "verdict"), {})
+
     story_ctx = {
         "kicker": f"{imp_story.get('asset_type', 'equity').title()} story · {imp_story.get('listing', '')} · {sector}",
         "hook": imp_story.get("hook", ""),
+        "scenarios": verdict.get("scenarios", []),
+        "watch": verdict.get("watch", []),
         "research_date": imp_story.get("research_date"),
         "financials_through": imp_story.get("financials_through"),
         "reporting_basis": imp_story.get("reporting_basis"),

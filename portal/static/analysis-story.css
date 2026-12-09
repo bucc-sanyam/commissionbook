@@ -513,3 +513,12 @@ html:has(.story), body:has(.story), .app-shell:has(.story) { overflow-x: clip; }
     font-size: 0.85rem;
   }
 }
+
+.story-imported .story-hook { max-width: 42ch; }
+.story-imported .story-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 38rem; }
+.story-imported .story-answer { max-width: 62ch; }
+.story-imported-metrics dl { margin: 0; }
+.story-imported-metrics dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .75rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.story-imported-metrics dd { margin: 0; overflow-wrap: anywhere; }
+.story-imported-metrics small { display: block; color: var(--muted); }
+.story-chapter-evidence caption { text-align: left; margin-bottom: .5rem; font-weight: 600; }

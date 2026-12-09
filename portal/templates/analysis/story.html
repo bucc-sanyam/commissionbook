@@ -4,7 +4,7 @@
 {% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=4) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=5) }}">
 {% endblock %}
 
 {% macro money(value) -%}₹{{ '{:,.2f}'.format(value) }}{%- endmacro %}
@@ -23,15 +23,25 @@
 {% set chapters = story.chapters %}
 {% set roman = {1: 'I', 2: 'II', 3: 'III', 4: 'IV'} %}
 {% set change = market.returns.since_start if market and market.returns else None %}
-<div class="story" data-story="{{ asset.asset_id }}">
+<div class="story{% if asset.is_imported %} story-imported{% endif %}" data-story="{{ asset.asset_id }}">
   <div class="story-progress" aria-hidden="true"><span id="story-progress-bar"></span></div>
 
   <header class="story-hero">
     <nav class="story-crumbs" aria-label="Breadcrumb"><a href="{{ url_for('analysis.analysis_index') }}">Research stories</a><span aria-hidden="true">/</span><span>{{ asset.name }}</span></nav>
     <p class="story-kicker">{{ story.kicker }}</p>
     <h1>{{ asset.name }}</h1>
+    {% if asset.is_imported and story.hook|length > 280 %}
+      {% set opening = story.hook.split('. ', 1) %}
+      {% if opening|length > 1 and opening[0]|length <= 280 %}
+      <p class="story-hook">{{ opening[0] }}.</p>
+      <details class="story-more"><summary>Research overview</summary><p>{{ opening[1] }}</p></details>
+      {% else %}
+      <details class="story-more"><summary>Research overview</summary><p>{{ story.hook }}</p></details>
+      {% endif %}
+    {% else %}
     <p class="story-hook">{{ story.hook }}</p>
-    <p class="story-meta">Reviewed {{ research.reviewed }} · {{ chapters|length }} chapters · Educational content, not investment advice</p>
+    {% endif %}
+    <p class="story-meta">{% if asset.is_imported %}Research as of {{ research.as_of or "unavailable" }}{% else %}Reviewed {{ research.reviewed }}{% endif %} · {{ chapters|length }} chapters · Educational content, not investment advice</p>
     {% if is_admin %}
       {% if imported_asset_id %}
       <div class="story-admin-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
@@ -42,19 +52,21 @@
         </form>
       </div>
       {% endif %}
+    {% if not asset.is_imported %}
     <form method="post" action="{{ url_for('analysis.refresh_market', asset_id=asset.asset_id) }}" class="story-admin">
       {{ csrf() }}
       <span>Market data {{ ('updated ' ~ (market.updated_at|ist('full'))) if market else 'not loaded yet' }}</span>
       <button class="btn btn-sm" type="submit">Refresh market data</button>
     </form>
     {% endif %}
+    {% endif %}
 
     <dl class="story-stats">
       {% if market and market.last %}
-      <div><dt>Latest close{{ " (proxy)" if story.market.is_proxy }}</dt><dd class="tabular">{{ money(market.last.close) }}</dd><small>{{ human(market.last.date) }} · {{ story.market.label }}</small></div>
-      <div><dt>{{ 'Past year' if market.sessions >= 240 else 'Since first session' }}</dt><dd class="tabular {{ 'pos' if change and change > 0 else 'neg' if change and change < 0 }}">{{ '%+.1f'|format(change) }}%</dd><small>{{ market.sessions }} sessions since {{ human(market.first.date) }}</small></div>
+      <div><dt>{{ {'close': 'Latest close', 'settlement': 'Latest settlement', 'fixing': 'Latest fixing'}.get(market.observation, 'Latest close') if not asset.is_imported or not market.observation else 'Latest reported ' ~ market.observation }}{{ " (proxy)" if story.market.is_proxy }}</dt><dd class="tabular">{{ money(market.last.close) }}</dd><small>{{ human(market.last.date) }} · {{ story.market.label }}</small></div>
+      <div><dt>{{ 'Past year' if market.sessions >= 240 else 'Since first session' }}</dt><dd class="tabular {{ 'pos' if change and change > 0 else 'neg' if change and change < 0 }}">{{ '%+.1f'|format(change) }}%</dd><small>{{ market.sessions }} {{ "observations" if asset.is_imported else "sessions" }} since {{ human(market.first.date) }}</small></div>
       {% endif %}
-      {% for st in story.stats or [] %}
+      {% for st in story.stats or [] if not asset.is_imported %}
       <div><dt>{{ st.label }}</dt><dd class="tabular">{{ st.value }}</dd><small>{{ st.note }}</small></div>
       {% endfor %}
       {% if fundamentals %}
@@ -62,15 +74,23 @@
       <div><dt>Operating margin</dt><dd class="tabular">{{ '%.1f'|format(fundamentals.operating_margin_pct[-1]) }}%</dd><small>{{ fundamentals.years[-1] }}, from {{ '%.1f'|format(fundamentals.operating_margin_pct[0]) }}%</small></div>
       {% endif %}
     </dl>
+    {% if asset.is_imported and story.stats %}
+    <details class="story-more story-imported-metrics">
+      <summary>Research figures · {{ story.stats|length }}</summary>
+      <dl>{% for st in story.stats %}
+        <div><dt>{{ st.label }}</dt><dd>{{ st.value }}<small>{{ st.note }}</small></dd></div>
+      {% endfor %}</dl>
+    </details>
+    {% endif %}
 
-    {% if not market %}
+    {% if not market and not asset.is_imported %}
     <p class="story-empty">Price charts appear after the next daily market update.</p>
     {% endif %}
     {% if market and market.series %}
     <figure class="story-hero-figure">
       <div id="story-hero-chart" class="story-lwc story-lwc-hero" role="img"
            aria-label="Daily closing price of {{ story.market.subject }} from {{ human(market.first.date) }} to {{ human(market.last.date) }}, {{ '%+.1f'|format(change) }}% overall."></div>
-      <figcaption>Daily closing prices, {{ story.market.unit }}. Green shading is above the first close, red below.{% if story.events|selectattr('date')|list %} Dots mark the developments in chapter {{ (chapters|map(attribute='id')|list).index('news') + 1 }}.{% endif %} Source: {{ market.source }}, end of day.</figcaption>
+      <figcaption>{% if asset.is_imported %}Reported {{ market.observation }} observations, {{ story.market.unit }}.{% else %}Daily closing prices, {{ story.market.unit }}.{% endif %} Green shading is above the first close, red below.{% if story.events|selectattr('date')|list %} Dots mark the developments in chapter {{ (chapters|map(attribute='id')|list).index('news') + 1 }}.{% endif %} Source: {{ market.source }}{% if not asset.is_imported %}, end of day{% endif %}.</figcaption>
     </figure>
     {% endif %}
   </header>
@@ -405,7 +425,7 @@
           <p class="story-source">Source: {{ market.source }} · Retrieved {{ market.retrieved_at|ist('full') }}.</p>
           </section>
           {% else %}
-          <p class="story-empty">{{ outlook.reason if outlook else 'Price history is unavailable.' }} No ranges are fabricated when prices are unavailable.</p>
+          <p class="story-empty">{% if asset.is_imported and market and (market.sessions < 11 or market.frequency != "daily") %}Price ranges need at least 11 comparable daily closes. This report includes {{ market.sessions }} price observations.{% else %}{{ outlook.reason if outlook else 'Price history is unavailable.' }}{% endif %}</p>
           {% if story.scenarios %}
           <div class="story-scenarios">
             {% for label, case in [('Bull', 'bull'), ('Base', 'base'), ('Bear', 'bear')] %}
@@ -415,8 +435,13 @@
           </div>
           {% endif %}
           {% endif %}
+          {% if story.watch %}
+          <h4 class="story-subhead">What would change the view</h4>
+          <ul>{% for item in story.watch %}<li>{{ item }}</li>{% endfor %}</ul>
+          {% elif research.watch %}
           <h4 class="story-subhead">What would change the view</h4>
           <p class="story-text">{{ research.watch }}</p>
+          {% endif %}
 
         {% elif ch.body_html %}
           {% if ch.key_figure %}
@@ -443,6 +468,31 @@
           {% endif %}
         {% endif %}
 
+        {% if ch.blocks or ch.key_figure and not ch.body_html %}
+        <details class="story-more story-chapter-evidence">
+          <summary>Evidence and details</summary>
+          {% if ch.key_figure %}<p><strong>{{ ch.key_figure.value }}</strong> · {{ ch.key_figure.note }}</p>{% endif %}
+          {% for block in ch.blocks %}
+            {% if block.type == 'paragraph' %}<p>{{ block.text }}</p>
+            {% elif block.type == 'bullets' %}<ul>{% for item in block['items'] %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% elif block.type == 'table' %}
+            <div class="story-table-wrap" tabindex="0"><table class="story-compare-table"><caption>{{ block.caption }}</caption>
+              <thead><tr>{% for column in block.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+              <tbody>{% for row in block.rows %}<tr>{% for cell in row %}<td>{{ cell if cell is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table></div>
+            {% elif block.type == 'flow' %}<ol>{% for step in block.steps %}<li><strong>{{ step.label }}</strong> · {{ step.text }}</li>{% endfor %}</ol>
+            {% elif block.type == 'timeline' %}<ul>{% for event in block.events %}<li><strong>{{ event.when }} · {{ event.title }}</strong> {{ event.text }}</li>{% endfor %}</ul>
+            {% elif block.type == 'drivers' %}<dl>{% for row in block.rows %}<dt><strong>{{ row.driver }}</strong></dt><dd>{{ row.reading }} · {{ row.mechanism }} {{ row.effect }}</dd>{% endfor %}</dl>
+            {% elif block.type == 'verdict' %}
+            <div class="story-sides">
+              {% for label, items in [('Reasons for optimism', block.optimism), ('Reasons for caution', block.caution)] if items %}
+              <section class="story-side"><h4>{{ label }}</h4><ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul></section>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% endfor %}
+        </details>
+        {% endif %}
         {% if ch.lesson %}
         <aside class="story-idea"><p class="story-idea-label">The idea</p><p>{{ ch.lesson }}</p></aside>
         {% endif %}
