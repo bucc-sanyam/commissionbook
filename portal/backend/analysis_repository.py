@@ -269,9 +269,15 @@ def save_market_snapshot(asset_id: str, snapshot: dict[str, Any]) -> None:
 
 def ensure_imported_stories_schema(db) -> None:
     """Upgrade existing SQLite imported_stock_stories tables with typed columns."""
+    if getattr(db, "is_postgres", False) or "psycopg" in type(getattr(db, "connection", None)).__module__:
+        return
     try:
         cols = {r["name"] for r in db.execute("PRAGMA table_info(imported_stock_stories)").fetchall()}
     except Exception:
+        try:
+            db.rollback()
+        except Exception:
+            pass
         return
     if not cols:
         return
