@@ -28,6 +28,25 @@ CREATE TABLE IF NOT EXISTS analysis_portal_state (
 CREATE TABLE IF NOT EXISTS analysis_market_snapshots (
     asset_id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS imported_stock_stories (
+    asset_id TEXT PRIMARY KEY,
+    stock_name TEXT NOT NULL,
+    normalized_name TEXT NOT NULL,
+    listing TEXT,
+    asset_type TEXT NOT NULL DEFAULT 'equity',
+    instrument TEXT DEFAULT 'equity',
+    currency TEXT DEFAULT 'INR',
+    quote_unit TEXT DEFAULT '₹ / share',
+    chapter_count INTEGER NOT NULL DEFAULT 12,
+    identity_key TEXT UNIQUE,
+    publication_state TEXT NOT NULL DEFAULT 'published',
+    raw_markdown TEXT NOT NULL,
+    story_payload TEXT NOT NULL,
+    summary_payload TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    published_at TEXT
+);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

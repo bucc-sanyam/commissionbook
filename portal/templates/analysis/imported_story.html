@@ -1,0 +1,79 @@
+{% extends "base.html" if is_admin else "analysis/_reader.html" %}
+{% block title %}{{ story.stock_name }} · Analysis{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=4) }}">
+{% endblock %}
+
+{% block content %}
+<div class="analysis-shell">
+  <header class="analysis-detail-header card">
+    <div>
+      <div class="analysis-badges">
+        <span class="badge">{{ story.listing }}</span>
+        <span class="badge">{{ story.industry }}</span>
+        <span class="badge">Research as of {{ story.research_date }}</span>
+      </div>
+      <h1>{{ story.stock_name }}</h1>
+      <p class="muted">Price as of: {{ story.price_as_of }} · Financials through: {{ story.financials_through }} · Basis: {{ story.reporting_basis }}</p>
+      <p>{{ story.hook }}</p>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      {% if is_admin %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('analysis.edit_imported_story', asset_id=imported.asset_id) }}">Edit</a>
+      {% endif %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('analysis.analysis_index') }}">All Reports</a>
+    </div>
+  </header>
+
+  {% if story.kpis %}
+  <section class="analysis-kv-grid">
+    {% for kpi in story.kpis %}
+      <div class="card analysis-kv">
+        <span class="muted">{{ kpi.label }}</span>
+        <strong>{{ kpi.value }}</strong>
+        {% if kpi.note %}<span class="muted" style="font-size:0.8rem;">{{ kpi.note }}</span>{% endif %}
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% for ch in story.chapters %}
+    <section class="card" id="{{ ch.id }}">
+      <span class="badge">Act {{ ch.act }} · Chapter {{ ch.number }}</span>
+      <h2>{{ ch.question }}</h2>
+      {% if ch.key_figure %}
+        <div class="story-signal-row">
+          <span class="story-pill"><strong>Key figure: {{ ch.key_figure.value }}</strong> — {{ ch.key_figure.note }}</span>
+        </div>
+      {% endif %}
+      <div class="story-chapter-body">{{ ch.body_html | safe }}</div>
+      {% if ch.number == 4 and story.contract_spec %}
+        <div class="card" style="margin-top:0.75rem;">
+          <strong>Contract Lot Impact</strong>
+          <p class="muted">
+            Quote: {{ story.contract_spec.quote_quantity }} {{ story.contract_spec.physical_unit }} ·
+            Lot: {{ story.contract_spec.lot_quantity }} {{ story.contract_spec.physical_unit }}
+            (Multiplier: {{ story.contract_spec.multiplier }}× per lot, {{ story.contract_spec.currency }}).
+          </p>
+          <p class="story-summary-note">
+            A 10-unit move in the quoted price changes 1 lot's value by
+            <strong>{{ (10 * story.contract_spec.multiplier) | round(2) }} {{ story.contract_spec.currency }}</strong> before costs.
+          </p>
+        </div>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  {% if story.sources %}
+  <section class="card">
+    <h2>Sources &amp; Audit Trail</h2>
+    <ul>
+      {% for src in story.sources %}
+        <li><a href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ src.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

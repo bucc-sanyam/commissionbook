@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Stock Analysis' if editing_asset_id else 'Add Stock Analysis' }} · Alder & Vane{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=4) }}">
+{% endblock %}
+
+{% block content %}
+<div class="analysis-shell">
+  <header class="analysis-page-header">
+    <div>
+      <h1>{{ 'Edit Stock Analysis' if editing_asset_id else 'Add Stock Analysis' }}</h1>
+      <p class="muted">Paste the Markdown report from Gemini Chat (STOCK STORY MARKDOWN v1 or legacy 12-chapter format) and publish directly.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
+  </header>
+
+  {% if error_msg %}
+    <div class="card" role="alert" style="border-color: var(--negative);">
+      <strong>Import Error:</strong> {{ error_msg }}
+    </div>
+  {% endif %}
+
+  <form method="post" class="card analysis-form">
+    {{ csrf() }}
+    <label>Stock or commodity name
+      <input type="text" name="stock_name" required value="{{ stock_name }}" placeholder="e.g. Bharat Rasayan Limited or MCX SILVER">
+    </label>
+    <label>Gemini response
+      <textarea name="raw_markdown" rows="18" required placeholder="Paste the full Markdown document here...">{{ raw_markdown }}</textarea>
+    </label>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <button type="submit" name="action" value="preview" class="btn btn-secondary">Preview</button>
+      <button type="submit" name="action" value="publish" class="btn btn-primary">Publish</button>
+    </div>
+  </form>
+
+  {% if preview_story %}
+    <section class="card">
+      <div class="analysis-badges" style="margin-bottom:0.5rem;">
+        <span class="badge">{{ preview_story.asset_type | upper }}</span>
+        <span class="badge">{{ preview_story.instrument }}</span>
+        <span class="badge">{{ preview_story.currency }} · {{ preview_story.quote_unit }}</span>
+        <span class="badge">{{ preview_story.chapter_count }} chapters</span>
+      </div>
+      <h2>Preview: {{ preview_story.stock_name }}</h2>
+      <p class="muted">Research as of {{ preview_story.research_date }} · {{ preview_story.listing }} · {{ preview_story.industry }}</p>
+      <p>{{ preview_story.hook }}</p>
+      {% if preview_story.kpis %}
+        <div class="analysis-kv-grid" style="margin: 1rem 0;">
+          {% for kpi in preview_story.kpis %}
+            <div class="analysis-kv card"><span class="muted">{{ kpi.label }}</span><strong>{{ kpi.value }}</strong><span class="muted">{{ kpi.note }}</span></div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% for ch in preview_story.chapters %}
+        <article style="margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+          <h3>Chapter {{ ch.number }}: {{ ch.question }}</h3>
+          {% if ch.key_figure %}
+            <p class="story-summary-note"><strong>Key figure: {{ ch.key_figure.value }}</strong> — {{ ch.key_figure.note }}</p>
+          {% endif %}
+          <div>{{ ch.body_html | safe }}</div>
+        </article>
+      {% endfor %}
+      {% if preview_story.sources %}
+        <div style="margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+          <h3>Sources &amp; Audit Trail</h3>
+          <ul>
+            {% for src in preview_story.sources %}
+              <li><a href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ src.label }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

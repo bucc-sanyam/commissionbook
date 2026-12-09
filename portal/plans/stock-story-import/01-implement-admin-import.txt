@@ -1,0 +1,78 @@
+Implement “Add stock analysis” in the Flask admin portal on feature-analysis. I do my research in Gemini Chat. My recurring workflow should be to type the stock name, paste Gemini’s entire answer, and click Publish. An enabled client should immediately be able to open the story from the analysis library. This is a one-time portal feature. There must be no code edits, deployments, Gemini credentials or model calls per stock.
+
+Start with AGENTS.md, portal/AGENTS.md and portal/PROJECT_SUMMARY.md. Trace portal/backend/analysis_routes.py, analysis_repository.py, research_stories.py, research_profiles.py and analysis_market.py, plus portal/templates/analysis/{index,story}.html and portal/static/analysis-story.{css,js}. At feature-analysis commit 51d0bca the repository enumerates PILOT_ASSETS and PILOT_REPORTS, while the library and detail route consult STORIES and RESEARCH_PROFILES. Saving an article without changing those reads will leave it invisible or open the older detail template. Use Technocraft Ventures and BLS Polymers as equity references. MCX Gold demonstrates the shared shell with different chapter contents.
+
+Use the following input contract. It is also the contract given to Gemini.
+
+STOCK STORY MARKDOWN v1
+
+Use one Markdown document. The title is the company name. The header has this shape, with each field on its own line. Angle brackets describe values to supply.
+
+# <Company name>
+Story format: 1
+Research date: <YYYY-MM-DD>
+Listing: <NSE: SYMBOL or BSE: CODE, or Unavailable>
+Industry: <industry in plain English>
+Price as of: <YYYY-MM-DD for the last verified end-of-day close, or Unavailable>
+Financials through: <latest reported quarter and annual period with their end dates, or Unavailable>
+Reporting basis: <standalone, consolidated, or an explanation of which figures use each>
+
+<One short paragraph: what the company does, what changed, and the question that matters to a shareholder.>
+
+### Executive KPI Snapshot
+| Metric | Value | Period and context |
+| --- | --- | --- |
+
+Use the literal act headings, chapter numbers and order below. You can tailor each question to the company. Write the content beneath its chapter heading.
+
+## ACT I — THE BUSINESS
+### Chapter 1: How does the company make money?
+## ACT II — THE NUMBERS
+### Chapter 2: Where is sales growth coming from?
+### Chapter 3: How much of that growth reaches profit?
+### Chapter 4: Does profit turn into cash, and what does the company owe?
+### Chapter 5: What are investors paying compared with peers?
+### Chapter 6: Who owns the company, and what has changed?
+### Chapter 7: Has the share price kept pace with the business?
+## ACT III — THE MARKET
+### Chapter 8: What does the price history show?
+### Chapter 9: Which recent events matter to shareholders?
+## ACT IV — THE VERDICT
+### Chapter 10: What could go right or wrong?
+### Chapter 11: What should a shareholder take away?
+### Chapter 12: What could move the shares in the near term?
+
+In chapter 10 use “#### Reasons for optimism”, “#### Reasons for caution”, “#### Scenarios” and “#### What to watch”. In chapter 11 explain one investing concept through this company. In chapter 12 describe the limits of the available data.
+
+Start each chapter with a direct answer. Develop it with paragraphs, numbered steps, bullets, subheadings or pipe tables. Use **bold** for emphasis. Optional “Key figure: <value> | <what it measures and when>” on its own line makes one chapter callout. Every KPI and numeric table needs units, dates or periods, and source IDs. A sentence immediately adjacent to a table can supply its units, basis and sources.
+
+Four optional table captions and headers are recognized by the portal. Put the caption on its own line, then the table. Include a normal Markdown separator row. Use these exact headers for these tables. Add other tables freely for quarterly detail, ratio history, events and other material.
+
+Chapter 2: #### Annual financials
+| Year | Sales | Operating profit | Net profit | Operating cash flow |
+Chapter 5: #### Peer valuation
+| Company | Ticker | P/E | P/B | Sales growth % | Operating margin % |
+Chapter 6: #### Shareholding trend
+| Quarter ended | Promoters % | FII % | DII % | Retail % |
+Chapter 7: #### Business versus price
+| Horizon | Sales growth % | Profit growth % | Price change % |
+
+Annual figures are full fiscal years in ₹ crore, oldest first, with years like FY2025. Put quarters and TTM in separate tables. The first valuation row is the subject company. The rest are comparable listed peers on a stated date and basis. Explain the sales-growth interval. Use ISO quarter-end dates and chronological rows for ownership. Use the reported ownership categories. Retail and total public holding can differ. Divergence uses cumulative percentage changes over labeled horizons such as 1Y, 3Y, 5Y or 10Y. Disclose each series’ endpoints and corporate-action adjustment. In these four tables use plain numbers without commas, currency signs, × or % in cells, and “—” for an unavailable numeric value. Explain gaps in prose and keep mismatched series separate.
+
+Finish with “### Sources & Audit Trail”. Cite claims inline with stable IDs such as [S1]. End each KPI row with its IDs in the context cell. List each ID once on its own line as “- S1 | [Publisher — document title and date](https://actual-document-url)”. Every ID must resolve to a source used in the story.
+
+Implementation requirements
+
+1. Put an admin-only “Add stock analysis” action on /analysis. The editor needs exactly two content inputs, “Stock name” and “Gemini response”. Give it a large textarea, an optional Preview and a direct Publish action. Preview and publish use the same server parser and reader. A valid paste publishes in one click. On errors, retain the paste and identify the line or chapter and corrective action. Provide Edit for an imported story so a later paste can update its existing URL. A repeated submission must not duplicate a story. A colliding stock name or listing must never silently replace another story or a built-in. Make an existing match easy to open and edit. Use the existing admin guard, CSRF macro and access switch. Clients can see published stories only, including on direct URLs.
+
+2. Write a deterministic Markdown-to-story adapter. Accept raw Markdown and a single enclosing markdown/md code fence, including common whitespace/line-ending variations. Validate version, title/stock identity (allow common Ltd./Limited variants), required sections, chronological structure, table shapes and source references. An unsupported version, broken required structure or truncated paste must give a useful error. Treat all pasted content as untrusted. Render a small allowlist of Markdown constructs with autoescaped text and validated HTTP(S) source links. Disable embedded HTML, scripts, images and arbitrary embeds. Use the existing nonce and tojson patterns. Never fetch a URL from the pasted document during import or reading.
+
+3. Also support the unversioned example at “stock_analysis/bharat rasayan.md” directly. This is a local, untracked example with a space in its name. The leading backticked kicker, combined bold date/basis line, prose hook, nine-row KPI table, twelve “### Chapter N:” headings, wide period-across-columns tables, formulas, inline links and numbered Sources & Audit Trail are all meaningful. Recognize that layout by its structure. Preserve all safe report content, including several links on one source line. Preserve legacy formulas as legible text. Use clean tables when specialized data cannot be mapped reliably. Never depend on this file at runtime, hardcode its company, or seed/publish its contents as part of the change. If it is absent in your checkout, use a representative fixture with this shape.
+
+4. Persist the raw paste, normalized story, stable identity, publication state and timestamps using the portal database. Use a dedicated table, lightweight library summaries, a unique identity and atomic writes. Follow portal/backend/database.py for local SQLite and the next numbered portal/supabase/migrations/ file for PostgreSQL, including existing RLS/grants conventions. Apply visibility filtering to both the list and detail reads. Invalid or stale edits must leave the last published copy intact. Reuse the repository for imports alongside the pilots, with the existing library cards, detail URLs and admin/client layouts. Do not store reports in source files, browser storage or a serverless filesystem.
+
+5. Use the existing story reader for both preview and publication. Map the header to the hero and library card, KPIs to stat cards (keep large snapshots readable), acts/chapters to the contents and progress navigation, and chapter answers, callouts, evidence tables, balanced verdict, scenarios, glossary matches and sources to their native components. Use stable chapter anchors. Render remaining paragraphs, lists, formulas and tables in their original chapter. Keep long tables usable by touch and keyboard in both themes. Label the Gemini date “Research as of” and use the report’s actual source/method notes.
+
+6. For the four recognized tables, adapt usable data to the existing financial charts, peer comparison, ownership trend and business-versus-price components. Keep an accessible table available. Guard the existing calculation functions’ input assumptions (missing values, zero denominators, gaps, unequal dates/bases, losses). When a calculation is inapplicable, show the source table and an availability note. The technical chart, sparkline, refreshed indicators and quantitative outlook must use the portal’s stored market snapshot and deterministic calculations. Let a valid supported listing use the existing admin/scheduled market refresh path. Check the returned instrument identity before saving. Keep dated Gemini observations separate from refreshed market data. Missing history must still produce a complete readable story, with accurate availability text. Never invent candles, portal forecasts or a proxy. Keep the three existing stories, their gold-specific behavior and their existing publication/access semantics working.
+
+7. Verify end to end. Cover valid fenced/unfenced v1, the Bharat-style legacy import at its real scale (~45 KB, 12 chapters, tables up to 14 columns), malformed/truncated input, unsafe links/HTML, absent chart data and a successful native chart from valid data. Read published content back from the DB in a fresh request. Check repeat publish, edit on the same URL, failed edits, admin-only writes, CSRF, client gate off/on, and access to unpublished content. Verify the same card, hero, navigation, table and sources in preview and client view; check narrow-screen overflow and both themes. Reader requests must make zero provider calls. Run .venv/bin/python -m unittest discover -s portal/tests and graphify update . from the repository root after portal code changes. Report the tests run and the one-time migration needed for deployment.

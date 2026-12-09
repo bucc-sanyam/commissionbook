@@ -1,0 +1,84 @@
+Extend the existing Flask admin importer on feature-analysis so I can publish commodity and stock research. My workflow for both is Analysis → Add analysis → enter the instrument name → paste Gemini’s entire response → Publish. An optional Preview should show precisely what clients will read. Future research is content entry and requires no model call, API key, code change or deployment.
+
+Work in the current worktree, including its modified and untracked stock-import files. Read AGENTS.md, portal/AGENTS.md and portal/PROJECT_SUMMARY.md. Build on portal/backend/{story_importer,analysis_routes,analysis_repository,database,analysis_market}.py, portal/templates/analysis/{import,imported_story,index,story,_reader}.html, portal/static/analysis-story.{js,css}, migration 018 and portal/tests/test_story_import.py. The curated reference is STORIES["cmd_mcx_gold"] in portal/backend/research_stories.py. The existing stock prompt in portal/plans/stock-story-import/01-implement-admin-import.txt describes stock compatibility.
+
+Current baseline, reproduced against local SQLite: the admin form previews, publishes and edits stocks. Enabled clients can open a published report. The Acme v1 hook becomes “Story format: 1”. In the actual Bharat Rasayan legacy file, the research date and listing become “Unavailable” and the metadata line replaces the hook. All three original story pages use the native reader, but imported detail always extends the admin base and preview duplicates the layout. Imported numeric tables have no consumer, imported library cards have zero progress chapters, and market refresh is keyed to static STORIES. Create can overwrite a same-name or same-slug import. The parser assumes 12 chapters for everything. Address these shared defects as part of the extension.
+
+Use this exact commodity input contract (also given to Gemini):
+
+COMMODITY STORY MARKDOWN v1
+
+Return one document in a single fenced markdown block. The importer also accepts the raw contents. Begin with this header, one field per line. Replace the angle brackets. Use “Unavailable” for unknown observations.
+
+# <Display name of the instrument>
+Story format: 1
+Asset type: commodity
+Research date: <YYYY-MM-DD>
+Listing: <venue and symbol or named benchmark, e.g. MCX: SILVER>
+Category: <precious metals, energy, agriculture, etc.>
+Instrument: <spot | futures | continuous futures | benchmark | ETF>
+Contract: <identifier and expiry for a dated future, roll basis for a continuous series, or Not applicable>
+Currency: <ISO currency code of the subject quote>
+Quote unit: <what one price is quoted per, including quantity, e.g. per 1 kg>
+Price as of: <YYYY-MM-DD of the last verified close, settlement or benchmark observation, or Unavailable>
+Price basis: <close, settlement or fixing; name the instrument and any proxy, including the proxy’s own currency, unit and observation date>
+
+<One short paragraph explaining the commodity, what changed and why it matters.>
+
+### Executive KPI Snapshot
+| Metric | Value | Period and context |
+| --- | --- | --- |
+
+Use these exact act labels and chapter numbers. You may tailor each chapter question. Start each chapter with a direct answer.
+
+## ACT I — WHAT IT IS
+### Chapter 1: What is the instrument and how is its price formed?
+## ACT II — THE NUMBERS
+### Chapter 2: What do supply, demand and inventories show?
+### Chapter 3: Which forces are moving this market?
+### Chapter 4: How do the quote, contract and settlement work?
+## ACT III — THE MARKET
+### Chapter 5: What does the price history show?
+### Chapter 6: Which events changed the picture?
+## ACT IV — THE VERDICT
+### Chapter 7: What could go right or wrong?
+### Chapter 8: What should the reader remember?
+### Chapter 9: What could move the price next?
+
+In chapter 7 use “#### Reasons for optimism”, “#### Reasons for caution”, “#### Scenarios” and “#### What to watch”. Chapter 8 includes one concept explained through this commodity. Chapter 9 gives a conditional outlook grounded in the available evidence.
+
+These three optional captions and header rows enable richer presentation. Put the caption on its own line immediately above the table. Add a Markdown separator row. Use the exact columns below and retain any additional detail in other tables.
+
+Chapter 2
+#### Supply and demand
+| Period | Geography | Measure | Value | Unit |
+
+Chapter 3
+#### Market drivers
+| Driver | Mechanism | Current reading | Directional effect |
+
+Chapter 4, for a verified linear futures contract
+#### Contract specification
+| Quote quantity | Lot quantity | Physical unit | Currency | Effective date |
+
+Use a single common physical unit for the two quantities in the contract table, positive plain numbers, an ISO currency and an ISO effective date. For example, if a hypothetical contract is quoted per 10 g and traded in 1 kg lots, its quantities in grams are 10 and 1000. Use the actual specification for the instrument being researched. Keep spot, specific expiries, continuous futures and ETFs identified throughout. Put exact expiry, roll assumptions, settlement, tick size and dated margin information in the chapter when known. For spot or a benchmark, explain price assessment and physical units. State the data gap when futures terms or market history are unavailable.
+
+Use [S1], [S2], etc. for material claims. Put IDs in KPI context cells and immediately beside numeric tables. Finish with “### Sources & Audit Trail” and one entry per ID in the form “- S1 | [Publisher — document title and date](https://actual-document-url)”.
+
+Implementation
+
+1. Keep /analysis/import and existing edit and reader URLs. Make the action “Add analysis” and the two inputs “Stock or commodity name” and “Gemini response”. Derive the type from the paste and show it in preview. Keep handling the existing stock_name POST field. An existing untyped stock v1 and the legacy Bharat Rasayan report remain equity. A new commodity is explicit with “Asset type: commodity”. Also accept an unversioned commodity report with an unmistakable “Commodity story” kicker and the matching four-act/nine-chapter structure, including the original “THE BUSINESS (OR WHAT IT IS)” or “THE BUSINESS” Act I wording. Do not infer a commodity merely from chapter count or a mention of gold. Return actionable errors for ambiguity and keep the form contents.
+
+2. Parse metadata, hook, KPI rows, acts, chapter answers, paragraphs, tables, source IDs and source links once. Check exact chapter sequence, correct act membership, nonempty chapters, required metadata and sources. In v1 validate cited IDs, table widths and typed numbers; report the line/chapter of a problem. Retain readable data when an optional chart lacks comparable numbers. Preserve legitimate long tables, extra prose and numbered/multi-link sources in the legacy formats. Keep pasted input as untrusted text, allowlisted Markdown and HTTP(S) source links; never fetch a pasted URL on publish or read. Read prior normalized records compatibly. Use their stored raw Markdown to recover misparsed metadata when possible.
+
+3. Extend the existing persistence design. Use a forward migration after 018 for PostgreSQL and a tested SQLite upgrade for databases that already have the old table; a fresh CREATE TABLE alone is insufficient. Backfill existing imports as equity with their IDs, URLs, raw text, timestamps and publication states intact. Store asset type, typed instrument identity, currency, unit and chapter count. Define identity from type, instrument, venue/symbol or benchmark, and the named expiry/series where appropriate. Prevent collisions among an equity, a commodity family, a specific futures expiry and an ETF that share display text. Replace the existing name-only uniqueness/upsert. New posts with different content must not implicitly overwrite an existing record. Identical retries are idempotent; explicit edits target one immutable ID and detect a stale edit. Show the matching story for genuine duplicates. Allow an expressly chosen imported edition for an existing curated subject such as Gold without overwriting its curated page. Persist atomically with the existing RLS/grants pattern. Library queries should select summary columns only. Apply server-side admin/CSRF guards and the client publication/access gates to list and direct links.
+
+4. Share the story presentation between preview, imported publication and the curated stories. Reuse the native hero, KPI cards, four-act table of contents, stable chapter anchors, progress, balanced verdict, glossary, source section, responsive tables and existing themes. Clients use analysis/_reader.html; admin actions appear only to admins. For equities, wire the four recognized stock tables into their existing components when valid. For commodities, render sourced supply/demand tables with a chart only for comparable measures/periods/units, driver cards, contract terms, event timeline, takeaways and outlook. Leave all supplemental tables and citations visible. Use the proper currency and units in the library, reader, accessible labels and JS. Parameterize the Gold-specific “tonnes”, ₹, per-10-g, ×100 and proxy wording in story.html/analysis-story.js where shared. For a compatible linear futures contract, change in value = quoted price change × (lot quantity / quote quantity) × signed lots. Omit the calculator when terms are unknown or inapplicable. An ETF’s price never supplies a futures lot calculation.
+
+5. Keep editorial data dated. Price charts, indicators, sparklines and numerical volatility bands can use only a stored snapshot for the explicitly supported matching series. Keep the curated Gold → GOLDBEES ETF mapping and its distinct unit and label. Verify instrument/venue and applicable session calendar before saving any refreshed series. The current equity resolver and Indian equity close cutoff do not establish commodity series support. A commodity with no provider mapping must publish fully, show the dated research and omit unavailable live features. No new market-data vendor is required. Reader and preview requests make zero provider calls.
+
+Acceptance
+
+- Run tests on disposable databases. Fix test_story_import.py to supply its own temporary SQLite path, local backend and test config. Exercise existing stock v1 and Bharat metadata, old-schema migration and stable URLs, built-in Gold and its proxy, and an ordinary nine-chapter commodity from paste through client view. Show that a complete contract produces the right unit-aware calculation and a spot/benchmark story works without a lot size, a provider or an INR quote.
+- Also check fenced and raw input, legacy commodity, rejected incomplete reports, source IDs, invalid/stale edits preserving the last published copy, same-name instruments, repeat submissions, admin-only writes, CSRF, publish filtering, disabled/enabled client access and client chrome. Verify content, TOC, chapter count and charts in both preview and publication. Check a small screen and both themes. Keep tests independent of local databases and external prices.
+- Run .venv/bin/python -m unittest discover -s portal/tests against disposable local state, then graphify update . from the repository root after portal code changes. Report what passed, the migration required once for deployment and any unverified live behavior.

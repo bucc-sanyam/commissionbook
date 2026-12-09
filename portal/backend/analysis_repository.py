@@ -100,6 +100,7 @@ def list_assets(include_drafts: bool = False) -> list[dict[str, Any]]:
             "latest_quote": latest_quote,
             "series": [s.to_dict() for s in series_list],
         })
+    items.extend(list_imported_stories(include_drafts=include_drafts))
     return items
 
 
@@ -261,3 +262,212 @@ def save_market_snapshot(asset_id: str, snapshot: dict[str, Any]) -> None:
         "ON CONFLICT (asset_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at",
         (asset_id, json.dumps(snapshot), utc_now_iso()),
     )
+
+
+def ensure_imported_stories_schema(db) -> None:
+    """Upgrade existing SQLite imported_stock_stories tables with typed columns."""
+    try:
+        cols = {r["name"] for r in db.execute("PRAGMA table_info(imported_stock_stories)").fetchall()}
+    except Exception:
+        return
+    if not cols:
+        return
+    adds = [
+        ("asset_type", "TEXT NOT NULL DEFAULT 'equity'"),
+        ("instrument", "TEXT DEFAULT 'equity'"),
+        ("currency", "TEXT DEFAULT 'INR'"),
+        ("quote_unit", "TEXT DEFAULT '₹ / share'"),
+        ("chapter_count", "INTEGER NOT NULL DEFAULT 12"),
+        ("identity_key", "TEXT"),
+    ]
+    for col, ddl in adds:
+        if col not in cols:
+            db.execute(f"ALTER TABLE imported_stock_stories ADD COLUMN {col} {ddl}")
+    db.execute(
+        """UPDATE imported_stock_stories
+           SET identity_key = COALESCE(identity_key, asset_type || ':' || normalized_name || ':' || COALESCE(listing, ''))
+           WHERE identity_key IS NULL"""
+    )
+    db.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_imported_stock_stories_identity_key ON imported_stock_stories (identity_key)"
+    )
+    db.commit()
+
+
+def save_imported_story(
+    *,
+    asset_id: str,
+    stock_name: str,
+    normalized_name: str,
+    listing: str,
+    raw_markdown: str,
+    story_payload: dict[str, Any],
+    summary_payload: dict[str, Any],
+    publication_state: str = "published",
+    asset_type: str = "equity",
+    instrument: str = "equity",
+    currency: str = "INR",
+    quote_unit: str = "₹ / share",
+    chapter_count: int = 12,
+    identity_key: Optional[str] = None,
+    explicit_edit: bool = False,
+    expected_updated_at: Optional[str] = None,
+) -> dict[str, Any]:
+    """Persist or update an imported stock/commodity story atomically."""
+    from flask import has_app_context
+    if not has_app_context():
+        raise RuntimeError("Database persistence requires a Flask app context.")
+    from portal.backend.database import get_db
+
+    db = get_db()
+    ensure_imported_stories_schema(db)
+    now = utc_now_iso()
+    pub_at = now if publication_state == "published" else None
+    ikey = identity_key or f"{asset_type}:{instrument}:{normalized_name}:{listing}"
+
+    if explicit_edit:
+        existing = db.execute(
+            "SELECT asset_id, updated_at FROM imported_stock_stories WHERE asset_id = ?",
+            (asset_id,),
+        ).fetchone()
+        if not existing:
+            raise KeyError("Imported story not found for edit.")
+        if expected_updated_at and existing["updated_at"] != expected_updated_at:
+            raise ValueError("Stale edit: this story was updated elsewhere. Reload before saving.")
+        target_id = existing["asset_id"]
+        db.execute(
+            """UPDATE imported_stock_stories
+               SET stock_name = ?, normalized_name = ?, listing = ?, asset_type = ?,
+                   instrument = ?, currency = ?, quote_unit = ?, chapter_count = ?,
+                   publication_state = ?, raw_markdown = ?, story_payload = ?,
+                   summary_payload = ?, updated_at = ?, published_at = COALESCE(?, published_at)
+               WHERE asset_id = ?""",
+            (
+                stock_name, normalized_name, listing, asset_type,
+                instrument, currency, quote_unit, chapter_count,
+                publication_state, raw_markdown, json.dumps(story_payload),
+                json.dumps(summary_payload), now, pub_at, target_id,
+            ),
+        )
+    else:
+        existing = db.execute(
+            "SELECT asset_id, raw_markdown FROM imported_stock_stories WHERE identity_key = ? OR asset_id = ?",
+            (ikey, asset_id),
+        ).fetchone()
+        if existing:
+            target_id = existing["asset_id"]
+            if existing["raw_markdown"] == raw_markdown:
+                return {"asset_id": target_id, "publication_state": publication_state, "updated_at": now, "idempotent": True}
+            db.execute(
+                """UPDATE imported_stock_stories
+                   SET stock_name = ?, normalized_name = ?, listing = ?, asset_type = ?,
+                       instrument = ?, currency = ?, quote_unit = ?, chapter_count = ?,
+                       publication_state = ?, raw_markdown = ?, story_payload = ?,
+                       summary_payload = ?, updated_at = ?, published_at = COALESCE(?, published_at)
+                   WHERE asset_id = ?""",
+                (
+                    stock_name, normalized_name, listing, asset_type,
+                    instrument, currency, quote_unit, chapter_count,
+                    publication_state, raw_markdown, json.dumps(story_payload),
+                    json.dumps(summary_payload), now, pub_at, target_id,
+                ),
+            )
+        else:
+            target_id = asset_id
+            db.execute(
+                """INSERT INTO imported_stock_stories
+                   (asset_id, stock_name, normalized_name, listing, asset_type,
+                    instrument, currency, quote_unit, chapter_count, identity_key,
+                    publication_state, raw_markdown, story_payload, summary_payload,
+                    created_at, updated_at, published_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    target_id, stock_name, normalized_name, listing, asset_type,
+                    instrument, currency, quote_unit, chapter_count, ikey,
+                    publication_state, raw_markdown, json.dumps(story_payload),
+                    json.dumps(summary_payload), now, now, pub_at,
+                ),
+            )
+    db.commit()
+    return {"asset_id": target_id, "publication_state": publication_state, "updated_at": now}
+
+
+def get_imported_story(asset_id: str, include_drafts: bool = False) -> Optional[dict[str, Any]]:
+    try:
+        from flask import has_app_context
+        if not has_app_context():
+            return None
+        from portal.backend.database import get_db
+        db = get_db()
+        row = db.execute(
+            "SELECT * FROM imported_stock_stories WHERE asset_id = ?",
+            (asset_id,),
+        ).fetchone()
+        if not row:
+            return None
+        if not include_drafts and row["publication_state"] != "published":
+            return None
+        return {
+            "asset_id": row["asset_id"],
+            "stock_name": row["stock_name"],
+            "normalized_name": row["normalized_name"],
+            "listing": row["listing"],
+            "publication_state": row["publication_state"],
+            "raw_markdown": row["raw_markdown"],
+            "story": json.loads(row["story_payload"]),
+            "summary": json.loads(row["summary_payload"]),
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+            "published_at": row["published_at"],
+        }
+    except Exception:
+        return None
+
+
+def list_imported_stories(include_drafts: bool = False) -> list[dict[str, Any]]:
+    try:
+        from flask import has_app_context
+        if not has_app_context():
+            return []
+        from portal.backend.database import get_db
+        db = get_db()
+        if include_drafts:
+            rows = db.execute("SELECT * FROM imported_stock_stories ORDER BY updated_at DESC").fetchall()
+        else:
+            rows = db.execute(
+                "SELECT * FROM imported_stock_stories WHERE publication_state = 'published' ORDER BY updated_at DESC"
+            ).fetchall()
+        out = []
+        for r in rows:
+            summary = json.loads(r["summary_payload"])
+            cols = r.keys() if hasattr(r, "keys") else ()
+            atype = r["asset_type"] if "asset_type" in cols else summary.get("asset_type", "equity")
+            curr = r["currency"] if "currency" in cols else summary.get("currency", "INR")
+            qunit = r["quote_unit"] if "quote_unit" in cols else summary.get("quote_unit", "₹ / share")
+            ch_count = r["chapter_count"] if "chapter_count" in cols else summary.get("chapter_count", 12)
+            out.append({
+                "asset": {
+                    "asset_id": r["asset_id"],
+                    "name": r["stock_name"],
+                    "asset_type": atype,
+                    "exchange": r["listing"] or "NSE/BSE",
+                    "currency": curr,
+                    "units": qunit,
+                    "chapter_count": ch_count,
+                    "is_imported": True,
+                    "is_fixture": False,
+                },
+                "report": {
+                    "report_id": f"rep_{r['asset_id']}",
+                    "asset_id": r["asset_id"],
+                    "summary": summary.get("hook", ""),
+                    "publication_state": r["publication_state"],
+                    "published_at": r["published_at"] or r["updated_at"],
+                    "cutoff": summary.get("research_date", r["updated_at"]),
+                },
+                "latest_quote": None,
+                "series": [],
+            })
+        return out
+    except Exception:
+        return []

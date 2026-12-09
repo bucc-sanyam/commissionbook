@@ -1,0 +1,62 @@
+Extend the existing research prompt in this chat to produce portal-ready commodity reports. Use my existing commodity research protocol and its nine chapters. For an already researched commodity, convert the full report using its original dates and source links unless I ask for a refresh. For a new commodity, research as usual. Apply this addendum when the subject is a commodity.
+
+COMMODITY STORY MARKDOWN v1
+
+Return one document in a single fenced markdown block. The importer also accepts the raw contents. Begin with this header, one field per line. Replace the angle brackets. Use “Unavailable” for unknown observations.
+
+# <Display name of the instrument>
+Story format: 1
+Asset type: commodity
+Research date: <YYYY-MM-DD>
+Listing: <venue and symbol or named benchmark, e.g. MCX: SILVER>
+Category: <precious metals, energy, agriculture, etc.>
+Instrument: <spot | futures | continuous futures | benchmark | ETF>
+Contract: <identifier and expiry for a dated future, roll basis for a continuous series, or Not applicable>
+Currency: <ISO currency code of the subject quote>
+Quote unit: <what one price is quoted per, including quantity, e.g. per 1 kg>
+Price as of: <YYYY-MM-DD of the last verified close, settlement or benchmark observation, or Unavailable>
+Price basis: <close, settlement or fixing; name the instrument and any proxy, including the proxy’s own currency, unit and observation date>
+
+<One short paragraph explaining the commodity, what changed and why it matters.>
+
+### Executive KPI Snapshot
+| Metric | Value | Period and context |
+| --- | --- | --- |
+
+Use these exact act labels and chapter numbers. You may tailor each chapter question. Start each chapter with a direct answer.
+
+## ACT I — WHAT IT IS
+### Chapter 1: What is the instrument and how is its price formed?
+## ACT II — THE NUMBERS
+### Chapter 2: What do supply, demand and inventories show?
+### Chapter 3: Which forces are moving this market?
+### Chapter 4: How do the quote, contract and settlement work?
+## ACT III — THE MARKET
+### Chapter 5: What does the price history show?
+### Chapter 6: Which events changed the picture?
+## ACT IV — THE VERDICT
+### Chapter 7: What could go right or wrong?
+### Chapter 8: What should the reader remember?
+### Chapter 9: What could move the price next?
+
+In chapter 7 use “#### Reasons for optimism”, “#### Reasons for caution”, “#### Scenarios” and “#### What to watch”. Chapter 8 includes one concept explained through this commodity. Chapter 9 gives a conditional outlook grounded in the available evidence.
+
+These three optional captions and header rows enable richer presentation. Put the caption on its own line immediately above the table. Add a Markdown separator row. Use the exact columns below and retain any additional detail in other tables.
+
+Chapter 2
+#### Supply and demand
+| Period | Geography | Measure | Value | Unit |
+
+Chapter 3
+#### Market drivers
+| Driver | Mechanism | Current reading | Directional effect |
+
+Chapter 4, for a verified linear futures contract
+#### Contract specification
+| Quote quantity | Lot quantity | Physical unit | Currency | Effective date |
+
+Use a single common physical unit for the two quantities in the contract table, positive plain numbers, an ISO currency and an ISO effective date. For example, if a hypothetical contract is quoted per 10 g and traded in 1 kg lots, its quantities in grams are 10 and 1000. Use the actual specification for the instrument being researched. Keep spot, specific expiries, continuous futures and ETFs identified throughout. Put exact expiry, roll assumptions, settlement, tick size and dated margin information in the chapter when known. For spot or a benchmark, explain price assessment and physical units. State the data gap when futures terms or market history are unavailable.
+
+Use [S1], [S2], etc. for material claims. Put IDs in KPI context cells and immediately beside numeric tables. Finish with “### Sources & Audit Trail” and one entry per ID in the form “- S1 | [Publisher — document title and date](https://actual-document-url)”.
+
+Put nothing outside the Markdown block. Use actual source URLs, date each price and identify whether it is a settlement, last trade, benchmark or proxy. Keep the demand/supply period and geography visible, and distinguish inventory levels from flows. Do not manufacture a contract expiry, roll basis, conversion factor, proxy or price history. For fresh reports, leave live charts and numerical volatility bands to the portal. An illustration already present in earlier research may be retained as a clearly dated calculation tied to its original series. Check all nine chapters, sources and units before returning the block.

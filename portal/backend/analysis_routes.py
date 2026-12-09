@@ -103,6 +103,17 @@ def analysis_index():
 def analysis_detail(asset_id: str):
     ptype, pid = _current_principal()
     is_admin = ptype == "admin"
+    imported = repo.get_imported_story(asset_id, include_drafts=is_admin)
+    if imported:
+        return render_template(
+            "analysis/imported_story.html",
+            imported=imported,
+            story=imported["story"],
+            acts=ACTS,
+            is_admin=is_admin,
+            is_preview=False,
+            active_nav="analysis",
+        )
     bundle = repo.get_asset_bundle(asset_id, include_drafts=is_admin)
     if not bundle:
         abort(404, description="Analysis report not found or not published.")
@@ -315,3 +326,132 @@ def refresh_market(asset_id: str):
     except (httpx.HTTPError, ValueError) as exc:
         flash(f"Market data could not be refreshed: {exc}", "error")
     return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
+
+
+@analysis_bp.route("/import", methods=["GET", "POST"])
+@admin_only_required
+def import_stock_analysis():
+    from portal.backend.story_importer import StoryImportError, normalize_stock_name, parse_stock_story_markdown
+
+    stock_name = ""
+    raw_markdown = ""
+    error_msg = None
+    preview_story = None
+
+    if request.method == "POST":
+        stock_name = (request.form.get("stock_name") or "").strip()
+        raw_markdown = request.form.get("raw_markdown") or ""
+        action = (request.form.get("action") or "publish").strip().lower()
+
+        try:
+            parsed = parse_stock_story_markdown(stock_name, raw_markdown)
+            if action == "preview":
+                preview_story = parsed
+            else:
+                summary_payload = {
+                    "hook": parsed["hook"],
+                    "research_date": parsed["research_date"],
+                    "industry": parsed["industry"],
+                    "asset_type": parsed["asset_type"],
+                    "currency": parsed["currency"],
+                    "quote_unit": parsed["quote_unit"],
+                    "chapter_count": parsed["chapter_count"],
+                }
+                saved = repo.save_imported_story(
+                    asset_id=parsed["asset_id"],
+                    stock_name=parsed["stock_name"],
+                    normalized_name=normalize_stock_name(parsed["stock_name"]),
+                    listing=parsed["listing"],
+                    raw_markdown=raw_markdown,
+                    story_payload=parsed,
+                    summary_payload=summary_payload,
+                    publication_state="published",
+                    asset_type=parsed["asset_type"],
+                    instrument=parsed["instrument"],
+                    currency=parsed["currency"],
+                    quote_unit=parsed["quote_unit"],
+                    chapter_count=parsed["chapter_count"],
+                    identity_key=parsed["identity_key"],
+                )
+                return redirect(url_for("analysis.analysis_detail", asset_id=saved["asset_id"]))
+        except StoryImportError as exc:
+            error_msg = str(exc)
+
+    return render_template(
+        "analysis/import.html",
+        stock_name=stock_name,
+        raw_markdown=raw_markdown,
+        error_msg=error_msg,
+        preview_story=preview_story,
+        acts=ACTS,
+        is_admin=True,
+        editing_asset_id=None,
+        active_nav="analysis",
+    )
+
+
+@analysis_bp.route("/<asset_id>/edit", methods=["GET", "POST"])
+@admin_only_required
+def edit_imported_story(asset_id: str):
+    from portal.backend.story_importer import StoryImportError, normalize_stock_name, parse_stock_story_markdown
+
+    existing = repo.get_imported_story(asset_id, include_drafts=True)
+    if not existing:
+        abort(404, description="Imported story not found.")
+
+    stock_name = existing["stock_name"]
+    raw_markdown = existing["raw_markdown"]
+    error_msg = None
+    preview_story = None
+
+    if request.method == "POST":
+        stock_name = (request.form.get("stock_name") or "").strip()
+        raw_markdown = request.form.get("raw_markdown") or ""
+        action = (request.form.get("action") or "publish").strip().lower()
+        try:
+            parsed = parse_stock_story_markdown(stock_name, raw_markdown)
+            if action == "preview":
+                preview_story = parsed
+            else:
+                summary_payload = {
+                    "hook": parsed["hook"],
+                    "research_date": parsed["research_date"],
+                    "industry": parsed["industry"],
+                    "asset_type": parsed["asset_type"],
+                    "currency": parsed["currency"],
+                    "quote_unit": parsed["quote_unit"],
+                    "chapter_count": parsed["chapter_count"],
+                }
+                repo.save_imported_story(
+                    asset_id=asset_id,
+                    stock_name=parsed["stock_name"],
+                    normalized_name=normalize_stock_name(parsed["stock_name"]),
+                    listing=parsed["listing"],
+                    raw_markdown=raw_markdown,
+                    story_payload=parsed,
+                    summary_payload=summary_payload,
+                    publication_state="published",
+                    asset_type=parsed["asset_type"],
+                    instrument=parsed["instrument"],
+                    currency=parsed["currency"],
+                    quote_unit=parsed["quote_unit"],
+                    chapter_count=parsed["chapter_count"],
+                    identity_key=parsed["identity_key"],
+                    explicit_edit=True,
+                    expected_updated_at=request.form.get("expected_updated_at") or None,
+                )
+                return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
+        except StoryImportError as exc:
+            error_msg = str(exc)
+
+    return render_template(
+        "analysis/import.html",
+        stock_name=stock_name,
+        raw_markdown=raw_markdown,
+        error_msg=error_msg,
+        preview_story=preview_story,
+        acts=ACTS,
+        is_admin=True,
+        editing_asset_id=asset_id,
+        active_nav="analysis",
+    )

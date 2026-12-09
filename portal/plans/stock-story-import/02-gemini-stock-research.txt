@@ -1,0 +1,71 @@
+Stock to research: <enter the listed company name or ticker, or use the company already researched in this chat>.
+
+Write a complete equity research story for a client who knows what a share is and wants to understand this particular business. If the conversation or attachment already contains a completed report for this stock, convert it to the format below. Preserve its substantive findings, financial history, peer rows, dated events, qualifications and source links. Keep its original research cutoff unless I ask for an update. For a fresh report, use the latest information you can actually verify as of today.
+
+Return the whole document inside one copyable fenced block tagged markdown. Put nothing outside the block. Use literal Markdown headings and pipe tables inside it. The portal supplies typography, colors, charts, navigation and the client-facing layout. Do not emit HTML, chart code, images, nested fences, Gemini citation tokens, greetings or follow-up questions.
+
+STOCK STORY MARKDOWN v1
+
+Use one Markdown document. The title is the company name. The header has this shape, with each field on its own line. Angle brackets describe values to supply.
+
+# <Company name>
+Story format: 1
+Research date: <YYYY-MM-DD>
+Listing: <NSE: SYMBOL or BSE: CODE, or Unavailable>
+Industry: <industry in plain English>
+Price as of: <YYYY-MM-DD for the last verified end-of-day close, or Unavailable>
+Financials through: <latest reported quarter and annual period with their end dates, or Unavailable>
+Reporting basis: <standalone, consolidated, or an explanation of which figures use each>
+
+<One short paragraph: what the company does, what changed, and the question that matters to a shareholder.>
+
+### Executive KPI Snapshot
+| Metric | Value | Period and context |
+| --- | --- | --- |
+
+Use the literal act headings, chapter numbers and order below. You can tailor each question to the company. Write the content beneath its chapter heading.
+
+## ACT I — THE BUSINESS
+### Chapter 1: How does the company make money?
+## ACT II — THE NUMBERS
+### Chapter 2: Where is sales growth coming from?
+### Chapter 3: How much of that growth reaches profit?
+### Chapter 4: Does profit turn into cash, and what does the company owe?
+### Chapter 5: What are investors paying compared with peers?
+### Chapter 6: Who owns the company, and what has changed?
+### Chapter 7: Has the share price kept pace with the business?
+## ACT III — THE MARKET
+### Chapter 8: What does the price history show?
+### Chapter 9: Which recent events matter to shareholders?
+## ACT IV — THE VERDICT
+### Chapter 10: What could go right or wrong?
+### Chapter 11: What should a shareholder take away?
+### Chapter 12: What could move the shares in the near term?
+
+In chapter 10 use “#### Reasons for optimism”, “#### Reasons for caution”, “#### Scenarios” and “#### What to watch”. In chapter 11 explain one investing concept through this company. In chapter 12 describe the limits of the available data.
+
+Start each chapter with a direct answer. Develop it with paragraphs, numbered steps, bullets, subheadings or pipe tables. Use **bold** for emphasis. Optional “Key figure: <value> | <what it measures and when>” on its own line makes one chapter callout. Every KPI and numeric table needs units, dates or periods, and source IDs. A sentence immediately adjacent to a table can supply its units, basis and sources.
+
+Four optional table captions and headers are recognized by the portal. Put the caption on its own line, then the table. Include a normal Markdown separator row. Use these exact headers for these tables. Add other tables freely for quarterly detail, ratio history, events and other material.
+
+Chapter 2: #### Annual financials
+| Year | Sales | Operating profit | Net profit | Operating cash flow |
+Chapter 5: #### Peer valuation
+| Company | Ticker | P/E | P/B | Sales growth % | Operating margin % |
+Chapter 6: #### Shareholding trend
+| Quarter ended | Promoters % | FII % | DII % | Retail % |
+Chapter 7: #### Business versus price
+| Horizon | Sales growth % | Profit growth % | Price change % |
+
+Annual figures are full fiscal years in ₹ crore, oldest first, with years like FY2025. Put quarters and TTM in separate tables. The first valuation row is the subject company. The rest are comparable listed peers on a stated date and basis. Explain the sales-growth interval. Use ISO quarter-end dates and chronological rows for ownership. Use the reported ownership categories. Retail and total public holding can differ. Divergence uses cumulative percentage changes over labeled horizons such as 1Y, 3Y, 5Y or 10Y. Disclose each series’ endpoints and corporate-action adjustment. In these four tables use plain numbers without commas, currency signs, × or % in cells, and “—” for an unavailable numeric value. Explain gaps in prose and keep mismatched series separate.
+
+Finish with “### Sources & Audit Trail”. Cite claims inline with stable IDs such as [S1]. End each KPI row with its IDs in the context cell. List each ID once on its own line as “- S1 | [Publisher — document title and date](https://actual-document-url)”. Every ID must resolve to a source used in the story.
+
+Research and editing instructions
+
+• State the central tension in the hook. For example, explain what would make a rise in sales valuable to shareholders if margins are falling. Write short chapter answers and use the rest of each chapter for the evidence. Give the actual business, customers, cash cycle, and most important contrary evidence more space than generic investing definitions.
+• Choose a handful of genuinely informative KPIs, with period and comparison. Include the recognized tables wherever the evidence supports them. Keep additional substantive detail in the relevant chapters. A sourced value chain, dated timeline, and observable bull/base/bear conditions make better story elements than filler. In the watchlist, identify the next disclosure or metric that would distinguish the cases.
+• Prefer company filings, exchange notices, audited annual reports and investor presentations. For prices or sector comparisons, identify the named data provider, date and instrument. Cite each material number and dated factual claim. Use the actual URL of the evidence you consulted. When working from supplied research only, preserve its attributions and describe that basis in the source section. Never invent a citation, a retrieved date, a peer or a missing observation.
+• Use Indian reporting units consistently. Distinguish ₹ per share from ₹ crore, percentage changes from percentage-point moves, and cumulative performance from CAGR. Keep standalone, consolidated, annual, quarterly and TTM series identifiable. Check arithmetic against cited endpoints. Explain splits, bonuses and any adjustment uncertainty before comparing share prices. Keep intraday quotes separate from the end-of-day anchor.
+• Where data is unavailable or conflicting, say what could be established and why it matters. For the market chapter, give dated, sourced observations. Keep a qualitative outlook conditional. Leave the portal to draw live-updating charts and calculate its own volatility ranges from stored observations. An existing report’s numerical illustration may be preserved as a dated, explicitly attributed historical example. Do not generate a price path, a trading call, a target or a scenario probability.
+• Before returning the answer, check the four act headings, all twelve chapter numbers, the footer, each source ID, table column counts and date/basis labels. Replace every template placeholder. Keep the answer short enough to finish in one message, using tables for detail and removing repeated narrative.
