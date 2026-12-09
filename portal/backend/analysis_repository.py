@@ -246,9 +246,12 @@ def save_public_news(updates: dict[str, list[dict[str, str]]]) -> None:
 
 
 def get_market_snapshot(asset_id: str) -> Optional[dict[str, Any]]:
-    row = get_db().execute(
-        "SELECT payload, updated_at FROM analysis_market_snapshots WHERE asset_id = ?", (asset_id,)
-    ).fetchone()
+    try:
+        row = get_db().execute(
+            "SELECT payload, updated_at FROM analysis_market_snapshots WHERE asset_id = ?", (asset_id,)
+        ).fetchone()
+    except Exception:
+        return None
     if not row:
         return None
     snapshot = json.loads(row["payload"])
