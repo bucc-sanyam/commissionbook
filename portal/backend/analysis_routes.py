@@ -105,68 +105,21 @@ def analysis_detail(asset_id: str):
     is_admin = ptype == "admin"
     imported = repo.get_imported_story(asset_id, include_drafts=is_admin)
     if imported:
-        from portal.backend.story_importer import build_imported_story_charts_and_forecasts
-        imp_story = imported["story"]
-        charts_fc = build_imported_story_charts_and_forecasts(imp_story)
-        imp_bundle = {
-            "asset": {
-                "asset_id": imported["asset_id"],
-                "name": imp_story["stock_name"],
-                "asset_type": imp_story.get("asset_type", "equity"),
-                "exchange": imp_story.get("listing", "NSE/BSE"),
-                "currency": imp_story.get("currency", "INR"),
-                "units": imp_story.get("quote_unit", "₹ / share"),
-                "is_imported": True,
-            },
-            "series": [],
-            "quotes": charts_fc["quotes"],
-            "forecasts": charts_fc["forecasts"],
-        }
-        story_ctx = {
-            "kicker": f"{imp_story.get('asset_type', 'equity').title()} story · {imp_story.get('listing', '')} · {imp_story.get('industry', '')}",
-            "hook": imp_story.get("hook", ""),
-            "market": {
-                "symbol": imp_story.get("listing", ""),
-                "label": imp_story.get("listing", ""),
-                "unit": imp_story.get("quote_unit", "₹ / share"),
-                "subject": imp_story["stock_name"],
-                "is_proxy": False,
-            },
-            "stats": [
-                {
-                    "label": str(k.get("label", "")).replace("**", "").replace("`", "").strip(),
-                    "value": str(k.get("value", "")).replace("**", "").strip(),
-                    "note": str(k.get("note", "")).replace("`", "").strip(),
-                }
-                for k in imp_story.get("kpis", [])
-            ],
-            "chapters": list(imp_story.get("chapters", [])) + [
-                {
-                    "id": "outlook",
-                    "act": 4,
-                    "kind": "outlook",
-                    "short": "Our outlook",
-                    "question": "Where could the price go from here?",
-                    "answer": "Illustrative scenario paths based on the dated research snapshot.",
-                    "terms": [],
-                }
-            ],
-            "sources": imp_story.get("sources", []),
-            "contract_spec": imp_story.get("contract_spec"),
-        }
+        from portal.backend.story_view_model import build_imported_story_view_model
+        vm = build_imported_story_view_model(imported["story"], imported["asset_id"])
         terms = {e.term_id: e.to_dict() for e in list_glossary_entries()}
         return render_template(
             "analysis/story.html",
-            bundle=imp_bundle,
-            research=None,
-            story=story_ctx,
+            bundle=vm["bundle"],
+            research=vm["research"],
+            story=vm["story"],
             acts=ACTS,
-            fundamentals=None,
-            peer_valuation=None,
-            shareholding=None,
-            divergence=None,
-            market=charts_fc.get("market"),
-            outlook=build_illustrative_outlook(charts_fc["market"]) if charts_fc.get("market") else None,
+            fundamentals=vm["fundamentals"],
+            peer_valuation=vm["peer_valuation"],
+            shareholding=vm["shareholding"],
+            divergence=vm["divergence"],
+            market=vm["market"],
+            outlook=vm["outlook"],
             terms=terms,
             is_admin=is_admin,
             imported_asset_id=imported["asset_id"],
@@ -392,25 +345,60 @@ def refresh_market(asset_id: str):
     return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
 
 
+_MAX_IMPORT_BYTES = 5 * 1024 * 1024
+
+
+def _parse_import_submission(stock_name: str, raw_markdown: str, json_file) -> tuple[dict, str]:
+    """Decode optional .json upload or textarea and dispatch to v2 JSON or v1/legacy Markdown."""
+    from portal.backend.story_importer import StoryImportError, parse_stock_story_markdown
+    from portal.backend.story_v2 import looks_like_json_candidate, normalize_v2_story, parse_and_validate_v2
+
+    has_file = bool(json_file and getattr(json_file, "filename", ""))
+    text_val = raw_markdown or ""
+    if has_file:
+        raw_bytes = json_file.read(_MAX_IMPORT_BYTES + 1)
+        if len(raw_bytes) > _MAX_IMPORT_BYTES:
+            raise StoryImportError("Uploaded .json file exceeds the 5 MB limit.")
+        try:
+            file_text = raw_bytes.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise StoryImportError("Uploaded file must be valid UTF-8 text.") from exc
+        if text_val.strip() and text_val.strip() != file_text.strip():
+            raise StoryImportError(
+                "Both the textarea and a .json file were provided with different content. Clear the textarea or remove the file."
+            )
+        text_val = file_text
+
+    if has_file or looks_like_json_candidate(text_val):
+        doc = parse_and_validate_v2(stock_name, text_val)
+        return normalize_v2_story(doc, stock_name or None), text_val
+
+    return parse_stock_story_markdown(stock_name, text_val), text_val
+
+
 @analysis_bp.route("/import", methods=["GET", "POST"])
 @admin_only_required
 def import_stock_analysis():
-    from portal.backend.story_importer import StoryImportError, normalize_stock_name, parse_stock_story_markdown
+    from portal.backend.story_importer import StoryImportError, normalize_stock_name
+    from portal.backend.story_view_model import build_imported_story_view_model
 
     stock_name = ""
     raw_markdown = ""
     error_msg = None
     preview_story = None
+    preview_vm = None
 
     if request.method == "POST":
         stock_name = (request.form.get("stock_name") or "").strip()
         raw_markdown = request.form.get("raw_markdown") or ""
+        json_file = request.files.get("json_file")
         action = (request.form.get("action") or "publish").strip().lower()
 
         try:
-            parsed = parse_stock_story_markdown(stock_name, raw_markdown)
+            parsed, raw_markdown = _parse_import_submission(stock_name, raw_markdown, json_file)
             if action == "preview":
                 preview_story = parsed
+                preview_vm = build_imported_story_view_model(parsed, parsed["asset_id"])
             else:
                 summary_payload = {
                     "hook": parsed["hook"],
@@ -441,15 +429,19 @@ def import_stock_analysis():
         except StoryImportError as exc:
             error_msg = str(exc)
 
+    terms = {e.term_id: e.to_dict() for e in list_glossary_entries()} if preview_vm else {}
     return render_template(
         "analysis/import.html",
         stock_name=stock_name,
         raw_markdown=raw_markdown,
         error_msg=error_msg,
         preview_story=preview_story,
+        preview_vm=preview_vm,
+        terms=terms,
         acts=ACTS,
         is_admin=True,
         editing_asset_id=None,
+        expected_updated_at=None,
         active_nav="analysis",
     )
 
@@ -457,7 +449,8 @@ def import_stock_analysis():
 @analysis_bp.route("/<asset_id>/edit", methods=["GET", "POST"])
 @admin_only_required
 def edit_imported_story(asset_id: str):
-    from portal.backend.story_importer import StoryImportError, normalize_stock_name, parse_stock_story_markdown
+    from portal.backend.story_importer import StoryImportError, normalize_stock_name
+    from portal.backend.story_view_model import build_imported_story_view_model
 
     existing = repo.get_imported_story(asset_id, include_drafts=True)
     if not existing:
@@ -465,17 +458,22 @@ def edit_imported_story(asset_id: str):
 
     stock_name = existing["stock_name"]
     raw_markdown = existing["raw_markdown"]
+    expected_updated_at = existing.get("updated_at")
     error_msg = None
     preview_story = None
+    preview_vm = None
 
     if request.method == "POST":
         stock_name = (request.form.get("stock_name") or "").strip()
         raw_markdown = request.form.get("raw_markdown") or ""
+        json_file = request.files.get("json_file")
+        expected_updated_at = request.form.get("expected_updated_at") or expected_updated_at
         action = (request.form.get("action") or "publish").strip().lower()
         try:
-            parsed = parse_stock_story_markdown(stock_name, raw_markdown)
+            parsed, raw_markdown = _parse_import_submission(stock_name, raw_markdown, json_file)
             if action == "preview":
                 preview_story = parsed
+                preview_vm = build_imported_story_view_model(parsed, asset_id)
             else:
                 summary_payload = {
                     "hook": parsed["hook"],
@@ -502,20 +500,24 @@ def edit_imported_story(asset_id: str):
                     chapter_count=parsed["chapter_count"],
                     identity_key=parsed["identity_key"],
                     explicit_edit=True,
-                    expected_updated_at=request.form.get("expected_updated_at") or None,
+                    expected_updated_at=expected_updated_at,
                 )
                 return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
         except StoryImportError as exc:
             error_msg = str(exc)
 
+    terms = {e.term_id: e.to_dict() for e in list_glossary_entries()} if preview_vm else {}
     return render_template(
         "analysis/import.html",
         stock_name=stock_name,
         raw_markdown=raw_markdown,
         error_msg=error_msg,
         preview_story=preview_story,
+        preview_vm=preview_vm,
+        terms=terms,
         acts=ACTS,
         is_admin=True,
         editing_asset_id=asset_id,
+        expected_updated_at=expected_updated_at,
         active_nav="analysis",
     )

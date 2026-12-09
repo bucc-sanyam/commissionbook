@@ -396,13 +396,15 @@
           <p class="story-source">Source: {{ market.source }} · Retrieved {{ market.retrieved_at|ist('full') }}.</p>
           </section>
           {% else %}
-          <p class="story-empty">{{ outlook.reason }} No ranges are fabricated when prices are unavailable.</p>
+          <p class="story-empty">{{ outlook.reason if outlook else 'Price history is unavailable.' }} No ranges are fabricated when prices are unavailable.</p>
+          {% if story.scenarios %}
           <div class="story-scenarios">
             {% for label, case in [('Bull', 'bull'), ('Base', 'base'), ('Bear', 'bear')] %}
-            {% set condition = story.scenarios|selectattr('case', 'equalto', case)|first %}
-            <article><strong>{{ label }} scenario</strong><p>{{ condition.text }}</p></article>
+            {% set condition = (story.scenarios|selectattr('case', 'equalto', case)|list)|first|default(none) %}
+            {% if condition %}<article><strong>{{ label }} scenario</strong><p>{{ condition.text }}</p></article>{% endif %}
             {% endfor %}
           </div>
+          {% endif %}
           {% endif %}
           <h4 class="story-subhead">What would change the view</h4>
           <p class="story-text">{{ research.watch }}</p>

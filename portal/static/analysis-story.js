@@ -333,11 +333,18 @@
   const lot = document.querySelector(".story-lot");
   if (lot) {
     const move = lot.querySelector("#story-move"), lots = lot.querySelector("#story-lots");
+    const lotQty = Number(lot.dataset.lotQuantity || 100);
+    const quoteQty = Number(lot.dataset.quoteQuantity || 1);
+    const ratio = quoteQty > 0 ? lotQty / quoteQty : 100;
+    const currency = lot.dataset.currency || "INR";
+    const symbol = currency === "INR" ? "₹" : `${currency} `;
+    const quoteUnit = lot.dataset.quoteUnit || "per 10 g";
+    const locale = currency === "INR" ? "en-IN" : "en-US";
     const update = () => {
-      const m = Number(move.value), n = Number(lots.value), value = m * 100 * n;
-      lot.querySelector("#story-move-out").textContent = `₹${m.toLocaleString("en-IN")}`;
+      const m = Number(move.value), n = Number(lots.value), value = m * ratio * n;
+      lot.querySelector("#story-move-out").textContent = `${symbol}${m.toLocaleString(locale)}`;
       lot.querySelector("#story-lots-out").textContent = String(n);
-      lot.querySelector("#story-lot-sentence").textContent = `₹${m.toLocaleString("en-IN")} per 10 g × 100 × ${n} lot${n > 1 ? "s" : ""} = ₹${value.toLocaleString("en-IN")} change in contract value.`;
+      lot.querySelector("#story-lot-sentence").textContent = `${symbol}${m.toLocaleString(locale)} ${quoteUnit} × ${ratio} × ${n} lot${n > 1 ? "s" : ""} = ${symbol}${value.toLocaleString(locale)} change in contract value.`;
     };
     move.addEventListener("input", update); lots.addEventListener("input", update); update();
   }

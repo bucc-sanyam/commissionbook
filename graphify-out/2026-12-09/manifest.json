@@ -75,7 +75,7 @@
     "semantic_hash": ""
   },
   "portal/backend/database.py": {
-    "mtime": 1796804950.4423027,
+    "mtime": 1796807793.4864473,
     "ast_hash": "6ca7a3a811139641e835a97c0014b5f8",
     "semantic_hash": ""
   },
@@ -270,8 +270,8 @@
     "semantic_hash": ""
   },
   "portal/PROJECT_SUMMARY.md": {
-    "mtime": 1796801537.0011437,
-    "ast_hash": "9deb2ebf742ab9eff1f901e325c24b8d",
+    "mtime": 1796813924.782209,
+    "ast_hash": "238fb18d575af06ca7d3a06cc18c1cd0",
     "semantic_hash": ""
   },
   "portal/REDESIGN_ROADMAP.md": {
@@ -510,13 +510,13 @@
     "semantic_hash": ""
   },
   "portal/backend/analysis_repository.py": {
-    "mtime": 1796805280.3905888,
-    "ast_hash": "aa815462fff1337d3ee7e055890586a5",
+    "mtime": 1796813186.0070062,
+    "ast_hash": "dd136019f385288b8222aaee074242e2",
     "semantic_hash": ""
   },
   "portal/backend/analysis_routes.py": {
-    "mtime": 1796805296.7160797,
-    "ast_hash": "b9681fc7f4976108302623c9eb6f75f8",
+    "mtime": 1796830380.0293028,
+    "ast_hash": "d59da901aeeb35de79c4553d33fc2c86",
     "semantic_hash": ""
   },
   "portal/static/theme.js": {
@@ -645,8 +645,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/index.html": {
-    "mtime": 1796805307.0765882,
-    "ast_hash": "e18604cb834baff25fe36f74940361ea",
+    "mtime": 1796813460.4491887,
+    "ast_hash": "fc55124d3adf4c48d48d1b05b5f18978",
     "semantic_hash": ""
   },
   "stock_analysis/IMPLEMENTATION_PLAN.md": {
@@ -738,8 +738,8 @@
     "semantic_hash": ""
   },
   "portal/static/analysis-story.js": {
-    "mtime": 1796802737.6358309,
-    "ast_hash": "5d99d03fb0c666da9d53636674c723d1",
+    "mtime": 1796830358.5842156,
+    "ast_hash": "6492407c1dd6172b79f561430691f7d4",
     "semantic_hash": ""
   },
   "portal/static/theme-dark.css": {
@@ -804,8 +804,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/story.html": {
-    "mtime": 1796802737.6359992,
-    "ast_hash": "0e4cabb2bdf445d6c98fb74e870e730f",
+    "mtime": 1796830434.8109093,
+    "ast_hash": "f75f66934d54fe6a357abccb096adafb",
     "semantic_hash": ""
   },
   "portal/supabase/migrations/017_analysis_market_snapshots.sql": {
@@ -824,58 +824,103 @@
     "semantic_hash": ""
   },
   "portal/backend/story_importer.py": {
-    "mtime": 1796804976.9839723,
-    "ast_hash": "f8a16f8a9b867193252e98a01fa8988e",
+    "mtime": 1796830354.095862,
+    "ast_hash": "69d54488b2b5ba98da1f83a289a839b1",
     "semantic_hash": ""
   },
   "portal/supabase/migrations/018_imported_stock_stories.sql": {
-    "mtime": 1796804363.2924979,
+    "mtime": 1796807793.4873512,
     "ast_hash": "cda362852807d173d2659e71de85092d",
     "semantic_hash": ""
   },
   "portal/tests/test_story_import.py": {
-    "mtime": 1796805325.1651354,
-    "ast_hash": "01023c7e4216de36e32ac44fe1e94efc",
+    "mtime": 1796807793.4880233,
+    "ast_hash": "c851ee1d21782e1385a61cbf6cd02b45",
     "semantic_hash": ""
   },
   "portal/plans/stock-story-import/01-implement-admin-import.txt": {
-    "mtime": 1796804133.8264856,
+    "mtime": 1796807793.4868271,
     "ast_hash": "c59c4c89447f7ec1c379ff7fb762ca74",
     "semantic_hash": ""
   },
   "portal/plans/stock-story-import/02-gemini-stock-research.txt": {
-    "mtime": 1796804133.8466399,
+    "mtime": 1796807793.4869554,
     "ast_hash": "37b17f75ccf547b06de4867c7a05ec5e",
     "semantic_hash": ""
   },
   "portal/templates/analysis/import.html": {
-    "mtime": 1796805307.114659,
-    "ast_hash": "640048aa03987fdbdd855442417ff7cc",
+    "mtime": 1796830386.7139864,
+    "ast_hash": "d6e557ac6ef29b697f6e06c3da3d1b43",
     "semantic_hash": ""
   },
   "portal/templates/analysis/imported_story.html": {
-    "mtime": 1796805307.1528025,
+    "mtime": 1796807793.4877012,
     "ast_hash": "357e4fc544dca77fd9b97c441c1d36da",
     "semantic_hash": ""
   },
   "stock_analysis/bharat rasayan.md": {
-    "mtime": 1796803504.9293854,
+    "mtime": 1796807793.4882116,
     "ast_hash": "036af4870f2b5915a61c655aab617aae",
     "semantic_hash": ""
   },
   "portal/supabase/migrations/019_imported_story_types.sql": {
-    "mtime": 1796804950.4185042,
+    "mtime": 1796807793.4874551,
     "ast_hash": "d3fa0fd01f4a818d521088c139b39f8d",
     "semantic_hash": ""
   },
   "portal/plans/stock-story-import/03-extend-admin-import-to-commodities.txt": {
-    "mtime": 1796804842.624147,
+    "mtime": 1796807793.4871144,
     "ast_hash": "331eb720b4a9b3d7e68778c472d38907",
     "semantic_hash": ""
   },
   "portal/plans/stock-story-import/04-gemini-commodity-addendum.txt": {
-    "mtime": 1796804842.6481452,
+    "mtime": 1796807793.4872308,
     "ast_hash": "429d4dff071b5b68f56b8971e09cef4a",
+    "semantic_hash": ""
+  },
+  "stock_analysis/LANGGRAPH_GUIDE.md": {
+    "mtime": 1796813446.953616,
+    "ast_hash": "a89e68e6b9feeee96e94676e8ec042b5",
+    "semantic_hash": ""
+  },
+  "portal/backend/story-v2.schema.json": {
+    "mtime": 1796830301.6637695,
+    "ast_hash": "3d1c5af3fe63a9de4ad01e0fa2d73e9b",
+    "semantic_hash": ""
+  },
+  "portal/backend/story_v2.py": {
+    "mtime": 1796830333.5718353,
+    "ast_hash": "86a9b9799a2743e7d59d52df020e2cdb",
+    "semantic_hash": ""
+  },
+  "portal/backend/story_view_model.py": {
+    "mtime": 1796830347.2358608,
+    "ast_hash": "b8a0744121ddd3b5ac622536de9e0693",
+    "semantic_hash": ""
+  },
+  "portal/plans/stock-story-import/story-v2.schema.json": {
+    "mtime": 1796830094.1225886,
+    "ast_hash": "3d1c5af3fe63a9de4ad01e0fa2d73e9b",
+    "semantic_hash": ""
+  },
+  "portal/tests/test_story_v2_import.py": {
+    "mtime": 1796830417.7616627,
+    "ast_hash": "872708a76843b817676e206a242d2ade",
+    "semantic_hash": ""
+  },
+  "portal/plans/stock-story-import/05-gemini-investment-research.txt": {
+    "mtime": 1796827925.0778768,
+    "ast_hash": "040ed033d0d5c8b3acc5fc59aad61772",
+    "semantic_hash": ""
+  },
+  "portal/plans/stock-story-import/06-implement-story-json.txt": {
+    "mtime": 1796830027.2982547,
+    "ast_hash": "36b96bd616e4888a7ab30b7b1a9af9ee",
+    "semantic_hash": ""
+  },
+  "portal/plans/stock-story-import/07-gemini-story-json.txt": {
+    "mtime": 1796830027.318693,
+    "ast_hash": "0127e77c6d7ae25e28f54c6b89b3732d",
     "semantic_hash": ""
   }
 }

@@ -1,0 +1,694 @@
+"""Strict parser, semantic validator, and view-model normalizer for Portal Research JSON v2."""
+from __future__ import annotations
+
+import json
+import math
+import re
+from datetime import date
+from typing import Any, Optional
+from urllib.parse import urlparse
+
+from portal.backend.story_importer import (
+    StoryImportError,
+    make_asset_id,
+    make_identity_key,
+    normalize_stock_name,
+)
+
+EQUITY_CHAPTER_IDS = [
+    "business",
+    "growth",
+    "profit",
+    "cash",
+    "valuation",
+    "shareholding",
+    "divergence",
+    "chart",
+    "news",
+    "verdict",
+    "takeaways",
+    "outlook",
+]
+
+COMMODITY_CHAPTER_IDS = [
+    "business",
+    "demand",
+    "drivers",
+    "contract",
+    "chart",
+    "news",
+    "verdict",
+    "takeaways",
+    "outlook",
+]
+
+CHAPTER_ACT_MAP = {
+    "equity": {
+        "business": 1,
+        "growth": 2,
+        "profit": 2,
+        "cash": 2,
+        "valuation": 2,
+        "shareholding": 2,
+        "divergence": 2,
+        "chart": 3,
+        "news": 3,
+        "verdict": 4,
+        "takeaways": 4,
+        "outlook": 4,
+    },
+    "commodity": {
+        "business": 1,
+        "demand": 2,
+        "drivers": 2,
+        "contract": 2,
+        "chart": 3,
+        "news": 3,
+        "verdict": 4,
+        "takeaways": 4,
+        "outlook": 4,
+    },
+}
+
+_JSON_FENCE_RE = re.compile(r"^\s*```(?:json)?\s*\n([\s\S]*?)\n```\s*$", re.IGNORECASE)
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_SOURCE_ID_RE = re.compile(r"^S[1-9]\d*$")
+_CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
+_FY_RE = re.compile(r"^FY\d{4}$")
+
+_ROOT_REQUIRED = {
+    "schema_version",
+    "asset",
+    "research_as_of",
+    "hook",
+    "financials_through",
+    "reporting_basis",
+    "kpis",
+    "sources",
+    "chapters",
+    "datasets",
+}
+_ASSET_REQUIRED = {
+    "type",
+    "name",
+    "venue",
+    "symbol",
+    "instrument",
+    "contract",
+    "currency",
+    "quote_unit",
+    "category",
+}
+_COMMODITY_INSTRUMENTS = {"spot", "futures", "continuous_futures", "benchmark", "etf"}
+_EQUITY_DATASETS = {"annuals", "peers", "ownership", "business_vs_price"}
+_COMMODITY_DATASETS = {"balances", "contract_spec"}
+_ALLOWED_DATASETS = _EQUITY_DATASETS | _COMMODITY_DATASETS | {"market"}
+_ALLOWED_BLOCK_TYPES = {"paragraph", "bullets", "table", "flow", "drivers", "timeline", "verdict"}
+
+
+def looks_like_json_candidate(raw_text: str) -> bool:
+    """Return True if raw_text appears to be JSON (so malformed JSON never falls back to Markdown)."""
+    text = (raw_text or "").lstrip("\ufeff").strip()
+    m = _JSON_FENCE_RE.match(text)
+    if m:
+        text = m.group(1).strip()
+    return text.startswith("{") or text.startswith("[")
+
+
+def _unwrap_json_fence(raw_text: str) -> str:
+    text = (raw_text or "").lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").strip()
+    m = _JSON_FENCE_RE.match(text)
+    if m:
+        return m.group(1).strip()
+    return text
+
+
+def _strict_object_pairs_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in obj:
+            raise StoryImportError(f"Duplicate JSON key '{k}'. Remove the duplicate key.")
+        obj[k] = v
+    return obj
+
+
+def _reject_constant(val: str) -> Any:
+    raise StoryImportError(f"Invalid JSON numeric constant '{val}'. Use null or a finite number.")
+
+
+def _parse_iso_date(val: Any, path: str) -> date:
+    if not isinstance(val, str) or not _ISO_DATE_RE.match(val):
+        raise StoryImportError(f"{path}: expected ISO date YYYY-MM-DD, got {val!r}.")
+    try:
+        return date.fromisoformat(val)
+    except ValueError as exc:
+        raise StoryImportError(f"{path}: invalid calendar date {val!r} ({exc}).") from exc
+
+
+def _is_finite_number(val: Any) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
+
+
+def _require_nonempty_str(val: Any, path: str) -> str:
+    if not isinstance(val, str) or not val.strip():
+        raise StoryImportError(f"{path}: expected a non-empty string.")
+    return val.strip()
+
+
+def _require_optional_str(val: Any, path: str) -> Optional[str]:
+    if val is None:
+        return None
+    return _require_nonempty_str(val, path)
+
+
+def _is_safe_http_url(url: Any) -> bool:
+    if not isinstance(url, str):
+        return False
+    try:
+        parsed = urlparse(url.strip())
+        return parsed.scheme.lower() in {"http", "https"} and bool(parsed.netloc)
+    except Exception:
+        return False
+
+
+def _validate_refs(refs: Any, valid_ids: set[str], path: str, *, allow_empty: bool = True) -> list[str]:
+    if not isinstance(refs, list):
+        raise StoryImportError(f"{path}: expected an array of source IDs.")
+    if not allow_empty and not refs:
+        raise StoryImportError(f"{path}: must reference at least one source ID (e.g. [\"S1\"]).")
+    out: list[str] = []
+    for idx, ref in enumerate(refs):
+        if not isinstance(ref, str) or ref not in valid_ids:
+            raise StoryImportError(f"{path}[{idx}]: unknown source ID {ref!r}. Define it in sources first.")
+        out.append(ref)
+    return out
+
+
+def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
+    """Parse strict JSON v2 and validate schema + semantic rules."""
+    cleaned = _unwrap_json_fence(raw_text)
+    if not cleaned:
+        raise StoryImportError("Analysis input is empty. Paste a v2 JSON object or select a .json file.")
+
+    try:
+        doc = json.loads(
+            cleaned,
+            object_pairs_hook=_strict_object_pairs_hook,
+            parse_constant=_reject_constant,
+        )
+    except json.JSONDecodeError as exc:
+        raise StoryImportError(
+            f"Malformed JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}."
+        ) from exc
+
+    if not isinstance(doc, dict):
+        raise StoryImportError("Root JSON value must be an object {...}.")
+
+    extra_root = set(doc.keys()) - _ROOT_REQUIRED
+    if extra_root:
+        raise StoryImportError(f"Unexpected root field(s): {', '.join(sorted(extra_root))}.")
+    missing_root = _ROOT_REQUIRED - set(doc.keys())
+    if missing_root:
+        raise StoryImportError(f"Missing required root field(s): {', '.join(sorted(missing_root))}.")
+
+    if doc["schema_version"] != 2 or isinstance(doc["schema_version"], bool):
+        raise StoryImportError(
+            f"schema_version: expected integer 2, got {doc['schema_version']!r}."
+        )
+
+    # Asset
+    asset = doc["asset"]
+    if not isinstance(asset, dict):
+        raise StoryImportError("asset: must be an object.")
+    extra_asset = set(asset.keys()) - _ASSET_REQUIRED
+    if extra_asset:
+        raise StoryImportError(f"asset: unexpected field(s): {', '.join(sorted(extra_asset))}.")
+    missing_asset = _ASSET_REQUIRED - set(asset.keys())
+    if missing_asset:
+        raise StoryImportError(f"asset: missing required field(s): {', '.join(sorted(missing_asset))}.")
+
+    asset_type = asset["type"]
+    if asset_type not in {"equity", "commodity"}:
+        raise StoryImportError("asset.type: must be 'equity' or 'commodity'.")
+
+    asset_name = _require_nonempty_str(asset["name"], "asset.name")
+    if stock_name and normalize_stock_name(stock_name) != normalize_stock_name(asset_name):
+        raise StoryImportError(
+            f"asset.name ({asset_name!r}) does not match the entered name ({stock_name!r})."
+        )
+
+    instrument = asset["instrument"]
+    if asset_type == "equity" and instrument != "equity":
+        raise StoryImportError("asset.instrument: must be 'equity' when asset.type is 'equity'.")
+    if asset_type == "commodity" and instrument not in _COMMODITY_INSTRUMENTS:
+        raise StoryImportError(
+            f"asset.instrument: must be one of {sorted(_COMMODITY_INSTRUMENTS)} for commodity."
+        )
+
+    _require_optional_str(asset["venue"], "asset.venue")
+    _require_optional_str(asset["symbol"], "asset.symbol")
+    contract = _require_optional_str(asset["contract"], "asset.contract")
+    if instrument in {"futures", "continuous_futures"} and not contract:
+        raise StoryImportError(
+            "asset.contract: required for 'futures' and 'continuous_futures' instruments."
+        )
+    if instrument not in {"futures", "continuous_futures"} and contract is not None:
+        raise StoryImportError(
+            "asset.contract: must be null when instrument is not futures or continuous_futures."
+        )
+
+    currency = _require_nonempty_str(asset["currency"], "asset.currency")
+    if not _CURRENCY_RE.match(currency):
+        raise StoryImportError("asset.currency: must be a 3-letter ISO currency code (e.g. INR, USD).")
+    _require_nonempty_str(asset["quote_unit"], "asset.quote_unit")
+    _require_nonempty_str(asset["category"], "asset.category")
+
+    cutoff_date = _parse_iso_date(doc["research_as_of"], "research_as_of")
+    _require_nonempty_str(doc["hook"], "hook")
+    _require_optional_str(doc["financials_through"], "financials_through")
+    _require_optional_str(doc["reporting_basis"], "reporting_basis")
+
+    # Sources
+    sources = doc["sources"]
+    if not isinstance(sources, list) or not sources:
+        raise StoryImportError("sources: must be a non-empty array of source objects.")
+    valid_source_ids: set[str] = set()
+    for idx, src in enumerate(sources):
+        p = f"sources[{idx}]"
+        if not isinstance(src, dict):
+            raise StoryImportError(f"{p}: must be an object.")
+        if set(src.keys()) != {"id", "title", "publisher", "url", "date"}:
+            raise StoryImportError(f"{p}: must have exact keys id, title, publisher, url, date.")
+        sid = _require_nonempty_str(src["id"], f"{p}.id")
+        if not _SOURCE_ID_RE.match(sid):
+            raise StoryImportError(f"{p}.id: must match S1, S2, ... (got {sid!r}).")
+        if sid in valid_source_ids:
+            raise StoryImportError(f"{p}.id: duplicate source ID {sid!r}.")
+        valid_source_ids.add(sid)
+        _require_nonempty_str(src["title"], f"{p}.title")
+        _require_nonempty_str(src["publisher"], f"{p}.publisher")
+        if not _is_safe_http_url(src["url"]):
+            raise StoryImportError(f"{p}.url: must be a valid http(s) URL.")
+        if src["date"] is not None:
+            _parse_iso_date(src["date"], f"{p}.date")
+
+    # KPIs
+    kpis = doc["kpis"]
+    if not isinstance(kpis, list):
+        raise StoryImportError("kpis: must be an array.")
+    for idx, kpi in enumerate(kpis):
+        p = f"kpis[{idx}]"
+        if not isinstance(kpi, dict):
+            raise StoryImportError(f"{p}: must be an object.")
+        if set(kpi.keys()) != {"label", "value", "context", "refs"}:
+            raise StoryImportError(f"{p}: must have exact keys label, value, context, refs.")
+        _require_nonempty_str(kpi["label"], f"{p}.label")
+        _require_nonempty_str(kpi["value"], f"{p}.value")
+        _require_nonempty_str(kpi["context"], f"{p}.context")
+        _validate_refs(kpi["refs"], valid_source_ids, f"{p}.refs", allow_empty=False)
+
+    # Chapters
+    chapters = doc["chapters"]
+    expected_ids = EQUITY_CHAPTER_IDS if asset_type == "equity" else COMMODITY_CHAPTER_IDS
+    if not isinstance(chapters, list) or len(chapters) != len(expected_ids):
+        raise StoryImportError(
+            f"chapters: expected exactly {len(expected_ids)} chapters for {asset_type} in order {expected_ids}."
+        )
+    for idx, ch in enumerate(chapters):
+        p = f"chapters[{idx}]"
+        if not isinstance(ch, dict):
+            raise StoryImportError(f"{p}: must be an object.")
+        required_ch = {"id", "short", "question", "answer", "refs", "blocks"}
+        optional_ch = {"key_number", "lesson", "terms"}
+        if not required_ch.issubset(ch.keys()):
+            missing = required_ch - set(ch.keys())
+            raise StoryImportError(f"{p}: missing required field(s): {', '.join(sorted(missing))}.")
+        extra_ch = set(ch.keys()) - (required_ch | optional_ch)
+        if extra_ch:
+            raise StoryImportError(f"{p}: unexpected field(s): {', '.join(sorted(extra_ch))}.")
+        if ch["id"] != expected_ids[idx]:
+            raise StoryImportError(
+                f"{p}.id: expected {expected_ids[idx]!r} at position {idx}, got {ch['id']!r}."
+            )
+        _require_nonempty_str(ch["short"], f"{p}.short")
+        _require_nonempty_str(ch["question"], f"{p}.question")
+        _require_nonempty_str(ch["answer"], f"{p}.answer")
+        _validate_refs(ch["refs"], valid_source_ids, f"{p}.refs", allow_empty=True)
+        if "key_number" in ch and ch["key_number"] is not None:
+            kn = ch["key_number"]
+            if not isinstance(kn, dict) or set(kn.keys()) != {"value", "label"}:
+                raise StoryImportError(f"{p}.key_number: must have exact keys value, label.")
+            _require_nonempty_str(kn["value"], f"{p}.key_number.value")
+            _require_nonempty_str(kn["label"], f"{p}.key_number.label")
+        if "lesson" in ch and ch["lesson"] is not None:
+            _require_nonempty_str(ch["lesson"], f"{p}.lesson")
+        if "terms" in ch and ch["terms"] is not None:
+            if not isinstance(ch["terms"], list) or not all(isinstance(t, str) and t.strip() for t in ch["terms"]):
+                raise StoryImportError(f"{p}.terms: must be an array of non-empty strings.")
+
+        blocks = ch["blocks"]
+        if not isinstance(blocks, list):
+            raise StoryImportError(f"{p}.blocks: must be an array.")
+        for b_idx, blk in enumerate(blocks):
+            _validate_block(blk, valid_source_ids, f"{p}.blocks[{b_idx}]")
+
+    # Datasets
+    datasets = doc["datasets"]
+    if not isinstance(datasets, dict):
+        raise StoryImportError("datasets: must be an object.")
+    extra_ds = set(datasets.keys()) - _ALLOWED_DATASETS
+    if extra_ds:
+        raise StoryImportError(f"datasets: unexpected key(s): {', '.join(sorted(extra_ds))}.")
+    if asset_type == "equity":
+        bad = set(datasets.keys()) & _COMMODITY_DATASETS
+        if bad:
+            raise StoryImportError(f"datasets: commodity dataset(s) {sorted(bad)} not allowed on equity.")
+    else:
+        bad = set(datasets.keys()) & _EQUITY_DATASETS
+        if bad:
+            raise StoryImportError(f"datasets: equity dataset(s) {sorted(bad)} not allowed on commodity.")
+
+    _validate_datasets(datasets, asset, cutoff_date, valid_source_ids)
+    return doc
+
+
+def _validate_block(blk: Any, valid_source_ids: set[str], path: str) -> None:
+    if not isinstance(blk, dict):
+        raise StoryImportError(f"{path}: block must be an object.")
+    btype = blk.get("type")
+    if btype not in _ALLOWED_BLOCK_TYPES:
+        raise StoryImportError(f"{path}.type: unsupported block type {btype!r}.")
+    if "refs" in blk:
+        _validate_refs(blk["refs"], valid_source_ids, f"{path}.refs", allow_empty=True)
+
+    if btype == "paragraph":
+        _require_nonempty_str(blk.get("text"), f"{path}.text")
+    elif btype == "bullets":
+        items = blk.get("items")
+        if not isinstance(items, list) or not items or not all(isinstance(i, str) and i.strip() for i in items):
+            raise StoryImportError(f"{path}.items: must be a non-empty array of strings.")
+    elif btype == "table":
+        _require_nonempty_str(blk.get("caption"), f"{path}.caption")
+        cols = blk.get("columns")
+        rows = blk.get("rows")
+        if not isinstance(cols, list) or not cols or not all(isinstance(c, str) and c.strip() for c in cols):
+            raise StoryImportError(f"{path}.columns: must be a non-empty array of strings.")
+        if not isinstance(rows, list):
+            raise StoryImportError(f"{path}.rows: must be an array.")
+        for r_idx, row in enumerate(rows):
+            if not isinstance(row, list) or len(row) != len(cols):
+                raise StoryImportError(f"{path}.rows[{r_idx}]: expected {len(cols)} cells to match columns.")
+            for c_idx, cell in enumerate(row):
+                if cell is not None and not isinstance(cell, str) and not _is_finite_number(cell):
+                    raise StoryImportError(f"{path}.rows[{r_idx}][{c_idx}]: cell must be string, finite number, or null.")
+    elif btype == "flow":
+        steps = blk.get("steps")
+        if not isinstance(steps, list) or not steps:
+            raise StoryImportError(f"{path}.steps: must be a non-empty array.")
+        for s_idx, step in enumerate(steps):
+            if not isinstance(step, dict) or set(step.keys()) != {"label", "text"}:
+                raise StoryImportError(f"{path}.steps[{s_idx}]: must have exact keys label, text.")
+            _require_nonempty_str(step["label"], f"{path}.steps[{s_idx}].label")
+            _require_nonempty_str(step["text"], f"{path}.steps[{s_idx}].text")
+    elif btype == "drivers":
+        rows = blk.get("rows")
+        if not isinstance(rows, list) or not rows:
+            raise StoryImportError(f"{path}.rows: must be a non-empty array.")
+        for r_idx, row in enumerate(rows):
+            if not isinstance(row, dict) or set(row.keys()) != {"driver", "reading", "mechanism", "effect"}:
+                raise StoryImportError(f"{path}.rows[{r_idx}]: must have exact keys driver, reading, mechanism, effect.")
+            for k in ("driver", "reading", "mechanism", "effect"):
+                _require_nonempty_str(row[k], f"{path}.rows[{r_idx}].{k}")
+    elif btype == "timeline":
+        events = blk.get("events")
+        if not isinstance(events, list) or not events:
+            raise StoryImportError(f"{path}.events: must be a non-empty array.")
+        for e_idx, ev in enumerate(events):
+            ep = f"{path}.events[{e_idx}]"
+            if not isinstance(ev, dict) or not {"when", "date", "title", "text", "refs"}.issubset(ev.keys()):
+                raise StoryImportError(f"{ep}: must have keys when, date, title, text, refs.")
+            _require_nonempty_str(ev["when"], f"{ep}.when")
+            if ev["date"] is not None:
+                _parse_iso_date(ev["date"], f"{ep}.date")
+            _require_nonempty_str(ev["title"], f"{ep}.title")
+            _require_nonempty_str(ev["text"], f"{ep}.text")
+            _validate_refs(ev["refs"], valid_source_ids, f"{ep}.refs", allow_empty=False)
+    elif btype == "verdict":
+        for k in ("optimism", "caution", "watch"):
+            arr = blk.get(k)
+            if not isinstance(arr, list) or not all(isinstance(x, str) and x.strip() for x in arr):
+                raise StoryImportError(f"{path}.{k}: must be an array of non-empty strings.")
+        scenarios = blk.get("scenarios")
+        if not isinstance(scenarios, list):
+            raise StoryImportError(f"{path}.scenarios: must be an array.")
+        seen_cases: set[str] = set()
+        for s_idx, sc in enumerate(scenarios):
+            sp = f"{path}.scenarios[{s_idx}]"
+            if not isinstance(sc, dict) or set(sc.keys()) != {"case", "text"}:
+                raise StoryImportError(f"{sp}: must have exact keys case, text.")
+            if sc["case"] not in {"base", "bull", "bear"}:
+                raise StoryImportError(f"{sp}.case: must be 'base', 'bull', or 'bear'.")
+            if sc["case"] in seen_cases:
+                raise StoryImportError(f"{sp}.case: duplicate scenario case {sc['case']!r}.")
+            seen_cases.add(sc["case"])
+            _require_nonempty_str(sc["text"], f"{sp}.text")
+
+
+def _validate_datasets(
+    datasets: dict[str, Any],
+    asset: dict[str, Any],
+    cutoff_date: date,
+    valid_source_ids: set[str],
+) -> None:
+    if "annuals" in datasets:
+        ds = datasets["annuals"]
+        _validate_table_dataset(ds, {"year", "sales", "operating_profit", "net_profit", "operating_cash_flow"}, valid_source_ids, "datasets.annuals")
+        for idx, row in enumerate(ds["rows"]):
+            if not isinstance(row["year"], str) or not _FY_RE.match(row["year"]):
+                raise StoryImportError(f"datasets.annuals.rows[{idx}].year: expected FY2025 format.")
+            for k in ("sales", "operating_profit", "net_profit", "operating_cash_flow"):
+                if row[k] is not None and not _is_finite_number(row[k]):
+                    raise StoryImportError(f"datasets.annuals.rows[{idx}].{k}: must be finite number or null.")
+
+    if "peers" in datasets:
+        ds = datasets["peers"]
+        _validate_table_dataset(ds, {"role", "name", "symbol", "pe", "pb", "sales_growth_pct", "op_margin_pct"}, valid_source_ids, "datasets.peers")
+        subjects = 0
+        for idx, row in enumerate(ds["rows"]):
+            if row["role"] not in {"subject", "peer"}:
+                raise StoryImportError(f"datasets.peers.rows[{idx}].role: must be 'subject' or 'peer'.")
+            if row["role"] == "subject":
+                subjects += 1
+            _require_nonempty_str(row["name"], f"datasets.peers.rows[{idx}].name")
+            _require_optional_str(row["symbol"], f"datasets.peers.rows[{idx}].symbol")
+            for k in ("pe", "pb", "sales_growth_pct", "op_margin_pct"):
+                if row[k] is not None and not _is_finite_number(row[k]):
+                    raise StoryImportError(f"datasets.peers.rows[{idx}].{k}: must be finite number or null.")
+        if subjects != 1:
+            raise StoryImportError(f"datasets.peers.rows: expected exactly 1 row with role 'subject', found {subjects}.")
+
+    if "ownership" in datasets:
+        ds = datasets["ownership"]
+        _validate_table_dataset(ds, {"quarter_end", "promoter_pct", "fii_pct", "dii_pct", "retail_pct"}, valid_source_ids, "datasets.ownership")
+        prev_q: Optional[date] = None
+        for idx, row in enumerate(ds["rows"]):
+            qd = _parse_iso_date(row["quarter_end"], f"datasets.ownership.rows[{idx}].quarter_end")
+            if prev_q is not None and qd <= prev_q:
+                raise StoryImportError(f"datasets.ownership.rows[{idx}].quarter_end: dates must be strictly increasing.")
+            prev_q = qd
+            for k in ("promoter_pct", "fii_pct", "dii_pct", "retail_pct"):
+                v = row[k]
+                if v is not None and (not _is_finite_number(v) or v < 0 or v > 100):
+                    raise StoryImportError(f"datasets.ownership.rows[{idx}].{k}: must be 0-100 or null.")
+
+    if "business_vs_price" in datasets:
+        ds = datasets["business_vs_price"]
+        _validate_table_dataset(ds, {"horizon", "financial_from", "financial_to", "price_from", "price_to", "sales_pct", "profit_pct", "price_pct"}, valid_source_ids, "datasets.business_vs_price")
+        for idx, row in enumerate(ds["rows"]):
+            if row["horizon"] not in {"1Y", "3Y", "5Y", "10Y"}:
+                raise StoryImportError(f"datasets.business_vs_price.rows[{idx}].horizon: must be 1Y, 3Y, 5Y, or 10Y.")
+            for k in ("financial_from", "financial_to", "price_from", "price_to"):
+                _require_optional_str(row[k], f"datasets.business_vs_price.rows[{idx}].{k}")
+            for k in ("sales_pct", "profit_pct", "price_pct"):
+                if row[k] is not None and not _is_finite_number(row[k]):
+                    raise StoryImportError(f"datasets.business_vs_price.rows[{idx}].{k}: must be finite number or null.")
+
+    if "balances" in datasets:
+        ds = datasets["balances"]
+        _validate_table_dataset(ds, {"period", "geography", "group", "measure", "value", "unit"}, valid_source_ids, "datasets.balances")
+        for idx, row in enumerate(ds["rows"]):
+            for k in ("period", "geography", "group", "measure", "unit"):
+                _require_nonempty_str(row[k], f"datasets.balances.rows[{idx}].{k}")
+            if row["value"] is not None and not _is_finite_number(row["value"]):
+                raise StoryImportError(f"datasets.balances.rows[{idx}].value: must be finite number or null.")
+
+    if "contract_spec" in datasets:
+        if asset["instrument"] not in {"futures", "continuous_futures"}:
+            raise StoryImportError("datasets.contract_spec: only allowed for futures or continuous_futures.")
+        cs = datasets["contract_spec"]
+        if not isinstance(cs, dict) or set(cs.keys()) != {"quote_quantity", "lot_quantity", "physical_unit", "currency", "effective_date", "refs"}:
+            raise StoryImportError("datasets.contract_spec: must have exact keys quote_quantity, lot_quantity, physical_unit, currency, effective_date, refs.")
+        if not _is_finite_number(cs["quote_quantity"]) or cs["quote_quantity"] <= 0:
+            raise StoryImportError("datasets.contract_spec.quote_quantity: must be a positive number.")
+        if not _is_finite_number(cs["lot_quantity"]) or cs["lot_quantity"] <= 0:
+            raise StoryImportError("datasets.contract_spec.lot_quantity: must be a positive number.")
+        _require_nonempty_str(cs["physical_unit"], "datasets.contract_spec.physical_unit")
+        if cs["currency"] != asset["currency"]:
+            raise StoryImportError("datasets.contract_spec.currency: must match asset.currency.")
+        _parse_iso_date(cs["effective_date"], "datasets.contract_spec.effective_date")
+        _validate_refs(cs["refs"], valid_source_ids, "datasets.contract_spec.refs", allow_empty=False)
+
+    if "market" in datasets:
+        mkt = datasets["market"]
+        req = {
+            "label", "venue", "symbol", "instrument", "contract", "currency",
+            "quote_unit", "observation", "frequency", "adjustment", "is_proxy",
+            "proxy_note", "refs", "points",
+        }
+        if not isinstance(mkt, dict) or set(mkt.keys()) != req:
+            raise StoryImportError("datasets.market: missing or unexpected keys.")
+        _require_nonempty_str(mkt["label"], "datasets.market.label")
+        _require_optional_str(mkt["venue"], "datasets.market.venue")
+        _require_optional_str(mkt["symbol"], "datasets.market.symbol")
+        if mkt["instrument"] not in ({"equity"} | _COMMODITY_INSTRUMENTS):
+            raise StoryImportError("datasets.market.instrument: invalid instrument.")
+        _require_optional_str(mkt["contract"], "datasets.market.contract")
+        _require_nonempty_str(mkt["currency"], "datasets.market.currency")
+        _require_nonempty_str(mkt["quote_unit"], "datasets.market.quote_unit")
+        if mkt["observation"] not in {"close", "settlement", "fixing"}:
+            raise StoryImportError("datasets.market.observation: must be close, settlement, or fixing.")
+        if mkt["frequency"] not in {"daily", "weekly", "monthly"}:
+            raise StoryImportError("datasets.market.frequency: must be daily, weekly, or monthly.")
+        _require_nonempty_str(mkt["adjustment"], "datasets.market.adjustment")
+        if not isinstance(mkt["is_proxy"], bool):
+            raise StoryImportError("datasets.market.is_proxy: must be boolean.")
+        if mkt["is_proxy"] and not _require_optional_str(mkt["proxy_note"], "datasets.market.proxy_note"):
+            raise StoryImportError("datasets.market.proxy_note: required when is_proxy is true.")
+        if not mkt["is_proxy"] and mkt["proxy_note"] is not None:
+            raise StoryImportError("datasets.market.proxy_note: must be null when is_proxy is false.")
+        _validate_refs(mkt["refs"], valid_source_ids, "datasets.market.refs", allow_empty=False)
+
+        points = mkt["points"]
+        if not isinstance(points, list) or not points:
+            raise StoryImportError("datasets.market.points: must be a non-empty array.")
+        prev_dt: Optional[date] = None
+        for idx, pt in enumerate(points):
+            pp = f"datasets.market.points[{idx}]"
+            if not isinstance(pt, dict):
+                raise StoryImportError(f"{pp}: must be an object.")
+            dt = _parse_iso_date(pt.get("date"), f"{pp}.date")
+            if dt > cutoff_date:
+                raise StoryImportError(f"{pp}.date: {dt.isoformat()} exceeds research_as_of ({cutoff_date.isoformat()}).")
+            if prev_dt is not None and dt <= prev_dt:
+                raise StoryImportError(f"{pp}.date: dates must be strictly increasing without duplicates.")
+            prev_dt = dt
+            close = pt.get("close")
+            if not _is_finite_number(close):
+                raise StoryImportError(f"{pp}.close: must be a finite number.")
+            ohl_keys = [k for k in ("open", "high", "low") if k in pt and pt[k] is not None]
+            if ohl_keys and len(ohl_keys) != 3:
+                raise StoryImportError(f"{pp}: open, high, and low must all be provided together.")
+            if len(ohl_keys) == 3:
+                o, h, l = pt["open"], pt["high"], pt["low"]
+                if not (_is_finite_number(o) and _is_finite_number(h) and _is_finite_number(l)):
+                    raise StoryImportError(f"{pp}: open, high, low must be finite numbers.")
+                if l > h or l > min(o, close) or h < max(o, close):
+                    raise StoryImportError(f"{pp}: inconsistent OHLC bounds (low <= min(open, close) and high >= max(open, close)).")
+            if "volume" in pt and pt["volume"] is not None:
+                if not _is_finite_number(pt["volume"]) or pt["volume"] < 0:
+                    raise StoryImportError(f"{pp}.volume: must be a non-negative finite number.")
+
+
+def _validate_table_dataset(ds: Any, row_keys: set[str], valid_source_ids: set[str], path: str) -> None:
+    if not isinstance(ds, dict) or set(ds.keys()) != {"basis", "refs", "rows"}:
+        raise StoryImportError(f"{path}: must have exact keys basis, refs, rows.")
+    _require_nonempty_str(ds["basis"], f"{path}.basis")
+    _validate_refs(ds["refs"], valid_source_ids, f"{path}.refs", allow_empty=False)
+    rows = ds["rows"]
+    if not isinstance(rows, list) or not rows:
+        raise StoryImportError(f"{path}.rows: must be a non-empty array.")
+    for idx, row in enumerate(rows):
+        if not isinstance(row, dict) or set(row.keys()) != row_keys:
+            raise StoryImportError(f"{path}.rows[{idx}]: must have exact keys {sorted(row_keys)}.")
+
+
+def normalize_v2_story(doc: dict[str, Any], stock_name: Optional[str] = None) -> dict[str, Any]:
+    """Normalize a validated v2 JSON document into the portal's internal story payload."""
+    asset = doc["asset"]
+    display_name = (stock_name or asset["name"]).strip()
+    asset_type = asset["type"]
+    instrument = asset["instrument"]
+    venue = asset.get("venue") or ""
+    symbol = asset.get("symbol") or ""
+    listing = f"{venue}: {symbol}".strip(": ") if (venue or symbol) else asset["category"]
+    contract = asset.get("contract") or ""
+    identity_key = make_identity_key(asset_type, display_name, instrument, listing, contract)
+    asset_id = make_asset_id(display_name, identity_key)
+
+    act_map = CHAPTER_ACT_MAP[asset_type]
+    chapters = []
+    for idx, ch in enumerate(doc["chapters"], start=1):
+        chapters.append({
+            "id": ch["id"],
+            "number": idx,
+            "act": act_map[ch["id"]],
+            "short": ch["short"],
+            "question": ch["question"],
+            "answer": ch["answer"],
+            "refs": list(ch["refs"]),
+            "blocks": list(ch["blocks"]),
+            "key_figure": (
+                {"value": ch["key_number"]["value"], "note": ch["key_number"]["label"]}
+                if ch.get("key_number")
+                else None
+            ),
+            "lesson": ch.get("lesson"),
+            "terms": list(ch.get("terms") or []),
+            "kind": "outlook" if ch["id"] == "outlook" else None,
+        })
+
+    sources = [
+        {
+            "id": s["id"],
+            "label": f"{s['title']} ({s['publisher']})" + (f" · {s['date']}" if s.get("date") else ""),
+            "title": s["title"],
+            "publisher": s["publisher"],
+            "url": s["url"],
+            "date": s.get("date"),
+        }
+        for s in doc["sources"]
+    ]
+
+    kpis = [
+        {
+            "label": k["label"],
+            "value": k["value"],
+            "note": k["context"],
+            "refs": list(k["refs"]),
+        }
+        for k in doc["kpis"]
+    ]
+
+    return {
+        "format": "v2",
+        "schema_version": 2,
+        "asset_id": asset_id,
+        "identity_key": identity_key,
+        "stock_name": display_name,
+        "asset_type": asset_type,
+        "instrument": instrument,
+        "contract": contract or None,
+        "listing": listing,
+        "industry": asset["category"],
+        "currency": asset["currency"],
+        "quote_unit": asset["quote_unit"],
+        "research_date": doc["research_as_of"],
+        "financials_through": doc.get("financials_through"),
+        "reporting_basis": doc.get("reporting_basis"),
+        "hook": doc["hook"],
+        "kpis": kpis,
+        "chapters": chapters,
+        "chapter_count": len(chapters),
+        "datasets": doc["datasets"],
+        "sources": sources,
+    }

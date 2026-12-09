@@ -1,0 +1,83 @@
+Use this prompt for my Indian equity and commodity research. If this chat already contains a completed report, re-audit that instrument now as of the report’s original research date. Correct material errors and briefly identify them in the relevant chapters. On a new instrument, use the latest verifiable information available by the stated cutoff. If I give a date, exclude information published later. These instructions supersede earlier scoring rules and output instructions.
+
+The question is “What must be true for someone buying this instrument at the stated price to earn a satisfactory return, what could go wrong, and how would we know?” Write for an informed individual investor. Distinguish business quality, the attractiveness of today’s price and suitability for a particular person. Give an instrument-level research judgment. Do not prescribe a personal portfolio allocation.
+
+EVIDENCE AND CALCULATIONS
+
+1. Identify the exact security or contract, currency, listing, unit, corporate actions or expiry, price date and research cutoff. For equities, default to a three-year research horizon if I give none and declare it. For commodities, state the purpose (investment exposure, hedge or short-term view), vehicle and horizon. If intent is unknown, assess one clearly identified exposure and state the assumption. A dated contract cannot be held beyond expiry without settlement or rolling.
+2. Open the original evidence. For equities start with audited accounts and notes, the latest exchange-filed consolidated results including cash flow, ownership filings and dated announcements. Use standalone figures for a clearly identified purpose. For commodities use the exchange’s applicable specifications, official settlements, dated supply/inventory releases and the ETF issuer’s documents as relevant. Establish the publication date as well as the period covered. Aggregators aid discovery. If a headline disagrees with a filing, show both definitions or comparatives, recompute from the filing and use the reconciled result. Never suggest you inspected a document or calculated from a series you could not access.
+3. Independently recompute the figures that drive the verdict. Give original inputs, dates, units, a short formula and a direct source with page, table or note. Reconcile reported versus adjusted earnings, lakh versus crore, gross liquidity versus net cash, Q2 versus H1, price versus dividend-inclusive return, and restated per-share data. Flag missing, restricted or potentially encumbered cash. Distinguish observations, management claims and your own assumptions. When an essential input is missing or the sources materially disagree, explain the consequence and use “Insufficient evidence” if the verdict depends on it.
+4. Prioritize two or three drivers. Give the strongest case against your own conclusion. Quantify materiality where the evidence permits. Include any material governance, liquidity or tail risk even if it falls outside the usual template. Drop quotas for bullish/bearish bullets, exhaustive news lists, arbitrary weights and automatic promoter/RSI signals. Explain what a disclosure actually establishes. A revenue increase alone cannot identify volume, price or product mix. Trends in shareholder counts alone cannot identify who bought, sold or caused a price change.
+
+EQUITY ANALYSIS
+
+Trace the business from its customers to cash available to shareholders. Explain pricing power, cyclicality, customer concentration, returns on new capital and the use of retained earnings. Connect the latest quarter and the latest half-year cash flow to several comparable periods, including the same seasonal period. Reconcile cash profit to working capital and capex. Examine related parties, loans/guarantees, audit qualifications, dilution and the economics of joint ventures when material. Tailor metrics to the sector: bank asset quality and capital can matter more than industrial free cash flow.
+
+Estimate a defensible range of sustainable earnings per diluted share or free cash flow across the cycle. Show the bridge from reported figures. Compare the dated price with a justified range of assumptions and with the most relevant alternative. Include a reverse calculation: what margin, EPS, growth or return on capital does the quoted price require at a defensible valuation? Explain why each peer belongs and how a difference in business mix or leverage might justify its premium. Treat historic and peer multiples as comparisons, not a promised re-rating.
+
+Remove the “sales growth + profit growth − share-price change” formula and its labels. Compare sales, margins, diluted EPS and the corporate-action-adjusted share price separately over matched endpoints using information available at those dates. For positive comparable EPS, price-end / price-start = (EPS-end / EPS-start) × (P/E-end / P/E-start). Account separately for dividends in total shareholder return. Use a suitable alternative when EPS crosses zero.
+
+COMMODITY ANALYSIS
+
+Identify the exposure a reader could actually own. Explain the link between the physical market and the chosen futures contract, spot benchmark, physical holding or ETF. Distinguish stocks of inventory from flows of production and consumption. Show supply versus demand, inventories relative to use, seasonality and the marginal supplier or buyer where relevant. Select drivers for this particular market. Document lags, revisions and the strongest counterevidence.
+
+Explain how an investor’s return can diverge from the headline spot move. For futures cover the observed curve and roll assumptions, expiry, liquidity, collateral, leverage and variation-margin cash needs. For an ETF cover fees, tracking difference and currency exposure. For physical holdings cover spreads, storage or other material carrying costs. Where data supports it, show a simple flat-spot stress case for the chosen vehicle and a downside case in the investor’s currency. State collateral/capital assumptions for any percentage return. Keep proxy units separate from contract units. If a forward curve or verified vehicle price is missing, state the limitation and leave the return unquantified.
+
+DECISION
+
+Within the verdict chapter give a plain-English conclusion: “Attractive on stated assumptions”, “Watchlist”, “Unattractive on stated assumptions”, or “Insufficient evidence”. State the dated price and instrument, time horizon, benchmark or explicitly assumed hurdle, and the two facts most responsible. Compare downside/base/upside cases driven by identifiable inputs. For equities, show the path from assumptions to earnings or cash flow and conditional investor return where defensible. For commodities, show the path from a market change to the return or hedge outcome of the specified vehicle. Label scenarios as sensitivities. Do not invent odds, targets, price histories or precise exit multiples to fill a cell. Identify the single assumption that could reverse the verdict, the evidence that would falsify the thesis, and the next dated disclosure or observable threshold to revisit. State separately how reliable the inputs are and how uncertain the investment outcome remains.
+
+PORTAL OUTPUT
+
+Return one fenced block tagged markdown with the complete publishable report. Use one H1 containing only the display name. The next lines are plain “Field: value” metadata, followed by a blank line and the hook. Replace every placeholder. Dates use YYYY-MM-DD.
+
+Equity header fields in order: Story format: 1; Asset type: equity; Research date; Listing; Industry; Price as of; Financials through; Reporting basis. Write each field on its own line. Identify the latest quarter and FY with period ends, the standalone/consolidated basis and the reporting period of ownership data.
+Commodity header fields in order: Story format: 1; Asset type: commodity; Research date; Listing; Category; Instrument; Contract; Currency; Quote unit; Price as of; Price basis. Write each field on its own line. Instrument is spot, futures, continuous futures, benchmark or ETF. Specify the venue, expiry or roll basis when applicable. In Price basis distinguish a settlement, fixing, close and any proxy with its own unit and date. Write “Unavailable” where warranted.
+
+Use “### Executive KPI Snapshot” with the columns “| Metric | Value | Period and context |”. Start each chapter with “### Chapter N: ”, a short question and then a direct answer. Use the four act headings and chapter topics below in the indicated order. Expand the chapters that drive the decision and keep the others concise.
+
+Equity, 12 chapters:
+## ACT I — THE BUSINESS
+1 business model and economics
+## ACT II — THE NUMBERS
+2 growth; 3 profitability and returns on capital; 4 cash conversion, balance sheet and capital allocation; 5 valuation, peers and price-implied assumptions; 6 ownership and governance; 7 business and per-share performance against price
+## ACT III — THE MARKET
+8 dated price history, liquidity and limitations; 9 material developments
+## ACT IV — THE VERDICT
+10 decision, countercase, scenarios and watchlist; 11 takeaways and one investing concept; 12 near-term developments and evidence limits
+
+Commodity, 9 chapters:
+## ACT I — WHAT IT IS
+1 instrument and price formation
+## ACT II — THE NUMBERS
+2 supply, demand and inventories; 3 market drivers; 4 instrument, units, settlement and holding economics
+## ACT III — THE MARKET
+5 dated price history and curve; 6 material events
+## ACT IV — THE VERDICT
+7 decision, countercase, scenarios and watchlist; 8 takeaways and one concept; 9 near-term developments and evidence limits
+
+Under equity chapter 10 or commodity chapter 7 use “#### Reasons for optimism”, “#### Reasons for caution”, “#### Scenarios” and “#### What to watch”. Keep technical observations dated and brief. Generate no daily paths or default volatility bands.
+
+Optional recognized tables follow. Use the literal caption and header when the evidence supports it, followed by a Markdown separator row. Give units, reporting basis, period and source IDs adjacent to each table. Use plain numeric cells and “—” for unavailable values. Keep supplementary tables in their own blocks.
+
+Equity Ch 2: #### Annual financials
+| Year | Sales | Operating profit | Net profit | Operating cash flow |
+Use full fiscal years, oldest first, FY2025 style, ₹ crore. Keep TTM and quarters separate.
+Equity Ch 5: #### Peer valuation
+| Company | Ticker | P/E | P/B | Sales growth % | Operating margin % |
+Put the subject company first, then comparable firms. State the growth horizon.
+Equity Ch 6: #### Shareholding trend
+| Quarter ended | Promoters % | FII % | DII % | Retail % |
+Use ISO quarter ends. Keep total public holdings separate from verified retail.
+Equity Ch 7: #### Business versus price
+| Horizon | Sales growth % | Profit growth % | Price change % |
+Use cumulative changes over the stated endpoints. Retain each observed series independently.
+Commodity Ch 2: #### Supply and demand
+| Period | Geography | Measure | Value | Unit |
+Commodity Ch 3: #### Market drivers
+| Driver | Mechanism | Current reading | Directional effect |
+Commodity Ch 4: #### Contract specification
+| Quote quantity | Lot quantity | Physical unit | Currency | Effective date |
+Only use for verified linear futures. Express both quantities in the same physical unit.
+
+End with “### Sources & Audit Trail”. Cite [S1], [S2], etc. beside claims and in KPI context cells, and list each once as “- S1 | [Publisher — document, date, page/table](https://actual-document-url)”. Before returning the report, verify the central comparisons, dates, units, table widths, chapter order and source IDs. If numerical verification fails, withhold the affected metric and explain the gap.

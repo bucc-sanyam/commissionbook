@@ -21,13 +21,19 @@
     </div>
   {% endif %}
 
-  <form method="post" class="card analysis-form">
+  <form method="post" enctype="multipart/form-data" class="card analysis-form">
     {{ csrf() }}
+    {% if expected_updated_at %}
+      <input type="hidden" name="expected_updated_at" value="{{ expected_updated_at }}">
+    {% endif %}
     <label>Stock or commodity name
       <input type="text" name="stock_name" required value="{{ stock_name }}" placeholder="e.g. Bharat Rasayan Limited or MCX SILVER">
     </label>
-    <label>Gemini response
-      <textarea name="raw_markdown" rows="18" required placeholder="Paste the full Markdown document here...">{{ raw_markdown }}</textarea>
+    <label>Upload v2 .json file (UTF-8)
+      <input type="file" name="json_file" accept=".json,application/json">
+    </label>
+    <label>Or paste Gemini response (v2 JSON or v1/legacy Markdown)
+      <textarea name="raw_markdown" rows="18" placeholder="Paste the full JSON v2 or Markdown document here...">{{ raw_markdown }}</textarea>
     </label>
     <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
       <button type="submit" name="action" value="preview" class="btn btn-secondary">Preview</button>
