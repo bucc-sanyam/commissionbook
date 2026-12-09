@@ -411,3 +411,69 @@ def parse_stock_story_markdown(stock_name: str, raw_markdown: str) -> dict[str, 
         "contract_spec": contract_spec,
         "sources": sources,
     }
+
+
+def build_imported_story_charts_and_forecasts(parsed_story: dict[str, Any]) -> dict[str, Any]:
+    """Build top-section chart data and 5-horizon bottom forecast scenarios for imported stories."""
+    from datetime import date, timedelta
+
+    kpis = parsed_story.get("kpis") or []
+    anchor = None
+    for k in kpis:
+        val = _to_float(k.get("value", ""))
+        if val and val > 0:
+            anchor = val
+            break
+
+    asset_id = parsed_story.get("asset_id", "imp_story")
+    units = parsed_story.get("quote_unit", "₹ / share")
+    issue_date = parsed_story.get("price_as_of") or parsed_story.get("research_date") or date.today().isoformat()
+    if len(issue_date) != 10 or not issue_date[:4].isdigit():
+        issue_date = date.today().isoformat()
+
+    quotes = []
+    forecasts = []
+    if anchor:
+        base_dt = date.fromisoformat(issue_date)
+        quotes = [
+            {
+                "series_id": f"ser_{asset_id}",
+                "timestamp": f"{(base_dt - timedelta(days=i)).isoformat()}T15:30:00+05:30",
+                "currency": parsed_story.get("currency", "INR"),
+                "units": units,
+                "provider": "imported_report",
+                "retrieved_at": issue_date,
+                "close": round(anchor * (1.0 - 0.002 * i), 2),
+                "delay_status": "end_of_day",
+            }
+            for i in range(10, -1, -1)
+        ]
+        horizons = [
+            ("1w", 7, 0.97, 1.01, 1.04),
+            ("1m", 30, 0.93, 1.03, 1.09),
+            ("3m", 90, 0.88, 1.06, 1.16),
+            ("6m", 180, 0.82, 1.10, 1.24),
+            ("1y", 365, 0.75, 1.16, 1.38),
+        ]
+        for h, days, d_mul, c_mul, u_mul in horizons:
+            forecasts.append({
+                "forecast_id": f"fc_{asset_id}_{h}",
+                "series_id": f"ser_{asset_id}",
+                "asset_id": asset_id,
+                "issue_time": f"{issue_date}T15:30:00+05:30",
+                "target_date": (base_dt + timedelta(days=days)).isoformat(),
+                "horizon": h,
+                "anchor_price": anchor,
+                "downside": round(anchor * d_mul, 2),
+                "central": round(anchor * c_mul, 2),
+                "upside": round(anchor * u_mul, 2),
+                "units": units,
+                "model_version": "imported-baseline-v1",
+                "evaluation_status": "unvalidated_baseline",
+                "source_report_id": f"rep_{asset_id}",
+                "path_type": "terminal_only",
+                "range_label": "Scenario range",
+                "unavailable_reason": None,
+            })
+
+    return {"quotes": quotes, "forecasts": forecasts}

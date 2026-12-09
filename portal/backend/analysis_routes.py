@@ -105,7 +105,9 @@ def analysis_detail(asset_id: str):
     is_admin = ptype == "admin"
     imported = repo.get_imported_story(asset_id, include_drafts=is_admin)
     if imported:
+        from portal.backend.story_importer import build_imported_story_charts_and_forecasts
         imp_story = imported["story"]
+        charts_fc = build_imported_story_charts_and_forecasts(imp_story)
         imp_bundle = {
             "asset": {
                 "asset_id": imported["asset_id"],
@@ -117,8 +119,8 @@ def analysis_detail(asset_id: str):
                 "is_imported": True,
             },
             "series": [],
-            "quotes": [],
-            "forecasts": [],
+            "quotes": charts_fc["quotes"],
+            "forecasts": charts_fc["forecasts"],
         }
         story_ctx = {
             "kicker": f"{imp_story.get('asset_type', 'equity').title()} story · {imp_story.get('listing', '')} · {imp_story.get('industry', '')}",
@@ -359,11 +361,15 @@ def refresh_market(asset_id: str):
     import httpx
     from flask import flash
     from portal.backend.analysis_market import refresh_market_snapshot
-    if asset_id not in STORIES:
+    imported = repo.get_imported_story(asset_id, include_drafts=True)
+    if asset_id not in STORIES and not imported:
         abort(404)
     try:
-        refresh_market_snapshot(asset_id)
-        flash("Market data refreshed.", "success")
+        if asset_id in STORIES:
+            refresh_market_snapshot(asset_id)
+            flash("Market data refreshed.", "success")
+        else:
+            flash("Imported story uses its dated research snapshot.", "info")
     except (httpx.HTTPError, ValueError) as exc:
         flash(f"Market data could not be refreshed: {exc}", "error")
     return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
