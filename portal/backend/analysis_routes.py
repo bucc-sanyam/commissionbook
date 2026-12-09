@@ -140,7 +140,17 @@ def analysis_detail(asset_id: str):
                 }
                 for k in imp_story.get("kpis", [])
             ],
-            "chapters": imp_story.get("chapters", []),
+            "chapters": list(imp_story.get("chapters", [])) + [
+                {
+                    "id": "outlook",
+                    "act": 4,
+                    "kind": "outlook",
+                    "short": "Our outlook",
+                    "question": "Where could the price go from here?",
+                    "answer": "Illustrative scenario paths based on the dated research snapshot.",
+                    "terms": [],
+                }
+            ],
             "sources": imp_story.get("sources", []),
             "contract_spec": imp_story.get("contract_spec"),
         }
