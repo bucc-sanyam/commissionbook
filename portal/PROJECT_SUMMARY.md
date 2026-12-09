@@ -131,3 +131,10 @@ The vocabulary dialog uses two keyboard- and touch-accessible sliders for EPS:
 illustrative net profit (-100 to 100 crore) and weighted average shares
 (10 lakh to 10 crore). It starts at Rs 10 EPS, updates immediately on-device,
 and explains dilution and losses. Other lesson calculators retain numeric inputs.
+
+
+## Recent Additions (Analysis & Importer)
+- `portal/backend/story_importer.py`: Deterministic Markdown-to-story parser for Stock & Commodity v1 and legacy reports, plus 5-horizon forecast scenario generation.
+- `portal/supabase/migrations/018_imported_stock_stories.sql` & `019_imported_story_types.sql`: PostgreSQL tables/columns for imported stock and commodity research stories with RLS.
+- `portal/templates/analysis/import.html`: Admin-only "Add analysis" form with Preview and Publish.
+- `stock_analysis/LANGGRAPH_GUIDE.md`: Complete architecture and function-level guide to the `stock_analysis/` workflow, checkpoints, leases, and Vercel daily updates.

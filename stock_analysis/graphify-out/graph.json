@@ -44,6 +44,176 @@
       "norm_label": "deterministic financial, technical, and commodity series calculations."
     },
     {
+      "label": "fundamentals.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "calculations_fundamentals",
+      "community": 7,
+      "norm_label": "fundamentals.py"
+    },
+    {
+      "label": "_ratio()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_ratio",
+      "community": 7,
+      "norm_label": "_ratio()"
+    },
+    {
+      "label": "join_words()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_join_words",
+      "community": 7,
+      "norm_label": "join_words()"
+    },
+    {
+      "label": "cagr()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_cagr",
+      "community": 7,
+      "norm_label": "cagr()"
+    },
+    {
+      "label": "build_fundamental_story()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_build_fundamental_story",
+      "community": 7,
+      "norm_label": "build_fundamental_story()"
+    },
+    {
+      "label": "Any",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_py_any",
+      "community": 7,
+      "norm_label": "any"
+    },
+    {
+      "label": "_median_positive()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L71",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_median_positive",
+      "community": 7,
+      "norm_label": "_median_positive()"
+    },
+    {
+      "label": "_pct_vs_median()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L81",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_pct_vs_median",
+      "community": 7,
+      "norm_label": "_pct_vs_median()"
+    },
+    {
+      "label": "_classify_position()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L87",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_classify_position",
+      "community": 7,
+      "norm_label": "_classify_position()"
+    },
+    {
+      "label": "build_peer_valuation_summary()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L97",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_build_peer_valuation_summary",
+      "community": 7,
+      "norm_label": "build_peer_valuation_summary()"
+    },
+    {
+      "label": "build_shareholding_story()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L127",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_build_shareholding_story",
+      "community": 7,
+      "norm_label": "build_shareholding_story()"
+    },
+    {
+      "label": "build_fundamental_price_divergence()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L175",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_build_fundamental_price_divergence",
+      "community": 7,
+      "norm_label": "build_fundamental_price_divergence()"
+    },
+    {
+      "label": "Deterministic fundamentals storytelling from reviewed annual figures.  Input is",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_rationale_1",
+      "community": 7,
+      "norm_label": "deterministic fundamentals storytelling from reviewed annual figures.  input is"
+    },
+    {
+      "label": "rows: [{\"year\": \"FY2022\", \"sales\": 230, \"operating_profit\": 10, \"net_profit\": 4,",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L28",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_rationale_28",
+      "community": 7,
+      "norm_label": "rows: [{\"year\": \"fy2022\", \"sales\": 230, \"operating_profit\": 10, \"net_profit\": 4,"
+    },
+    {
+      "label": "Compare company P/E and P/B against positive peer medians in the sector.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L98",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_rationale_98",
+      "community": 7,
+      "norm_label": "compare company p/e and p/b against positive peer medians in the sector."
+    },
+    {
+      "label": "Analyze multi-quarter promoter, institutional, and retail shareholding shifts.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L128",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_rationale_128",
+      "community": 7,
+      "norm_label": "analyze multi-quarter promoter, institutional, and retail shareholding shifts."
+    },
+    {
+      "label": "Compare cumulative sales + profit growth against stock price change across horiz",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L176",
+      "_origin": "ast",
+      "id": "calculations_fundamentals_rationale_176",
+      "community": 7,
+      "norm_label": "compare cumulative sales + profit growth against stock price change across horiz"
+    },
+    {
       "label": "metrics.py",
       "file_type": "code",
       "source_file": "stock_analysis/calculations/metrics.py",
@@ -164,13 +334,163 @@
       "norm_label": "identify active contract and roll date for mcx gold rolling reference."
     },
     {
+      "label": "technicals.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "calculations_technicals",
+      "community": 19,
+      "norm_label": "technicals.py"
+    },
+    {
+      "label": "sma()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "calculations_technicals_sma",
+      "community": 19,
+      "norm_label": "sma()"
+    },
+    {
+      "label": "rsi_series()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "calculations_technicals_rsi_series",
+      "community": 19,
+      "norm_label": "rsi_series()"
+    },
+    {
+      "label": "atr_series()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "calculations_technicals_atr_series",
+      "community": 19,
+      "norm_label": "atr_series()"
+    },
+    {
+      "label": "Any",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "calculations_technicals_py_any",
+      "community": 19,
+      "norm_label": "any"
+    },
+    {
+      "label": "max_drawdown()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L65",
+      "_origin": "ast",
+      "id": "calculations_technicals_max_drawdown",
+      "community": 19,
+      "norm_label": "max_drawdown()"
+    },
+    {
+      "label": "_date()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L76",
+      "_origin": "ast",
+      "id": "calculations_technicals_date",
+      "community": 19,
+      "norm_label": "_date()"
+    },
+    {
+      "label": "_human()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L80",
+      "_origin": "ast",
+      "id": "calculations_technicals_human",
+      "community": 19,
+      "norm_label": "_human()"
+    },
+    {
+      "label": "_pct()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L85",
+      "_origin": "ast",
+      "id": "calculations_technicals_pct",
+      "community": 19,
+      "norm_label": "_pct()"
+    },
+    {
+      "label": "_money()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L89",
+      "_origin": "ast",
+      "id": "calculations_technicals_money",
+      "community": 19,
+      "norm_label": "_money()"
+    },
+    {
+      "label": "_signed()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L93",
+      "_origin": "ast",
+      "id": "calculations_technicals_signed",
+      "community": 19,
+      "norm_label": "_signed()"
+    },
+    {
+      "label": "rsi_zone()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L97",
+      "_origin": "ast",
+      "id": "calculations_technicals_rsi_zone",
+      "community": 19,
+      "norm_label": "rsi_zone()"
+    },
+    {
+      "label": "build_technical_snapshot()",
+      "file_type": "code",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L111",
+      "_origin": "ast",
+      "id": "calculations_technicals_build_technical_snapshot",
+      "community": 19,
+      "norm_label": "build_technical_snapshot()"
+    },
+    {
+      "label": "Deterministic technical indicators and plain-language descriptions.  Pure functi",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "calculations_technicals_rationale_1",
+      "community": 19,
+      "norm_label": "deterministic technical indicators and plain-language descriptions.  pure functi"
+    },
+    {
+      "label": "Wilder RSI, matching compute_rsi() in metrics.py for the final value.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L30",
+      "_origin": "ast",
+      "id": "calculations_technicals_rationale_30",
+      "community": 19,
+      "norm_label": "wilder rsi, matching compute_rsi() in metrics.py for the final value."
+    },
+    {
       "label": "cli.py",
       "file_type": "code",
       "source_file": "stock_analysis/cli.py",
       "source_location": "L1",
       "_origin": "ast",
       "id": "cli",
-      "community": 7,
+      "community": 5,
       "norm_label": "cli.py"
     },
     {
@@ -180,7 +500,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "cli_main",
-      "community": 7,
+      "community": 5,
       "norm_label": "main()"
     },
     {
@@ -190,7 +510,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "cli_rationale_1",
-      "community": 7,
+      "community": 5,
       "norm_label": "admin-operated cli for initial research, resume, and publication."
     },
     {
@@ -450,7 +770,7 @@
       "source_location": "L215",
       "_origin": "ast",
       "id": "contracts_glossaryentry_to_dict",
-      "community": 6,
+      "community": 9,
       "norm_label": ".to_dict()"
     },
     {
@@ -767,7 +1087,7 @@
       "label": "list_glossary_entries()",
       "file_type": "code",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L219",
+      "source_location": "L343",
       "_origin": "ast",
       "id": "learning_glossary_list_glossary_entries",
       "community": 9,
@@ -777,7 +1097,7 @@
       "label": "get_glossary_entry()",
       "file_type": "code",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L226",
+      "source_location": "L350",
       "_origin": "ast",
       "id": "learning_glossary_get_glossary_entry",
       "community": 9,
@@ -787,7 +1107,7 @@
       "label": "evaluate_calculator()",
       "file_type": "code",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L230",
+      "source_location": "L354",
       "_origin": "ast",
       "id": "learning_glossary_evaluate_calculator",
       "community": 9,
@@ -807,7 +1127,7 @@
       "label": "evaluate_concept_check()",
       "file_type": "code",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L268",
+      "source_location": "L407",
       "_origin": "ast",
       "id": "learning_glossary_evaluate_concept_check",
       "community": 9,
@@ -827,7 +1147,7 @@
       "label": "pick_daily_concept()",
       "file_type": "code",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L297",
+      "source_location": "L436",
       "_origin": "ast",
       "id": "learning_glossary_pick_daily_concept",
       "community": 9,
@@ -847,9 +1167,9 @@
       "label": "Deterministic educational calculators for market terms.",
       "file_type": "rationale",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L231",
+      "source_location": "L355",
       "_origin": "ast",
-      "id": "learning_glossary_rationale_231",
+      "id": "learning_glossary_rationale_355",
       "community": 9,
       "norm_label": "deterministic educational calculators for market terms."
     },
@@ -857,9 +1177,9 @@
       "label": "Offer one relevant daily concept based on asset type and saved/due terms.",
       "file_type": "rationale",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L301",
+      "source_location": "L440",
       "_origin": "ast",
-      "id": "learning_glossary_rationale_301",
+      "id": "learning_glossary_rationale_440",
       "community": 9,
       "norm_label": "offer one relevant daily concept based on asset type and saved/due terms."
     },
@@ -1150,7 +1470,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "providers_public_data",
-      "community": 7,
+      "community": 9,
       "norm_label": "public_data.py"
     },
     {
@@ -1160,7 +1480,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "providers_public_data_discover_news",
-      "community": 7,
+      "community": 9,
       "norm_label": "discover_news()"
     },
     {
@@ -1170,7 +1490,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "providers_public_data_read_mcx_gold_bhavcopy",
-      "community": 7,
+      "community": 9,
       "norm_label": "read_mcx_gold_bhavcopy()"
     },
     {
@@ -1180,7 +1500,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "providers_public_data_rationale_1",
-      "community": 7,
+      "community": 9,
       "norm_label": "keyless research inputs. news results are discovery links, not forecasts."
     },
     {
@@ -1190,7 +1510,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "providers_public_data_rationale_47",
-      "community": 7,
+      "community": 9,
       "norm_label": "extract dated standard gold futures closes from an official udiff csv."
     },
     {
@@ -1270,7 +1590,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_cli_tools",
-      "community": 7,
+      "community": 5,
       "norm_label": "test_cli_tools.py"
     },
     {
@@ -1280,7 +1600,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_cli_tools_testclitools",
-      "community": 7,
+      "community": 5,
       "norm_label": "testclitools"
     },
     {
@@ -1290,7 +1610,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_cli_tools_testclitools_test_mcx_bhavcopy_cli",
-      "community": 7,
+      "community": 5,
       "norm_label": ".test_mcx_bhavcopy_cli()"
     },
     {
@@ -1300,7 +1620,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "tests_test_cli_tools_testclitools_test_gdelt_news_cli",
-      "community": 7,
+      "community": 5,
       "norm_label": ".test_gdelt_news_cli()"
     },
     {
@@ -1310,7 +1630,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_cli_tools_rationale_1",
-      "community": 7,
+      "community": 5,
       "norm_label": "tests for mcx-bhavcopy and gdelt news cli tools."
     },
     {
@@ -1382,6 +1702,206 @@
       "id": "tests_test_contracts_rationale_1",
       "community": 11,
       "norm_label": "phase 1 unit tests for contracts and pilot fixtures."
+    },
+    {
+      "label": "test_story_calculations.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations",
+      "community": 19,
+      "norm_label": "test_story_calculations.py"
+    },
+    {
+      "label": "candles()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_candles",
+      "community": 19,
+      "norm_label": "candles()"
+    },
+    {
+      "label": "TechnicalsTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_technicalstests",
+      "community": 19,
+      "norm_label": "technicalstests"
+    },
+    {
+      "label": ".test_sma_and_rsi_match_reference()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_technicalstests_test_sma_and_rsi_match_reference",
+      "community": 19,
+      "norm_label": ".test_sma_and_rsi_match_reference()"
+    },
+    {
+      "label": ".test_drawdown()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L23",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_technicalstests_test_drawdown",
+      "community": 19,
+      "norm_label": ".test_drawdown()"
+    },
+    {
+      "label": ".test_uptrend_needs_fifty_sessions()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L26",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_technicalstests_test_uptrend_needs_fifty_sessions",
+      "community": 19,
+      "norm_label": ".test_uptrend_needs_fifty_sessions()"
+    },
+    {
+      "label": ".test_short_history_is_limited_and_explained()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L32",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_technicalstests_test_short_history_is_limited_and_explained",
+      "community": 19,
+      "norm_label": ".test_short_history_is_limited_and_explained()"
+    },
+    {
+      "label": ".test_missing_volume_skips_activity_sentence()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_technicalstests_test_missing_volume_skips_activity_sentence",
+      "community": 19,
+      "norm_label": ".test_missing_volume_skips_activity_sentence()"
+    },
+    {
+      "label": ".test_unavailable_without_history()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L44",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_technicalstests_test_unavailable_without_history",
+      "community": 19,
+      "norm_label": ".test_unavailable_without_history()"
+    },
+    {
+      "label": "FundamentalsTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L48",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_fundamentalstests",
+      "community": 7,
+      "norm_label": "fundamentalstests"
+    },
+    {
+      "label": ".test_bls_polymers_figures()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L57",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_fundamentalstests_test_bls_polymers_figures",
+      "community": 7,
+      "norm_label": ".test_bls_polymers_figures()"
+    },
+    {
+      "label": ".test_helpers()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L67",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_fundamentalstests_test_helpers",
+      "community": 7,
+      "norm_label": ".test_helpers()"
+    },
+    {
+      "label": "TestNewEquityStoryCalculations",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L77",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_testnewequitystorycalculations",
+      "community": 7,
+      "norm_label": "testnewequitystorycalculations"
+    },
+    {
+      "label": ".test_peer_valuation_summary()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L78",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_testnewequitystorycalculations_test_peer_valuation_summary",
+      "community": 7,
+      "norm_label": ".test_peer_valuation_summary()"
+    },
+    {
+      "label": ".test_shareholding_story_signals()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L93",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_testnewequitystorycalculations_test_shareholding_story_signals",
+      "community": 7,
+      "norm_label": ".test_shareholding_story_signals()"
+    },
+    {
+      "label": ".test_fundamental_price_divergence()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L113",
+      "_origin": "ast",
+      "id": "tests_test_story_calculations_testnewequitystorycalculations_test_fundamental_price_divergence",
+      "community": 7,
+      "norm_label": ".test_fundamental_price_divergence()"
+    },
+    {
+      "label": "test_story_glossary.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_glossary.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_story_glossary",
+      "community": 9,
+      "norm_label": "test_story_glossary.py"
+    },
+    {
+      "label": "StoryGlossaryTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_glossary.py",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "tests_test_story_glossary_storyglossarytests",
+      "community": 9,
+      "norm_label": "storyglossarytests"
+    },
+    {
+      "label": ".test_new_terms_are_complete()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_glossary.py",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "tests_test_story_glossary_storyglossarytests_test_new_terms_are_complete",
+      "community": 9,
+      "norm_label": ".test_new_terms_are_complete()"
+    },
+    {
+      "label": ".test_new_calculators()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_story_glossary.py",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "tests_test_story_glossary_storyglossarytests_test_new_calculators",
+      "community": 9,
+      "norm_label": ".test_new_calculators()"
     },
     {
       "label": "test_workflow_and_updates.py",
@@ -1824,6 +2344,106 @@
       "norm_label": "17. copy-and-paste implementation prompt"
     },
     {
+      "label": "LANGGRAPH_GUIDE.md",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "langgraph_guide",
+      "community": 21,
+      "norm_label": "langgraph_guide.md"
+    },
+    {
+      "label": "LangGraph & Durable Research Architecture Guide",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "langgraph_guide_langgraph_durable_research_architecture_guide",
+      "community": 21,
+      "norm_label": "langgraph & durable research architecture guide"
+    },
+    {
+      "label": "1. High-Level Architecture",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "langgraph_guide_1_high_level_architecture",
+      "community": 21,
+      "norm_label": "1. high-level architecture"
+    },
+    {
+      "label": "2. Core Modules & Every Function",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "langgraph_guide_2_core_modules_every_function",
+      "community": 21,
+      "norm_label": "2. core modules & every function"
+    },
+    {
+      "label": "A. `stock_analysis/contracts.py`",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "langgraph_guide_a_stock_analysis_contracts_py",
+      "community": 21,
+      "norm_label": "a. `stock_analysis/contracts.py`"
+    },
+    {
+      "label": "B. `stock_analysis/persistence.py` \u2014 `AnalysisStore`",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L31",
+      "_origin": "ast",
+      "id": "langgraph_guide_b_stock_analysis_persistence_py_analysisstore",
+      "community": 21,
+      "norm_label": "b. `stock_analysis/persistence.py` \u2014 `analysisstore`"
+    },
+    {
+      "label": "C. `stock_analysis/graph.py` \u2014 `run_initial_research`",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L38",
+      "_origin": "ast",
+      "id": "langgraph_guide_c_stock_analysis_graph_py_run_initial_research",
+      "community": 21,
+      "norm_label": "c. `stock_analysis/graph.py` \u2014 `run_initial_research`"
+    },
+    {
+      "label": "D. `stock_analysis/observability.py` \u2014 `record_stage_trace`",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L48",
+      "_origin": "ast",
+      "id": "langgraph_guide_d_stock_analysis_observability_py_record_stage_trace",
+      "community": 21,
+      "norm_label": "d. `stock_analysis/observability.py` \u2014 `record_stage_trace`"
+    },
+    {
+      "label": "E. `stock_analysis/daily_updates.py` \u2014 `run_bounded_daily_updates`",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L51",
+      "_origin": "ast",
+      "id": "langgraph_guide_e_stock_analysis_daily_updates_py_run_bounded_daily_updates",
+      "community": 21,
+      "norm_label": "e. `stock_analysis/daily_updates.py` \u2014 `run_bounded_daily_updates`"
+    },
+    {
+      "label": "F. `stock_analysis/cli.py`",
+      "file_type": "document",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L57",
+      "_origin": "ast",
+      "id": "langgraph_guide_f_stock_analysis_cli_py",
+      "community": 21,
+      "norm_label": "f. `stock_analysis/cli.py`"
+    },
+    {
       "label": "README.md",
       "file_type": "document",
       "source_file": "stock_analysis/README.md",
@@ -1842,6 +2462,206 @@
       "id": "readme_stock_analysis",
       "community": 2,
       "norm_label": "stock analysis"
+    },
+    {
+      "label": "bharat rasayan.md",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "bharat_rasayan",
+      "community": 20,
+      "norm_label": "bharat rasayan.md"
+    },
+    {
+      "label": "Bharat Rasayan Limited",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "bharat_rasayan_bharat_rasayan_limited",
+      "community": 20,
+      "norm_label": "bharat rasayan limited"
+    },
+    {
+      "label": "Executive KPI Snapshot",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "bharat_rasayan_executive_kpi_snapshot",
+      "community": 20,
+      "norm_label": "executive kpi snapshot"
+    },
+    {
+      "label": "ACT I \u2014 THE BUSINESS",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L25",
+      "_origin": "ast",
+      "id": "bharat_rasayan_act_i_the_business",
+      "community": 20,
+      "norm_label": "act i \u2014 the business"
+    },
+    {
+      "label": "Chapter 1: What does it actually do \u2014 and how does it make money?",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_1_what_does_it_actually_do_and_how_does_it_make_money",
+      "community": 20,
+      "norm_label": "chapter 1: what does it actually do \u2014 and how does it make money?"
+    },
+    {
+      "label": "ACT II \u2014 THE NUMBERS",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L47",
+      "_origin": "ast",
+      "id": "bharat_rasayan_act_ii_the_numbers",
+      "community": 20,
+      "norm_label": "act ii \u2014 the numbers"
+    },
+    {
+      "label": "Chapter 2: Growth \u2014 Is the business growing?",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_2_growth_is_the_business_growing",
+      "community": 20,
+      "norm_label": "chapter 2: growth \u2014 is the business growing?"
+    },
+    {
+      "label": "Chapter 3: Profitability & Returns \u2014 Is growth actually profitable?",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L79",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_3_profitability_returns_is_growth_actually_profitable",
+      "community": 20,
+      "norm_label": "chapter 3: profitability & returns \u2014 is growth actually profitable?"
+    },
+    {
+      "label": "Chapter 4: Cash Flow & Balance Sheet Health \u2014 Does profit turn into real cash?",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L105",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_4_cash_flow_balance_sheet_health_does_profit_turn_into_real_cash",
+      "community": 20,
+      "norm_label": "chapter 4: cash flow & balance sheet health \u2014 does profit turn into real cash?"
+    },
+    {
+      "label": "Chapter 5: Valuation & Direct Competitor Comparison",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L132",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_5_valuation_direct_competitor_comparison",
+      "community": 20,
+      "norm_label": "chapter 5: valuation & direct competitor comparison"
+    },
+    {
+      "label": "Chapter 6: Ownership, Investor Base & Multi-Quarter Shareholding Trend",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L157",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_6_ownership_investor_base_multi_quarter_shareholding_trend",
+      "community": 20,
+      "norm_label": "chapter 6: ownership, investor base & multi-quarter shareholding trend"
+    },
+    {
+      "label": "Chapter 7: Business Fundamentals vs. Stock Price \u2014 1Y, 3Y, 5Y & 10Y Divergence",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L188",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_7_business_fundamentals_vs_stock_price_1y_3y_5y_10y_divergence",
+      "community": 20,
+      "norm_label": "chapter 7: business fundamentals vs. stock price \u2014 1y, 3y, 5y & 10y divergence"
+    },
+    {
+      "label": "ACT III \u2014 THE MARKET",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L207",
+      "_origin": "ast",
+      "id": "bharat_rasayan_act_iii_the_market",
+      "community": 20,
+      "norm_label": "act iii \u2014 the market"
+    },
+    {
+      "label": "Chapter 8: The Price Chart \u2014 Full Technical Snapshot",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L209",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_8_the_price_chart_full_technical_snapshot",
+      "community": 20,
+      "norm_label": "chapter 8: the price chart \u2014 full technical snapshot"
+    },
+    {
+      "label": "Chapter 9: Complete News, Filings & Corporate Events Timeline",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L242",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_9_complete_news_filings_corporate_events_timeline",
+      "community": 20,
+      "norm_label": "chapter 9: complete news, filings & corporate events timeline"
+    },
+    {
+      "label": "ACT IV \u2014 THE VERDICT",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L256",
+      "_origin": "ast",
+      "id": "bharat_rasayan_act_iv_the_verdict",
+      "community": 20,
+      "norm_label": "act iv \u2014 the verdict"
+    },
+    {
+      "label": "Chapter 10: Both Sides, Scenarios & Watchlist",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L258",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_10_both_sides_scenarios_watchlist",
+      "community": 20,
+      "norm_label": "chapter 10: both sides, scenarios & watchlist"
+    },
+    {
+      "label": "Chapter 11: Key Takeaways & Concept to Master",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L289",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_11_key_takeaways_concept_to_master",
+      "community": 20,
+      "norm_label": "chapter 11: key takeaways & concept to master"
+    },
+    {
+      "label": "Chapter 12: Illustrative 1-Month Volatility Outlook",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L301",
+      "_origin": "ast",
+      "id": "bharat_rasayan_chapter_12_illustrative_1_month_volatility_outlook",
+      "community": 20,
+      "norm_label": "chapter 12: illustrative 1-month volatility outlook"
+    },
+    {
+      "label": "Sources & Audit Trail *(All retrieved December 9, 2026)*",
+      "file_type": "document",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L314",
+      "_origin": "ast",
+      "id": "bharat_rasayan_sources_audit_trail_all_retrieved_december_9_2026",
+      "community": 20,
+      "norm_label": "sources & audit trail *(all retrieved december 9, 2026)*"
     },
     {
       "label": "README.md",
@@ -1884,6 +2704,299 @@
       "source": "calculations_init_rationale_1",
       "target": "calculations_init",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L175",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_build_fundamental_price_divergence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_build_fundamental_story",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_build_peer_valuation_summary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L127",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_build_shareholding_story",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_cagr",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L87",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_classify_position",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_join_words",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_median_positive",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L81",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_pct_vs_median",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "calculations_fundamentals",
+      "target": "calculations_fundamentals_ratio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_rationale_1",
+      "target": "calculations_fundamentals",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_build_fundamental_story",
+      "target": "calculations_fundamentals_ratio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_build_fundamental_story",
+      "target": "calculations_fundamentals_join_words",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_fundamentalstests_test_helpers",
+      "target": "calculations_fundamentals_join_words"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L38",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_build_fundamental_story",
+      "target": "calculations_fundamentals_cagr",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L68",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_fundamentalstests_test_helpers",
+      "target": "calculations_fundamentals_cagr"
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_build_fundamental_story",
+      "target": "calculations_fundamentals_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_rationale_28",
+      "target": "calculations_fundamentals_build_fundamental_story",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L58",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_fundamentalstests_test_bls_polymers_figures",
+      "target": "calculations_fundamentals_build_fundamental_story"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L99",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_build_peer_valuation_summary",
+      "target": "calculations_fundamentals_median_positive",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L101",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_build_peer_valuation_summary",
+      "target": "calculations_fundamentals_pct_vs_median",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L103",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_build_peer_valuation_summary",
+      "target": "calculations_fundamentals_classify_position",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L98",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_rationale_98",
+      "target": "calculations_fundamentals_build_peer_valuation_summary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L81",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_testnewequitystorycalculations_test_peer_valuation_summary",
+      "target": "calculations_fundamentals_build_peer_valuation_summary"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L128",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_rationale_128",
+      "target": "calculations_fundamentals_build_shareholding_story",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_testnewequitystorycalculations_test_shareholding_story_signals",
+      "target": "calculations_fundamentals_build_shareholding_story"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/fundamentals.py",
+      "source_location": "L176",
+      "weight": 1.0,
+      "source": "calculations_fundamentals_rationale_176",
+      "target": "calculations_fundamentals_build_fundamental_price_divergence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_testnewequitystorycalculations_test_fundamental_price_divergence",
+      "target": "calculations_fundamentals_build_fundamental_price_divergence"
     },
     {
       "relation": "contains",
@@ -2077,6 +3190,17 @@
       "target": "calculations_metrics_compute_rsi"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_sma_and_rsi_match_reference",
+      "target": "calculations_metrics_compute_rsi"
+    },
+    {
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/calculations/metrics.py",
@@ -2149,6 +3273,367 @@
       "weight": 1.0,
       "source": "tests_test_calculations_testcalculations_test_mcx_contract_selection_and_missing_next",
       "target": "calculations_metrics_build_mcx_rolling_series"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_atr_series",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L111",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_build_technical_snapshot",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L76",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_date",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L80",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_human",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L65",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_max_drawdown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L89",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_money",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L85",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_pct",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_rsi_series",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_rsi_zone",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L93",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_signed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "calculations_technicals_sma",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "calculations_technicals",
+      "target": "datetime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "calculations_technicals_rationale_1",
+      "target": "calculations_technicals",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L119",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_sma",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_sma_and_rsi_match_reference",
+      "target": "calculations_technicals_sma"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L120",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_rsi_series",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "calculations_technicals_rationale_30",
+      "target": "calculations_technicals_rsi_series",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_sma_and_rsi_match_reference",
+      "target": "calculations_technicals_rsi_series"
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "calculations_technicals_atr_series",
+      "target": "calculations_technicals_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L121",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_atr_series",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L111",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L65",
+      "weight": 1.0,
+      "source": "calculations_technicals_max_drawdown",
+      "target": "calculations_technicals_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L125",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_max_drawdown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_drawdown",
+      "target": "calculations_technicals_max_drawdown"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L202",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_date",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L149",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_human",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L126",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_pct",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L149",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_money",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L150",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_signed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/calculations/technicals.py",
+      "source_location": "L178",
+      "weight": 1.0,
+      "source": "calculations_technicals_build_technical_snapshot",
+      "target": "calculations_technicals_rsi_zone",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_missing_volume_skips_activity_sentence",
+      "target": "calculations_technicals_build_technical_snapshot"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_short_history_is_limited_and_explained",
+      "target": "calculations_technicals_build_technical_snapshot"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L45",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_unavailable_without_history",
+      "target": "calculations_technicals_build_technical_snapshot"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_uptrend_needs_fifty_sessions",
+      "target": "calculations_technicals_build_technical_snapshot"
     },
     {
       "relation": "contains",
@@ -2796,7 +4281,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L226",
+      "source_location": "L350",
       "weight": 1.0,
       "source": "learning_glossary_get_glossary_entry",
       "target": "contracts_glossaryentry",
@@ -2807,7 +4292,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L219",
+      "source_location": "L343",
       "weight": 1.0,
       "source": "learning_glossary_list_glossary_entries",
       "target": "contracts_glossaryentry",
@@ -2818,7 +4303,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L297",
+      "source_location": "L436",
       "weight": 1.0,
       "source": "learning_glossary_pick_daily_concept",
       "target": "contracts_glossaryentry",
@@ -2839,7 +4324,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L297",
+      "source_location": "L436",
       "weight": 1.0,
       "source": "learning_glossary_pick_daily_concept",
       "target": "contracts_learningprogress",
@@ -3216,7 +4701,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L230",
+      "source_location": "L354",
       "weight": 1.0,
       "source": "learning_glossary",
       "target": "learning_glossary_evaluate_calculator",
@@ -3226,7 +4711,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L268",
+      "source_location": "L407",
       "weight": 1.0,
       "source": "learning_glossary",
       "target": "learning_glossary_evaluate_concept_check",
@@ -3236,7 +4721,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L226",
+      "source_location": "L350",
       "weight": 1.0,
       "source": "learning_glossary",
       "target": "learning_glossary_get_glossary_entry",
@@ -3246,7 +4731,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L219",
+      "source_location": "L343",
       "weight": 1.0,
       "source": "learning_glossary",
       "target": "learning_glossary_list_glossary_entries",
@@ -3256,7 +4741,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L297",
+      "source_location": "L436",
       "weight": 1.0,
       "source": "learning_glossary",
       "target": "learning_glossary_pick_daily_concept",
@@ -3277,7 +4762,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L302",
+      "source_location": "L441",
       "weight": 1.0,
       "source": "learning_glossary_pick_daily_concept",
       "target": "learning_glossary_list_glossary_entries",
@@ -3288,7 +4773,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L230",
+      "source_location": "L354",
       "weight": 1.0,
       "source": "learning_glossary_evaluate_calculator",
       "target": "learning_glossary_py_any",
@@ -3298,18 +4783,29 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L231",
+      "source_location": "L355",
       "weight": 1.0,
-      "source": "learning_glossary_rationale_231",
+      "source": "learning_glossary_rationale_355",
       "target": "learning_glossary_evaluate_calculator",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_story_glossary.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "tests_test_story_glossary_storyglossarytests_test_new_calculators",
+      "target": "learning_glossary_evaluate_calculator"
     },
     {
       "relation": "references",
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L268",
+      "source_location": "L407",
       "weight": 1.0,
       "source": "learning_glossary_evaluate_concept_check",
       "target": "learning_glossary_py_any",
@@ -3320,7 +4816,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L268",
+      "source_location": "L407",
       "weight": 1.0,
       "source": "learning_glossary_evaluate_concept_check",
       "target": "datetime",
@@ -3352,9 +4848,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
-      "source_location": "L301",
+      "source_location": "L440",
       "weight": 1.0,
-      "source": "learning_glossary_rationale_301",
+      "source": "learning_glossary_rationale_440",
       "target": "learning_glossary_pick_daily_concept",
       "confidence_score": 1.0
     },
@@ -3991,6 +5487,219 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations",
+      "target": "tests_test_story_calculations_candles",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations",
+      "target": "tests_test_story_calculations_fundamentalstests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations",
+      "target": "tests_test_story_calculations_technicalstests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations",
+      "target": "tests_test_story_calculations_testnewequitystorycalculations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_missing_volume_skips_activity_sentence",
+      "target": "tests_test_story_calculations_candles",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_short_history_is_limited_and_explained",
+      "target": "tests_test_story_calculations_candles",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests_test_uptrend_needs_fifty_sessions",
+      "target": "tests_test_story_calculations_candles",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests",
+      "target": "tests_test_story_calculations_technicalstests_test_drawdown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests",
+      "target": "tests_test_story_calculations_technicalstests_test_missing_volume_skips_activity_sentence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests",
+      "target": "tests_test_story_calculations_technicalstests_test_short_history_is_limited_and_explained",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests",
+      "target": "tests_test_story_calculations_technicalstests_test_sma_and_rsi_match_reference",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L44",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests",
+      "target": "tests_test_story_calculations_technicalstests_test_unavailable_without_history",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_technicalstests",
+      "target": "tests_test_story_calculations_technicalstests_test_uptrend_needs_fifty_sessions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L57",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_fundamentalstests",
+      "target": "tests_test_story_calculations_fundamentalstests_test_bls_polymers_figures",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L67",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_fundamentalstests",
+      "target": "tests_test_story_calculations_fundamentalstests_test_helpers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L113",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_testnewequitystorycalculations",
+      "target": "tests_test_story_calculations_testnewequitystorycalculations_test_fundamental_price_divergence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_testnewequitystorycalculations",
+      "target": "tests_test_story_calculations_testnewequitystorycalculations_test_peer_valuation_summary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_calculations.py",
+      "source_location": "L93",
+      "weight": 1.0,
+      "source": "tests_test_story_calculations_testnewequitystorycalculations",
+      "target": "tests_test_story_calculations_testnewequitystorycalculations_test_shareholding_story_signals",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_glossary.py",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "tests_test_story_glossary",
+      "target": "tests_test_story_glossary_storyglossarytests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_glossary.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "tests_test_story_glossary_storyglossarytests",
+      "target": "tests_test_story_glossary_storyglossarytests_test_new_calculators",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_story_glossary.py",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "tests_test_story_glossary_storyglossarytests",
+      "target": "tests_test_story_glossary_storyglossarytests_test_new_terms_are_complete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "stock_analysis/tests/test_workflow_and_updates.py",
       "source_location": "L13",
       "weight": 1.0,
@@ -4401,11 +6110,291 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "langgraph_guide",
+      "target": "langgraph_guide_langgraph_durable_research_architecture_guide",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "langgraph_guide_langgraph_durable_research_architecture_guide",
+      "target": "langgraph_guide_1_high_level_architecture",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "langgraph_guide_langgraph_durable_research_architecture_guide",
+      "target": "langgraph_guide_2_core_modules_every_function",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "langgraph_guide_2_core_modules_every_function",
+      "target": "langgraph_guide_a_stock_analysis_contracts_py",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "langgraph_guide_2_core_modules_every_function",
+      "target": "langgraph_guide_b_stock_analysis_persistence_py_analysisstore",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L38",
+      "weight": 1.0,
+      "source": "langgraph_guide_2_core_modules_every_function",
+      "target": "langgraph_guide_c_stock_analysis_graph_py_run_initial_research",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "langgraph_guide_2_core_modules_every_function",
+      "target": "langgraph_guide_d_stock_analysis_observability_py_record_stage_trace",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "langgraph_guide_2_core_modules_every_function",
+      "target": "langgraph_guide_e_stock_analysis_daily_updates_py_run_bounded_daily_updates",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/LANGGRAPH_GUIDE.md",
+      "source_location": "L57",
+      "weight": 1.0,
+      "source": "langgraph_guide_2_core_modules_every_function",
+      "target": "langgraph_guide_f_stock_analysis_cli_py",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "stock_analysis/README.md",
       "source_location": "L1",
       "weight": 1.0,
       "source": "readme",
       "target": "readme_stock_analysis",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "bharat_rasayan",
+      "target": "bharat_rasayan_bharat_rasayan_limited",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "bharat_rasayan_bharat_rasayan_limited",
+      "target": "bharat_rasayan_act_i_the_business",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "bharat_rasayan_bharat_rasayan_limited",
+      "target": "bharat_rasayan_act_ii_the_numbers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L207",
+      "weight": 1.0,
+      "source": "bharat_rasayan_bharat_rasayan_limited",
+      "target": "bharat_rasayan_act_iii_the_market",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L256",
+      "weight": 1.0,
+      "source": "bharat_rasayan_bharat_rasayan_limited",
+      "target": "bharat_rasayan_act_iv_the_verdict",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "bharat_rasayan_bharat_rasayan_limited",
+      "target": "bharat_rasayan_executive_kpi_snapshot",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_i_the_business",
+      "target": "bharat_rasayan_chapter_1_what_does_it_actually_do_and_how_does_it_make_money",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_ii_the_numbers",
+      "target": "bharat_rasayan_chapter_2_growth_is_the_business_growing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L79",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_ii_the_numbers",
+      "target": "bharat_rasayan_chapter_3_profitability_returns_is_growth_actually_profitable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L105",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_ii_the_numbers",
+      "target": "bharat_rasayan_chapter_4_cash_flow_balance_sheet_health_does_profit_turn_into_real_cash",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L132",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_ii_the_numbers",
+      "target": "bharat_rasayan_chapter_5_valuation_direct_competitor_comparison",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L157",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_ii_the_numbers",
+      "target": "bharat_rasayan_chapter_6_ownership_investor_base_multi_quarter_shareholding_trend",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L188",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_ii_the_numbers",
+      "target": "bharat_rasayan_chapter_7_business_fundamentals_vs_stock_price_1y_3y_5y_10y_divergence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L209",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_iii_the_market",
+      "target": "bharat_rasayan_chapter_8_the_price_chart_full_technical_snapshot",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L242",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_iii_the_market",
+      "target": "bharat_rasayan_chapter_9_complete_news_filings_corporate_events_timeline",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L258",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_iv_the_verdict",
+      "target": "bharat_rasayan_chapter_10_both_sides_scenarios_watchlist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L289",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_iv_the_verdict",
+      "target": "bharat_rasayan_chapter_11_key_takeaways_concept_to_master",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L301",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_iv_the_verdict",
+      "target": "bharat_rasayan_chapter_12_illustrative_1_month_volatility_outlook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/bharat rasayan.md",
+      "source_location": "L314",
+      "weight": 1.0,
+      "source": "bharat_rasayan_act_iv_the_verdict",
+      "target": "bharat_rasayan_sources_audit_trail_all_retrieved_december_9_2026",
       "confidence_score": 1.0
     },
     {
@@ -4420,5 +6409,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "02e790fcb70f89f6990fa89fbd4d6036d7fd5f01"
+  "built_at_commit": "797cad060051df428db8e4e163595eb4467788d4"
 }
