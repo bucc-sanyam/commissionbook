@@ -138,3 +138,7 @@ and explains dilution and losses. Other lesson calculators retain numeric inputs
 - `portal/supabase/migrations/018_imported_stock_stories.sql` & `019_imported_story_types.sql`: PostgreSQL tables/columns for imported stock and commodity research stories with RLS.
 - `portal/templates/analysis/import.html`: Admin-only "Add analysis" form with Preview and Publish.
 - `stock_analysis/LANGGRAPH_GUIDE.md`: Complete architecture and function-level guide to the `stock_analysis/` workflow, checkpoints, leases, and Vercel daily updates.
+
+## Gemini research story workflow
+
+See [Research stories from Gemini](plans/stock-story-import/README.md) for the admin workflow, import and chart issues, design decisions, current Gemini prompt and local model handoff.

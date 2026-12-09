@@ -270,8 +270,8 @@
     "semantic_hash": ""
   },
   "portal/PROJECT_SUMMARY.md": {
-    "mtime": 1796813924.782209,
-    "ast_hash": "238fb18d575af06ca7d3a06cc18c1cd0",
+    "mtime": 1796838505.6028025,
+    "ast_hash": "5fe6aa73690880a63f2cebcd41469986",
     "semantic_hash": ""
   },
   "portal/REDESIGN_ROADMAP.md": {
@@ -926,6 +926,16 @@
   "portal/plans/stock-story-import/08-gemini-research-system-prompt.txt": {
     "mtime": 1796833970.9305167,
     "ast_hash": "f94856f569ef35a971ebfa5f802bdd32",
+    "semantic_hash": ""
+  },
+  "portal/plans/stock-story-import/09-local-model-handoff.txt": {
+    "mtime": 1796838505.6010091,
+    "ast_hash": "74b14eb86a22f20b83808b723e1d0002",
+    "semantic_hash": ""
+  },
+  "portal/plans/stock-story-import/README.md": {
+    "mtime": 1796838505.5992105,
+    "ast_hash": "cd60adfa0a35b8112748d3abfd39a53f",
     "semantic_hash": ""
   }
 }

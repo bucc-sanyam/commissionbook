@@ -508,7 +508,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "portal_backend_analysis_routes_client_access_enabled",
-      "community": 1,
+      "community": 23,
       "norm_label": "client_access_enabled()"
     },
     {
@@ -548,7 +548,7 @@
       "source_location": "L103",
       "_origin": "ast",
       "id": "portal_backend_analysis_routes_analysis_detail",
-      "community": 88,
+      "community": 23,
       "norm_label": "analysis_detail()"
     },
     {
@@ -878,7 +878,7 @@
       "source_location": "L340",
       "_origin": "ast",
       "id": "portal_backend_database_get_db",
-      "community": 1,
+      "community": 34,
       "norm_label": "get_db()"
     },
     {
@@ -1358,7 +1358,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portal_backend_security",
-      "community": 106,
+      "community": 1,
       "norm_label": "security.py"
     },
     {
@@ -1388,7 +1388,7 @@
       "source_location": "L145",
       "_origin": "ast",
       "id": "portal_backend_security_csrf_token",
-      "community": 106,
+      "community": 1,
       "norm_label": "csrf_token()"
     },
     {
@@ -1398,7 +1398,7 @@
       "source_location": "L151",
       "_origin": "ast",
       "id": "portal_backend_security_has_cron_credential",
-      "community": 106,
+      "community": 1,
       "norm_label": "has_cron_credential()"
     },
     {
@@ -1408,7 +1408,7 @@
       "source_location": "L158",
       "_origin": "ast",
       "id": "portal_backend_security_require_csrf",
-      "community": 106,
+      "community": 1,
       "norm_label": "require_csrf()"
     },
     {
@@ -1418,7 +1418,7 @@
       "source_location": "L177",
       "_origin": "ast",
       "id": "portal_backend_security_request_is_loopback",
-      "community": 106,
+      "community": 1,
       "norm_label": "_request_is_loopback()"
     },
     {
@@ -1428,7 +1428,7 @@
       "source_location": "L185",
       "_origin": "ast",
       "id": "portal_backend_security_local_setup_allowed",
-      "community": 106,
+      "community": 1,
       "norm_label": "local_setup_allowed()"
     },
     {
@@ -1438,7 +1438,7 @@
       "source_location": "L193",
       "_origin": "ast",
       "id": "portal_backend_security_safe_redirect_target",
-      "community": 106,
+      "community": 1,
       "norm_label": "safe_redirect_target()"
     },
     {
@@ -1448,7 +1448,7 @@
       "source_location": "L213",
       "_origin": "ast",
       "id": "portal_backend_security_secure_response",
-      "community": 106,
+      "community": 1,
       "norm_label": "secure_response()"
     },
     {
@@ -1458,7 +1458,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portal_backend_storage",
-      "community": 89,
+      "community": 44,
       "norm_label": "storage.py"
     },
     {
@@ -1488,7 +1488,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "portal_backend_storage_validate_image",
-      "community": 13,
+      "community": 44,
       "norm_label": "validate_image()"
     },
     {
@@ -1518,7 +1518,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "portal_backend_storage_localstorage_init",
-      "community": 44,
+      "community": 106,
       "norm_label": ".__init__()"
     },
     {
@@ -1678,7 +1678,7 @@
       "source_location": "L213",
       "_origin": "ast",
       "id": "portal_backend_storage_get_storage",
-      "community": 13,
+      "community": 44,
       "norm_label": "get_storage()"
     },
     {
@@ -2358,7 +2358,7 @@
       "source_location": "L333",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_definitions_asset",
-      "community": 105,
+      "community": 73,
       "norm_label": "asset"
     },
     {
@@ -2368,7 +2368,7 @@
       "source_location": "L334",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_asset_type",
-      "community": 105,
+      "community": 73,
       "norm_label": "type"
     },
     {
@@ -2378,7 +2378,7 @@
       "source_location": "L335",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_asset_additionalproperties",
-      "community": 105,
+      "community": 73,
       "norm_label": "additionalproperties"
     },
     {
@@ -2438,7 +2438,7 @@
       "source_location": "L343",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_name",
-      "community": 47,
+      "community": 73,
       "norm_label": "name"
     },
     {
@@ -2448,7 +2448,7 @@
       "source_location": "L344",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_name_type",
-      "community": 47,
+      "community": 73,
       "norm_label": "type"
     },
     {
@@ -2458,7 +2458,7 @@
       "source_location": "L345",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_name_minlength",
-      "community": 47,
+      "community": 73,
       "norm_label": "minlength"
     },
     {
@@ -2598,7 +2598,7 @@
       "source_location": "L390",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_currency",
-      "community": 73,
+      "community": 108,
       "norm_label": "currency"
     },
     {
@@ -2608,7 +2608,7 @@
       "source_location": "L391",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_currency_type",
-      "community": 73,
+      "community": 108,
       "norm_label": "type"
     },
     {
@@ -2618,7 +2618,7 @@
       "source_location": "L392",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_currency_pattern",
-      "community": 73,
+      "community": 108,
       "norm_label": "pattern"
     },
     {
@@ -3188,7 +3188,7 @@
       "source_location": "L475",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_refs_items",
-      "community": 116,
+      "community": 85,
       "norm_label": "items"
     },
     {
@@ -3198,7 +3198,7 @@
       "source_location": "L476",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_type",
-      "community": 116,
+      "community": 85,
       "norm_label": "type"
     },
     {
@@ -3208,7 +3208,7 @@
       "source_location": "L477",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_pattern",
-      "community": 116,
+      "community": 85,
       "norm_label": "pattern"
     },
     {
@@ -3758,7 +3758,7 @@
       "source_location": "L940",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_rows_items",
-      "community": 116,
+      "community": 85,
       "norm_label": "items"
     },
     {
@@ -3768,7 +3768,7 @@
       "source_location": "L942",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_additionalproperties",
-      "community": 116,
+      "community": 85,
       "norm_label": "additionalproperties"
     },
     {
@@ -4768,7 +4768,7 @@
       "source_location": "L1377",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_contract_spec_required",
-      "community": 108,
+      "community": 133,
       "norm_label": "required"
     },
     {
@@ -4778,7 +4778,7 @@
       "source_location": "L1377",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_quote_quantity",
-      "community": 108,
+      "community": 133,
       "norm_label": "quote_quantity"
     },
     {
@@ -4788,7 +4788,7 @@
       "source_location": "L1377",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_lot_quantity",
-      "community": 108,
+      "community": 133,
       "norm_label": "lot_quantity"
     },
     {
@@ -4798,7 +4798,7 @@
       "source_location": "L1377",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_physical_unit",
-      "community": 108,
+      "community": 133,
       "norm_label": "physical_unit"
     },
     {
@@ -4808,7 +4808,7 @@
       "source_location": "L1377",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_effective_date",
-      "community": 108,
+      "community": 133,
       "norm_label": "effective_date"
     },
     {
@@ -4898,7 +4898,7 @@
       "source_location": "L1431",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_observation",
-      "community": 85,
+      "community": 73,
       "norm_label": "observation"
     },
     {
@@ -4908,7 +4908,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_observation_enum",
-      "community": 85,
+      "community": 73,
       "norm_label": "enum"
     },
     {
@@ -4918,7 +4918,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_close",
-      "community": 85,
+      "community": 73,
       "norm_label": "close"
     },
     {
@@ -4928,7 +4928,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_settlement",
-      "community": 85,
+      "community": 73,
       "norm_label": "settlement"
     },
     {
@@ -4938,7 +4938,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_fixing",
-      "community": 85,
+      "community": 73,
       "norm_label": "fixing"
     },
     {
@@ -5068,7 +5068,7 @@
       "source_location": "L1472",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_points",
-      "community": 116,
+      "community": 85,
       "norm_label": "points"
     },
     {
@@ -5078,7 +5078,7 @@
       "source_location": "L1473",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_type",
-      "community": 116,
+      "community": 85,
       "norm_label": "type"
     },
     {
@@ -5088,7 +5088,7 @@
       "source_location": "L1474",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_items",
-      "community": 116,
+      "community": 85,
       "norm_label": "items"
     },
     {
@@ -5218,7 +5218,7 @@
       "source_location": "L1510",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_minitems",
-      "community": 116,
+      "community": 85,
       "norm_label": "minitems"
     },
     {
@@ -5708,7 +5708,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portal_backend_story_view_model",
-      "community": 114,
+      "community": 88,
       "norm_label": "story_view_model.py"
     },
     {
@@ -5718,7 +5718,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_iso_to_utc_seconds",
-      "community": 114,
+      "community": 88,
       "norm_label": "_iso_to_utc_seconds()"
     },
     {
@@ -5728,7 +5728,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_build_market_from_v2",
-      "community": 114,
+      "community": 88,
       "norm_label": "_build_market_from_v2()"
     },
     {
@@ -5738,7 +5738,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_py_any",
-      "community": 114,
+      "community": 88,
       "norm_label": "any"
     },
     {
@@ -5748,7 +5748,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_safe_fundamentals",
-      "community": 114,
+      "community": 88,
       "norm_label": "_safe_fundamentals()"
     },
     {
@@ -5758,7 +5758,7 @@
       "source_location": "L83",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_safe_peers",
-      "community": 114,
+      "community": 88,
       "norm_label": "_safe_peers()"
     },
     {
@@ -5768,7 +5768,7 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_safe_shareholding",
-      "community": 114,
+      "community": 88,
       "norm_label": "_safe_shareholding()"
     },
     {
@@ -5778,7 +5778,7 @@
       "source_location": "L118",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_safe_divergence",
-      "community": 114,
+      "community": 88,
       "norm_label": "_safe_divergence()"
     },
     {
@@ -5788,7 +5788,7 @@
       "source_location": "L141",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_build_imported_story_view_model",
-      "community": 114,
+      "community": 88,
       "norm_label": "build_imported_story_view_model()"
     },
     {
@@ -5798,7 +5798,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_rationale_1",
-      "community": 114,
+      "community": 88,
       "norm_label": "shared view-model adapter for imported stories (v2 json, v1 markdown, and legacy"
     },
     {
@@ -5808,7 +5808,7 @@
       "source_location": "L145",
       "_origin": "ast",
       "id": "portal_backend_story_view_model_rationale_145",
-      "community": 114,
+      "community": 88,
       "norm_label": "build the unified template context for both preview and published detail."
     },
     {
@@ -6148,7 +6148,7 @@
       "source_location": "L276",
       "_origin": "ast",
       "id": "portal_backend_web_dec",
-      "community": 1,
+      "community": 34,
       "norm_label": "dec()"
     },
     {
@@ -6158,7 +6158,7 @@
       "source_location": "L280",
       "_origin": "ast",
       "id": "portal_backend_web_effective_rule",
-      "community": 1,
+      "community": 34,
       "norm_label": "effective_rule()"
     },
     {
@@ -6168,7 +6168,7 @@
       "source_location": "L286",
       "_origin": "ast",
       "id": "portal_backend_web_invalidate_stock_caches",
-      "community": 1,
+      "community": 34,
       "norm_label": "invalidate_stock_caches()"
     },
     {
@@ -6178,7 +6178,7 @@
       "source_location": "L292",
       "_origin": "ast",
       "id": "portal_backend_web_get_alias_mapping",
-      "community": 1,
+      "community": 34,
       "norm_label": "get_alias_mapping()"
     },
     {
@@ -6188,7 +6188,7 @@
       "source_location": "L303",
       "_origin": "ast",
       "id": "portal_backend_web_resolve_canonical_stock",
-      "community": 1,
+      "community": 34,
       "norm_label": "resolve_canonical_stock()"
     },
     {
@@ -6198,7 +6198,7 @@
       "source_location": "L317",
       "_origin": "ast",
       "id": "portal_backend_web_get_matching_stock_variants",
-      "community": 1,
+      "community": 34,
       "norm_label": "get_matching_stock_variants()"
     },
     {
@@ -6208,7 +6208,7 @@
       "source_location": "L345",
       "_origin": "ast",
       "id": "portal_backend_web_stock_in_clause",
-      "community": 1,
+      "community": 34,
       "norm_label": "_stock_in_clause()"
     },
     {
@@ -6218,7 +6218,7 @@
       "source_location": "L354",
       "_origin": "ast",
       "id": "portal_backend_web_safe_sell_date",
-      "community": 1,
+      "community": 34,
       "norm_label": "_safe_sell_date()"
     },
     {
@@ -6248,7 +6248,7 @@
       "source_location": "L464",
       "_origin": "ast",
       "id": "portal_backend_web_get_stock_suggestions",
-      "community": 1,
+      "community": 34,
       "norm_label": "get_stock_suggestions()"
     },
     {
@@ -6268,7 +6268,7 @@
       "source_location": "L519",
       "_origin": "ast",
       "id": "portal_backend_web_get_client",
-      "community": 1,
+      "community": 34,
       "norm_label": "get_client()"
     },
     {
@@ -6288,7 +6288,7 @@
       "source_location": "L552",
       "_origin": "ast",
       "id": "portal_backend_web_insert_trade",
-      "community": 1,
+      "community": 34,
       "norm_label": "insert_trade()"
     },
     {
@@ -6298,7 +6298,7 @@
       "source_location": "L556",
       "_origin": "ast",
       "id": "portal_backend_web_insert_trades",
-      "community": 1,
+      "community": 34,
       "norm_label": "insert_trades()"
     },
     {
@@ -6308,7 +6308,7 @@
       "source_location": "L607",
       "_origin": "ast",
       "id": "portal_backend_web_enrich",
-      "community": 1,
+      "community": 34,
       "norm_label": "enrich()"
     },
     {
@@ -6318,7 +6318,7 @@
       "source_location": "L646",
       "_origin": "ast",
       "id": "portal_backend_web_query_trades",
-      "community": 13,
+      "community": 34,
       "norm_label": "query_trades()"
     },
     {
@@ -6328,7 +6328,7 @@
       "source_location": "L677",
       "_origin": "ast",
       "id": "portal_backend_web_summarize",
-      "community": 1,
+      "community": 34,
       "norm_label": "summarize()"
     },
     {
@@ -6338,7 +6338,7 @@
       "source_location": "L693",
       "_origin": "ast",
       "id": "portal_backend_web_payments_by_client",
-      "community": 1,
+      "community": 34,
       "norm_label": "payments_by_client()"
     },
     {
@@ -6348,7 +6348,7 @@
       "source_location": "L698",
       "_origin": "ast",
       "id": "portal_backend_web_funds_by_client",
-      "community": 1,
+      "community": 34,
       "norm_label": "funds_by_client()"
     },
     {
@@ -6358,7 +6358,7 @@
       "source_location": "L703",
       "_origin": "ast",
       "id": "portal_backend_web_aggregate_clients_sql",
-      "community": 1,
+      "community": 34,
       "norm_label": "aggregate_clients_sql()"
     },
     {
@@ -6368,7 +6368,7 @@
       "source_location": "L798",
       "_origin": "ast",
       "id": "portal_backend_web_sync_client_holdings_from_trades",
-      "community": 1,
+      "community": 34,
       "norm_label": "sync_client_holdings_from_trades()"
     },
     {
@@ -6378,7 +6378,7 @@
       "source_location": "L917",
       "_origin": "ast",
       "id": "portal_backend_web_get_client_calculated_holdings",
-      "community": 1,
+      "community": 34,
       "norm_label": "get_client_calculated_holdings()"
     },
     {
@@ -6388,7 +6388,7 @@
       "source_location": "L1067",
       "_origin": "ast",
       "id": "portal_backend_web_lock_client_ledger",
-      "community": 1,
+      "community": 34,
       "norm_label": "lock_client_ledger()"
     },
     {
@@ -6398,7 +6398,7 @@
       "source_location": "L1074",
       "_origin": "ast",
       "id": "portal_backend_web_lock_all_client_ledgers",
-      "community": 1,
+      "community": 34,
       "norm_label": "lock_all_client_ledgers()"
     },
     {
@@ -6408,7 +6408,7 @@
       "source_location": "L1081",
       "_origin": "ast",
       "id": "portal_backend_web_sync_trade_profits_to_funds",
-      "community": 1,
+      "community": 34,
       "norm_label": "sync_trade_profits_to_funds()"
     },
     {
@@ -6418,7 +6418,7 @@
       "source_location": "L1108",
       "_origin": "ast",
       "id": "portal_backend_web_apply_sale_fifo",
-      "community": 1,
+      "community": 34,
       "norm_label": "apply_sale_fifo()"
     },
     {
@@ -6428,7 +6428,7 @@
       "source_location": "L1338",
       "_origin": "ast",
       "id": "portal_backend_web_get_pending_holding_reconciliations",
-      "community": 1,
+      "community": 34,
       "norm_label": "get_pending_holding_reconciliations()"
     },
     {
@@ -6438,7 +6438,7 @@
       "source_location": "L1489",
       "_origin": "ast",
       "id": "portal_backend_web_ticker_family_key",
-      "community": 1,
+      "community": 34,
       "norm_label": "_ticker_family_key()"
     },
     {
@@ -6448,7 +6448,7 @@
       "source_location": "L1502",
       "_origin": "ast",
       "id": "portal_backend_web_get_trades_holdings_mismatches",
-      "community": 1,
+      "community": 34,
       "norm_label": "get_trades_holdings_mismatches()"
     },
     {
@@ -6468,7 +6468,7 @@
       "source_location": "L1836",
       "_origin": "ast",
       "id": "portal_backend_web_rule_label",
-      "community": 1,
+      "community": 34,
       "norm_label": "rule_label()"
     },
     {
@@ -6488,7 +6488,7 @@
       "source_location": "L1860",
       "_origin": "ast",
       "id": "portal_backend_web_upload_records",
-      "community": 1,
+      "community": 34,
       "norm_label": "upload_records()"
     },
     {
@@ -6568,7 +6568,7 @@
       "source_location": "L1962",
       "_origin": "ast",
       "id": "portal_backend_web_payment_signer",
-      "community": 1,
+      "community": 89,
       "norm_label": "payment_signer()"
     },
     {
@@ -6598,7 +6598,7 @@
       "source_location": "L1999",
       "_origin": "ast",
       "id": "portal_backend_web_prior_submission",
-      "community": 1,
+      "community": 34,
       "norm_label": "prior_submission()"
     },
     {
@@ -6608,7 +6608,7 @@
       "source_location": "L2014",
       "_origin": "ast",
       "id": "portal_backend_web_create_app",
-      "community": 13,
+      "community": 106,
       "norm_label": "create_app()"
     },
     {
@@ -6648,7 +6648,7 @@
       "source_location": "L318",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_318",
-      "community": 1,
+      "community": 34,
       "norm_label": "return (canonical_stock, set_of_upper_trimmed_variants) for a stock symbol."
     },
     {
@@ -6658,7 +6658,7 @@
       "source_location": "L346",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_346",
-      "community": 1,
+      "community": 34,
       "norm_label": "build sql in clause and ordered parameter tuple for case/whitespace-insensitive"
     },
     {
@@ -6668,7 +6668,7 @@
       "source_location": "L355",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_355",
-      "community": 1,
+      "community": 34,
       "norm_label": "ensure sell_date is valid and never precedes buy_date (required by postgres trad"
     },
     {
@@ -6698,7 +6698,7 @@
       "source_location": "L704",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_704",
-      "community": 1,
+      "community": 34,
       "norm_label": "aggregate per-client performance and commission directly in sql.     replaces o("
     },
     {
@@ -6708,7 +6708,7 @@
       "source_location": "L799",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_799",
-      "community": 1,
+      "community": 34,
       "norm_label": "sync open buy trades into client_shares, accumulating all open trades per client"
     },
     {
@@ -6718,7 +6718,7 @@
       "source_location": "L1082",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_1082",
-      "community": 1,
+      "community": 34,
       "norm_label": "refresh the unique realized p&l posting for each trade in this account."
     },
     {
@@ -6728,7 +6728,7 @@
       "source_location": "L1109",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_1109",
-      "community": 1,
+      "community": 34,
       "norm_label": "apply fifo deduction when a client sells shares.     - compares sold quantity to"
     },
     {
@@ -6738,7 +6738,7 @@
       "source_location": "L1339",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_1339",
-      "community": 1,
+      "community": 34,
       "norm_label": "detects historical completed trades that correspond to still-open holding lots"
     },
     {
@@ -6748,7 +6748,7 @@
       "source_location": "L1490",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_1490",
-      "community": 1,
+      "community": 34,
       "norm_label": "group stock variants into a family key for mismatch detection (excluding ambiguo"
     },
     {
@@ -6758,7 +6758,7 @@
       "source_location": "L1503",
       "_origin": "ast",
       "id": "portal_backend_web_rationale_1503",
-      "community": 1,
+      "community": 34,
       "norm_label": "audit all clients' trades vs client_shares holdings (read-only) and return actio"
     },
     {
@@ -7048,7 +7048,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_properties_chapters",
-      "community": 140,
+      "community": 127,
       "norm_label": "chapters"
     },
     {
@@ -7058,7 +7058,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_chapters_type",
-      "community": 140,
+      "community": 127,
       "norm_label": "type"
     },
     {
@@ -7068,7 +7068,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_chapters_items",
-      "community": 140,
+      "community": 127,
       "norm_label": "items"
     },
     {
@@ -7078,7 +7078,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_chapters_minitems",
-      "community": 140,
+      "community": 127,
       "norm_label": "minitems"
     },
     {
@@ -7878,7 +7878,7 @@
       "source_location": "L415",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_definitions_source",
-      "community": 120,
+      "community": 123,
       "norm_label": "source"
     },
     {
@@ -7888,7 +7888,7 @@
       "source_location": "L416",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_source_type",
-      "community": 120,
+      "community": 123,
       "norm_label": "type"
     },
     {
@@ -7898,7 +7898,7 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_source_additionalproperties",
-      "community": 120,
+      "community": 123,
       "norm_label": "additionalproperties"
     },
     {
@@ -7918,7 +7918,7 @@
       "source_location": "L419",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_properties_id",
-      "community": 113,
+      "community": 120,
       "norm_label": "id"
     },
     {
@@ -7928,7 +7928,7 @@
       "source_location": "L420",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_id_type",
-      "community": 113,
+      "community": 120,
       "norm_label": "type"
     },
     {
@@ -7938,7 +7938,7 @@
       "source_location": "L421",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_id_pattern",
-      "community": 113,
+      "community": 120,
       "norm_label": "pattern"
     },
     {
@@ -8278,7 +8278,7 @@
       "source_location": "L475",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_refs_items",
-      "community": 98,
+      "community": 137,
       "norm_label": "items"
     },
     {
@@ -8288,7 +8288,7 @@
       "source_location": "L476",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_items_type",
-      "community": 98,
+      "community": 137,
       "norm_label": "type"
     },
     {
@@ -8298,7 +8298,7 @@
       "source_location": "L477",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_items_pattern",
-      "community": 98,
+      "community": 137,
       "norm_label": "pattern"
     },
     {
@@ -8418,7 +8418,7 @@
       "source_location": "L496",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_id_minlength",
-      "community": 113,
+      "community": 120,
       "norm_label": "minlength"
     },
     {
@@ -8518,7 +8518,7 @@
       "source_location": "L519",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_properties_blocks",
-      "community": 127,
+      "community": 149,
       "norm_label": "blocks"
     },
     {
@@ -8528,7 +8528,7 @@
       "source_location": "L520",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_blocks_type",
-      "community": 127,
+      "community": 149,
       "norm_label": "type"
     },
     {
@@ -8538,7 +8538,7 @@
       "source_location": "L521",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_blocks_items",
-      "community": 127,
+      "community": 149,
       "norm_label": "items"
     },
     {
@@ -8548,7 +8548,7 @@
       "source_location": "L524",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_blocks_minitems",
-      "community": 127,
+      "community": 149,
       "norm_label": "minitems"
     },
     {
@@ -8658,7 +8658,7 @@
       "source_location": "L550",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_terms_items",
-      "community": 113,
+      "community": 137,
       "norm_label": "items"
     },
     {
@@ -8668,7 +8668,7 @@
       "source_location": "L552",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_items_minlength",
-      "community": 113,
+      "community": 137,
       "norm_label": "minlength"
     },
     {
@@ -8848,7 +8848,7 @@
       "source_location": "L940",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_rows_items",
-      "community": 98,
+      "community": 137,
       "norm_label": "items"
     },
     {
@@ -8858,7 +8858,7 @@
       "source_location": "L942",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_items_additionalproperties",
-      "community": 98,
+      "community": 137,
       "norm_label": "additionalproperties"
     },
     {
@@ -9988,7 +9988,7 @@
       "source_location": "L1431",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_properties_observation",
-      "community": 33,
+      "community": 98,
       "norm_label": "observation"
     },
     {
@@ -9998,7 +9998,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_observation_enum",
-      "community": 33,
+      "community": 98,
       "norm_label": "enum"
     },
     {
@@ -10008,7 +10008,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_json_ref_close",
-      "community": 33,
+      "community": 98,
       "norm_label": "close"
     },
     {
@@ -10018,7 +10018,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_json_ref_settlement",
-      "community": 33,
+      "community": 98,
       "norm_label": "settlement"
     },
     {
@@ -10028,7 +10028,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_json_ref_fixing",
-      "community": 33,
+      "community": 98,
       "norm_label": "fixing"
     },
     {
@@ -10158,7 +10158,7 @@
       "source_location": "L1472",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_properties_points",
-      "community": 98,
+      "community": 137,
       "norm_label": "points"
     },
     {
@@ -10168,7 +10168,7 @@
       "source_location": "L1473",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_points_type",
-      "community": 98,
+      "community": 137,
       "norm_label": "type"
     },
     {
@@ -10178,7 +10178,7 @@
       "source_location": "L1474",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_points_items",
-      "community": 98,
+      "community": 137,
       "norm_label": "items"
     },
     {
@@ -10308,7 +10308,7 @@
       "source_location": "L1510",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_points_minitems",
-      "community": 98,
+      "community": 137,
       "norm_label": "minitems"
     },
     {
@@ -10428,7 +10428,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portal_static_analysis_glossary",
-      "community": 66,
+      "community": 94,
       "norm_label": "analysis-glossary.js"
     },
     {
@@ -10438,7 +10438,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "portal_static_analysis_glossary_post",
-      "community": 66,
+      "community": 94,
       "norm_label": "post()"
     },
     {
@@ -10448,7 +10448,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "portal_static_analysis_glossary_openterm",
-      "community": 66,
+      "community": 94,
       "norm_label": "openterm()"
     },
     {
@@ -10838,7 +10838,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portal_static_dashboard",
-      "community": 128,
+      "community": 145,
       "norm_label": "dashboard.js"
     },
     {
@@ -10848,7 +10848,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "portal_static_dashboard_svgelement",
-      "community": 128,
+      "community": 145,
       "norm_label": "svgelement()"
     },
     {
@@ -10858,7 +10858,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "portal_static_dashboard_monthlabel",
-      "community": 128,
+      "community": 145,
       "norm_label": "monthlabel()"
     },
     {
@@ -10868,7 +10868,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "portal_static_dashboard_drawearnings",
-      "community": 128,
+      "community": 145,
       "norm_label": "drawearnings()"
     },
     {
@@ -10878,7 +10878,7 @@
       "source_location": "L120",
       "_origin": "ast",
       "id": "portal_static_dashboard_drawdonut",
-      "community": 128,
+      "community": 145,
       "norm_label": "drawdonut()"
     },
     {
@@ -10898,7 +10898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "users_bucc_downloads_commission_portal_static_lightweight_charts",
-      "community": 104,
+      "community": 37,
       "norm_label": "_()"
     },
     {
@@ -10908,7 +10908,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_u",
-      "community": 104,
+      "community": 114,
       "norm_label": "u()"
     },
     {
@@ -10918,7 +10918,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_c",
-      "community": 39,
+      "community": 51,
       "norm_label": "c()"
     },
     {
@@ -10928,7 +10928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_d",
-      "community": 2,
+      "community": 61,
       "norm_label": "d()"
     },
     {
@@ -10968,7 +10968,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_b",
-      "community": 27,
+      "community": 94,
       "norm_label": "b()"
     },
     {
@@ -10978,7 +10978,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_s",
-      "community": 27,
+      "community": 94,
       "norm_label": "s()"
     },
     {
@@ -10988,7 +10988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_y",
-      "community": 84,
+      "community": 104,
       "norm_label": "y()"
     },
     {
@@ -10998,7 +10998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_k",
-      "community": 66,
+      "community": 94,
       "norm_label": "k"
     },
     {
@@ -11008,7 +11008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_k_constructor",
-      "community": 66,
+      "community": 94,
       "norm_label": ".constructor()"
     },
     {
@@ -11018,7 +11018,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_k_l",
-      "community": 9,
+      "community": 6,
       "norm_label": ".l()"
     },
     {
@@ -11038,7 +11038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_k_p",
-      "community": 84,
+      "community": 12,
       "norm_label": ".p()"
     },
     {
@@ -11048,7 +11048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_k_m",
-      "community": 27,
+      "community": 94,
       "norm_label": ".m()"
     },
     {
@@ -11058,7 +11058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_k_s",
-      "community": 66,
+      "community": 94,
       "norm_label": ".s()"
     },
     {
@@ -11088,7 +11088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_r",
-      "community": 128,
+      "community": 140,
       "norm_label": "r()"
     },
     {
@@ -11108,7 +11108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_a",
-      "community": 19,
+      "community": 20,
       "norm_label": "a()"
     },
     {
@@ -11118,7 +11118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_z",
-      "community": 104,
+      "community": 114,
       "norm_label": "z()"
     },
     {
@@ -11338,7 +11338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_j_xt",
-      "community": 31,
+      "community": 114,
       "norm_label": ".xt()"
     },
     {
@@ -11358,7 +11358,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_h",
-      "community": 10,
+      "community": 37,
       "norm_label": "h"
     },
     {
@@ -11378,7 +11378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_constructor",
-      "community": 104,
+      "community": 37,
       "norm_label": ".constructor()"
     },
     {
@@ -11388,7 +11388,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_u_constructor",
-      "community": 104,
+      "community": 114,
       "norm_label": ".constructor()"
     },
     {
@@ -11398,7 +11398,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_u_gt",
-      "community": 104,
+      "community": 114,
       "norm_label": ".gt()"
     },
     {
@@ -11408,7 +11408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_u_xt",
-      "community": 24,
+      "community": 114,
       "norm_label": ".xt()"
     },
     {
@@ -11438,7 +11438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_x",
-      "community": 104,
+      "community": 114,
       "norm_label": "x()"
     },
     {
@@ -11688,7 +11688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_st",
-      "community": 24,
+      "community": 114,
       "norm_label": "st"
     },
     {
@@ -11698,7 +11698,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_st_constructor",
-      "community": 24,
+      "community": 114,
       "norm_label": ".constructor()"
     },
     {
@@ -11708,7 +11708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_st_gt",
-      "community": 24,
+      "community": 114,
       "norm_label": ".gt()"
     },
     {
@@ -11718,7 +11718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_st_xt",
-      "community": 24,
+      "community": 114,
       "norm_label": ".xt()"
     },
     {
@@ -11758,7 +11758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_et_zi",
-      "community": 30,
+      "community": 2,
       "norm_label": ".zi()"
     },
     {
@@ -11768,7 +11768,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_et_gi",
-      "community": 138,
+      "community": 2,
       "norm_label": ".gi()"
     },
     {
@@ -11838,7 +11838,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_constructor",
-      "community": 2,
+      "community": 61,
       "norm_label": ".constructor()"
     },
     {
@@ -11898,7 +11898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_yn",
-      "community": 24,
+      "community": 140,
       "norm_label": ".yn()"
     },
     {
@@ -11968,7 +11968,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_xt",
-      "community": 99,
+      "community": 19,
       "norm_label": ".xt()"
     },
     {
@@ -11988,7 +11988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_tn",
-      "community": 19,
+      "community": 20,
       "norm_label": ".tn()"
     },
     {
@@ -12008,7 +12008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_on",
-      "community": 19,
+      "community": 11,
       "norm_label": ".on()"
     },
     {
@@ -12018,7 +12018,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_an",
-      "community": 128,
+      "community": 140,
       "norm_label": ".an()"
     },
     {
@@ -12028,7 +12028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_kn",
-      "community": 19,
+      "community": 2,
       "norm_label": ".kn()"
     },
     {
@@ -12038,7 +12038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_bn",
-      "community": 128,
+      "community": 140,
       "norm_label": ".bn()"
     },
     {
@@ -12088,7 +12088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_at_nn",
-      "community": 62,
+      "community": 132,
       "norm_label": ".nn()"
     },
     {
@@ -12188,7 +12188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_at_ts",
-      "community": 62,
+      "community": 132,
       "norm_label": ".ts()"
     },
     {
@@ -12288,7 +12288,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ct",
-      "community": 19,
+      "community": 11,
       "norm_label": "ct"
     },
     {
@@ -12298,7 +12298,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ct_constructor",
-      "community": 19,
+      "community": 11,
       "norm_label": ".constructor()"
     },
     {
@@ -12308,7 +12308,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ct_format",
-      "community": 19,
+      "community": 11,
       "norm_label": ".format()"
     },
     {
@@ -12368,7 +12368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pt",
-      "community": 104,
+      "community": 10,
       "norm_label": "pt()"
     },
     {
@@ -12378,7 +12378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_mt",
-      "community": 104,
+      "community": 10,
       "norm_label": "mt()"
     },
     {
@@ -12388,7 +12388,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_bt",
-      "community": 104,
+      "community": 10,
       "norm_label": "bt()"
     },
     {
@@ -12528,7 +12528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pt_ds",
-      "community": 104,
+      "community": 10,
       "norm_label": ".ds()"
     },
     {
@@ -12558,7 +12558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt",
-      "community": 4,
+      "community": 87,
       "norm_label": "zt"
     },
     {
@@ -12568,7 +12568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt_constructor",
-      "community": 4,
+      "community": 87,
       "norm_label": ".constructor()"
     },
     {
@@ -12578,7 +12578,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt_gt",
-      "community": 4,
+      "community": 87,
       "norm_label": ".gt()"
     },
     {
@@ -12588,7 +12588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt_xt",
-      "community": 4,
+      "community": 87,
       "norm_label": ".xt()"
     },
     {
@@ -12598,7 +12598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt_js",
-      "community": 4,
+      "community": 87,
       "norm_label": ".js()"
     },
     {
@@ -12608,7 +12608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt_us",
-      "community": 4,
+      "community": 87,
       "norm_label": ".us()"
     },
     {
@@ -12618,7 +12618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt_fs",
-      "community": 4,
+      "community": 87,
       "norm_label": ".fs()"
     },
     {
@@ -13048,7 +13048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yt_gs",
-      "community": 99,
+      "community": 19,
       "norm_label": ".gs()"
     },
     {
@@ -13098,7 +13098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt_gs",
-      "community": 4,
+      "community": 87,
       "norm_label": ".gs()"
     },
     {
@@ -13168,7 +13168,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ti",
-      "community": 29,
+      "community": 148,
       "norm_label": "ti"
     },
     {
@@ -13178,7 +13178,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ti_constructor",
-      "community": 29,
+      "community": 148,
       "norm_label": ".constructor()"
     },
     {
@@ -13188,7 +13188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ti_ar",
-      "community": 29,
+      "community": 148,
       "norm_label": ".ar()"
     },
     {
@@ -13198,7 +13198,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ti_k",
-      "community": 29,
+      "community": 148,
       "norm_label": ".k()"
     },
     {
@@ -13208,7 +13208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ii",
-      "community": 30,
+      "community": 6,
       "norm_label": "ii"
     },
     {
@@ -13218,7 +13218,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ii_constructor",
-      "community": 30,
+      "community": 6,
       "norm_label": ".constructor()"
     },
     {
@@ -13238,7 +13238,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ni",
-      "community": 104,
+      "community": 37,
       "norm_label": "ni"
     },
     {
@@ -13248,7 +13248,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ni_constructor",
-      "community": 104,
+      "community": 37,
       "norm_label": ".constructor()"
     },
     {
@@ -13258,7 +13258,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ni_it",
-      "community": 104,
+      "community": 37,
       "norm_label": ".it()"
     },
     {
@@ -13268,7 +13268,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ni_br",
-      "community": 104,
+      "community": 37,
       "norm_label": ".br()"
     },
     {
@@ -13278,7 +13278,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ni_z",
-      "community": 104,
+      "community": 37,
       "norm_label": ".z()"
     },
     {
@@ -13318,7 +13318,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_si_xt",
-      "community": 29,
+      "community": 148,
       "norm_label": ".xt()"
     },
     {
@@ -13418,7 +13418,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ai",
-      "community": 19,
+      "community": 93,
       "norm_label": "ai()"
     },
     {
@@ -13428,7 +13428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi",
-      "community": 19,
+      "community": 93,
       "norm_label": "oi"
     },
     {
@@ -13438,7 +13438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_constructor",
-      "community": 19,
+      "community": 93,
       "norm_label": ".constructor()"
     },
     {
@@ -13448,7 +13448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_jr",
-      "community": 19,
+      "community": 39,
       "norm_label": ".jr()"
     },
     {
@@ -13458,7 +13458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_hr",
-      "community": 19,
+      "community": 39,
       "norm_label": ".hr()"
     },
     {
@@ -13468,7 +13468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_gt",
-      "community": 19,
+      "community": 93,
       "norm_label": ".gt()"
     },
     {
@@ -13478,7 +13478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_r",
-      "community": 19,
+      "community": 93,
       "norm_label": ".$r()"
     },
     {
@@ -13488,7 +13488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_tt",
-      "community": 19,
+      "community": 93,
       "norm_label": ".tt()"
     },
     {
@@ -13498,7 +13498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_ur",
-      "community": 19,
+      "community": 93,
       "norm_label": ".ur()"
     },
     {
@@ -13508,7 +13508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_xt",
-      "community": 19,
+      "community": 93,
       "norm_label": ".xt()"
     },
     {
@@ -13518,7 +13518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_st",
-      "community": 19,
+      "community": 84,
       "norm_label": ".st()"
     },
     {
@@ -13528,7 +13528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_qr",
-      "community": 19,
+      "community": 93,
       "norm_label": ".qr()"
     },
     {
@@ -13538,7 +13538,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_oi_zr",
-      "community": 19,
+      "community": 93,
       "norm_label": ".zr()"
     },
     {
@@ -13638,7 +13638,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_mi_ar",
-      "community": 104,
+      "community": 114,
       "norm_label": ".ar()"
     },
     {
@@ -13898,7 +13898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ki_ch",
-      "community": 37,
+      "community": 45,
       "norm_label": ".ch()"
     },
     {
@@ -13988,7 +13988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ti_yr",
-      "community": 29,
+      "community": 148,
       "norm_label": ".yr()"
     },
     {
@@ -14028,7 +14028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ri_nh",
-      "community": 19,
+      "community": 39,
       "norm_label": ".nh()"
     },
     {
@@ -14058,7 +14058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ri_jh",
-      "community": 25,
+      "community": 3,
       "norm_label": ".jh()"
     },
     {
@@ -14118,7 +14118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ai_constructor",
-      "community": 20,
+      "community": 93,
       "norm_label": ".constructor()"
     },
     {
@@ -14468,7 +14468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ji_cl",
-      "community": 45,
+      "community": 20,
       "norm_label": ".cl()"
     },
     {
@@ -14518,7 +14518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ji_tl",
-      "community": 28,
+      "community": 45,
       "norm_label": ".tl()"
     },
     {
@@ -14608,7 +14608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_yr",
-      "community": 87,
+      "community": 61,
       "norm_label": ".yr()"
     },
     {
@@ -14678,7 +14678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_jl",
-      "community": 11,
+      "community": 20,
       "norm_label": ".jl()"
     },
     {
@@ -14688,7 +14688,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_ql",
-      "community": 11,
+      "community": 20,
       "norm_label": ".ql()"
     },
     {
@@ -14728,7 +14728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_zn",
-      "community": 19,
+      "community": 20,
       "norm_label": ".zn()"
     },
     {
@@ -14748,7 +14748,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_na",
-      "community": 11,
+      "community": 93,
       "norm_label": ".na()"
     },
     {
@@ -14798,7 +14798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_oa",
-      "community": 20,
+      "community": 6,
       "norm_label": ".oa()"
     },
     {
@@ -14848,7 +14848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_ua",
-      "community": 25,
+      "community": 20,
       "norm_label": ".ua()"
     },
     {
@@ -14868,7 +14868,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_on",
-      "community": 19,
+      "community": 2,
       "norm_label": ".on()"
     },
     {
@@ -14878,7 +14878,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_at",
-      "community": 20,
+      "community": 61,
       "norm_label": ".at()"
     },
     {
@@ -14928,7 +14928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_wa",
-      "community": 45,
+      "community": 20,
       "norm_label": ".wa()"
     },
     {
@@ -14958,7 +14958,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_ea",
-      "community": 2,
+      "community": 61,
       "norm_label": ".ea()"
     },
     {
@@ -15048,7 +15048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_xi_ca",
-      "community": 2,
+      "community": 61,
       "norm_label": ".ca()"
     },
     {
@@ -15068,7 +15068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ki_z",
-      "community": 104,
+      "community": 37,
       "norm_label": ".z()"
     },
     {
@@ -15238,7 +15238,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_n_xa",
-      "community": 50,
+      "community": 51,
       "norm_label": ".xa()"
     },
     {
@@ -15278,7 +15278,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_un",
-      "community": 30,
+      "community": 2,
       "norm_label": "un()"
     },
     {
@@ -15298,7 +15298,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_constructor",
-      "community": 25,
+      "community": 11,
       "norm_label": ".constructor()"
     },
     {
@@ -15308,7 +15308,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_xa",
-      "community": 2,
+      "community": 61,
       "norm_label": ".xa()"
     },
     {
@@ -15328,7 +15328,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_nh",
-      "community": 2,
+      "community": 25,
       "norm_label": ".nh()"
     },
     {
@@ -15358,7 +15358,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_ph",
-      "community": 51,
+      "community": 25,
       "norm_label": ".ph()"
     },
     {
@@ -15368,7 +15368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_co",
-      "community": 51,
+      "community": 25,
       "norm_label": ".co()"
     },
     {
@@ -15378,7 +15378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_kr",
-      "community": 61,
+      "community": 25,
       "norm_label": ".kr()"
     },
     {
@@ -15388,7 +15388,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_so",
-      "community": 51,
+      "community": 25,
       "norm_label": ".so()"
     },
     {
@@ -15438,7 +15438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_ao",
-      "community": 39,
+      "community": 51,
       "norm_label": ".ao()"
     },
     {
@@ -15458,7 +15458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_po",
-      "community": 51,
+      "community": 25,
       "norm_label": ".po()"
     },
     {
@@ -15478,7 +15478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_eo",
-      "community": 39,
+      "community": 51,
       "norm_label": ".eo()"
     },
     {
@@ -15498,7 +15498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_qs",
-      "community": 39,
+      "community": 51,
       "norm_label": ".qs()"
     },
     {
@@ -15508,7 +15508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_me",
-      "community": 39,
+      "community": 51,
       "norm_label": ".me()"
     },
     {
@@ -15518,7 +15518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_pn",
-      "community": 51,
+      "community": 25,
       "norm_label": ".pn()"
     },
     {
@@ -15528,7 +15528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_lo",
-      "community": 51,
+      "community": 25,
       "norm_label": ".lo()"
     },
     {
@@ -15548,7 +15548,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_no",
-      "community": 30,
+      "community": 2,
       "norm_label": ".no()"
     },
     {
@@ -15588,7 +15588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_to",
-      "community": 39,
+      "community": 51,
       "norm_label": ".to()"
     },
     {
@@ -15608,7 +15608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_o",
-      "community": 84,
+      "community": 12,
       "norm_label": ".$o()"
     },
     {
@@ -15618,7 +15618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_uo",
-      "community": 51,
+      "community": 25,
       "norm_label": ".uo()"
     },
     {
@@ -15628,7 +15628,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_qo",
-      "community": 51,
+      "community": 25,
       "norm_label": ".qo()"
     },
     {
@@ -15638,7 +15638,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_yo",
-      "community": 51,
+      "community": 25,
       "norm_label": ".yo()"
     },
     {
@@ -15728,7 +15728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_on",
-      "community": 19,
+      "community": 2,
       "norm_label": ".on()"
     },
     {
@@ -15758,7 +15758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_bo",
-      "community": 39,
+      "community": 51,
       "norm_label": ".bo()"
     },
     {
@@ -15768,7 +15768,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_vo",
-      "community": 39,
+      "community": 51,
       "norm_label": ".vo()"
     },
     {
@@ -15788,7 +15788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_ro",
-      "community": 51,
+      "community": 25,
       "norm_label": ".ro()"
     },
     {
@@ -15878,7 +15878,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_d",
-      "community": 2,
+      "community": 61,
       "norm_label": ".d_()"
     },
     {
@@ -15888,7 +15888,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_s",
-      "community": 84,
+      "community": 12,
       "norm_label": ".s()"
     },
     {
@@ -15938,7 +15938,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_et",
-      "community": 39,
+      "community": 51,
       "norm_label": ".et()"
     },
     {
@@ -15998,7 +15998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_jo",
-      "community": 2,
+      "community": 61,
       "norm_label": ".jo()"
     },
     {
@@ -16068,7 +16068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_vn",
-      "community": 2,
+      "community": 61,
       "norm_label": ".vn()"
     },
     {
@@ -16128,7 +16128,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_e",
-      "community": 11,
+      "community": 39,
       "norm_label": ".e_()"
     },
     {
@@ -16148,7 +16148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_g",
-      "community": 30,
+      "community": 2,
       "norm_label": ".g_()"
     },
     {
@@ -16208,7 +16208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_bn_constructor",
-      "community": 39,
+      "community": 51,
       "norm_label": ".constructor()"
     },
     {
@@ -16248,7 +16248,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_bn_kr",
-      "community": 50,
+      "community": 147,
       "norm_label": ".kr()"
     },
     {
@@ -16268,7 +16268,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_wn",
-      "community": 63,
+      "community": 87,
       "norm_label": "wn()"
     },
     {
@@ -16428,7 +16428,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_mn",
-      "community": 2,
+      "community": 61,
       "norm_label": ".mn()"
     },
     {
@@ -16438,7 +16438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_qi",
-      "community": 94,
+      "community": 57,
       "norm_label": ".qi()"
     },
     {
@@ -16458,7 +16458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_fi",
-      "community": 87,
+      "community": 84,
       "norm_label": ".fi()"
     },
     {
@@ -16478,7 +16478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_xs",
-      "community": 87,
+      "community": 84,
       "norm_label": ".xs()"
     },
     {
@@ -16498,7 +16498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_ku",
-      "community": 87,
+      "community": 57,
       "norm_label": ".ku()"
     },
     {
@@ -16508,7 +16508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_cu",
-      "community": 87,
+      "community": 57,
       "norm_label": ".cu()"
     },
     {
@@ -16528,7 +16528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_i",
-      "community": 11,
+      "community": 84,
       "norm_label": ".$i()"
     },
     {
@@ -16548,7 +16548,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_it",
-      "community": 87,
+      "community": 84,
       "norm_label": ".it()"
     },
     {
@@ -16568,7 +16568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_bu",
-      "community": 94,
+      "community": 57,
       "norm_label": ".bu()"
     },
     {
@@ -16618,7 +16618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_ia",
-      "community": 87,
+      "community": 84,
       "norm_label": ".ia()"
     },
     {
@@ -16628,7 +16628,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_fu",
-      "community": 27,
+      "community": 39,
       "norm_label": ".fu()"
     },
     {
@@ -16658,7 +16658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_qo",
-      "community": 27,
+      "community": 9,
       "norm_label": ".qo()"
     },
     {
@@ -16758,7 +16758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_au",
-      "community": 87,
+      "community": 57,
       "norm_label": ".au()"
     },
     {
@@ -16768,7 +16768,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_tc",
-      "community": 27,
+      "community": 39,
       "norm_label": ".tc()"
     },
     {
@@ -16778,7 +16778,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_yi",
-      "community": 50,
+      "community": 84,
       "norm_label": ".yi()"
     },
     {
@@ -16788,7 +16788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_lu",
-      "community": 87,
+      "community": 84,
       "norm_label": ".lu()"
     },
     {
@@ -16818,7 +16818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_ic",
-      "community": 94,
+      "community": 57,
       "norm_label": ".ic()"
     },
     {
@@ -16828,7 +16828,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_vu",
-      "community": 94,
+      "community": 57,
       "norm_label": ".vu()"
     },
     {
@@ -16848,7 +16848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_su",
-      "community": 87,
+      "community": 63,
       "norm_label": ".su()"
     },
     {
@@ -16928,7 +16928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_nu",
-      "community": 132,
+      "community": 84,
       "norm_label": ".nu()"
     },
     {
@@ -16938,7 +16938,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_lc",
-      "community": 132,
+      "community": 84,
       "norm_label": ".lc()"
     },
     {
@@ -17048,7 +17048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_kn",
-      "community": 24,
+      "community": 140,
       "norm_label": "kn"
     },
     {
@@ -17058,7 +17058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_kn_constructor",
-      "community": 24,
+      "community": 140,
       "norm_label": ".constructor()"
     },
     {
@@ -17068,7 +17068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_kn_gt",
-      "community": 24,
+      "community": 140,
       "norm_label": ".gt()"
     },
     {
@@ -17088,7 +17088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_kn_st",
-      "community": 24,
+      "community": 114,
       "norm_label": ".st()"
     },
     {
@@ -17148,7 +17148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_cn_on",
-      "community": 19,
+      "community": 2,
       "norm_label": ".on()"
     },
     {
@@ -17178,7 +17178,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_fh",
-      "community": 11,
+      "community": 39,
       "norm_label": ".fh()"
     },
     {
@@ -17258,7 +17258,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_ic",
-      "community": 60,
+      "community": 61,
       "norm_label": ".ic()"
     },
     {
@@ -17288,7 +17288,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_nc",
-      "community": 11,
+      "community": 6,
       "norm_label": ".nc()"
     },
     {
@@ -17348,7 +17348,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_k",
-      "community": 11,
+      "community": 30,
       "norm_label": ".k_()"
     },
     {
@@ -17368,7 +17368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_t",
-      "community": 11,
+      "community": 30,
       "norm_label": ".t_()"
     },
     {
@@ -17408,7 +17408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_a",
-      "community": 11,
+      "community": 30,
       "norm_label": ".a_()"
     },
     {
@@ -17418,7 +17418,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_uc",
-      "community": 11,
+      "community": 84,
       "norm_label": ".uc()"
     },
     {
@@ -17438,7 +17438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_zc",
-      "community": 9,
+      "community": 11,
       "norm_label": ".zc()"
     },
     {
@@ -17488,7 +17488,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_mt",
-      "community": 6,
+      "community": 9,
       "norm_label": ".mt()"
     },
     {
@@ -17498,7 +17498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_td",
-      "community": 6,
+      "community": 11,
       "norm_label": ".td()"
     },
     {
@@ -17518,7 +17518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_nd",
-      "community": 50,
+      "community": 147,
       "norm_label": ".nd()"
     },
     {
@@ -17558,7 +17558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_s",
-      "community": 84,
+      "community": 12,
       "norm_label": ".s()"
     },
     {
@@ -17568,7 +17568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_sd",
-      "community": 11,
+      "community": 9,
       "norm_label": ".sd()"
     },
     {
@@ -17588,7 +17588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_f",
-      "community": 84,
+      "community": 12,
       "norm_label": ".f_()"
     },
     {
@@ -17608,7 +17608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_hd",
-      "community": 84,
+      "community": 11,
       "norm_label": ".hd()"
     },
     {
@@ -17618,7 +17618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_hl",
-      "community": 11,
+      "community": 61,
       "norm_label": ".hl()"
     },
     {
@@ -17628,7 +17628,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_qu",
-      "community": 62,
+      "community": 39,
       "norm_label": ".qu()"
     },
     {
@@ -17638,7 +17638,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_ld",
-      "community": 62,
+      "community": 39,
       "norm_label": ".ld()"
     },
     {
@@ -17648,7 +17648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_zn",
-      "community": 11,
+      "community": 39,
       "norm_label": ".zn()"
     },
     {
@@ -17658,7 +17658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_gn",
-      "community": 27,
+      "community": 39,
       "norm_label": ".gn()"
     },
     {
@@ -17668,7 +17668,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_jn",
-      "community": 27,
+      "community": 39,
       "norm_label": ".jn()"
     },
     {
@@ -17678,7 +17678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_xn",
-      "community": 11,
+      "community": 140,
       "norm_label": ".xn()"
     },
     {
@@ -17708,7 +17708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_od",
-      "community": 6,
+      "community": 30,
       "norm_label": ".od()"
     },
     {
@@ -17718,7 +17718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_q",
-      "community": 6,
+      "community": 45,
       "norm_label": ".q()"
     },
     {
@@ -17728,7 +17728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_zt",
-      "community": 27,
+      "community": 94,
       "norm_label": ".zt()"
     },
     {
@@ -17758,7 +17758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_oc",
-      "community": 11,
+      "community": 39,
       "norm_label": ".oc()"
     },
     {
@@ -17878,7 +17878,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_qn",
-      "community": 128,
+      "community": 140,
       "norm_label": "qn()"
     },
     {
@@ -17928,7 +17928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zn_createconvertertointernalobj",
-      "community": 128,
+      "community": 140,
       "norm_label": ".createconvertertointernalobj()"
     },
     {
@@ -17938,7 +17938,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zn_key",
-      "community": 128,
+      "community": 145,
       "norm_label": ".key()"
     },
     {
@@ -17958,7 +17958,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zn_converthorzitemtointernal",
-      "community": 128,
+      "community": 140,
       "norm_label": ".converthorzitemtointernal()"
     },
     {
@@ -18008,7 +18008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zn_fillweightsforpoints",
-      "community": 128,
+      "community": 62,
       "norm_label": ".fillweightsforpoints()"
     },
     {
@@ -18038,7 +18038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ss",
-      "community": 30,
+      "community": 39,
       "norm_label": "ss()"
     },
     {
@@ -18078,7 +18078,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_as",
-      "community": 97,
+      "community": 94,
       "norm_label": "as()"
     },
     {
@@ -18088,7 +18088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os",
-      "community": 97,
+      "community": 94,
       "norm_label": "os()"
     },
     {
@@ -18098,7 +18098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_s_constructor",
-      "community": 27,
+      "community": 94,
       "norm_label": ".constructor()"
     },
     {
@@ -18108,7 +18108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_s_nd",
-      "community": 27,
+      "community": 94,
       "norm_label": ".nd()"
     },
     {
@@ -18118,7 +18118,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_s_dr",
-      "community": 97,
+      "community": 94,
       "norm_label": ".dr()"
     },
     {
@@ -18128,7 +18128,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_s_xu",
-      "community": 27,
+      "community": 39,
       "norm_label": ".xu()"
     },
     {
@@ -18138,7 +18138,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_s_yu",
-      "community": 27,
+      "community": 94,
       "norm_label": ".yu()"
     },
     {
@@ -18148,7 +18148,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_s_fd",
-      "community": 27,
+      "community": 94,
       "norm_label": ".fd()"
     },
     {
@@ -18158,7 +18158,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_us",
-      "community": 27,
+      "community": 39,
       "norm_label": "us()"
     },
     {
@@ -18188,7 +18188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_fs",
-      "community": 6,
+      "community": 9,
       "norm_label": "fs()"
     },
     {
@@ -18468,7 +18468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_xs",
-      "community": 10,
+      "community": 6,
       "norm_label": "xs()"
     },
     {
@@ -18478,7 +18478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ys",
-      "community": 2,
+      "community": 61,
       "norm_label": "ys()"
     },
     {
@@ -18498,7 +18498,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_constructor",
-      "community": 11,
+      "community": 39,
       "norm_label": ".constructor()"
     },
     {
@@ -18508,7 +18508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_s",
-      "community": 84,
+      "community": 12,
       "norm_label": ".s()"
     },
     {
@@ -18518,7 +18518,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_jv",
-      "community": 6,
+      "community": 30,
       "norm_label": ".jv()"
     },
     {
@@ -18548,7 +18548,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_v",
-      "community": 27,
+      "community": 30,
       "norm_label": ".$v()"
     },
     {
@@ -18558,7 +18558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_yv",
-      "community": 27,
+      "community": 39,
       "norm_label": ".yv()"
     },
     {
@@ -18578,7 +18578,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_ji",
-      "community": 84,
+      "community": 12,
       "norm_label": ".ji()"
     },
     {
@@ -18588,7 +18588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_at",
-      "community": 2,
+      "community": 61,
       "norm_label": ".at()"
     },
     {
@@ -18598,7 +18598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_ir",
-      "community": 11,
+      "community": 30,
       "norm_label": ".ir()"
     },
     {
@@ -18628,7 +18628,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_ep",
-      "community": 37,
+      "community": 27,
       "norm_label": ".ep()"
     },
     {
@@ -18648,7 +18648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_vv",
-      "community": 11,
+      "community": 30,
       "norm_label": ".vv()"
     },
     {
@@ -18658,7 +18658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_ev",
-      "community": 11,
+      "community": 30,
       "norm_label": ".ev()"
     },
     {
@@ -18668,7 +18668,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_iv",
-      "community": 11,
+      "community": 30,
       "norm_label": ".iv()"
     },
     {
@@ -18678,7 +18678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_lv",
-      "community": 11,
+      "community": 30,
       "norm_label": ".lv()"
     },
     {
@@ -18788,7 +18788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_ao",
-      "community": 11,
+      "community": 30,
       "norm_label": ".ao()"
     },
     {
@@ -18798,7 +18798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_uv",
-      "community": 104,
+      "community": 114,
       "norm_label": ".uv()"
     },
     {
@@ -18828,7 +18828,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_s",
-      "community": 84,
+      "community": 12,
       "norm_label": ".s()"
     },
     {
@@ -18848,7 +18848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_tp",
-      "community": 84,
+      "community": 6,
       "norm_label": ".tp()"
     },
     {
@@ -19068,7 +19068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_br",
-      "community": 30,
+      "community": 6,
       "norm_label": ".br()"
     },
     {
@@ -19088,7 +19088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_yv",
-      "community": 27,
+      "community": 39,
       "norm_label": ".yv()"
     },
     {
@@ -19168,7 +19168,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_mp",
-      "community": 84,
+      "community": 12,
       "norm_label": ".mp()"
     },
     {
@@ -19338,7 +19338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_constructor",
-      "community": 27,
+      "community": 39,
       "norm_label": ".constructor()"
     },
     {
@@ -19348,7 +19348,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_s",
-      "community": 97,
+      "community": 94,
       "norm_label": ".s()"
     },
     {
@@ -19358,7 +19358,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_jv",
-      "community": 97,
+      "community": 94,
       "norm_label": ".jv()"
     },
     {
@@ -19368,7 +19368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_p",
-      "community": 97,
+      "community": 94,
       "norm_label": ".$p()"
     },
     {
@@ -19388,7 +19388,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_zv",
-      "community": 97,
+      "community": 9,
       "norm_label": ".zv()"
     },
     {
@@ -19398,7 +19398,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_sp",
-      "community": 97,
+      "community": 94,
       "norm_label": ".sp()"
     },
     {
@@ -19408,7 +19408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_ep",
-      "community": 37,
+      "community": 27,
       "norm_label": ".ep()"
     },
     {
@@ -19418,7 +19418,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_ve",
-      "community": 97,
+      "community": 94,
       "norm_label": ".ve()"
     },
     {
@@ -19438,7 +19438,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_constructor",
-      "community": 9,
+      "community": 39,
       "norm_label": ".constructor()"
     },
     {
@@ -19598,7 +19598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_p",
-      "community": 12,
+      "community": 9,
       "norm_label": ".$p()"
     },
     {
@@ -19618,7 +19618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_mm",
-      "community": 27,
+      "community": 39,
       "norm_label": ".mm()"
     },
     {
@@ -19638,7 +19638,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_gt",
-      "community": 19,
+      "community": 39,
       "norm_label": ".gt()"
     },
     {
@@ -19648,7 +19648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_sp",
-      "community": 37,
+      "community": 27,
       "norm_label": ".sp()"
     },
     {
@@ -19658,7 +19658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_ep",
-      "community": 37,
+      "community": 27,
       "norm_label": ".ep()"
     },
     {
@@ -19678,7 +19678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_km",
-      "community": 6,
+      "community": 9,
       "norm_label": ".km()"
     },
     {
@@ -19718,7 +19718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_cm",
-      "community": 9,
+      "community": 30,
       "norm_label": ".cm()"
     },
     {
@@ -19808,7 +19808,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_qt",
-      "community": 11,
+      "community": 30,
       "norm_label": ".qt()"
     },
     {
@@ -19978,7 +19978,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_ab",
-      "community": 12,
+      "community": 9,
       "norm_label": ".ab()"
     },
     {
@@ -20018,7 +20018,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_b",
-      "community": 11,
+      "community": 12,
       "norm_label": "._b()"
     },
     {
@@ -20028,7 +20028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_wm",
-      "community": 11,
+      "community": 12,
       "norm_label": ".wm()"
     },
     {
@@ -20058,7 +20058,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_ns",
-      "community": 27,
+      "community": 39,
       "norm_label": ".ns()"
     },
     {
@@ -20068,7 +20068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_sc",
-      "community": 11,
+      "community": 12,
       "norm_label": ".sc()"
     },
     {
@@ -20188,7 +20188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_qs",
-      "community": 128,
+      "community": 145,
       "norm_label": "qs()"
     },
     {
@@ -20198,7 +20198,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zs",
-      "community": 87,
+      "community": 35,
       "norm_label": "zs()"
     },
     {
@@ -20458,7 +20458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_we_applyoptions",
-      "community": 60,
+      "community": 12,
       "norm_label": ".applyoptions()"
     },
     {
@@ -20758,7 +20758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_se_attachprimitive",
-      "community": 14,
+      "community": 11,
       "norm_label": ".attachprimitive()"
     },
     {
@@ -20808,7 +20808,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ye_s",
-      "community": 84,
+      "community": 12,
       "norm_label": ".s()"
     },
     {
@@ -20878,7 +20878,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ye_setvisiblelogicalrange",
-      "community": 39,
+      "community": 51,
       "norm_label": ".setvisiblelogicalrange()"
     },
     {
@@ -20908,7 +20908,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ye_logicaltocoordinate",
-      "community": 87,
+      "community": 84,
       "norm_label": ".logicaltocoordinate()"
     },
     {
@@ -20938,7 +20938,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ye_coordinatetotime",
-      "community": 94,
+      "community": 57,
       "norm_label": ".coordinatetotime()"
     },
     {
@@ -21108,7 +21108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_te_remove",
-      "community": 84,
+      "community": 12,
       "norm_label": ".remove()"
     },
     {
@@ -21198,7 +21198,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_te_removeseries",
-      "community": 18,
+      "community": 147,
       "norm_label": ".removeseries()"
     },
     {
@@ -21208,7 +21208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_te_gb",
-      "community": 18,
+      "community": 147,
       "norm_label": ".gb()"
     },
     {
@@ -21218,7 +21218,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_te_qb",
-      "community": 18,
+      "community": 147,
       "norm_label": ".qb()"
     },
     {
@@ -21368,7 +21368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_te_setcrosshairposition",
-      "community": 18,
+      "community": 11,
       "norm_label": ".setcrosshairposition()"
     },
     {
@@ -21378,7 +21378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_te_clearcrosshairposition",
-      "community": 18,
+      "community": 11,
       "norm_label": ".clearcrosshairposition()"
     },
     {
@@ -21398,7 +21398,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_te_dw",
-      "community": 18,
+      "community": 147,
       "norm_label": ".dw()"
     },
     {
@@ -22108,7 +22108,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "portal_tests_test_analysis_testanalysisportal_setup",
-      "community": 59,
+      "community": 106,
       "norm_label": ".setup()"
     },
     {
@@ -22118,7 +22118,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "portal_tests_test_analysis_testanalysisportal_test_requests_persist_across_app_instances",
-      "community": 1,
+      "community": 106,
       "norm_label": ".test_requests_persist_across_app_instances()"
     },
     {
@@ -22238,7 +22238,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portal_tests_test_ledger",
-      "community": 89,
+      "community": 34,
       "norm_label": "test_ledger.py"
     },
     {
@@ -22258,7 +22258,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "portal_tests_test_ledger_ledgertest_setup",
-      "community": 1,
+      "community": 106,
       "norm_label": ".setup()"
     },
     {
@@ -22368,7 +22368,7 @@
       "source_location": "L168",
       "_origin": "ast",
       "id": "portal_tests_test_ledger_ledgertest_test_aggregate_matches_statement_and_routes_render",
-      "community": 1,
+      "community": 34,
       "norm_label": ".test_aggregate_matches_statement_and_routes_render()"
     },
     {
@@ -22498,7 +22498,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_researchstorytests_setup",
-      "community": 36,
+      "community": 106,
       "norm_label": ".setup()"
     },
     {
@@ -22648,7 +22648,7 @@
       "source_location": "L197",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_testequitystorynewsections",
-      "community": 89,
+      "community": 106,
       "norm_label": "testequitystorynewsections"
     },
     {
@@ -22658,7 +22658,7 @@
       "source_location": "L198",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_testequitystorynewsections_setup",
-      "community": 89,
+      "community": 106,
       "norm_label": ".setup()"
     },
     {
@@ -22668,7 +22668,7 @@
       "source_location": "L207",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_testequitystorynewsections_test_equity_stories_render_new_sections_and_gold_omits_them",
-      "community": 89,
+      "community": 106,
       "norm_label": ".test_equity_stories_render_new_sections_and_gold_omits_them()"
     },
     {
@@ -22768,7 +22768,7 @@
       "source_location": "L235",
       "_origin": "ast",
       "id": "portal_tests_test_story_import_testcommodityimport",
-      "community": 64,
+      "community": 106,
       "norm_label": "testcommodityimport"
     },
     {
@@ -22778,7 +22778,7 @@
       "source_location": "L236",
       "_origin": "ast",
       "id": "portal_tests_test_story_import_testcommodityimport_setup",
-      "community": 64,
+      "community": 106,
       "norm_label": ".setup()"
     },
     {
@@ -22788,7 +22788,7 @@
       "source_location": "L249",
       "_origin": "ast",
       "id": "portal_tests_test_story_import_testcommodityimport_teardown",
-      "community": 64,
+      "community": 106,
       "norm_label": ".teardown()"
     },
     {
@@ -22798,7 +22798,7 @@
       "source_location": "L253",
       "_origin": "ast",
       "id": "portal_tests_test_story_import_testcommodityimport_test_commodity_v1_contract_lot_and_hook_fix",
-      "community": 64,
+      "community": 106,
       "norm_label": ".test_commodity_v1_contract_lot_and_hook_fix()"
     },
     {
@@ -22968,7 +22968,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "portal_tests_test_theme_themetests_setup",
-      "community": 95,
+      "community": 106,
       "norm_label": ".setup()"
     },
     {
@@ -23738,7 +23738,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "stock_analysis_calculations_fundamentals_ratio",
-      "community": 88,
+      "community": 144,
       "norm_label": "_ratio()"
     },
     {
@@ -23748,7 +23748,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "stock_analysis_calculations_fundamentals_join_words",
-      "community": 88,
+      "community": 144,
       "norm_label": "join_words()"
     },
     {
@@ -23758,7 +23758,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "stock_analysis_calculations_fundamentals_cagr",
-      "community": 88,
+      "community": 144,
       "norm_label": "cagr()"
     },
     {
@@ -23768,7 +23768,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "stock_analysis_calculations_fundamentals_build_fundamental_story",
-      "community": 88,
+      "community": 144,
       "norm_label": "build_fundamental_story()"
     },
     {
@@ -23778,7 +23778,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "stock_analysis_calculations_fundamentals_py_any",
-      "community": 88,
+      "community": 144,
       "norm_label": "any"
     },
     {
@@ -23858,7 +23858,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "stock_analysis_calculations_fundamentals_rationale_28",
-      "community": 88,
+      "community": 144,
       "norm_label": "rows: [{\"year\": \"fy2022\", \"sales\": 230, \"operating_profit\": 10, \"net_profit\": 4,"
     },
     {
@@ -23938,7 +23938,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "stock_analysis_calculations_metrics_compute_rsi",
-      "community": 56,
+      "community": 43,
       "norm_label": "compute_rsi()"
     },
     {
@@ -24168,7 +24168,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "stock_analysis_cli",
-      "community": 15,
+      "community": 36,
       "norm_label": "cli.py"
     },
     {
@@ -24188,7 +24188,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "stock_analysis_cli_rationale_1",
-      "community": 15,
+      "community": 36,
       "norm_label": "admin-operated cli for initial research, resume, and publication."
     },
     {
@@ -24198,7 +24198,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "stock_analysis_config",
-      "community": 34,
+      "community": 36,
       "norm_label": "config.py"
     },
     {
@@ -24208,7 +24208,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "stock_analysis_config_analysisconfig",
-      "community": 34,
+      "community": 36,
       "norm_label": "analysisconfig"
     },
     {
@@ -24218,7 +24218,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "stock_analysis_config_rationale_1",
-      "community": 34,
+      "community": 36,
       "norm_label": "configuration for stock_analysis workflows, budgets, and publication defaults."
     },
     {
@@ -24868,7 +24868,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "stock_analysis_observability",
-      "community": 34,
+      "community": 36,
       "norm_label": "observability.py"
     },
     {
@@ -24878,7 +24878,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "stock_analysis_observability_record_stage_trace",
-      "community": 34,
+      "community": 36,
       "norm_label": "record_stage_trace()"
     },
     {
@@ -24888,7 +24888,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "stock_analysis_observability_py_any",
-      "community": 34,
+      "community": 36,
       "norm_label": "any"
     },
     {
@@ -24898,7 +24898,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "stock_analysis_observability_rationale_1",
-      "community": 34,
+      "community": 36,
       "norm_label": "langfuse observability wrapper with allowlisted metadata and graceful fallback."
     },
     {
@@ -24908,7 +24908,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "stock_analysis_observability_rationale_15",
-      "community": 34,
+      "community": 36,
       "norm_label": "record allowlisted stage metadata without ever failing the research run."
     },
     {
@@ -24938,7 +24938,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "stock_analysis_persistence_analysisstore_init",
-      "community": 36,
+      "community": 106,
       "norm_label": ".__init__()"
     },
     {
@@ -24948,7 +24948,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "path",
-      "community": 36,
+      "community": 106,
       "norm_label": "path"
     },
     {
@@ -24958,7 +24958,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "stock_analysis_persistence_analysisstore_read",
-      "community": 36,
+      "community": 146,
       "norm_label": "._read()"
     },
     {
@@ -24968,7 +24968,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "stock_analysis_persistence_py_any",
-      "community": 36,
+      "community": 146,
       "norm_label": "any"
     },
     {
@@ -24978,7 +24978,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "stock_analysis_persistence_analysisstore_write",
-      "community": 36,
+      "community": 146,
       "norm_label": "._write()"
     },
     {
@@ -24988,7 +24988,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "stock_analysis_persistence_analysisstore_create_or_get_run",
-      "community": 36,
+      "community": 146,
       "norm_label": ".create_or_get_run()"
     },
     {
@@ -24998,7 +24998,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "stock_analysis_persistence_analysisstore_claim_lease",
-      "community": 36,
+      "community": 146,
       "norm_label": ".claim_lease()"
     },
     {
@@ -25008,7 +25008,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "stock_analysis_persistence_analysisstore_save_checkpoint",
-      "community": 36,
+      "community": 146,
       "norm_label": ".save_checkpoint()"
     },
     {
@@ -25018,7 +25018,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "stock_analysis_persistence_analysisstore_publish_atomically",
-      "community": 36,
+      "community": 146,
       "norm_label": ".publish_atomically()"
     },
     {
@@ -25478,7 +25478,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "stock_analysis_tests_test_story_calculations_fundamentalstests",
-      "community": 88,
+      "community": 144,
       "norm_label": "fundamentalstests"
     },
     {
@@ -25488,7 +25488,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "stock_analysis_tests_test_story_calculations_fundamentalstests_test_bls_polymers_figures",
-      "community": 88,
+      "community": 144,
       "norm_label": ".test_bls_polymers_figures()"
     },
     {
@@ -25498,7 +25498,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "stock_analysis_tests_test_story_calculations_fundamentalstests_test_helpers",
-      "community": 88,
+      "community": 144,
       "norm_label": ".test_helpers()"
     },
     {
@@ -26170,6 +26170,16 @@
       "id": "portal_project_summary_recent_additions_analysis_importer",
       "community": 41,
       "norm_label": "recent additions (analysis & importer)"
+    },
+    {
+      "label": "Gemini research story workflow",
+      "file_type": "document",
+      "source_file": "portal/PROJECT_SUMMARY.md",
+      "source_location": "L142",
+      "_origin": "ast",
+      "id": "portal_project_summary_gemini_research_story_workflow",
+      "community": 41,
+      "norm_label": "gemini research story workflow"
     },
     {
       "label": "REDESIGN_ROADMAP.md",
@@ -27162,6 +27172,76 @@
       "norm_label": "9. appendix index"
     },
     {
+      "label": "README.md",
+      "file_type": "document",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "portal_plans_stock_story_import_readme",
+      "community": 41,
+      "norm_label": "readme.md"
+    },
+    {
+      "label": "Research stories from Gemini",
+      "file_type": "document",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "portal_plans_stock_story_import_readme_research_stories_from_gemini",
+      "community": 41,
+      "norm_label": "research stories from gemini"
+    },
+    {
+      "label": "Intended workflow",
+      "file_type": "document",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "portal_plans_stock_story_import_readme_intended_workflow",
+      "community": 41,
+      "norm_label": "intended workflow"
+    },
+    {
+      "label": "Issues and decisions",
+      "file_type": "document",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "portal_plans_stock_story_import_readme_issues_and_decisions",
+      "community": 41,
+      "norm_label": "issues and decisions"
+    },
+    {
+      "label": "Code and data map",
+      "file_type": "document",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "portal_plans_stock_story_import_readme_code_and_data_map",
+      "community": 41,
+      "norm_label": "code and data map"
+    },
+    {
+      "label": "Prompt inventory",
+      "file_type": "document",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L26",
+      "_origin": "ast",
+      "id": "portal_plans_stock_story_import_readme_prompt_inventory",
+      "community": 41,
+      "norm_label": "prompt inventory"
+    },
+    {
+      "label": "Verification",
+      "file_type": "document",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L36",
+      "_origin": "ast",
+      "id": "portal_plans_stock_story_import_readme_verification",
+      "community": 41,
+      "norm_label": "verification"
+    },
+    {
       "label": "AGENTS.md",
       "file_type": "document",
       "source_file": "stock_analysis/AGENTS.md",
@@ -27960,7 +28040,7 @@
     },
     {
       "label": "hashlib",
-      "community": 106,
+      "community": 1,
       "community_name": "prices.py",
       "external": true,
       "file_type": "concept",
@@ -27971,7 +28051,7 @@
     },
     {
       "label": "hmac",
-      "community": 106,
+      "community": 1,
       "community_name": "prices.py",
       "external": true,
       "file_type": "concept",
@@ -28026,7 +28106,7 @@
     },
     {
       "label": "openpyxl",
-      "community": 1,
+      "community": 89,
       "community_name": "prices.py",
       "external": true,
       "file_type": "concept",
@@ -28114,7 +28194,7 @@
     },
     {
       "label": "secrets",
-      "community": 106,
+      "community": 1,
       "community_name": "prices.py",
       "external": true,
       "file_type": "concept",
@@ -28246,7 +28326,7 @@
     },
     {
       "label": "math",
-      "community": 1,
+      "community": 89,
       "community_name": "build_technical_snapshot",
       "external": true,
       "file_type": "concept",
@@ -88322,6 +88402,16 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "portal/PROJECT_SUMMARY.md",
+      "source_location": "L144",
+      "weight": 1.0,
+      "source": "portal_project_summary",
+      "target": "portal_plans_stock_story_import_readme",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "portal/PROJECT_SUMMARY.md",
@@ -88439,6 +88529,16 @@
       "weight": 1.0,
       "source": "portal_project_summary_4_financial_business_logic",
       "target": "portal_project_summary_trading_charges_exit_price_breakup",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "portal/PROJECT_SUMMARY.md",
+      "source_location": "L142",
+      "weight": 1.0,
+      "source": "portal_project_summary_eps_lesson_interaction",
+      "target": "portal_project_summary_gemini_research_story_workflow",
       "confidence_score": 1.0
     },
     {
@@ -89394,6 +89494,66 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "portal_plans_stock_story_import_readme",
+      "target": "portal_plans_stock_story_import_readme_research_stories_from_gemini",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "portal_plans_stock_story_import_readme_research_stories_from_gemini",
+      "target": "portal_plans_stock_story_import_readme_code_and_data_map",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "portal_plans_stock_story_import_readme_research_stories_from_gemini",
+      "target": "portal_plans_stock_story_import_readme_intended_workflow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "portal_plans_stock_story_import_readme_research_stories_from_gemini",
+      "target": "portal_plans_stock_story_import_readme_issues_and_decisions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "portal_plans_stock_story_import_readme_research_stories_from_gemini",
+      "target": "portal_plans_stock_story_import_readme_prompt_inventory",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "portal/plans/stock-story-import/README.md",
+      "source_location": "L36",
+      "weight": 1.0,
+      "source": "portal_plans_stock_story_import_readme_research_stories_from_gemini",
+      "target": "portal_plans_stock_story_import_readme_verification",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "stock_analysis/AGENTS.md",
       "source_location": "L1",
       "weight": 1.0,
@@ -90053,5 +90213,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "83428d775f650023a908145341f1c76c99bb6332"
+  "built_at_commit": "11ee6aa049f2557455dcde81a3443e5d73283d0e"
 }

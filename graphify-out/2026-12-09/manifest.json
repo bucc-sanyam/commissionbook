@@ -510,13 +510,13 @@
     "semantic_hash": ""
   },
   "portal/backend/analysis_repository.py": {
-    "mtime": 1796813186.0070062,
-    "ast_hash": "dd136019f385288b8222aaee074242e2",
+    "mtime": 1796831497.2341917,
+    "ast_hash": "2600cd4413ae662f98f9d30b6f610c8e",
     "semantic_hash": ""
   },
   "portal/backend/analysis_routes.py": {
-    "mtime": 1796830380.0293028,
-    "ast_hash": "d59da901aeeb35de79c4553d33fc2c86",
+    "mtime": 1796831497.2411637,
+    "ast_hash": "ff79c8fdf86cba6809712bc749097acb",
     "semantic_hash": ""
   },
   "portal/static/theme.js": {
@@ -645,8 +645,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/index.html": {
-    "mtime": 1796813460.4491887,
-    "ast_hash": "fc55124d3adf4c48d48d1b05b5f18978",
+    "mtime": 1796831541.6384506,
+    "ast_hash": "32b0d92f2098f960a0550cc442774312",
     "semantic_hash": ""
   },
   "stock_analysis/IMPLEMENTATION_PLAN.md": {
@@ -804,8 +804,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/story.html": {
-    "mtime": 1796830460.315871,
-    "ast_hash": "ccc8ad4afe52a6251ce2daa2b3acd5d4",
+    "mtime": 1796833970.9299805,
+    "ast_hash": "5f6d52e83afb73745c9c450b3835bc4b",
     "semantic_hash": ""
   },
   "portal/supabase/migrations/017_analysis_market_snapshots.sql": {
@@ -894,8 +894,8 @@
     "semantic_hash": ""
   },
   "portal/backend/story_view_model.py": {
-    "mtime": 1796830503.213531,
-    "ast_hash": "13defbb81629ee995c449f958f06cbfe",
+    "mtime": 1796833957.3834267,
+    "ast_hash": "2bc181243e1211b18cfc0e71f1b06bfb",
     "semantic_hash": ""
   },
   "portal/plans/stock-story-import/story-v2.schema.json": {
@@ -904,8 +904,8 @@
     "semantic_hash": ""
   },
   "portal/tests/test_story_v2_import.py": {
-    "mtime": 1796830417.7616627,
-    "ast_hash": "872708a76843b817676e206a242d2ade",
+    "mtime": 1796831548.0570874,
+    "ast_hash": "6376b1de1056fcd2e2e509634eb6cde4",
     "semantic_hash": ""
   },
   "portal/plans/stock-story-import/05-gemini-investment-research.txt": {
@@ -921,6 +921,11 @@
   "portal/plans/stock-story-import/07-gemini-story-json.txt": {
     "mtime": 1796830027.318693,
     "ast_hash": "0127e77c6d7ae25e28f54c6b89b3732d",
+    "semantic_hash": ""
+  },
+  "portal/plans/stock-story-import/08-gemini-research-system-prompt.txt": {
+    "mtime": 1796833970.9305167,
+    "ast_hash": "f94856f569ef35a971ebfa5f802bdd32",
     "semantic_hash": ""
   }
 }
