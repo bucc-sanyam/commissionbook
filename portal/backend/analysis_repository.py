@@ -433,6 +433,15 @@ def get_imported_story(asset_id: str, include_drafts: bool = False) -> Optional[
         return None
 
 
+def delete_imported_story(asset_id: str) -> bool:
+    """Delete an imported story by asset_id."""
+    db = get_db()
+    ensure_imported_stories_schema(db)
+    cur = db.execute("DELETE FROM imported_stock_stories WHERE asset_id = ?", (asset_id,))
+    db.commit()
+    return cur.rowcount > 0
+
+
 def list_imported_stories(include_drafts: bool = False) -> list[dict[str, Any]]:
     try:
         from flask import has_app_context

@@ -33,6 +33,15 @@
     <p class="story-hook">{{ story.hook }}</p>
     <p class="story-meta">Reviewed {{ research.reviewed }} · {{ chapters|length }} chapters · Educational content, not investment advice</p>
     {% if is_admin %}
+      {% if imported_asset_id %}
+      <div class="story-admin-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('analysis.edit_imported_story', asset_id=imported_asset_id) }}">Edit story</a>
+        <form method="post" action="{{ url_for('analysis.delete_imported_story', asset_id=imported_asset_id) }}" onsubmit="return confirm('Delete this story? This cannot be undone.');">
+          {{ csrf() }}
+          <button type="submit" class="btn btn-sm" style="border-color:var(--negative);color:var(--negative);">Delete story</button>
+        </form>
+      </div>
+      {% endif %}
     <form method="post" action="{{ url_for('analysis.refresh_market', asset_id=asset.asset_id) }}" class="story-admin">
       {{ csrf() }}
       <span>Market data {{ ('updated ' ~ (market.updated_at|ist('full'))) if market else 'not loaded yet' }}</span>

@@ -226,3 +226,21 @@ class TestStoryV2Import(unittest.TestCase):
         )
         self.assertEqual(pub.status_code, 200)
         self.assertIn("TEST SILVER FUTURES", pub.get_data(as_text=True))
+
+        # Toolbar markup
+        lib = self.client.get("/analysis")
+        lib_html = lib.get_data(as_text=True)
+        self.assertIn('id="library-search"', lib_html)
+        self.assertIn('data-filter="all" aria-pressed="true"', lib_html)
+        self.assertIn('data-filter="equity" aria-pressed="false"', lib_html)
+        self.assertIn('data-filter="commodity" aria-pressed="false"', lib_html)
+
+        # Delete story
+        asset_id = normalize_v2_story(doc)["asset_id"]
+        del_resp = self.client.post(
+            f"/analysis/{asset_id}/delete",
+            data={"csrf_token": csrf},
+            follow_redirects=True,
+        )
+        self.assertEqual(del_resp.status_code, 200)
+        self.assertEqual(self.client.get(f"/analysis/{asset_id}").status_code, 404)

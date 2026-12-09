@@ -4,7 +4,7 @@
 {% block breadcrumb %}Research stories{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=2) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=5) }}">
 {% endblock %}
 
 {% block content %}
@@ -39,11 +39,14 @@
   </section>
 
   <div class="library-toolbar">
-    <input type="search" id="library-search" class="library-search-input" placeholder="Search shares or commodities..." aria-label="Search analysis reports">
+    <div class="library-search-wrap">
+      <svg class="library-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="library-search" class="library-search-input" placeholder="Search shares or commodities..." aria-label="Search analysis reports">
+    </div>
     <div class="library-filters" role="group" aria-label="Filter by asset type">
-      <button type="button" class="filter-pill is-active" data-filter="all">All</button>
-      <button type="button" class="filter-pill" data-filter="equity">Equities</button>
-      <button type="button" class="filter-pill" data-filter="commodity">Commodities</button>
+      <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-pill" data-filter="equity" aria-pressed="false">Equities</button>
+      <button type="button" class="filter-pill" data-filter="commodity" aria-pressed="false">Commodities</button>
     </div>
   </div>
 
@@ -52,7 +55,7 @@
     {% set asset = item.asset %}
     {% set story = stories.get(asset.asset_id) %}
     {% set snap = snapshots.get(asset.asset_id) %}
-    <article class="story-card">
+    <article class="story-card" data-asset-type="{{ asset.asset_type or 'equity' }}" data-search-text="{{ (asset.name ~ ' ' ~ asset.exchange ~ ' ' ~ (story.hook if story else (item.report.summary if item.report else '')))|lower }}">
       <a class="story-card-link" href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">
         <p class="story-kicker">{{ story.kicker if story else asset.exchange }}</p>
         <h2>{{ asset.name }}</h2>
@@ -121,5 +124,39 @@
     const total = Number(node.dataset.total);
     if (read.length && total) node.textContent = read.length >= total ? "Finished" : `${read.length} of ${total} chapters read`;
   });
+
+  (() => {
+    const searchInput = document.getElementById("library-search");
+    const filterButtons = Array.from(document.querySelectorAll(".filter-pill"));
+    const cards = Array.from(document.querySelectorAll(".library-grid .story-card"));
+    let activeFilter = "all";
+
+    function applyFilters() {
+      const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      cards.forEach((card) => {
+        const type = card.dataset.assetType || "equity";
+        const text = card.dataset.searchText || "";
+        const matchesType = activeFilter === "all" || type === activeFilter;
+        const matchesQuery = !query || text.includes(query);
+        card.hidden = !(matchesType && matchesQuery);
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter || "all";
+        filterButtons.forEach((b) => {
+          const isSel = b === btn;
+          b.classList.toggle("is-active", isSel);
+          b.setAttribute("aria-pressed", isSel ? "true" : "false");
+        });
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilters);
+    }
+  })();
 </script>
 {% endblock %}

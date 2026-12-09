@@ -446,6 +446,13 @@ def import_stock_analysis():
     )
 
 
+@analysis_bp.route("/<asset_id>/delete", methods=["POST"])
+@admin_only_required
+def delete_imported_story(asset_id: str):
+    repo.delete_imported_story(asset_id)
+    return redirect(url_for("analysis.analysis_index"))
+
+
 @analysis_bp.route("/<asset_id>/edit", methods=["GET", "POST"])
 @admin_only_required
 def edit_imported_story(asset_id: str):
