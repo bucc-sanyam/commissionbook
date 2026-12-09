@@ -349,13 +349,13 @@
           </aside>
           <div class="story-scenarios">
             {% for band in outlook.bands %}
-            {% set condition = story.scenarios|selectattr('case', 'equalto', band.case)|first %}
+            {% set condition = (story.get('scenarios', [])|selectattr('case', 'equalto', band.case)|list|first) or {} %}
             <article class="{{ 'is-leaning' if band.case == outlook.leaning }}">
               {% if band.case == outlook.leaning %}<span class="outlook-badge">Current leaning</span>{% endif %}
-              <strong>{{ band.label }} scenario · {{ condition.name }}</strong>
+              <strong>{{ band.label }} scenario{% if condition.get('name') %} · {{ condition.name }}{% endif %}</strong>
               <h4>{{ money(band.low) }}–{{ money(band.high) }}</h4>
               <p>{{ '%+.1f'|format(band.low_pct) }}% to {{ '%+.1f'|format(band.high_pct) }}% from the starting close.</p>
-              <p><strong>Story conditions to watch:</strong> {{ condition.text }}</p>
+              {% if condition.get('text') %}<p><strong>Story conditions to watch:</strong> {{ condition.text }}</p>{% endif %}
             </article>
             {% endfor %}
           </div>

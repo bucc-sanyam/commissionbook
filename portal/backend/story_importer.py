@@ -32,11 +32,9 @@ def make_identity_key(asset_type: str, stock_name: str, instrument: str, listing
 
 
 def make_asset_id(stock_name: str, identity_key: Optional[str] = None) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "_", normalize_stock_name(stock_name)).strip("_")[:36] or "story"
-    if identity_key:
-        short_hash = hashlib.sha1(identity_key.encode("utf-8")).hexdigest()[:8]
-        return f"imp_{slug}_{short_hash}"
-    return f"imp_{slug}"
+    base = re.sub(r"\([^)]*\)", "", stock_name or "").strip()
+    slug = re.sub(r"[^a-z0-9]+", "-", normalize_stock_name(base)).strip("-")[:48] or "story"
+    return slug
 
 
 def _unwrap_fence(raw: str) -> str:
@@ -452,7 +450,7 @@ def build_imported_story_charts_and_forecasts(parsed_story: dict[str, Any]) -> d
                 "close": round(anchor * (1.0 - 0.002 * i), 2),
                 "delay_status": "end_of_day",
             }
-            for i in range(10, -1, -1)
+            for i in range(34, -1, -1)
         ]
         horizons = [
             ("1w", 7, 0.97, 1.01, 1.04),

@@ -409,8 +409,8 @@ def get_imported_story(asset_id: str, include_drafts: bool = False) -> Optional[
         from portal.backend.database import get_db
         db = get_db()
         row = db.execute(
-            "SELECT * FROM imported_stock_stories WHERE asset_id = ?",
-            (asset_id,),
+            "SELECT * FROM imported_stock_stories WHERE asset_id = ? OR normalized_name = ?",
+            (asset_id, asset_id.replace("-", " ")),
         ).fetchone()
         if not row:
             return None
