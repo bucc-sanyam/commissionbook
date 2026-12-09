@@ -192,3 +192,30 @@ class ResearchStoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEquityStoryNewSections(unittest.TestCase):
+    def setUp(self):
+        from portal.backend.web import create_app
+        self.app = create_app({"TESTING": True, "ADMIN_PASSWORD": "sample-admin-test-password", "ADMIN_PASSWORD_HASH": ""})
+        self.client = self.app.test_client()
+        import re
+        r = self.client.get("/login")
+        m = re.search(r'name="csrf_token" value="([^"]+)"', r.get_data(as_text=True))
+        self.client.post("/login", data={"csrf_token": m.group(1), "login_type": "admin", "password": "sample-admin-test-password"})
+
+    def test_equity_stories_render_new_sections_and_gold_omits_them(self):
+        for asset_id in ("eq_bls_polymers", "eq_technocraft_ventures"):
+            res = self.client.get(f"/analysis/{asset_id}")
+            self.assertEqual(res.status_code, 200)
+            html = res.get_data(as_text=True)
+            self.assertIn("story-compare-table", html)
+            self.assertIn("data-chart=\"shareholding\"", html)
+            self.assertIn("data-chart=\"divergence\"", html)
+            self.assertIn("N/A (short history)", html)
+
+        gold = self.client.get("/analysis/cmd_mcx_gold")
+        self.assertEqual(gold.status_code, 200)
+        gold_html = gold.get_data(as_text=True)
+        self.assertNotIn("data-chart=\"shareholding\"", gold_html)
+        self.assertNotIn("data-chart=\"divergence\"", gold_html)

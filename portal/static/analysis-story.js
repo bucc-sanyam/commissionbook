@@ -171,6 +171,29 @@
 
   function drawFundamentals() {
     if (data.demand) document.querySelectorAll('[data-chart="demand"]').forEach((el) => hbarChart(el, data.demand.rows));
+    if (data.shareholding && data.shareholding.quarters && data.shareholding.quarters.length) {
+      const qs = data.shareholding.quarters;
+      document.querySelectorAll('[data-chart="shareholding"]').forEach((el) => {
+        barChart(el, qs.map((q) => q.quarter), [
+          { values: qs.map((q) => q.promoters_pct), className: () => "bar" },
+          { values: qs.map((q) => q.retail_pct), className: () => "bar is-last" },
+        ], { format: (v) => v.toFixed(1) + "%", height: 200 });
+      });
+    }
+    if (data.divergence && data.divergence.rows) {
+      const avail = data.divergence.rows.filter((r) => r.status === "ok");
+      document.querySelectorAll('[data-chart="divergence"]').forEach((el) => {
+        if (!avail.length) {
+          el.innerHTML = '<p class="story-summary-note">No multi-year price history available yet for chart comparison.</p>';
+          return;
+        }
+        barChart(el, avail.map((r) => r.horizon), [
+          { values: avail.map((r) => r.sales_growth_pct), className: () => "bar" },
+          { values: avail.map((r) => r.profit_growth_pct), className: () => "bar is-pos" },
+          { values: avail.map((r) => r.price_change_pct), className: () => "bar is-last" },
+        ], { format: (v) => v.toFixed(1) + "%", height: 200 });
+      });
+    }
     const f = data.fundamentals;
     if (!f) return;
     document.querySelectorAll("[data-chart]").forEach((el) => {

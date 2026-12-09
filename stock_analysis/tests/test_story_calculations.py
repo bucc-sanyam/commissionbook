@@ -72,3 +72,55 @@ class FundamentalsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNewEquityStoryCalculations(unittest.TestCase):
+    def test_peer_valuation_summary(self):
+        from stock_analysis.calculations.fundamentals import build_peer_valuation_summary
+
+        res = build_peer_valuation_summary(
+            {"name": "BLS Polymers", "symbol": "BLSPOLY", "pe": 24.2, "pb": 3.8},
+            [
+                {"name": "Peer A", "symbol": "PA", "pe": 20.0, "pb": 3.0},
+                {"name": "Peer B", "symbol": "PB", "pe": -5.0, "pb": None},
+            ],
+            sector="Polymers",
+        )
+        self.assertEqual(res["peer_median_pe"], 20.0)
+        self.assertEqual(res["pe_vs_median_pct"], 21.0)
+        self.assertEqual(res["pe_position"], "premium")
+
+    def test_shareholding_story_signals(self):
+        from stock_analysis.calculations.fundamentals import build_shareholding_story
+
+        pos = build_shareholding_story([
+            {"quarter": "Mar 2026", "promoters_pct": 70.0, "fii_pct": 2.0, "dii_pct": 5.0, "retail_pct": 23.0},
+            {"quarter": "Jun 2026", "promoters_pct": 70.2, "fii_pct": 2.1, "dii_pct": 5.2, "retail_pct": 22.5},
+        ], subject="BLS Polymers")
+        self.assertEqual(pos["signal"], "positive")
+
+        caut = build_shareholding_story([
+            {"quarter": "Mar 2026", "promoters_pct": 65.0, "fii_pct": 2.0, "dii_pct": 5.0, "retail_pct": 28.0},
+            {"quarter": "Jun 2026", "promoters_pct": 62.5, "fii_pct": 2.0, "dii_pct": 5.0, "retail_pct": 30.5},
+        ], subject="Sample Co")
+        self.assertEqual(caut["signal"], "caution")
+
+        single = build_shareholding_story([
+            {"quarter": "Sep 2026", "promoters_pct": 60.0, "fii_pct": 2.0, "dii_pct": 5.0, "retail_pct": 33.0},
+        ], subject="Single Q")
+        self.assertEqual(single["signal"], "insufficient_history")
+
+    def test_fundamental_price_divergence(self):
+        from stock_analysis.calculations.fundamentals import build_fundamental_price_divergence
+
+        res = build_fundamental_price_divergence([
+            {"horizon": "1Y", "sales_growth_pct": 10.0, "profit_growth_pct": 20.0, "price_change_pct": -20.0},
+            {"horizon": "3Y", "sales_growth_pct": 5.0, "profit_growth_pct": 5.0, "price_change_pct": 40.0},
+            {"horizon": "5Y", "sales_growth_pct": None, "profit_growth_pct": None, "price_change_pct": None},
+        ], subject="BLS Polymers")
+        r1, r3, r5 = res["rows"]
+        self.assertEqual(r1["combined_fundamental_pct"], 30.0)
+        self.assertEqual(r1["delta_pct"], 50.0)
+        self.assertEqual(r1["reading"], "fundamentals_ahead")
+        self.assertEqual(r3["reading"], "price_ahead")
+        self.assertEqual(r5["status"], "unavailable")

@@ -309,3 +309,78 @@ html:has(.story), body:has(.story), .app-shell:has(.story) { overflow-x: clip; }
 .library-requests .analysis-form { margin-top: 16px; }
 @media (prefers-reduced-motion: reduce) { .story-card { transition: none; } .story-card:hover { transform: none; } }
 @media (max-width: 760px) { .library-requests { grid-template-columns: 1fr; } }
+
+
+/* Peer valuation, shareholding trend, and business-vs-price divergence */
+.story-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.story-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.story-compare-table th,
+.story-compare-table td {
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--s-border, #dcd8cf);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.story-row-highlight {
+  background: var(--s-soft, #ede3eb);
+}
+
+.story-row-median td {
+  border-top: 2px solid var(--s-border, #dcd8cf);
+}
+
+.story-signal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.story-signal-badge {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.story-signal-badge.is-positive {
+  background: color-mix(in srgb, var(--s-pos, #236146) 15%, transparent);
+  color: var(--s-pos, #236146);
+}
+
+.story-signal-badge.is-caution {
+  background: color-mix(in srgb, var(--s-neg, #913e42) 15%, transparent);
+  color: var(--s-neg, #913e42);
+}
+
+.story-signal-badge.is-mixed,
+.story-signal-badge.is-insufficient_history {
+  background: color-mix(in srgb, var(--s-warn, #906527) 15%, transparent);
+  color: var(--s-warn, #906527);
+}
+
+.story-pill {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--s-border, #dcd8cf);
+  font-size: 0.82rem;
+}
+
+.story-summary-note {
+  margin: 0.5rem 0;
+  color: var(--s-muted, #565f62);
+  font-size: 0.92rem;
+}

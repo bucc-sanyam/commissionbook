@@ -69,6 +69,14 @@ STORIES = {
              "lesson": "P/E tells you how many rupees buyers pay for ₹1 of yearly earnings per share. Compare it only "
                        "with similar companies and periods, and remember that very young listings can be volatile.",
              "terms": ["pe", "pb", "face_value"]},
+            {"id": "shareholding", "act": 2, "kind": "shareholding", "short": "Ownership",
+             "question": "Who owns the company, and how is it shifting?",
+             "answer": "Tracking promoter, institutional, and retail stakes shows whether insiders are holding steady.",
+             "terms": ["promoter_holding"]},
+            {"id": "divergence", "act": 2, "kind": "growth_vs_price", "short": "Business vs price",
+             "question": "Has the share price kept up with sales and profits?",
+             "answer": "Comparing operating growth against stock price change highlights where expectations and fundamentals diverge.",
+             "terms": ["cagr", "price_divergence"]},
             {"id": "chart", "act": 3, "kind": "technical", "short": "The chart",
              "question": "What does the price chart say?",
              "answer": "The chart shows how buyers and sellers have priced the story so far. It describes the past, "
@@ -119,6 +127,34 @@ STORIES = {
             "With so little trading history, chart signals deserve less weight than the business numbers.",
         ],
         "lesson_term": "operating_margin",
+        "valuation_peers": {
+        "sector": "Specialty Polymer Compounds",
+        "source": "Screener / NSE filings (fixture)",
+        "company": {"name": "BLS Polymers", "symbol": "BLSPOLY", "pe": 24.2, "pb": 3.8},
+        "peers": [
+            {"name": "Ddev Plastiks", "symbol": "DDEVPLAST", "pe": 18.5, "pb": 3.1, "sales_growth_pct": 12.0, "op_margin_pct": 11.4},
+            {"name": "Supreme Petrochem", "symbol": "SPLPETRO", "pe": 28.4, "pb": 4.9, "sales_growth_pct": 9.5, "op_margin_pct": 10.2},
+            {"name": "Kkalpana Industries", "symbol": "KKALPANA", "pe": 16.2, "pb": 1.9, "sales_growth_pct": 6.8, "op_margin_pct": 7.5},
+        ],
+    },
+    "shareholding": {
+        "source": "BSE / NSE shareholding pattern (fixture)",
+        "quarters": [
+            {"quarter": "Mar 2026", "promoters_pct": 71.2, "fii_pct": 2.4, "dii_pct": 5.1, "retail_pct": 21.3, "shareholders": 18400, "pledged_pct": 0.0},
+            {"quarter": "Jun 2026", "promoters_pct": 71.2, "fii_pct": 2.7, "dii_pct": 5.6, "retail_pct": 20.5, "shareholders": 17900, "pledged_pct": 0.0},
+            {"quarter": "Sep 2026", "promoters_pct": 71.0, "fii_pct": 3.1, "dii_pct": 6.0, "retail_pct": 19.9, "shareholders": 17500, "pledged_pct": 0.0},
+        ],
+    },
+    "growth_vs_price": {
+        "basis": "cumulative",
+        "source": "Company filings & exchange prices (fixture)",
+        "rows": [
+            {"horizon": "1Y", "basis": "cumulative", "sales_growth_pct": 14.0, "profit_growth_pct": 18.0, "price_change_pct": 12.0},
+            {"horizon": "3Y", "basis": "cumulative", "sales_growth_pct": 42.0, "profit_growth_pct": 55.0, "price_change_pct": None},
+            {"horizon": "5Y", "basis": "cumulative", "sales_growth_pct": None, "profit_growth_pct": None, "price_change_pct": None},
+            {"horizon": "10Y", "basis": "cumulative", "sales_growth_pct": None, "profit_growth_pct": None, "price_change_pct": None},
+        ],
+    },
     },
 }
 
@@ -184,6 +220,14 @@ STORIES["eq_technocraft_ventures"] = {
          "lesson": "Fast growth often comes with a higher P/E. Compare contractors only after checking cash "
                    "conversion, debt and how much of the order book is likely to be executed.",
          "terms": ["pe", "pb"]},
+        {"id": "shareholding", "act": 2, "kind": "shareholding", "short": "Ownership",
+         "question": "Who owns the company, and how is it shifting?",
+         "answer": "Tracking promoter, institutional, and retail stakes shows whether insiders are holding steady.",
+         "terms": ["promoter_holding"]},
+        {"id": "divergence", "act": 2, "kind": "growth_vs_price", "short": "Business vs price",
+         "question": "Has the share price kept up with sales and profits?",
+         "answer": "Comparing operating growth against stock price change highlights where expectations and fundamentals diverge.",
+         "terms": ["cagr", "price_divergence"]},
         {"id": "chart", "act": 3, "kind": "technical", "short": "The chart",
          "question": "What does the price chart say?",
          "answer": "The chart shows how the market has priced the growth story since trading began. It describes "
@@ -233,6 +277,34 @@ STORIES["eq_technocraft_ventures"] = {
         "An order book is work to do, not money in the bank.",
     ],
     "lesson_term": "receivable_days",
+    "valuation_peers": {
+        "sector": "Engineering & EPC",
+        "source": "Screener / NSE filings (fixture)",
+        "company": {"name": "Technocraft Ventures", "symbol": "TECHNOCRAF", "pe": 19.5, "pb": 2.9},
+        "peers": [
+            {"name": "Techno Electric", "symbol": "TECHNOE", "pe": 32.0, "pb": 5.2, "sales_growth_pct": 21.0, "op_margin_pct": 14.5},
+            {"name": "KEC International", "symbol": "KEC", "pe": 26.5, "pb": 4.1, "sales_growth_pct": 15.0, "op_margin_pct": 7.2},
+            {"name": "Kalpataru Projects", "symbol": "KPIL", "pe": 22.8, "pb": 3.2, "sales_growth_pct": 17.5, "op_margin_pct": 8.4},
+        ],
+    },
+    "shareholding": {
+        "source": "BSE / NSE shareholding pattern (fixture)",
+        "quarters": [
+            {"quarter": "Mar 2026", "promoters_pct": 66.8, "fii_pct": 3.5, "dii_pct": 7.2, "retail_pct": 22.5, "shareholders": 22100, "pledged_pct": 0.0},
+            {"quarter": "Jun 2026", "promoters_pct": 66.8, "fii_pct": 3.9, "dii_pct": 7.8, "retail_pct": 21.5, "shareholders": 21400, "pledged_pct": 0.0},
+            {"quarter": "Sep 2026", "promoters_pct": 66.9, "fii_pct": 4.2, "dii_pct": 8.1, "retail_pct": 20.8, "shareholders": 20800, "pledged_pct": 0.0},
+        ],
+    },
+    "growth_vs_price": {
+        "basis": "cumulative",
+        "source": "Company filings & exchange prices (fixture)",
+        "rows": [
+            {"horizon": "1Y", "basis": "cumulative", "sales_growth_pct": 16.0, "profit_growth_pct": 22.0, "price_change_pct": 8.0},
+            {"horizon": "3Y", "basis": "cumulative", "sales_growth_pct": 48.0, "profit_growth_pct": 61.0, "price_change_pct": None},
+            {"horizon": "5Y", "basis": "cumulative", "sales_growth_pct": None, "profit_growth_pct": None, "price_change_pct": None},
+            {"horizon": "10Y", "basis": "cumulative", "sales_growth_pct": None, "profit_growth_pct": None, "price_change_pct": None},
+        ],
+    },
 }
 
 STORIES["cmd_mcx_gold"] = {

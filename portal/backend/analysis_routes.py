@@ -114,10 +114,30 @@ def analysis_detail(asset_id: str):
         rows = story.get("fundamentals", {}).get("rows")
         fundamentals = build_fundamental_story(rows, subject=bundle["asset"]["name"]) if rows else None
         market = repo.get_market_snapshot(asset_id)
+        from stock_analysis.calculations.fundamentals import (
+            build_fundamental_price_divergence,
+            build_peer_valuation_summary,
+            build_shareholding_story,
+        )
+        vp = story.get("valuation_peers")
+        peer_valuation = build_peer_valuation_summary(vp["company"], vp["peers"], sector=vp["sector"]) if vp else None
+        sh = story.get("shareholding")
+        shareholding = build_shareholding_story(sh["quarters"], subject=bundle["asset"]["name"]) if sh else None
+        gvp = story.get("growth_vs_price")
+        if gvp:
+            gvp_rows = [dict(r) for r in gvp["rows"]]
+            ret_1y = (market or {}).get("returns", {}).get("1y")
+            for r in gvp_rows:
+                if r.get("horizon") == "1Y" and r.get("price_change_pct") is None and ret_1y is not None:
+                    r["price_change_pct"] = float(ret_1y)
+            divergence = build_fundamental_price_divergence(gvp_rows, subject=bundle["asset"]["name"])
+        else:
+            divergence = None
         terms = {e.term_id: e.to_dict() for e in list_glossary_entries()}
         return render_template(
             "analysis/story.html", bundle=bundle, research=RESEARCH_PROFILES.get(asset_id), story=story, acts=ACTS,
-            fundamentals=fundamentals, market=market, outlook=build_illustrative_outlook(market),
+            fundamentals=fundamentals, peer_valuation=peer_valuation, shareholding=shareholding, divergence=divergence,
+            market=market, outlook=build_illustrative_outlook(market),
             terms=terms, is_admin=is_admin,
             asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
             daily_concept=daily_concept.to_dict() if daily_concept else None, active_nav="analysis",

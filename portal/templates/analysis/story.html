@@ -4,7 +4,7 @@
 {% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=3) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=4) }}">
 {% endblock %}
 
 {% macro money(value) -%}₹{{ '{:,.2f}'.format(value) }}{%- endmacro %}
@@ -163,6 +163,96 @@
             <p class="story-calc-result" aria-live="polite"><span id="story-lot-sentence"></span></p>
             <p class="story-calc-note">Before brokerage, taxes and other costs. Margin rules come from the exchange and your broker.</p>
           </div>
+
+        {% elif ch.kind == 'valuation_lesson' and peer_valuation %}
+          <p class="story-summary-note">{{ peer_valuation.summary }}</p>
+          <div class="story-table-wrap">
+            <table class="story-compare-table">
+              <thead>
+                <tr><th>Company</th><th>P/E</th><th>P/B</th><th>Sales growth</th><th>Op. margin</th></tr>
+              </thead>
+              <tbody>
+                <tr class="story-row-highlight">
+                  <td><strong>{{ peer_valuation.company.name }}</strong> ({{ peer_valuation.company.symbol }})</td>
+                  <td>{{ peer_valuation.company.pe ~ 'x' if peer_valuation.company.pe is not none else 'N/A' }}</td>
+                  <td>{{ peer_valuation.company.pb ~ 'x' if peer_valuation.company.pb is not none else 'N/A' }}</td>
+                  <td>—</td>
+                  <td>—</td>
+                </tr>
+                {% for p in peer_valuation.peers %}
+                <tr>
+                  <td>{{ p.name }} ({{ p.symbol }})</td>
+                  <td>{{ p.pe ~ 'x' if p.pe is not none else 'N/A' }}</td>
+                  <td>{{ p.pb ~ 'x' if p.pb is not none else 'N/A' }}</td>
+                  <td>{{ p.sales_growth_pct ~ '%' if p.sales_growth_pct is not none else 'N/A' }}</td>
+                  <td>{{ p.op_margin_pct ~ '%' if p.op_margin_pct is not none else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="story-row-median">
+                  <td><strong>{{ peer_valuation.sector }} Median</strong></td>
+                  <td>{{ peer_valuation.peer_median_pe ~ 'x' if peer_valuation.peer_median_pe is not none else 'N/A' }}</td>
+                  <td>{{ peer_valuation.peer_median_pb ~ 'x' if peer_valuation.peer_median_pb is not none else 'N/A' }}</td>
+                  <td>—</td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        {% elif ch.kind == 'shareholding' and shareholding %}
+          <div class="story-signal-row">
+            <span class="story-signal-badge is-{{ shareholding.signal }}">{{ shareholding.signal_label }}</span>
+            {% if shareholding.latest %}
+              <span class="story-pill">Promoters: {{ shareholding.latest.promoters_pct }}%</span>
+              <span class="story-pill">FII: {{ shareholding.latest.fii_pct }}%</span>
+              <span class="story-pill">DII: {{ shareholding.latest.dii_pct }}%</span>
+              <span class="story-pill">Retail: {{ shareholding.latest.retail_pct }}%</span>
+              {% if shareholding.latest.shareholders %}<span class="story-pill">Shareholders: {{ shareholding.latest.shareholders }}</span>{% endif %}
+            {% endif %}
+          </div>
+          <div class="story-svg" data-chart="shareholding"></div>
+          <div class="story-table-wrap">
+            <table class="story-compare-table">
+              <thead>
+                <tr><th>Quarter</th><th>Promoters %</th><th>FII %</th><th>DII %</th><th>Retail %</th></tr>
+              </thead>
+              <tbody>
+                {% for q in shareholding.quarters %}
+                <tr>
+                  <td>{{ q.quarter }}</td>
+                  <td>{{ q.promoters_pct }}%</td>
+                  <td>{{ q.fii_pct }}%</td>
+                  <td>{{ q.dii_pct }}%</td>
+                  <td>{{ q.retail_pct }}%</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="story-summary-note">{{ shareholding.note }}</p>
+
+        {% elif ch.kind == 'growth_vs_price' and divergence %}
+          <div class="story-svg" data-chart="divergence"></div>
+          <div class="story-table-wrap">
+            <table class="story-compare-table">
+              <thead>
+                <tr><th>Horizon</th><th>Sales %</th><th>Profit %</th><th>Stock Price %</th><th>Delta (Sales+Profit − Price)</th><th>Reading</th></tr>
+              </thead>
+              <tbody>
+                {% for row in divergence.rows %}
+                <tr>
+                  <td><strong>{{ row.horizon }}</strong></td>
+                  <td>{{ row.sales_growth_pct ~ '%' if row.sales_growth_pct is not none else 'N/A (short history)' }}</td>
+                  <td>{{ row.profit_growth_pct ~ '%' if row.profit_growth_pct is not none else 'N/A (short history)' }}</td>
+                  <td>{{ row.price_change_pct ~ '%' if row.price_change_pct is not none else 'N/A (short history)' }}</td>
+                  <td>{{ row.delta_pct ~ '%' if row.delta_pct is not none else '—' }}</td>
+                  <td>{{ row.reading.replace('_', ' ') }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="story-summary-note">{{ divergence.note }}</p>
 
         {% elif ch.kind == 'technical' and market %}
           {% if story.market.proxy_note %}<aside class="story-caveat"><strong>About this chart.</strong> {{ story.market.proxy_note }}</aside>{% endif %}
@@ -359,6 +449,8 @@
 
 <script type="application/json" id="story-data">{{ {
   'fundamentals': fundamentals,
+  'shareholding': shareholding,
+  'divergence': divergence,
   'outlook': outlook,
   'market': {'series': market.series, 'first': market.first, 'unit': story.market.unit} if market else None,
   'events': story.get('events', []), 'demand': story.get('demand'),
@@ -369,6 +461,6 @@
 <script src="{{ url_for('static', filename='analysis-forecast.js', v=1) }}"></script>
 {% endif %}
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
-<script src="{{ url_for('static', filename='analysis-story.js', v=4) }}"></script>
+<script src="{{ url_for('static', filename='analysis-story.js', v=5) }}"></script>
 <script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
 {% endblock %}
