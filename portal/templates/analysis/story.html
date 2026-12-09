@@ -407,6 +407,18 @@
           <h4 class="story-subhead">What would change the view</h4>
           <p class="story-text">{{ research.watch }}</p>
 
+        {% elif ch.body_html %}
+          {% if ch.key_figure %}
+            <div class="story-signal-row"><span class="story-pill"><strong>Key figure: {{ ch.key_figure.value }}</strong> — {{ ch.key_figure.note }}</span></div>
+          {% endif %}
+          <div class="story-chapter-body">{{ ch.body_html | safe }}</div>
+          {% if ch.number == 4 and story.contract_spec %}
+            <div class="card" style="margin-top:0.75rem;">
+              <strong>Contract Lot Impact</strong>
+              <p class="muted">Quote: {{ story.contract_spec.quote_quantity }} {{ story.contract_spec.physical_unit }} · Lot: {{ story.contract_spec.lot_quantity }} {{ story.contract_spec.physical_unit }} (Multiplier: {{ story.contract_spec.multiplier }}× per lot, {{ story.contract_spec.currency }}).</p>
+            </div>
+          {% endif %}
+
         {% elif ch.kind == 'takeaways' %}
           <ol class="story-takeaways">{% for line in story.takeaways %}<li>{{ line }}</li>{% endfor %}</ol>
           {% if story.lesson_term and story.lesson_term in terms %}

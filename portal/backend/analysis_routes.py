@@ -105,13 +105,54 @@ def analysis_detail(asset_id: str):
     is_admin = ptype == "admin"
     imported = repo.get_imported_story(asset_id, include_drafts=is_admin)
     if imported:
+        imp_story = imported["story"]
+        imp_bundle = {
+            "asset": {
+                "asset_id": imported["asset_id"],
+                "name": imp_story["stock_name"],
+                "asset_type": imp_story.get("asset_type", "equity"),
+                "exchange": imp_story.get("listing", "NSE/BSE"),
+                "currency": imp_story.get("currency", "INR"),
+                "units": imp_story.get("quote_unit", "₹ / share"),
+                "is_imported": True,
+            },
+            "series": [],
+            "quotes": [],
+            "forecasts": [],
+        }
+        story_ctx = {
+            "kicker": f"{imp_story.get('asset_type', 'equity').title()} story · {imp_story.get('listing', '')} · {imp_story.get('industry', '')}",
+            "hook": imp_story.get("hook", ""),
+            "market": {
+                "symbol": imp_story.get("listing", ""),
+                "label": imp_story.get("listing", ""),
+                "unit": imp_story.get("quote_unit", "₹ / share"),
+                "subject": imp_story["stock_name"],
+                "is_proxy": False,
+            },
+            "stats": imp_story.get("kpis", []),
+            "chapters": imp_story.get("chapters", []),
+            "sources": imp_story.get("sources", []),
+            "contract_spec": imp_story.get("contract_spec"),
+        }
+        terms = {e.term_id: e.to_dict() for e in list_glossary_entries()}
         return render_template(
-            "analysis/imported_story.html",
-            imported=imported,
-            story=imported["story"],
+            "analysis/story.html",
+            bundle=imp_bundle,
+            research=None,
+            story=story_ctx,
             acts=ACTS,
+            fundamentals=None,
+            peer_valuation=None,
+            shareholding=None,
+            divergence=None,
+            market=None,
+            outlook=None,
+            terms=terms,
             is_admin=is_admin,
-            is_preview=False,
+            imported_asset_id=imported["asset_id"],
+            asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
+            daily_concept=None,
             active_nav="analysis",
         )
     bundle = repo.get_asset_bundle(asset_id, include_drafts=is_admin)
