@@ -132,7 +132,14 @@ def analysis_detail(asset_id: str):
                 "subject": imp_story["stock_name"],
                 "is_proxy": False,
             },
-            "stats": imp_story.get("kpis", []),
+            "stats": [
+                {
+                    "label": str(k.get("label", "")).replace("**", "").replace("`", "").strip(),
+                    "value": str(k.get("value", "")).replace("**", "").strip(),
+                    "note": str(k.get("note", "")).replace("`", "").strip(),
+                }
+                for k in imp_story.get("kpis", [])
+            ],
             "chapters": imp_story.get("chapters", []),
             "sources": imp_story.get("sources", []),
             "contract_spec": imp_story.get("contract_spec"),

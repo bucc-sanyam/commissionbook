@@ -424,10 +424,12 @@ def build_imported_story_charts_and_forecasts(parsed_story: dict[str, Any]) -> d
     kpis = parsed_story.get("kpis") or []
     anchor = None
     for k in kpis:
-        val = _to_float(k.get("value", ""))
-        if val and val > 0:
-            anchor = val
-            break
+        m = re.search(r"[\d,]+(?:\.\d+)?", str(k.get("value", "")))
+        if m:
+            val = _to_float(m.group(0))
+            if val and val > 0:
+                anchor = val
+                break
 
     asset_id = parsed_story.get("asset_id", "imp_story")
     units = parsed_story.get("quote_unit", "₹ / share")
