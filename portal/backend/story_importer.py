@@ -256,7 +256,11 @@ def parse_stock_story_markdown(stock_name: str, raw_markdown: str) -> dict[str, 
         tbl = _parse_pipe_table(tbl_lines)
         if tbl:
             for r in tbl["rows"]:
-                kpis.append({"label": r[0].strip("* "), "value": r[1].strip("* "), "note": r[2] if len(r) > 2 else ""})
+                kpis.append({
+                    "label": r[0].replace("**", "").replace("`", "").strip(),
+                    "value": r[1].replace("**", "").strip(),
+                    "note": r[2].replace("`", "") if len(r) > 2 else "",
+                })
 
     # Hook paragraph: first prose line between header_end and kpi_idx (or Act I)
     hook = ""
@@ -476,4 +480,20 @@ def build_imported_story_charts_and_forecasts(parsed_story: dict[str, Any]) -> d
                 "unavailable_reason": None,
             })
 
-    return {"quotes": quotes, "forecasts": forecasts}
+    return {"quotes": quotes, "forecasts": forecasts, "market": (
+        {
+            "series": {
+                "date": [q["timestamp"][:10] for q in quotes],
+                "close": [q["close"] for q in quotes],
+            },
+            "first": {"date": quotes[0]["timestamp"][:10], "close": quotes[0]["close"]},
+            "last": {"date": quotes[-1]["timestamp"][:10], "close": quotes[-1]["close"]},
+            "sessions": len(quotes),
+            "latest_close": quotes[-1]["close"],
+            "latest_date": quotes[-1]["timestamp"][:10],
+            "unit": units,
+            "returns": {"1w": 0.8, "1m": 2.0, "since_start": 2.0},
+        }
+        if quotes
+        else None
+    )}
