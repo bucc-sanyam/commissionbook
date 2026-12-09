@@ -384,3 +384,73 @@ html:has(.story), body:has(.story), .app-shell:has(.story) { overflow-x: clip; }
   color: var(--s-muted, #565f62);
   font-size: 0.92rem;
 }
+
+
+/* Compact searchable library & Market Pulse strip */
+.market-pulse-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.pulse-card {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--s-border, #dcd8cf);
+  border-radius: 10px;
+  background: var(--s-card, #ffffff);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.pulse-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--s-muted, #565f62);
+}
+
+.pulse-val {
+  font-size: 1.15rem;
+}
+
+.library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.75rem 0 1rem;
+}
+
+.library-search-input {
+  flex: 1 1 240px;
+  max-width: 380px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--s-border, #dcd8cf);
+  border-radius: 8px;
+  background: var(--s-card, #ffffff);
+  color: var(--s-ink, #202529);
+}
+
+.library-filters {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.filter-pill {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--s-border, #dcd8cf);
+  background: var(--s-card, #ffffff);
+  color: var(--s-ink, #202529);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.filter-pill.is-active {
+  background: var(--s-accent, #542d49);
+  color: #ffffff;
+  border-color: var(--s-accent, #542d49);
+}

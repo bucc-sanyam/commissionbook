@@ -21,6 +21,32 @@
     </div>
   </header>
 
+  <section class="market-pulse-strip" aria-label="Daily market pulse">
+    <div class="pulse-card">
+      <span class="pulse-label">Nifty 50</span>
+      <strong class="pulse-val">{{ (snapshots.get('^NSEI') or {}).get('latest_close', 'Awaiting update') }}</strong>
+      <span class="muted">Daily index snapshot</span>
+    </div>
+    <div class="pulse-card">
+      <span class="pulse-label">Bank Nifty</span>
+      <strong class="pulse-val">{{ (snapshots.get('^NSEBANK') or {}).get('latest_close', 'Awaiting update') }}</strong>
+      <span class="muted">Daily banking snapshot</span>
+    </div>
+    <div class="pulse-card pulse-news">
+      <span class="pulse-label">Past-Day Market News</span>
+      <p class="muted" style="margin:0.25rem 0 0;">Stored daily headlines and macro summaries appear here after the scheduled market update.</p>
+    </div>
+  </section>
+
+  <div class="library-toolbar">
+    <input type="search" id="library-search" class="library-search-input" placeholder="Search shares or commodities..." aria-label="Search analysis reports">
+    <div class="library-filters" role="group" aria-label="Filter by asset type">
+      <button type="button" class="filter-pill is-active" data-filter="all">All</button>
+      <button type="button" class="filter-pill" data-filter="equity">Equities</button>
+      <button type="button" class="filter-pill" data-filter="commodity">Commodities</button>
+    </div>
+  </div>
+
   <section class="library-grid" aria-label="Stories">
     {% for item in items %}
     {% set asset = item.asset %}
