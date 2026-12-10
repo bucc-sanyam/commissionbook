@@ -156,3 +156,13 @@ class AdviceFilterTests(unittest.TestCase):
         clipped = _clean_text(" ".join(["word"] * 50) + " Shares fell 2% in the U.S. market today and more words follow.", 60)
         self.assertTrue(clipped.endswith("…"))
         self.assertEqual(len(_clean_text("x" * 20000, 60)), 60 * 8 + 1)
+
+    def test_market_items_prioritizes_index_and_publisher_headlines(self):
+        from stock_analysis.news.matching import market_items
+        official = [NewsItem(f"O{i}", f"https://rbi.org/{i}", "RBI notice", "", "rbi", "RBI", "official", NOW.isoformat(), f"o{i}") for i in range(25)]
+        nifty = NewsItem("P1", "https://et.com/1", "Nifty 50 snaps streak on Fed caution", "", "et_markets", "ET", "publisher", NOW.isoformat(), "p1")
+        bank = NewsItem("P2", "https://et.com/2", "Bank Nifty drops as private banks weigh", "", "et_banking", "ET", "publisher", NOW.isoformat(), "p2")
+        selected = market_items(official + [nifty, bank], limit=20)
+        ids = [i.item_id for i in selected]
+        self.assertEqual(len(selected), 20)
+        self.assertEqual(ids[:2], ["P1", "P2"])

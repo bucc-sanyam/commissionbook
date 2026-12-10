@@ -38,7 +38,7 @@
         {% if card.spark %}<svg class="story-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ card.spark }}"/></svg>{% endif %}
       {% endif %}
       {% set imp = (index_news or {}).get(card.index_id) %}
-      {% if imp %}<span class="impact-chip impact-{{ imp.impact }}">{{ imp.label }}</span><p class="pulse-note">{{ imp.summary }}</p>{% endif %}
+      {% if imp %}<span class="impact-chip impact-{{ imp.impact }}">{{ imp.label }}</span>{% if imp.summary and imp.impact != 'none' %}<p class="pulse-note">{{ imp.summary }}</p>{% endif %}{% endif %}
     </div>
     {% endfor %}
     <div class="pulse-section pulse-news">

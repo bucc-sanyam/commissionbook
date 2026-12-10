@@ -82,7 +82,9 @@ def _header(slot_label, now, since):
 def render_market_input(*, slot_label, now, since, items, indices):
     indexes = [{"id": x.index_id, "name": x.name, "price": x.price_note, "recent_move": x.recent_move} for x in indices]
     return (_header(slot_label, now, since) +
-            "Task: write the market overview, choose up to 5 key items, and assess each index.\nINDICES\n" +
+            "Task: write the market overview, choose up to 5 key items, and assess both Nifty 50 and Bank Nifty "
+            "using relevant Indian equity, banking, RBI/SEBI, FII/rupee, or global macro/Fed headlines (cite their item IDs). "
+            "Use impact='none' only when no supplied item relates to Indian markets, banking, or global macro.\nINDICES\n" +
             json.dumps(indexes, ensure_ascii=False) + "\nNEWS ITEMS\n" + json.dumps([_item(x) for x in items], ensure_ascii=False))
 
 

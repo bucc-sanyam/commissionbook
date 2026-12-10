@@ -203,7 +203,7 @@ def discover_gdelt(keywords, *, now, timeout=6):
 
     results: list[dict] = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for batch in pool.map(lambda p: _fetch_google_news_phrase(p, days=14, timeout=min(float(timeout), 5.0)), phrases[:10]):
+        for batch in pool.map(lambda p: _fetch_google_news_phrase(p, days=14, timeout=min(float(timeout), 5.0)), phrases[:14]):
             results.extend(batch)
 
     try:

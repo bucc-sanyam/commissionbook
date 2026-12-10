@@ -24,7 +24,7 @@ class BriefingConfig:
     max_assets_per_call: int = 8
     max_parallel_calls: int = 3
     window_hours: int = 36
-    max_market_items: int = 30
+    max_market_items: int = 40
     max_macro_items_per_call: int = 12
     max_items_per_asset: int = 8
 

@@ -111,13 +111,15 @@ def run_daily_briefing(slot, *, resume=False, now=None):
         try:
             parsed = datetime.fromisoformat(previous)
             if now - timedelta(hours=72) <= parsed <= now:
-                since = parsed
+                # Always keep at least 24h of market/world feeds so after-hours refreshes don't empty the window.
+                since = min(parsed, now - timedelta(hours=24))
         except (ValueError, TypeError):
             pass
     assets = asset_contexts()
     extra, disc_status = [], "ok:0"
     try:
-        extra = discover_gdelt([k for a in assets for k in a.keywords[:2]], now=now)
+        keywords = ["Nifty 50", "Bank Nifty", "Indian stock market"] + [k for a in assets for k in a.keywords[:2]]
+        extra = discover_gdelt(keywords, now=now)
         disc_status = f"ok:{len(extra)}"
     except (httpx.HTTPError, ValueError, TypeError, AttributeError):
         disc_status = "unavailable"
