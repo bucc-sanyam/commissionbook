@@ -12,7 +12,7 @@ import httpx
 from defusedxml import ElementTree
 
 from .models import NewsItem
-from .sources import GDELT_DOC_API
+from .sources import GDELT_DOC_API, GOOGLE_NEWS_SEARCH_RSS
 
 USER_AGENT = "AlderVaneResearchBot/1.0 (+https://alder-vane.vercel.app)"
 MAX_BYTES = 2 * 1024 * 1024
@@ -104,7 +104,7 @@ def parse_feed(xml_bytes, feed):
     return [dict(row, source_id=feed.source_id, source_name=feed.name, kind=feed.kind, naive_tz=feed.naive_tz) for row in rows]
 
 
-def collect_news(feeds, *, now, since, client=None, timeout=6.0, extra=(), deadline=None):
+def collect_news(feeds, *, now, since, client=None, timeout=6.0, extra=(), deadline=None, discovery_since=None):
     """`timeout` limits each feed; `deadline` (a time.monotonic() value) limits the whole collection."""
     owned = client is None
     client = client or httpx.Client()
@@ -138,7 +138,8 @@ def collect_news(feeds, *, now, since, client=None, timeout=6.0, extra=(), deadl
         url = canonical_url(row.get("url") or "")
         published = parse_published(row.get("published") or row.get("published_at") or "", row.get("naive_tz", "UTC"))
         title = clean_text(row.get("title"), 300)
-        if not url or not title or not published or not since <= published <= now + timedelta(minutes=5):
+        min_time = discovery_since if (discovery_since is not None and row.get("kind") == "discovery") else since
+        if not url or not title or not published or not min_time <= published <= now + timedelta(minutes=5):
             continue
         candidates.append((published, url, title, clean_text(row.get("summary"), 300), row))
     # First choose official sources, then the earliest item for each duplicate.
@@ -156,15 +157,71 @@ def collect_news(feeds, *, now, since, client=None, timeout=6.0, extra=(), deadl
     return items, status
 
 
-def discover_gdelt(keywords, *, now, timeout=8):
-    phrases = [re.sub(r'[^\w\s.-]', '', k).strip() for k in keywords if k and len(k.strip()) >= 2][:20]
+def _fetch_google_news_phrase(phrase, *, days=14, timeout=5.0):
+    try:
+        r = httpx.get(
+            GOOGLE_NEWS_SEARCH_RSS,
+            params={"q": f'"{phrase}" when:{days}d', "hl": "en-IN", "gl": "IN", "ceid": "IN:en"},
+            headers={"User-Agent": USER_AGENT},
+            timeout=timeout,
+            follow_redirects=True,
+        )
+        r.raise_for_status()
+        root = ElementTree.fromstring(r.content, forbid_dtd=True)
+    except Exception:
+        return []
+    out = []
+    for node in root.findall(".//item")[:10]:
+        title = node.findtext("title") or ""
+        src_el = node.find("source")
+        src_name = (src_el.text or "").strip() if src_el is not None else "Google News"
+        if src_name and title.endswith(f" - {src_name}"):
+            title = title[: -len(f" - {src_name}")].strip()
+        out.append({
+            "url": node.findtext("link"),
+            "title": title,
+            "summary": "",
+            "published": node.findtext("pubDate"),
+            "naive_tz": "UTC",
+            "source_id": "google_news",
+            "source_name": src_name or "Google News",
+            "kind": "discovery",
+        })
+    return out
+
+
+def discover_gdelt(keywords, *, now, timeout=6):
+    phrases = []
+    seen = set()
+    for k in keywords:
+        p = re.sub(r"[^\w\s.-]", "", k or "").strip()
+        if len(p) >= 2 and p.casefold() not in seen:
+            seen.add(p.casefold())
+            phrases.append(p)
     if not phrases:
         return []
-    response = httpx.get(GDELT_DOC_API, params={"query": "(" + " OR ".join(f'"{p}"' for p in phrases) + ")",
-                         "mode": "artlist", "format": "json", "timespan": "1d", "maxrecords": 75},
-                         headers={"User-Agent": USER_AGENT}, timeout=timeout, follow_redirects=False)
-    response.raise_for_status()
-    rows = response.json().get("articles", [])
-    return [{"url": a.get("url"), "title": a.get("title"), "published": a.get("seendate"),
+
+    results: list[dict] = []
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for batch in pool.map(lambda p: _fetch_google_news_phrase(p, days=14, timeout=min(float(timeout), 5.0)), phrases[:10]):
+            results.extend(batch)
+
+    try:
+        response = httpx.get(
+            GDELT_DOC_API,
+            params={"query": "(" + " OR ".join(f'"{p}"' for p in phrases[:20]) + ")",
+                    "mode": "artlist", "format": "json", "timespan": "7d", "maxrecords": 50},
+            headers={"User-Agent": USER_AGENT},
+            timeout=min(float(timeout), 4.0),
+            follow_redirects=False,
+        )
+        response.raise_for_status()
+        rows = response.json().get("articles", [])
+        results.extend(
+            {"url": a.get("url"), "title": a.get("title"), "published": a.get("seendate"),
              "source_id": "gdelt", "source_name": a.get("domain") or "GDELT", "kind": "discovery"}
-            for a in rows if isinstance(a, dict)]
+            for a in rows if isinstance(a, dict)
+        )
+    except Exception:
+        pass
+    return results

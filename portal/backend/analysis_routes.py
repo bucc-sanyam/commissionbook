@@ -80,6 +80,7 @@ def admin_only_required(function):
 def analysis_index():
     from portal.backend.analysis_market import load_index_pulse
     from portal.backend.daily_briefing import SLOTS, _human, index_impacts, latest_briefing, summary_lead, top_market_items
+    from portal.backend.story_view_model import _build_market_from_v2
 
     ptype, pid = _current_principal()
     is_admin = ptype == "admin"
@@ -87,6 +88,15 @@ def analysis_index():
     requests_list = repo.list_research_requests(client_id=None if is_admin else pid)
     progress = repo.get_learning_progress(ptype, pid)
     snapshots = {item["asset"]["asset_id"]: repo.get_market_snapshot(item["asset"]["asset_id"]) for item in items}
+    for item in items:
+        aid = item["asset"]["asset_id"]
+        if snapshots.get(aid) is None and item["asset"].get("is_imported"):
+            imp = repo.get_imported_story(aid, include_drafts=is_admin)
+            st = (imp or {}).get("story") or {}
+            if st.get("format") == "v2":
+                mkt = _build_market_from_v2((st.get("datasets") or {}).get("market"))
+                if mkt:
+                    snapshots[aid] = mkt
     briefing = latest_briefing()
     return render_template(
         "analysis/index.html",

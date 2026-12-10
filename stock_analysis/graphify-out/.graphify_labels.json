@@ -20,5 +20,9 @@
   "18": "__init__.py",
   "19": "build_technical_snapshot",
   "20": "ACT II — THE NUMBERS",
-  "21": "2. Core Modules & Every Function"
+  "21": "2. Core Modules & Every Function",
+  "22": "collect_news",
+  "23": "GeminiError",
+  "24": "briefing.py",
+  "25": "BriefingTests"
 }

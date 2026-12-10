@@ -1,26 +1,171 @@
 {% extends "base.html" if is_admin else "analysis/_reader.html" %}
 {% block title %}Daily market briefing{% endblock %}
 {% block breadcrumb %}Daily market briefing{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=9) }}">{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=8) }}">
+{% endblock %}
+
 {% block content %}
-<div class="story library">
-  <header class="library-hero"><p class="story-kicker">Research stories</p><h1>Daily market briefing</h1><a href="{{ url_for('analysis.analysis_index') }}">← Research stories</a></header>
+<div class="story briefing-page">
+  <header class="story-hero">
+    <nav class="story-crumbs" aria-label="Breadcrumb">
+      <a href="{{ url_for('analysis.analysis_index') }}">Research stories</a>
+      <span aria-hidden="true">/</span>
+      <span>Daily market briefing</span>
+    </nav>
+    <p class="story-kicker">Daily market briefing · Automated research digest</p>
+    <h1>Today’s market &amp; story briefing</h1>
+    {% if briefing %}
+      <p class="story-hook">{{ (briefing.market or {}).get('summary', 'Market overview unavailable.') }}</p>
+      <dl class="story-stats">
+        <div>
+          <dt>Briefing type</dt>
+          <dd>{{ slots.get(briefing.slot, 'Briefing') }}</dd>
+          <small>{{ human_time(briefing.generated_at) }} IST</small>
+        </div>
+        <div>
+          <dt>News window</dt>
+          <dd>{{ human_time(briefing.window['from']) }}</dd>
+          <small>to {{ human_time(briefing.window['to']) }} IST</small>
+        </div>
+        <div>
+          <dt>Stories reviewed</dt>
+          <dd class="tabular">{{ briefing.assets | length }}</dd>
+          <small>Published research</small>
+        </div>
+      </dl>
+    {% else %}
+      <p class="story-hook">The first briefing appears after the next scheduled update.</p>
+    {% endif %}
+  </header>
+
   {% if briefing %}
-  <p>{{ slots.get(briefing.slot, 'Briefing') }} · {{ human_time(briefing.generated_at) }} IST</p>
-  <p class="muted">Window: {{ human_time(briefing.window['from']) }} to {{ human_time(briefing.window['to']) }} IST</p>
-  <section class="story-news-impact"><h2>Market overview</h2><p>{{ (briefing.market or {}).get('summary', 'Market overview unavailable.') }}</p></section>
-  <section><h2>Indices</h2><div class="market-pulse-strip">{% for id, imp in (briefing.market or {}).get('indices', {}).items() %}
-    <div class="pulse-card"><strong>{{ 'Nifty 50' if id == 'idx_nifty50' else 'Bank Nifty' if id == 'idx_banknifty' else id }}</strong><span class="impact-chip impact-{{ imp.impact }}">{{ imp.label }}</span><p>{{ imp.summary }}</p><p>{{ imp.why }}</p></div>
-  {% endfor %}</div></section>
-  <section><h2>Key headlines</h2><ul class="story-news-items">{% for it in market_items %}<li><a href="{{ it.url }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a> · {{ it.source }} · {{ it.published_human }}{% if it.why %} — {{ it.why }}{% endif %}</li>{% else %}<li>No linked headlines.</li>{% endfor %}</ul></section>
-  <section><h2>Story impacts</h2>{% for impact in ['negative', 'positive', 'mixed', 'unclear', 'neutral', 'none'] %}
-    {% set selected = briefing.assets.values() | selectattr('impact', 'equalto', impact) | list %}
-    {% if selected %}{% if impact == 'none' %}<details><summary>No material news</summary>{% else %}<h3>{{ selected[0].label }}</h3>{% endif %}
-    <ul>{% for a in selected %}{% if a.id in assets %}<li><a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">{{ assets[a.id].name }}</a> — {{ a.summary }}</li>{% endif %}{% endfor %}</ul>
-    {% if impact == 'none' %}</details>{% endif %}{% endif %}{% endfor %}</section>
-  <p class="story-source">{{ briefing.disclaimer }}</p>
-  {% if is_admin %}<section><h2>Source status</h2><ul>{% for source, status in briefing.sources_status.items() %}<li>{{ source }}: {{ status }}</li>{% endfor %}</ul><p>Failed: {{ briefing.failed | tojson }}</p><p>Remaining: {{ briefing.remaining | join(', ') }}</p></section>{% endif %}
-  {% else %}<p>The first briefing appears after the next scheduled update.</p>{% endif %}
-  <section><h2>Previous briefings</h2><ul>{% for row in history %}<li><a href="{{ url_for('analysis.analysis_briefing', id=row.briefing_id) }}">{{ slots.get(row.slot, row.slot) }} · {{ human_time(row.created_at) }} IST</a> · {{ row.status }}</li>{% else %}<li>None yet.</li>{% endfor %}</ul></section>
+  <article class="story-body briefing-body">
+    <section class="story-chapter" id="indices">
+      <p class="story-chapter-kicker">Section I</p>
+      <h3>Index outlook</h3>
+      <div class="market-pulse-strip">
+        {% for id, imp in (briefing.market or {}).get('indices', {}).items() %}
+        <div class="pulse-card briefing-index-card">
+          <div class="briefing-card-head">
+            <span class="pulse-label">{{ 'Nifty 50' if id == 'idx_nifty50' else 'Bank Nifty' if id == 'idx_banknifty' else id }}</span>
+            <span class="impact-chip impact-{{ imp.impact }}">{{ imp.label }}</span>
+          </div>
+          <p class="briefing-card-summary">{{ imp.summary }}</p>
+          {% if imp.why %}<p class="pulse-note">{{ imp.why }}</p>{% endif %}
+        </div>
+        {% else %}
+        <p class="story-empty">No index impact notes in this briefing.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="story-chapter" id="headlines">
+      <p class="story-chapter-kicker">Section II</p>
+      <h3>Key headlines</h3>
+      {% if market_items %}
+      <ol class="story-timeline">
+        {% for it in market_items %}
+        <li>
+          <span class="story-when">{{ it.published_human or it.source }}</span>
+          <div>
+            <strong><a href="{{ it.url }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a></strong>
+            <p class="muted" style="margin:0.15rem 0 0;">{{ it.source }}</p>
+            {% if it.why %}<p style="margin:0.3rem 0 0;">{{ it.why }}</p>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="story-empty">No linked headlines for this window.</p>
+      {% endif %}
+    </section>
+
+    <section class="story-chapter" id="impacts">
+      <p class="story-chapter-kicker">Section III</p>
+      <h3>What this means for covered stories</h3>
+      {% for impact in ['negative', 'positive', 'mixed', 'unclear', 'neutral'] %}
+        {% set visible = briefing.assets.values() | selectattr('impact', 'equalto', impact) | selectattr('id', 'in', assets) | list %}
+        {% if visible %}
+        <div class="briefing-impact-group">
+          <h4 class="story-subhead"><span class="impact-chip impact-{{ impact }}">{{ visible[0].label }}</span></h4>
+          <div class="briefing-impact-grid">
+            {% for a in visible %}
+            <article class="story-news-impact impact-{{ impact }}">
+              <div class="briefing-card-head">
+                <strong><a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">{{ assets[a.id].name }}</a></strong>
+                {% if a.confidence %}<span class="muted" style="font-size:0.8rem;">{{ a.confidence }} confidence</span>{% endif %}
+              </div>
+              <p>{{ a.summary }}</p>
+              {% if a.why %}<p class="story-text">{{ a.why }}</p>{% endif %}
+              <p class="story-source"><a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">Read story impact →</a></p>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      {% set none_list = briefing.assets.values() | selectattr('impact', 'equalto', 'none') | selectattr('id', 'in', assets) | list %}
+      {% if none_list %}
+      <details class="story-more">
+        <summary>No material news · {{ none_list | length }} {{ 'story' if none_list|length == 1 else 'stories' }}</summary>
+        <ul>
+          {% for a in none_list %}
+          <li><a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">{{ assets[a.id].name }}</a> — {{ a.summary }}</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    </section>
+
+    <section class="story-sources" aria-labelledby="briefing-method-title">
+      <h2 id="briefing-method-title">Method &amp; disclaimer</h2>
+      <p>{{ briefing.disclaimer }}</p>
+    </section>
+
+    {% if history %}
+    <details class="story-more">
+      <summary>Previous briefings · {{ history | length }}</summary>
+      <div class="story-table-wrap">
+        <table class="story-compare-table">
+          <thead><tr><th>Briefing</th><th>Time (IST)</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for row in history if is_admin or row.status != 'failed' %}
+            <tr>
+              <td><a href="{{ url_for('analysis.analysis_briefing', id=row.briefing_id) }}">{{ slots.get(row.slot, row.slot) }}</a></td>
+              <td>{{ human_time(row.created_at) }}</td>
+              <td>{{ row.status }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    {% endif %}
+
+    {% if is_admin %}
+    <details class="story-more story-diagnostics">
+      <summary>Feed &amp; run diagnostics</summary>
+      <div class="story-table-wrap">
+        <table class="story-compare-table">
+          <thead><tr><th>Source</th><th>Result</th></tr></thead>
+          <tbody>
+            {% for source, status in briefing.sources_status.items() %}
+            <tr>
+              <td>{{ {'fed': 'Federal Reserve', 'rbi': 'Reserve Bank of India', 'sebi': 'SEBI', 'et_markets': 'Economic Times', 'mint_markets': 'Mint', 'hbl_markets': 'BusinessLine', 'gdelt': 'Company news discovery'}.get(source, source) }}</td>
+              <td>{{ (status.split(':')[1] ~ ' items') if status.startswith('ok:') else status }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if briefing.failed %}<p class="story-source">Failed: {{ briefing.failed | join(', ') }}</p>{% endif %}
+      {% if briefing.remaining %}<p class="story-source">Remaining: {{ briefing.remaining | join(', ') }}</p>{% endif %}
+    </details>
+    {% endif %}
+  </article>
+  {% endif %}
 </div>
 {% endblock %}

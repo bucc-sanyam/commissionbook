@@ -17,7 +17,7 @@ FEEDS = (
     Feed("sebi", "SEBI", "https://www.sebi.gov.in/sebirss.xml", "official"),
     Feed("et_markets", "The Economic Times", "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", "publisher"),
     Feed("mint_markets", "Mint", "https://www.livemint.com/rss/markets", "publisher"),
-    Feed("bs_markets", "Business Standard", "https://www.business-standard.com/rss/markets-106.rss", "publisher"),
     Feed("hbl_markets", "BusinessLine", "https://www.thehindubusinessline.com/markets/feeder/default.rss", "publisher"),
 )
+GOOGLE_NEWS_SEARCH_RSS = "https://news.google.com/rss/search"
 GDELT_DOC_API = "https://api.gdeltproject.org/api/v2/doc/doc"

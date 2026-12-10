@@ -550,7 +550,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "contracts",
-      "community": 6,
+      "community": 5,
       "norm_label": "contracts.py"
     },
     {
@@ -780,7 +780,7 @@
       "source_location": "L220",
       "_origin": "ast",
       "id": "contracts_learningprogress",
-      "community": 6,
+      "community": 9,
       "norm_label": "learningprogress"
     },
     {
@@ -790,7 +790,7 @@
       "source_location": "L232",
       "_origin": "ast",
       "id": "contracts_learningprogress_to_dict",
-      "community": 6,
+      "community": 9,
       "norm_label": ".to_dict()"
     },
     {
@@ -800,7 +800,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "contracts_rationale_1",
-      "community": 6,
+      "community": 5,
       "norm_label": "typed data contracts and validation shared at the stock_analysis boundary."
     },
     {
@@ -1140,7 +1140,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "datetime",
-      "community": 9,
+      "community": 22,
       "norm_label": "datetime"
     },
     {
@@ -1182,6 +1182,546 @@
       "id": "learning_glossary_rationale_440",
       "community": 9,
       "norm_label": "offer one relevant daily concept based on asset type and saved/due terms."
+    },
+    {
+      "label": "__init__.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_init",
+      "community": 22,
+      "norm_label": "__init__.py"
+    },
+    {
+      "label": "Public API for fetched-headline news briefings.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_init_rationale_1",
+      "community": 22,
+      "norm_label": "public api for fetched-headline news briefings."
+    },
+    {
+      "label": "briefing.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_briefing",
+      "community": 24,
+      "norm_label": "briefing.py"
+    },
+    {
+      "label": "_clean_text()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "news_briefing_clean_text",
+      "community": 24,
+      "norm_label": "_clean_text()"
+    },
+    {
+      "label": "_clean_assessment()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L56",
+      "_origin": "ast",
+      "id": "news_briefing_clean_assessment",
+      "community": 24,
+      "norm_label": "_clean_assessment()"
+    },
+    {
+      "label": "_none()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L78",
+      "_origin": "ast",
+      "id": "news_briefing_none",
+      "community": 24,
+      "norm_label": "_none()"
+    },
+    {
+      "label": "build_daily_briefing()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L83",
+      "_origin": "ast",
+      "id": "news_briefing_build_daily_briefing",
+      "community": 24,
+      "norm_label": "build_daily_briefing()"
+    },
+    {
+      "label": "Assemble, validate and resume a news-impact briefing.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_briefing_rationale_1",
+      "community": 24,
+      "norm_label": "assemble, validate and resume a news-impact briefing."
+    },
+    {
+      "label": "config.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_config",
+      "community": 23,
+      "norm_label": "config.py"
+    },
+    {
+      "label": "usable_key()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "news_config_usable_key",
+      "community": 23,
+      "norm_label": "usable_key()"
+    },
+    {
+      "label": "_number()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "news_config_number",
+      "community": 23,
+      "norm_label": "_number()"
+    },
+    {
+      "label": "BriefingConfig",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "news_config_briefingconfig",
+      "community": 23,
+      "norm_label": "briefingconfig"
+    },
+    {
+      "label": ".from_env()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L32",
+      "_origin": "ast",
+      "id": "news_config_briefingconfig_from_env",
+      "community": 23,
+      "norm_label": ".from_env()"
+    },
+    {
+      "label": ".enabled()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L40",
+      "_origin": "ast",
+      "id": "news_config_briefingconfig_enabled",
+      "community": 23,
+      "norm_label": ".enabled()"
+    },
+    {
+      "label": "Configuration for the independently run news engine.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_config_rationale_1",
+      "community": 23,
+      "norm_label": "configuration for the independently run news engine."
+    },
+    {
+      "label": "A key is usable only as printable ASCII; anything else cannot go in an HTTP head",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "news_config_rationale_7",
+      "community": 23,
+      "norm_label": "a key is usable only as printable ascii; anything else cannot go in an http head"
+    },
+    {
+      "label": "feeds.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_feeds",
+      "community": 22,
+      "norm_label": "feeds.py"
+    },
+    {
+      "label": "canonical_url()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "news_feeds_canonical_url",
+      "community": 22,
+      "norm_label": "canonical_url()"
+    },
+    {
+      "label": "clean_text()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L34",
+      "_origin": "ast",
+      "id": "news_feeds_clean_text",
+      "community": 22,
+      "norm_label": "clean_text()"
+    },
+    {
+      "label": "parse_published()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L41",
+      "_origin": "ast",
+      "id": "news_feeds_parse_published",
+      "community": 22,
+      "norm_label": "parse_published()"
+    },
+    {
+      "label": "fetch_feed()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L60",
+      "_origin": "ast",
+      "id": "news_feeds_fetch_feed",
+      "community": 22,
+      "norm_label": "fetch_feed()"
+    },
+    {
+      "label": "parse_feed()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L91",
+      "_origin": "ast",
+      "id": "news_feeds_parse_feed",
+      "community": 22,
+      "norm_label": "parse_feed()"
+    },
+    {
+      "label": "collect_news()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L107",
+      "_origin": "ast",
+      "id": "news_feeds_collect_news",
+      "community": 22,
+      "norm_label": "collect_news()"
+    },
+    {
+      "label": "discover_gdelt()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L159",
+      "_origin": "ast",
+      "id": "news_feeds_discover_gdelt",
+      "community": 22,
+      "norm_label": "discover_gdelt()"
+    },
+    {
+      "label": "Fetch bounded RSS/Atom headlines; never fetch article bodies.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_feeds_rationale_1",
+      "community": 22,
+      "norm_label": "fetch bounded rss/atom headlines; never fetch article bodies."
+    },
+    {
+      "label": "Return the feed body. `timeout` bounds the whole fetch, not only each socket rea",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L61",
+      "_origin": "ast",
+      "id": "news_feeds_rationale_61",
+      "community": 22,
+      "norm_label": "return the feed body. `timeout` bounds the whole fetch, not only each socket rea"
+    },
+    {
+      "label": "`timeout` limits each feed; `deadline` (a time.monotonic() value) limits the who",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L108",
+      "_origin": "ast",
+      "id": "news_feeds_rationale_108",
+      "community": 22,
+      "norm_label": "`timeout` limits each feed; `deadline` (a time.monotonic() value) limits the who"
+    },
+    {
+      "label": "gemini_client.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_gemini_client",
+      "community": 23,
+      "norm_label": "gemini_client.py"
+    },
+    {
+      "label": "GeminiError",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "news_gemini_client_geminierror",
+      "community": 23,
+      "norm_label": "geminierror"
+    },
+    {
+      "label": "Exception",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "exception",
+      "community": 23,
+      "norm_label": "exception"
+    },
+    {
+      "label": ".__init__()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "news_gemini_client_geminierror_init",
+      "community": 23,
+      "norm_label": ".__init__()"
+    },
+    {
+      "label": "generate_json()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "news_gemini_client_generate_json",
+      "community": 23,
+      "norm_label": "generate_json()"
+    },
+    {
+      "label": "Minimal Gemini Interactions transport; never send tools or log credentials.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_gemini_client_rationale_1",
+      "community": 23,
+      "norm_label": "minimal gemini interactions transport; never send tools or log credentials."
+    },
+    {
+      "label": "matching.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_matching",
+      "community": 24,
+      "norm_label": "matching.py"
+    },
+    {
+      "label": "keyword_pattern()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "news_matching_keyword_pattern",
+      "community": 24,
+      "norm_label": "keyword_pattern()"
+    },
+    {
+      "label": "match_assets()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "news_matching_match_assets",
+      "community": 24,
+      "norm_label": "match_assets()"
+    },
+    {
+      "label": "market_items()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "news_matching_market_items",
+      "community": 24,
+      "norm_label": "market_items()"
+    },
+    {
+      "label": "Bounded keyword matching for supplied headlines.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_matching_rationale_1",
+      "community": 24,
+      "norm_label": "bounded keyword matching for supplied headlines."
+    },
+    {
+      "label": "models.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_models",
+      "community": 22,
+      "norm_label": "models.py"
+    },
+    {
+      "label": "NewsItem",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "news_models_newsitem",
+      "community": 22,
+      "norm_label": "newsitem"
+    },
+    {
+      "label": "AssetContext",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "news_models_assetcontext",
+      "community": 22,
+      "norm_label": "assetcontext"
+    },
+    {
+      "label": "IndexContext",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L33",
+      "_origin": "ast",
+      "id": "news_models_indexcontext",
+      "community": 22,
+      "norm_label": "indexcontext"
+    },
+    {
+      "label": "Inputs and fetched headlines, with no persistence or web dependencies.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_models_rationale_1",
+      "community": 22,
+      "norm_label": "inputs and fetched headlines, with no persistence or web dependencies."
+    },
+    {
+      "label": "prompts.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_prompts",
+      "community": 24,
+      "norm_label": "prompts.py"
+    },
+    {
+      "label": "_ist()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L60",
+      "_origin": "ast",
+      "id": "news_prompts_ist",
+      "community": 24,
+      "norm_label": "_ist()"
+    },
+    {
+      "label": "_item()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L71",
+      "_origin": "ast",
+      "id": "news_prompts_item",
+      "community": 24,
+      "norm_label": "_item()"
+    },
+    {
+      "label": "_header()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L76",
+      "_origin": "ast",
+      "id": "news_prompts_header",
+      "community": 24,
+      "norm_label": "_header()"
+    },
+    {
+      "label": "render_market_input()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L82",
+      "_origin": "ast",
+      "id": "news_prompts_render_market_input",
+      "community": 24,
+      "norm_label": "render_market_input()"
+    },
+    {
+      "label": "render_assets_input()",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L89",
+      "_origin": "ast",
+      "id": "news_prompts_render_assets_input",
+      "community": 24,
+      "norm_label": "render_assets_input()"
+    },
+    {
+      "label": "Inline prompts and response schemas are included in serverless bundles.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_prompts_rationale_1",
+      "community": 24,
+      "norm_label": "inline prompts and response schemas are included in serverless bundles."
+    },
+    {
+      "label": "Render a UTC timestamp in IST so the model states Indian dates correctly.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L61",
+      "_origin": "ast",
+      "id": "news_prompts_rationale_61",
+      "community": 24,
+      "norm_label": "render a utc timestamp in ist so the model states indian dates correctly."
+    },
+    {
+      "label": "sources.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/sources.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_sources",
+      "community": 22,
+      "norm_label": "sources.py"
+    },
+    {
+      "label": "Feed",
+      "file_type": "code",
+      "source_file": "stock_analysis/news/sources.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "news_sources_feed",
+      "community": 22,
+      "norm_label": "feed"
+    },
+    {
+      "label": "Feed registry; discovery is optional and not a source of article bodies.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/news/sources.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "news_sources_rationale_1",
+      "community": 22,
+      "norm_label": "feed registry; discovery is optional and not a source of article bodies."
     },
     {
       "label": "observability.py",
@@ -1240,7 +1780,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "persistence",
-      "community": 9,
+      "community": 22,
       "norm_label": "persistence.py"
     },
     {
@@ -1350,7 +1890,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "persistence_rationale_1",
-      "community": 9,
+      "community": 22,
       "norm_label": "durable job leases, idempotent runs, checkpoints, and atomic publication."
     },
     {
@@ -1470,7 +2010,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "providers_public_data",
-      "community": 9,
+      "community": 5,
       "norm_label": "public_data.py"
     },
     {
@@ -1480,7 +2020,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "providers_public_data_discover_news",
-      "community": 9,
+      "community": 5,
       "norm_label": "discover_news()"
     },
     {
@@ -1490,7 +2030,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "providers_public_data_read_mcx_gold_bhavcopy",
-      "community": 9,
+      "community": 5,
       "norm_label": "read_mcx_gold_bhavcopy()"
     },
     {
@@ -1500,7 +2040,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "providers_public_data_rationale_1",
-      "community": 9,
+      "community": 5,
       "norm_label": "keyless research inputs. news results are discovery links, not forecasts."
     },
     {
@@ -1510,7 +2050,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "providers_public_data_rationale_47",
-      "community": 9,
+      "community": 5,
       "norm_label": "extract dated standard gold futures closes from an official udiff csv."
     },
     {
@@ -1702,6 +2242,356 @@
       "id": "tests_test_contracts_rationale_1",
       "community": 11,
       "norm_label": "phase 1 unit tests for contracts and pilot fixtures."
+    },
+    {
+      "label": "test_gemini_client.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client",
+      "community": 23,
+      "norm_label": "test_gemini_client.py"
+    },
+    {
+      "label": "GeminiClientTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client_geminiclienttests",
+      "community": 23,
+      "norm_label": "geminiclienttests"
+    },
+    {
+      "label": ".call()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client_geminiclienttests_call",
+      "community": 23,
+      "norm_label": ".call()"
+    },
+    {
+      "label": ".test_request_and_response()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client_geminiclienttests_test_request_and_response",
+      "community": 23,
+      "norm_label": ".test_request_and_response()"
+    },
+    {
+      "label": ".test_errors_hide_key()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L30",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client_geminiclienttests_test_errors_hide_key",
+      "community": 23,
+      "norm_label": ".test_errors_hide_key()"
+    },
+    {
+      "label": ".test_key_is_trimmed_and_schema_is_sent()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client_geminiclienttests_test_key_is_trimmed_and_schema_is_sent",
+      "community": 23,
+      "norm_label": ".test_key_is_trimmed_and_schema_is_sent()"
+    },
+    {
+      "label": ".test_unusable_keys_are_not_configured()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L52",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client_geminiclienttests_test_unusable_keys_are_not_configured",
+      "community": 23,
+      "norm_label": ".test_unusable_keys_are_not_configured()"
+    },
+    {
+      "label": ".test_transport_errors_carry_no_exception_chain()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L59",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client_geminiclienttests_test_transport_errors_carry_no_exception_chain",
+      "community": 23,
+      "norm_label": ".test_transport_errors_carry_no_exception_chain()"
+    },
+    {
+      "label": ".test_config_trims_and_hides_key()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L69",
+      "_origin": "ast",
+      "id": "tests_test_gemini_client_geminiclienttests_test_config_trims_and_hides_key",
+      "community": 23,
+      "norm_label": ".test_config_trims_and_hides_key()"
+    },
+    {
+      "label": "test_news_briefing.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing",
+      "community": 25,
+      "norm_label": "test_news_briefing.py"
+    },
+    {
+      "label": "assessment()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_assessment",
+      "community": 25,
+      "norm_label": "assessment()"
+    },
+    {
+      "label": "BriefingTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests",
+      "community": 25,
+      "norm_label": "briefingtests"
+    },
+    {
+      "label": ".build()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_build",
+      "community": 25,
+      "norm_label": ".build()"
+    },
+    {
+      "label": ".test_happy_path_and_safety()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L26",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_happy_path_and_safety",
+      "community": 25,
+      "norm_label": ".test_happy_path_and_safety()"
+    },
+    {
+      "label": ".test_uncited_and_missing()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L41",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_uncited_and_missing",
+      "community": 25,
+      "norm_label": ".test_uncited_and_missing()"
+    },
+    {
+      "label": ".test_malformed_assessment_fields_do_not_crash()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L52",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_malformed_assessment_fields_do_not_crash",
+      "community": 25,
+      "norm_label": ".test_malformed_assessment_fields_do_not_crash()"
+    },
+    {
+      "label": ".test_deadline_and_resume()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L63",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_deadline_and_resume",
+      "community": 25,
+      "norm_label": ".test_deadline_and_resume()"
+    },
+    {
+      "label": ".test_disabled()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L76",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_disabled",
+      "community": 25,
+      "norm_label": ".test_disabled()"
+    },
+    {
+      "label": ".test_prompts_use_ist_times()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L81",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_prompts_use_ist_times",
+      "community": 24,
+      "norm_label": ".test_prompts_use_ist_times()"
+    },
+    {
+      "label": ".test_failed_chunk_is_retryable()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L91",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_failed_chunk_is_retryable",
+      "community": 25,
+      "norm_label": ".test_failed_chunk_is_retryable()"
+    },
+    {
+      "label": ".test_failed_market_can_resume_when_assets_are_complete()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L101",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_failed_market_can_resume_when_assets_are_complete",
+      "community": 25,
+      "norm_label": ".test_failed_market_can_resume_when_assets_are_complete()"
+    },
+    {
+      "label": ".test_resume_never_retargets_old_citations()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L113",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_briefingtests_test_resume_never_retargets_old_citations",
+      "community": 25,
+      "norm_label": ".test_resume_never_retargets_old_citations()"
+    },
+    {
+      "label": "AdviceFilterTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L121",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_advicefiltertests",
+      "community": 24,
+      "norm_label": "advicefiltertests"
+    },
+    {
+      "label": ".test_advice_sentences_are_removed_and_news_is_kept()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L143",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_advicefiltertests_test_advice_sentences_are_removed_and_news_is_kept",
+      "community": 24,
+      "norm_label": ".test_advice_sentences_are_removed_and_news_is_kept()"
+    },
+    {
+      "label": ".test_abbreviations_and_length_caps()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L152",
+      "_origin": "ast",
+      "id": "tests_test_news_briefing_advicefiltertests_test_abbreviations_and_length_caps",
+      "community": 24,
+      "norm_label": ".test_abbreviations_and_length_caps()"
+    },
+    {
+      "label": "test_news_feeds.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds",
+      "community": 22,
+      "norm_label": "test_news_feeds.py"
+    },
+    {
+      "label": "NewsFeedTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests",
+      "community": 22,
+      "norm_label": "newsfeedtests"
+    },
+    {
+      "label": ".test_formats()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests_test_formats",
+      "community": 22,
+      "norm_label": ".test_formats()"
+    },
+    {
+      "label": ".test_rss_atom_window_dedupe_and_errors()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L25",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests_test_rss_atom_window_dedupe_and_errors",
+      "community": 22,
+      "norm_label": ".test_rss_atom_window_dedupe_and_errors()"
+    },
+    {
+      "label": ".test_size_cap()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests_test_size_cap",
+      "community": 22,
+      "norm_label": ".test_size_cap()"
+    },
+    {
+      "label": ".test_window_and_title_dedupe()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L56",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests_test_window_and_title_dedupe",
+      "community": 22,
+      "norm_label": ".test_window_and_title_dedupe()"
+    },
+    {
+      "label": ".test_redirect_limits_and_request_headers()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L70",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests_test_redirect_limits_and_request_headers",
+      "community": 22,
+      "norm_label": ".test_redirect_limits_and_request_headers()"
+    },
+    {
+      "label": ".test_one_broken_feed_does_not_stop_the_rest()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L87",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests_test_one_broken_feed_does_not_stop_the_rest",
+      "community": 22,
+      "norm_label": ".test_one_broken_feed_does_not_stop_the_rest()"
+    },
+    {
+      "label": ".test_slow_feed_hits_its_total_time_limit()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L102",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests_test_slow_feed_hits_its_total_time_limit",
+      "community": 22,
+      "norm_label": ".test_slow_feed_hits_its_total_time_limit()"
+    },
+    {
+      "label": ".test_collection_deadline_skips_late_feeds()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L114",
+      "_origin": "ast",
+      "id": "tests_test_news_feeds_newsfeedtests_test_collection_deadline_skips_late_feeds",
+      "community": 22,
+      "norm_label": ".test_collection_deadline_skips_late_feeds()"
     },
     {
       "label": "test_story_calculations.py",
@@ -4826,6 +5716,28 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "datetime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "news_prompts",
+      "target": "datetime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "stock_analysis/persistence.py",
       "source_location": "L5",
       "weight": 1.0,
@@ -4845,6 +5757,28 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing",
+      "target": "datetime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds",
+      "target": "datetime",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "stock_analysis/learning/glossary.py",
@@ -4853,6 +5787,1411 @@
       "source": "learning_glossary_rationale_440",
       "target": "learning_glossary_pick_daily_concept",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_briefing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_briefing_build_daily_briefing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_config",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_config_briefingconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_feeds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_feeds_collect_news",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_gemini_client",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_gemini_client_geminierror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_models",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_models_assetcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_models_indexcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "news_init",
+      "target": "news_models_newsitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/__init__.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_init_rationale_1",
+      "target": "news_init",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L83",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_briefing_build_daily_briefing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L56",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_briefing_clean_assessment",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_briefing_clean_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_briefing_none",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_gemini_client",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_gemini_client_geminierror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_gemini_client_generate_json",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_matching",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_matching_market_items",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_matching_match_assets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_prompts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_prompts_render_assets_input",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "news_briefing",
+      "target": "news_prompts_render_market_input",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_briefing_rationale_1",
+      "target": "news_briefing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L147",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "news_briefing_clean_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "news_briefing_clean_assessment",
+      "target": "news_briefing_clean_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L155",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_advicefiltertests_test_abbreviations_and_length_caps",
+      "target": "news_briefing_clean_text"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L147",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_advicefiltertests_test_advice_sentences_are_removed_and_news_is_kept",
+      "target": "news_briefing_clean_text"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L139",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "news_briefing_clean_assessment",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L143",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "news_briefing_none",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L86",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "news_gemini_client_geminierror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L105",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "news_matching_market_items",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L106",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "news_matching_match_assets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L160",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "news_prompts_render_assets_input",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L134",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "news_prompts_render_market_input",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/news/briefing.py",
+      "source_location": "L134",
+      "weight": 1.0,
+      "source": "news_briefing_build_daily_briefing",
+      "target": "tests_test_gemini_client_geminiclienttests_call"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_build",
+      "target": "news_briefing_build_daily_briefing"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "news_config",
+      "target": "news_config_briefingconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "news_config",
+      "target": "news_config_number",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "news_config",
+      "target": "news_config_usable_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_config_rationale_1",
+      "target": "news_config",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "news_gemini_client",
+      "target": "news_config",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "news_config_briefingconfig_enabled",
+      "target": "news_config_usable_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "news_config_rationale_7",
+      "target": "news_config_usable_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "news_gemini_client",
+      "target": "news_config_usable_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "news_gemini_client_generate_json",
+      "target": "news_config_usable_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "news_config_briefingconfig_from_env",
+      "target": "news_config_number",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "news_config_briefingconfig",
+      "target": "news_config_briefingconfig_enabled",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/config.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "news_config_briefingconfig",
+      "target": "news_config_briefingconfig_from_env",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L74",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_config_trims_and_hides_key",
+      "target": "news_config_briefingconfig"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_build",
+      "target": "news_config_briefingconfig"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_disabled",
+      "target": "news_config_briefingconfig"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_config_trims_and_hides_key",
+      "target": "news_config_briefingconfig_from_env"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_feeds_canonical_url",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_feeds_clean_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L107",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_feeds_collect_news",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L159",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_feeds_discover_gdelt",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_feeds_fetch_feed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L91",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_feeds_parse_feed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_feeds_parse_published",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_models",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_models_newsitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "news_feeds",
+      "target": "news_sources",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_feeds_rationale_1",
+      "target": "news_feeds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L138",
+      "weight": 1.0,
+      "source": "news_feeds_collect_news",
+      "target": "news_feeds_canonical_url",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L140",
+      "weight": 1.0,
+      "source": "news_feeds_collect_news",
+      "target": "news_feeds_clean_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L139",
+      "weight": 1.0,
+      "source": "news_feeds_collect_news",
+      "target": "news_feeds_parse_published",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_formats",
+      "target": "news_feeds_parse_published"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "news_feeds_rationale_61",
+      "target": "news_feeds_fetch_feed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_rss_atom_window_dedupe_and_errors",
+      "target": "news_feeds_parse_feed"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L153",
+      "weight": 1.0,
+      "source": "news_feeds_collect_news",
+      "target": "news_models_newsitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/feeds.py",
+      "source_location": "L108",
+      "weight": 1.0,
+      "source": "news_feeds_rationale_108",
+      "target": "news_feeds_collect_news",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L119",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_collection_deadline_skips_late_feeds",
+      "target": "news_feeds_collect_news"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L98",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_one_broken_feed_does_not_stop_the_rest",
+      "target": "news_feeds_collect_news"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L84",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_redirect_limits_and_request_headers",
+      "target": "news_feeds_collect_news"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_rss_atom_window_dedupe_and_errors",
+      "target": "news_feeds_collect_news"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_size_cap",
+      "target": "news_feeds_collect_news"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L111",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_slow_feed_hits_its_total_time_limit",
+      "target": "news_feeds_collect_news"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L66",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_window_and_title_dedupe",
+      "target": "news_feeds_collect_news"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "news_gemini_client",
+      "target": "news_gemini_client_geminierror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "news_gemini_client",
+      "target": "news_gemini_client_generate_json",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_gemini_client_rationale_1",
+      "target": "news_gemini_client",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "news_gemini_client_geminierror",
+      "target": "exception",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "news_gemini_client_geminierror",
+      "target": "news_gemini_client_geminierror_init",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/gemini_client.py",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "news_gemini_client_generate_json",
+      "target": "news_gemini_client_geminierror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L8",
+      "weight": 0.8,
+      "source": "tests_test_gemini_client_geminiclienttests",
+      "target": "news_gemini_client_geminierror",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_errors_hide_key",
+      "target": "news_gemini_client_geminierror"
+    },
+    {
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L62",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_transport_errors_carry_no_exception_chain",
+      "target": "news_gemini_client_geminierror"
+    },
+    {
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_unusable_keys_are_not_configured",
+      "target": "news_gemini_client_geminierror"
+    },
+    {
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_disabled",
+      "target": "news_gemini_client_geminierror"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_call",
+      "target": "news_gemini_client_generate_json"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_key_is_trimmed_and_schema_is_sent",
+      "target": "news_gemini_client_generate_json"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_unusable_keys_are_not_configured",
+      "target": "news_gemini_client_generate_json"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "news_matching",
+      "target": "news_matching_keyword_pattern",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "news_matching",
+      "target": "news_matching_market_items",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "news_matching",
+      "target": "news_matching_match_assets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_matching_rationale_1",
+      "target": "news_matching",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "news_matching_market_items",
+      "target": "news_matching_keyword_pattern",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/matching.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "news_matching_match_assets",
+      "target": "news_matching_keyword_pattern",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "news_models",
+      "target": "news_models_assetcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "news_models",
+      "target": "news_models_indexcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "news_models",
+      "target": "news_models_newsitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/models.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_models_rationale_1",
+      "target": "news_models",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_uncited_and_missing",
+      "target": "news_models_assetcontext"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L76",
+      "weight": 1.0,
+      "source": "news_prompts",
+      "target": "news_prompts_header",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "news_prompts",
+      "target": "news_prompts_ist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "news_prompts",
+      "target": "news_prompts_item",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L89",
+      "weight": 1.0,
+      "source": "news_prompts",
+      "target": "news_prompts_render_assets_input",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "news_prompts",
+      "target": "news_prompts_render_market_input",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_prompts_rationale_1",
+      "target": "news_prompts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "news_prompts_header",
+      "target": "news_prompts_ist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L73",
+      "weight": 1.0,
+      "source": "news_prompts_item",
+      "target": "news_prompts_ist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "news_prompts_rationale_61",
+      "target": "news_prompts_ist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L98",
+      "weight": 1.0,
+      "source": "news_prompts_render_assets_input",
+      "target": "news_prompts_item",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L86",
+      "weight": 1.0,
+      "source": "news_prompts_render_market_input",
+      "target": "news_prompts_item",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L94",
+      "weight": 1.0,
+      "source": "news_prompts_render_assets_input",
+      "target": "news_prompts_header",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/prompts.py",
+      "source_location": "L84",
+      "weight": 1.0,
+      "source": "news_prompts_render_market_input",
+      "target": "news_prompts_header",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L83",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_prompts_use_ist_times",
+      "target": "news_prompts_render_market_input"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L86",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_prompts_use_ist_times",
+      "target": "news_prompts_render_assets_input"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/sources.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "news_sources",
+      "target": "news_sources_feed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/news/sources.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "news_sources_rationale_1",
+      "target": "news_sources",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "uses",
+      "confidence": "INFERRED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L9",
+      "weight": 0.8,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "news_sources_feed",
+      "confidence_score": 0.5
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L117",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_collection_deadline_skips_late_feeds",
+      "target": "news_sources_feed"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L94",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_one_broken_feed_does_not_stop_the_rest",
+      "target": "news_sources_feed"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L80",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_redirect_limits_and_request_headers",
+      "target": "news_sources_feed"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_rss_atom_window_dedupe_and_errors",
+      "target": "news_sources_feed"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L50",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_size_cap",
+      "target": "news_sources_feed"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L108",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_slow_feed_hits_its_total_time_limit",
+      "target": "news_sources_feed"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L62",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests_test_window_and_title_dedupe",
+      "target": "news_sources_feed"
     },
     {
       "relation": "contains",
@@ -5482,6 +7821,458 @@
       "weight": 1.0,
       "source": "tests_test_contracts_testcontractsandfixtures",
       "target": "tests_test_contracts_testcontractsandfixtures_test_pilot_assets_distinct_identities",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client",
+      "target": "tests_test_gemini_client_geminiclienttests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests",
+      "target": "tests_test_gemini_client_geminiclienttests_call",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L69",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests",
+      "target": "tests_test_gemini_client_geminiclienttests_test_config_trims_and_hides_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests",
+      "target": "tests_test_gemini_client_geminiclienttests_test_errors_hide_key",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests",
+      "target": "tests_test_gemini_client_geminiclienttests_test_key_is_trimmed_and_schema_is_sent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests",
+      "target": "tests_test_gemini_client_geminiclienttests_test_request_and_response",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests",
+      "target": "tests_test_gemini_client_geminiclienttests_test_transport_errors_carry_no_exception_chain",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests",
+      "target": "tests_test_gemini_client_geminiclienttests_test_unusable_keys_are_not_configured",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_errors_hide_key",
+      "target": "tests_test_gemini_client_geminiclienttests_call",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_request_and_response",
+      "target": "tests_test_gemini_client_geminiclienttests_call",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_gemini_client.py",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "tests_test_gemini_client_geminiclienttests_test_transport_errors_carry_no_exception_chain",
+      "target": "tests_test_gemini_client_geminiclienttests_call",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L121",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing",
+      "target": "tests_test_news_briefing_advicefiltertests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing",
+      "target": "tests_test_news_briefing_assessment",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing",
+      "target": "tests_test_news_briefing_briefingtests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_resume_never_retargets_old_citations",
+      "target": "tests_test_news_briefing_assessment",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_deadline_and_resume",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L76",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_disabled",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L91",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_failed_chunk_is_retryable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L101",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_failed_market_can_resume_when_assets_are_complete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_happy_path_and_safety",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_malformed_assessment_fields_do_not_crash",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L81",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_prompts_use_ist_times",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L113",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_resume_never_retargets_old_citations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests",
+      "target": "tests_test_news_briefing_briefingtests_test_uncited_and_missing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L69",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_deadline_and_resume",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_disabled",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_failed_chunk_is_retryable",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L106",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_failed_market_can_resume_when_assets_are_complete",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_happy_path_and_safety",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L58",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_malformed_assessment_fields_do_not_crash",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_resume_never_retargets_old_citations",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_briefingtests_test_uncited_and_missing",
+      "target": "tests_test_news_briefing_briefingtests_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L152",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_advicefiltertests",
+      "target": "tests_test_news_briefing_advicefiltertests_test_abbreviations_and_length_caps",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_briefing.py",
+      "source_location": "L143",
+      "weight": 1.0,
+      "source": "tests_test_news_briefing_advicefiltertests",
+      "target": "tests_test_news_briefing_advicefiltertests_test_advice_sentences_are_removed_and_news_is_kept",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds",
+      "target": "tests_test_news_feeds_newsfeedtests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L114",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "tests_test_news_feeds_newsfeedtests_test_collection_deadline_skips_late_feeds",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "tests_test_news_feeds_newsfeedtests_test_formats",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L87",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "tests_test_news_feeds_newsfeedtests_test_one_broken_feed_does_not_stop_the_rest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "tests_test_news_feeds_newsfeedtests_test_redirect_limits_and_request_headers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "tests_test_news_feeds_newsfeedtests_test_rss_atom_window_dedupe_and_errors",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "tests_test_news_feeds_newsfeedtests_test_size_cap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L102",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "tests_test_news_feeds_newsfeedtests_test_slow_feed_hits_its_total_time_limit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_news_feeds.py",
+      "source_location": "L56",
+      "weight": 1.0,
+      "source": "tests_test_news_feeds_newsfeedtests",
+      "target": "tests_test_news_feeds_newsfeedtests_test_window_and_title_dedupe",
       "confidence_score": 1.0
     },
     {
@@ -6409,5 +9200,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "797cad060051df428db8e4e163595eb4467788d4"
+  "built_at_commit": "5d27197d16040bf51ce424db764d45e91a57aa85"
 }

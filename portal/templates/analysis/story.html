@@ -4,7 +4,7 @@
 {% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=7) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=8) }}">
 {% endblock %}
 
 {% macro money(value) -%}₹{{ '{:,.2f}'.format(value) }}{%- endmacro %}

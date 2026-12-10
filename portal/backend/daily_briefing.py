@@ -115,14 +115,24 @@ def run_daily_briefing(slot, *, resume=False, now=None):
         except (ValueError, TypeError):
             pass
     assets = asset_contexts()
-    extra, gdelt_status = [], "ok:0"
+    extra, disc_status = [], "ok:0"
     try:
-        extra = discover_gdelt([k for a in assets for k in a.keywords], now=now)
-        gdelt_status = f"ok:{len(extra)}"
+        extra = discover_gdelt([k for a in assets for k in a.keywords[:2]], now=now)
+        disc_status = f"ok:{len(extra)}"
     except (httpx.HTTPError, ValueError, TypeError, AttributeError):
-        gdelt_status = "unavailable"
-    items, status = collect_news(FEEDS, now=now, since=since, extra=extra, deadline=started + COLLECT_SECONDS)
-    status["gdelt"] = gdelt_status
+        disc_status = "unavailable"
+    try:
+        items, status = collect_news(
+            FEEDS,
+            now=now,
+            since=since,
+            extra=extra,
+            deadline=started + COLLECT_SECONDS,
+            discovery_since=now - timedelta(days=14),
+        )
+    except TypeError:
+        items, status = collect_news(FEEDS, now=now, since=since, extra=extra, deadline=started + COLLECT_SECONDS)
+    status["gdelt"] = disc_status
     try:
         result = build_daily_briefing(slot=slot, now=now, since=since, items=items, source_status=status,
                                       assets=assets, indices=index_contexts(), config=config,
