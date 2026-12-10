@@ -1,16 +1,16 @@
 # Graph Report - Commission  (2026-12-10)
 
 ## Corpus Check
-- 141 files · ~390,153 words
+- 141 files · ~390,380 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3990 nodes · 7732 edges · 186 communities (161 shown, 25 thin omitted)
+- 3991 nodes · 7736 edges · 200 communities (166 shown, 34 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 166 edges (avg confidence: 0.68)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ce3e9711`
+- Built from commit: `dd4c06d1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -104,6 +104,7 @@
 - kpis
 - fundamentals.py
 - os
+- normalize_v2_story
 - gn
 - analysis_market.py
 - .m_
@@ -119,6 +120,7 @@
 - nt
 - upload.js
 - required
+- he
 - kpi
 - properties
 - graphify.md
@@ -154,6 +156,7 @@
 - blocks
 - datasets
 - blocks
+- .St
 - hook
 - GeminiError
 - properties
@@ -164,12 +167,15 @@
 - properties
 - properties
 - ht
+- .Ia
 - required
 - properties
 - properties
 - required
 - properties
 - definitions
+- d
+- daily_briefing.py
 - tracking
 - Phase 05 · Briefing engine (`stock_analysis/news/`)
 - DailyBriefingTests
@@ -194,11 +200,19 @@
 - Research stories from Gemini
 - story-v2.1.schema.json
 - dependencies
+- TestStoryV21
 - kpis
+- ji
+- .Su
+- FixtureProvider
 - blocks
 - parseSource
+- ResearchRun
+- .key
 - sources
-- kpis
+- delete_imported_story
+- sources
+- format_ist
 
 ## God Nodes (most connected - your core abstractions)
 1. `ki` - 81 edges
@@ -219,43 +233,39 @@
   portal/backend/analysis_market.py → stock_analysis/calculations/technicals.py
 - `create_research_request()` --calls--> `ResearchRequest`  [EXTRACTED]
   portal/backend/analysis_repository.py → stock_analysis/contracts.py
-- `analysis_detail()` --calls--> `list_glossary_entries()`  [EXTRACTED]
-  portal/backend/analysis_routes.py → stock_analysis/learning/glossary.py
-- `analysis_detail()` --calls--> `pick_daily_concept()`  [EXTRACTED]
-  portal/backend/analysis_routes.py → stock_analysis/learning/glossary.py
+- `analysis_detail()` --calls--> `build_fundamental_price_divergence()`  [EXTRACTED]
+  portal/backend/analysis_routes.py → stock_analysis/calculations/fundamentals.py
+- `analysis_detail()` --calls--> `build_fundamental_story()`  [EXTRACTED]
+  portal/backend/analysis_routes.py → stock_analysis/calculations/fundamentals.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (186 total, 25 thin omitted)
+## Communities (200 total, 34 thin omitted)
 
 ### Community 0 - "he"
-Cohesion: 0.05
-Nodes (46): minLength, type, properties, minLength, type, anyOf, pattern, type (+38 more)
+Cohesion: 0.07
+Nodes (32): minLength, type, properties, minLength, type, anyOf, pattern, type (+24 more)
 
 ### Community 1 - "web.py"
 Cohesion: 0.05
-Nodes (54): Vercel's WSGI entrypoint; all state lives in PostgreSQL and private Storage., click, defusedxml_common, flask, hashlib, hmac, io, itsdangerous (+46 more)
-
-### Community 2 - "pn"
-Cohesion: 0.07
-Nodes (4): d(), pn, un(), ys()
+Nodes (73): click, defusedxml_common, itsdangerous, math, openpyxl, openpyxl_cell_cell, openpyxl_styles, openpyxl_utils_exceptions (+65 more)
 
 ### Community 3 - "zi"
-Cohesion: 0.06
-Nodes (37): minLength, type, properties, minLength, type, anyOf, pattern, type (+29 more)
+Cohesion: 0.05
+Nodes (46): minLength, type, properties, minLength, type, anyOf, enum, type (+38 more)
 
 ### Community 4 - "zi"
-Cohesion: 0.09
-Nodes (36): get_db(), apply_sale_fifo(), dec(), effective_rule(), enrich(), funds_by_client(), get_alias_mapping(), get_client() (+28 more)
+Cohesion: 0.22
+Nodes (7): bs(), gs(), hs(), ms(), ps, rs(), ws()
 
 ### Community 5 - "create_app"
 Cohesion: 0.05
 Nodes (37): properties, minLength, type, close, dii_pct, fii_pct, financial_from, financial_to (+29 more)
 
 ### Community 6 - "lightweight-charts.js"
-Cohesion: 0.07
-Nodes (8): renderChartAndTable(), themeColors(), Cn, cs(), ds(), fs(), Ts(), xs()
+Cohesion: 0.08
+Nodes (5): cs(), ds(), f(), fs(), Ts()
 
 ### Community 7 - "trade_parser.py"
 Cohesion: 0.08
@@ -266,43 +276,43 @@ Cohesion: 0.20
 Nodes (9): 1. High-Level Architecture, 2. Core Modules & Every Function, A. `stock_analysis/contracts.py`, B. `stock_analysis/persistence.py` — `AnalysisStore`, C. `stock_analysis/graph.py` — `run_initial_research`, D. `stock_analysis/observability.py` — `record_stage_trace`, E. `stock_analysis/daily_updates.py` — `run_bounded_daily_updates`, F. `stock_analysis/cli.py` (+1 more)
 
 ### Community 10 - "lightweight-charts.js"
-Cohesion: 0.04
-Nodes (22): ae(), bt(), di(), E, ee(), Fn, ft(), H (+14 more)
+Cohesion: 0.06
+Nodes (13): ae(), bt(), di(), E, ee(), H, jt, le() (+5 more)
 
 ### Community 11 - "an"
 Cohesion: 0.07
-Nodes (5): an(), at, In, ss(), us()
+Nodes (5): renderChartAndTable(), themeColors(), an(), Fn, ss()
+
+### Community 12 - "ds"
+Cohesion: 0.07
+Nodes (3): jn(), k, Ns
 
 ### Community 13 - "ValidationError"
-Cohesion: 0.18
-Nodes (22): validate_image(), inspect_local(), migrate_local(), Explicit, preflighted migration from a read-only SQLite source to an empty cloud, client_name(), identifier(), number(), ValueError (+14 more)
-
-### Community 14 - "se"
-Cohesion: 0.13
-Nodes (4): f(), ls(), lt(), we
+Cohesion: 0.11
+Nodes (30): init_local(), _decode_key(), push_endpoint(), PushSession, Validate browser subscriptions before storage and again before delivery., send_notifications(), subscription_info(), inspect_local() (+22 more)
 
 ### Community 15 - "te"
-Cohesion: 0.12
-Nodes (16): Protocol, AnalysisConfig, Configuration for stock_analysis workflows, budgets, and publication defaults., Staged research workflow with durable checkpoints., Run or resume staged initial research in the admin environment., run_initial_research(), Any, Langfuse observability wrapper with allowlisted metadata and graceful fallback. (+8 more)
+Cohesion: 0.16
+Nodes (11): AnalysisConfig, Configuration for stock_analysis workflows, budgets, and publication defaults., Typed data contracts and validation shared at the stock_analysis boundary., Time-bounded incremental update entry point for Vercel., Horizon target-date resolution, baseline quantile model, and outcome evaluation., Staged research workflow with durable checkpoints., Any, Langfuse observability wrapper with allowlisted metadata and graceful fallback. (+3 more)
 
 ### Community 16 - "prices.py"
-Cohesion: 0.07
-Nodes (39): functools, logging, Path, _candles_from_result(), _chart_result(), DailyPriceScheduler, _exchange_symbols(), fetch_index_chart() (+31 more)
+Cohesion: 0.08
+Nodes (34): functools, logging, _candles_from_result(), _chart_result(), DailyPriceScheduler, _exchange_symbols(), fetch_index_chart(), fetch_stock_candles() (+26 more)
 
 ### Community 17 - "database.py"
-Cohesion: 0.13
-Nodes (12): decimal, close_db(), complete_request(), Database, init_local(), install_database(), _params(), Result (+4 more)
+Cohesion: 0.14
+Nodes (11): flask, close_db(), complete_request(), Database, install_database(), _params(), Result, _row() (+3 more)
 
 ### Community 18 - "u"
-Cohesion: 0.07
-Nodes (5): c(), Ce(), ke(), Pe(), te()
+Cohesion: 0.08
+Nodes (3): Ce(), ke(), te()
 
 ### Community 19 - "ht"
-Cohesion: 0.20
-Nodes (3): ai(), li(), oi
+Cohesion: 0.17
+Nodes (24): addRow(), authorization(), checkRow(), commitSubmission(), csrfToken(), extractTrades(), goToStep(), handleFiles() (+16 more)
 
 ### Community 20 - "yi"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (4): ct, Hi(), si, yi()
 
 ### Community 21 - "app.js"
@@ -310,28 +320,28 @@ Cohesion: 0.14
 Nodes (14): applyLiveQuoteUpdates(), cleanPhoneNumberValue(), initPhoneInputs(), initPrivacy(), initStockAutocomplete(), isMarketOpenIST(), loadStockSuggestions(), pollLiveQuotes() (+6 more)
 
 ### Community 23 - "analysis_routes.py"
-Cohesion: 0.08
-Nodes (39): load_index_pulse(), One card per index, in INDEX_FEEDS order. No network calls: reads stored snapsho, analysis_briefing(), analysis_glossary(), analysis_index(), api_daily_briefing(), api_get_glossary(), api_save_learning_progress() (+31 more)
+Cohesion: 0.11
+Nodes (28): load_index_pulse(), One card per index, in INDEX_FEEDS order. No network calls: reads stored snapsho, analysis_briefing(), analysis_glossary(), analysis_index(), api_daily_briefing(), api_get_glossary(), api_save_learning_progress() (+20 more)
 
 ### Community 24 - "u"
 Cohesion: 0.17
-Nodes (15): api_calculate_term(), api_check_concept(), GlossaryEntry, evaluate_calculator(), evaluate_concept_check(), get_glossary_entry(), list_glossary_entries(), pick_daily_concept() (+7 more)
+Nodes (16): analysis_detail(), api_calculate_term(), api_check_concept(), GlossaryEntry, evaluate_calculator(), evaluate_concept_check(), get_glossary_entry(), list_glossary_entries() (+8 more)
 
 ### Community 25 - ".Ot"
-Cohesion: 0.24
-Nodes (5): get_storage(), LocalStorage, safe_path(), StorageUnavailable, SupabaseStorage
+Cohesion: 0.22
+Nodes (7): hashlib, get_storage(), LocalStorage, safe_path(), StorageUnavailable, SupabaseStorage, validate_image()
 
 ### Community 26 - "ResearchStoryTests"
-Cohesion: 0.10
-Nodes (16): build_index_snapshot(), _intraday_quote(), Return a same-day intraday level (measured against the last complete close), or, Build the compact index card payload from one fetch_index_chart result., BuildIndexSnapshotTests, FetchIndexChartTests, index_candles(), index_chart_data() (+8 more)
+Cohesion: 0.09
+Nodes (16): build_index_snapshot(), _intraday_quote(), _pct(), Return a same-day intraday level (measured against the last complete close), or, Build the compact index card payload from one fetch_index_chart result., BuildIndexSnapshotTests, FetchIndexChartTests, index_candles() (+8 more)
 
 ### Community 27 - ".l"
-Cohesion: 0.10
-Nodes (4): b(), k, S(), y()
+Cohesion: 0.13
+Nodes (3): b(), S(), us()
 
 ### Community 28 - "j"
 Cohesion: 0.12
-Nodes (7): bi(), fi(), mi, pi(), ui(), vi(), wi()
+Nodes (8): bi(), fi(), pi(), tt, ui(), vi(), wi(), y()
 
 ### Community 29 - "on"
 Cohesion: 0.25
@@ -339,39 +349,27 @@ Nodes (18): build_imported_story_view_model(), _build_market_from_v2(), _complet
 
 ### Community 30 - "ks"
 Cohesion: 0.05
-Nodes (40): properties, minLength, type, close, dii_pct, fii_pct, financial_from, financial_to (+32 more)
-
-### Community 31 - ".Ab"
-Cohesion: 0.14
-Nodes (3): j, qt, xi
+Nodes (37): properties, close, dii_pct, fii_pct, financial_from, financial_to, geography, group (+29 more)
 
 ### Community 33 - "c"
 Cohesion: 0.07
 Nodes (34): minLength, type, properties, minLength, type, anyOf, pattern, type (+26 more)
 
 ### Community 34 - "push.py"
-Cohesion: 0.20
-Nodes (8): _decode_key(), push_endpoint(), PushSession, Validate browser subscriptions before storage and again before delivery., send_notifications(), subscription_info(), MarketTests, Session
+Cohesion: 0.29
+Nodes (21): ValueError, Raised when pasted Markdown fails validation, with line/chapter context., StoryImportError, _is_finite_number(), _is_safe_http_url(), parse_and_validate_v2(), _parse_iso_date(), Any (+13 more)
 
 ### Community 35 - "yn"
-Cohesion: 0.05
-Nodes (24): alpha(), barChart(), baseOptions(), colors(), cssVar(), drawAll(), drawFundamentals(), drawOutlook() (+16 more)
+Cohesion: 0.06
+Nodes (17): alpha(), barChart(), baseOptions(), colors(), cssVar(), drawAll(), drawFundamentals(), drawOutlook() (+9 more)
 
 ### Community 36 - "et"
 Cohesion: 0.26
 Nodes (7): Any, Claim due work for enabled assets within wall-clock budget and return counts., run_bounded_daily_updates(), AnalysisStore, Any, File-backed transactional store for runs, checkpoints, and published pointers., TestWorkflowAndUpdates
 
-### Community 38 - "c"
-Cohesion: 0.06
-Nodes (6): et, gt, ie, N, ne(), nt
-
 ### Community 39 - ".ko"
-Cohesion: 0.28
-Nodes (6): main(), discover_news(), Keyless research inputs. News results are discovery links, not forecasts., Extract dated standard GOLD futures closes from an official UDiFF CSV., read_mcx_gold_bhavcopy(), TestCliTools
-
-### Community 40 - "N"
-Cohesion: 0.29
-Nodes (5): aggregate_clients_sql(), Aggregate per-client performance and commission directly in SQL.     Replaces O(, rule_label(), summarize(), LedgerTest
+Cohesion: 0.09
+Nodes (3): et, nt, yt
 
 ### Community 41 - ".Jp"
 Cohesion: 0.14
@@ -383,10 +381,10 @@ Nodes (24): Appendix B: Research stories code, B1. Technical indicators and read
 
 ### Community 43 - "build_technical_snapshot"
 Cohesion: 0.16
-Nodes (18): math, statistics, atr_series(), build_technical_snapshot(), _date(), _human(), max_drawdown(), _money() (+10 more)
+Nodes (17): statistics, atr_series(), build_technical_snapshot(), _date(), _human(), max_drawdown(), _money(), _pct() (+9 more)
 
 ### Community 44 - "SupabaseStorage"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (3): build_illustrative_outlook(), Zero-drift volatility scenarios, not a fitted forecasting model., ResearchStoryTests
 
 ### Community 46 - "z"
@@ -425,14 +423,6 @@ Nodes (9): Aldervain redesign roadmap, Change the production link, Design decisi
 Cohesion: 0.20
 Nodes (10): enum, benchmark, commodity, continuous_futures, equity, etf, futures, spot (+2 more)
 
-### Community 56 - "__init__.py"
-Cohesion: 0.20
-Nodes (13): adjust_for_split(), build_mcx_rolling_series(), compute_pb(), compute_pe(), compute_rsi(), Any, Reproducible financial ratios, technical indicators, corporate actions, and MCX, Adjust pre-ex_date prices by split_ratio (e.g. 2.0 for a 2-for-1 split). (+5 more)
-
-### Community 57 - ".Ou"
-Cohesion: 0.06
-Nodes (4): mn, sn(), Vt(), wn()
-
 ### Community 58 - "Commission Book"
 Cohesion: 0.33
 Nodes (5): Alder & Vane, Features, How screenshot reading works (no AI API calls), Production upgrade, Run
@@ -442,32 +432,36 @@ Cohesion: 0.50
 Nodes (4): research_as_of, format, pattern, type
 
 ### Community 61 - ".Ii"
-Cohesion: 0.17
-Nodes (14): canonical_url(), clean_text(), collect_news(), discover_gdelt(), fetch_feed(), _fetch_google_news_phrase(), parse_feed(), parse_published() (+6 more)
+Cohesion: 0.15
+Nodes (16): canonical_url(), clean_text(), collect_news(), fetch_feed(), parse_feed(), parse_published(), Fetch bounded RSS/Atom headlines; never fetch article bodies., `timeout` limits each feed; `deadline` (a time.monotonic() value) limits the who (+8 more)
 
 ### Community 62 - "at"
 Cohesion: 0.06
 Nodes (36): properties, minLength, type, close, dii_pct, fii_pct, financial_from, financial_to (+28 more)
 
 ### Community 64 - "zt"
-Cohesion: 0.06
-Nodes (42): make_asset_id(), make_identity_key(), normalize_stock_name(), ValueError, Raised when pasted Markdown fails validation, with line/chapter context., StoryImportError, _is_finite_number(), _is_safe_http_url() (+34 more)
+Cohesion: 0.13
+Nodes (8): synthetic_candles(), _full_silver_v21(), _hero_data(), Silver v2.1 extended with a chartable 4-row balances group (same period, group a, Publish the Silver v2.1 fixture through /analysis/import with patched candles., StoryParityFeedTests, StoryParityRenderTests, silver_v21()
 
 ### Community 65 - "contracts.py"
-Cohesion: 0.09
-Nodes (16): Asset, Evidence, Forecast, Any, Quote, Typed data contracts and validation shared at the stock_analysis boundary., Report, ResearchRequest (+8 more)
+Cohesion: 0.11
+Nodes (10): Asset, Evidence, Forecast, Any, Quote, Report, Series, _build_observed_quotes() (+2 more)
+
+### Community 66 - "f"
+Cohesion: 0.07
+Nodes (20): Vercel's WSGI entrypoint; all state lives in PostgreSQL and private Storage., hmac, Path, configure_app(), credential_version(), csrf_token(), has_cron_credential(), local_setup_allowed() (+12 more)
 
 ### Community 67 - ".l"
 Cohesion: 0.25
 Nodes (7): background_color, display, icons, name, short_name, start_url, theme_color
 
 ### Community 68 - "analysis_repository.py"
-Cohesion: 0.13
-Nodes (35): create_research_request(), decide_research_request(), delete_imported_story(), delete_market_snapshot(), ensure_imported_stories_schema(), get_asset_bundle(), get_daily_briefing(), get_imported_story() (+27 more)
+Cohesion: 0.16
+Nodes (31): create_research_request(), decide_research_request(), delete_market_snapshot(), get_asset_bundle(), get_daily_briefing(), get_imported_story(), get_latest_daily_briefing(), get_learning_progress() (+23 more)
 
 ### Community 69 - ".br"
-Cohesion: 0.07
-Nodes (7): be(), ci(), gi(), he(), It, yt, zt
+Cohesion: 0.09
+Nodes (5): be(), ft(), gt, It, zt
 
 ### Community 72 - "yt"
 Cohesion: 0.10
@@ -482,16 +476,16 @@ Cohesion: 0.17
 Nodes (11): 1. Project Overview, 2. Technology Stack, 3. Directory Structure & Key Files, 4. Financial & Business Logic, 5. Security & Authentication, 6. Development & Deployment Guidelines, Commission Book — Project Summary, Commission Rules (+3 more)
 
 ### Community 75 - "typing"
-Cohesion: 0.24
-Nodes (10): Horizon, evaluate_forecast_outcome(), historical_return_baseline(), Any, Horizon target-date resolution, baseline quantile model, and outcome evaluation., Resolve 1w as 5 trading sessions (~7 calendar days) and others as calendar offse, Transparent historical-return baseline; exposes insufficient history., Evaluate a preserved forecast against actual observed outcome. (+2 more)
+Cohesion: 0.25
+Nodes (9): Horizon, evaluate_forecast_outcome(), historical_return_baseline(), Any, Resolve 1w as 5 trading sessions (~7 calendar days) and others as calendar offse, Transparent historical-return baseline; exposes insufficient history., Evaluate a preserved forecast against actual observed outcome., resolve_target_date() (+1 more)
 
 ### Community 78 - "Appendix A: Dark theme code"
 Cohesion: 0.17
 Nodes (11): A1. Colour bridge codemod (`/tmp/dark_bridge_codemod.py`), A2. Dark stylesheet, A3. Finalise `style.css` (`/tmp/style_finalize.py`), A4. Theme controller, A5. Chart patch (`/tmp/chart_patch.py`), A6. `base.html`, A7. `settings.html`, A8. `web.py` (+3 more)
 
 ### Community 84 - "vn"
-Cohesion: 0.06
-Nodes (34): additionalProperties, required, dii_pct, fii_pct, financial_from, financial_to, geography, group (+26 more)
+Cohesion: 0.05
+Nodes (39): additionalProperties, required, close, dii_pct, fii_pct, financial_from, financial_to, fixing (+31 more)
 
 ### Community 85 - "ft"
 Cohesion: 0.06
@@ -510,8 +504,12 @@ Cohesion: 0.50
 Nodes (4): research_as_of, format, pattern, type
 
 ### Community 89 - "os"
-Cohesion: 0.15
-Nodes (19): datetime, json, pathlib, Tests for Phase 2 & 3: Analysis routes, permissions, isolation, and learning., Daily briefing integration and access checks, without network access., Research stories: rendering, market snapshots, client access and the zero-provid, End-to-end tests for 'Add analysis' (Stock & Commodity v1 and legacy import) on, Phase 02: imported stories use the curated price feed pipeline. Phase 03 adds re (+11 more)
+Cohesion: 0.08
+Nodes (36): datetime, decimal, httpx, io, json, os, pathlib, api_daily_update() (+28 more)
+
+### Community 90 - "normalize_v2_story"
+Cohesion: 0.13
+Nodes (7): normalize_v2_story(), Normalize a validated v2 JSON document into the portal's internal story payload., _full_equity_v21(), Complete equity v2.1: 5 annual rows, 3 peers, 4 ownership quarters, a full     b, _make_commodity_v2(), _make_equity_v2(), TestStoryV2Import
 
 ### Community 91 - "gn"
 Cohesion: 0.13
@@ -519,23 +517,23 @@ Nodes (15): tracking, news_keywords, price_feed, maxItems, minItems, type, uniqu
 
 ### Community 92 - "analysis_market.py"
 Cohesion: 0.13
-Nodes (22): build_feed_snapshot(), _complete_sessions(), derive_feed_symbol(), _ist_date(), market_config_for(), _pct(), _previous_weekday(), Any (+14 more)
+Nodes (21): build_feed_snapshot(), _build_monthly_hero_series(), _complete_sessions(), derive_feed_symbol(), _ist_date(), market_config_for(), _previous_weekday(), Any (+13 more)
 
 ### Community 93 - ".m_"
-Cohesion: 0.06
-Nodes (28): ge(), O(), se(), xe, addRow(), authorization(), checkRow(), commitSubmission() (+20 more)
+Cohesion: 0.08
+Nodes (4): ge(), O(), se(), xe
 
 ### Community 94 - ".Fi"
-Cohesion: 0.05
-Nodes (39): additionalProperties, required, close, dii_pct, fii_pct, financial_from, financial_to, fixing (+31 more)
+Cohesion: 0.06
+Nodes (34): additionalProperties, required, dii_pct, fii_pct, financial_from, financial_to, geography, group (+26 more)
 
 ### Community 96 - "theme.js"
 Cohesion: 0.50
 Nodes (7): apply(), preference(), resolved(), setPreference(), syncControls(), theme(), writeCookie()
 
 ### Community 97 - ".key"
-Cohesion: 0.13
-Nodes (14): build_imported_story_charts_and_forecasts(), _is_safe_url(), _parse_pipe_table(), parse_stock_story_markdown(), Any, Deterministic Markdown-to-story parser for Stock & Commodity v1 and legacy repor, Parse and validate Stock v1, Commodity v1, or legacy unversioned reports., Return empty market/forecast structures when no sourced price series is present (+6 more)
+Cohesion: 0.24
+Nodes (15): build_imported_story_charts_and_forecasts(), _is_safe_url(), make_asset_id(), make_identity_key(), normalize_stock_name(), _parse_pipe_table(), parse_stock_story_markdown(), Any (+7 more)
 
 ### Community 98 - "xe"
 Cohesion: 0.06
@@ -554,12 +552,16 @@ Cohesion: 0.10
 Nodes (24): additionalProperties, required, type, asset, market, adjustment, category, contract (+16 more)
 
 ### Community 104 - "upload.js"
-Cohesion: 0.07
-Nodes (5): G(), ki, ks, os(), vs()
+Cohesion: 0.04
+Nodes (13): G(), ki, ks, ls(), ni, os(), u(), un() (+5 more)
 
 ### Community 105 - "required"
 Cohesion: 0.10
 Nodes (24): additionalProperties, required, type, asset, market, adjustment, category, contract (+16 more)
+
+### Community 106 - "he"
+Cohesion: 0.12
+Nodes (4): ci(), gi(), he(), mi
 
 ### Community 107 - "kpi"
 Cohesion: 0.10
@@ -574,28 +576,28 @@ Cohesion: 0.10
 Nodes (22): minLength, type, kpi, context, label, value, additionalProperties, properties (+14 more)
 
 ### Community 113 - "properties"
-Cohesion: 0.09
-Nodes (22): minLength, type, properties, minLength, pattern, type, minLength, minLength (+14 more)
+Cohesion: 0.12
+Nodes (16): minLength, type, properties, minLength, type, answer, lesson, question (+8 more)
 
 ### Community 114 - "story_view_model.py"
-Cohesion: 0.12
-Nodes (20): analysis_detail(), build_fundamental_price_divergence(), build_fundamental_story(), build_peer_valuation_summary(), build_shareholding_story(), cagr(), _classify_position(), join_words() (+12 more)
+Cohesion: 0.09
+Nodes (32): build_fundamental_price_divergence(), build_fundamental_story(), build_peer_valuation_summary(), build_shareholding_story(), cagr(), _classify_position(), join_words(), _median_positive() (+24 more)
 
 ### Community 115 - "properties"
 Cohesion: 0.11
 Nodes (19): $ref, $ref, $ref, $ref, additionalProperties, properties, required, type (+11 more)
 
 ### Community 116 - "items"
-Cohesion: 0.16
-Nodes (16): high, low, open, additionalProperties, dependencies, pattern, type, high (+8 more)
+Cohesion: 0.14
+Nodes (18): high, low, open, additionalProperties, dependencies, minLength, pattern, type (+10 more)
 
 ### Community 117 - "required"
-Cohesion: 0.14
-Nodes (14): additionalProperties, required, type, chapter, answer, blocks, date, id (+6 more)
+Cohesion: 0.12
+Nodes (17): additionalProperties, required, type, chapter, source, answer, blocks, date (+9 more)
 
 ### Community 118 - "properties"
 Cohesion: 0.12
-Nodes (16): anyOf, source, date, publisher, title, url, minLength, type (+8 more)
+Nodes (17): anyOf, minLength, pattern, type, date, id, publisher, title (+9 more)
 
 ### Community 119 - "properties"
 Cohesion: 0.09
@@ -603,19 +605,19 @@ Nodes (22): additionalProperties, properties, required, type, contract_spec, for
 
 ### Community 120 - "properties"
 Cohesion: 0.12
-Nodes (16): anyOf, source, date, publisher, title, url, minLength, type (+8 more)
+Nodes (17): anyOf, minLength, pattern, type, date, id, publisher, title (+9 more)
 
 ### Community 121 - "properties"
-Cohesion: 0.09
-Nodes (22): minLength, type, properties, minLength, pattern, type, minLength, minLength (+14 more)
+Cohesion: 0.12
+Nodes (16): minLength, type, properties, minLength, type, answer, lesson, question (+8 more)
 
 ### Community 122 - "properties"
 Cohesion: 0.11
 Nodes (19): $ref, $ref, $ref, $ref, additionalProperties, properties, required, type (+11 more)
 
 ### Community 123 - "required"
-Cohesion: 0.14
-Nodes (14): additionalProperties, required, type, chapter, answer, blocks, date, id (+6 more)
+Cohesion: 0.12
+Nodes (17): additionalProperties, required, type, chapter, source, answer, blocks, date (+9 more)
 
 ### Community 124 - "properties"
 Cohesion: 0.15
@@ -634,8 +636,8 @@ Cohesion: 0.15
 Nodes (13): items, minItems, type, $ref, items, minItems, type, chapters (+5 more)
 
 ### Community 128 - "gs"
-Cohesion: 0.13
-Nodes (7): drawDonut(), drawEarnings(), monthLabel(), svgElement(), qs(), xn(), Zn
+Cohesion: 0.09
+Nodes (7): at, In, Pe(), qn(), R(), xn(), Zn
 
 ### Community 129 - "required"
 Cohesion: 0.18
@@ -670,8 +672,8 @@ Cohesion: 0.29
 Nodes (6): additionalProperties, allOf, description, $schema, title, type
 
 ### Community 137 - "dependencies"
-Cohesion: 0.16
-Nodes (16): high, low, open, additionalProperties, dependencies, pattern, type, high (+8 more)
+Cohesion: 0.14
+Nodes (18): high, low, open, additionalProperties, dependencies, minLength, pattern, type (+10 more)
 
 ### Community 138 - ".Hu"
 Cohesion: 0.11
@@ -682,20 +684,24 @@ Cohesion: 0.50
 Nodes (4): items, minItems, type, blocks
 
 ### Community 140 - "datasets"
-Cohesion: 0.11
-Nodes (24): required, required, adjustment, category, contract, currency, effective_date, frequency (+16 more)
+Cohesion: 0.08
+Nodes (32): required, additionalProperties, required, type, contract_spec, adjustment, category, context (+24 more)
 
 ### Community 141 - "blocks"
 Cohesion: 0.67
 Nodes (3): minLength, type, hook
+
+### Community 142 - ".St"
+Cohesion: 0.11
+Nodes (4): Cn, I, kn, xs()
 
 ### Community 143 - "hook"
 Cohesion: 0.67
 Nodes (3): minLength, type, hook
 
 ### Community 144 - "GeminiError"
-Cohesion: 0.15
-Nodes (12): Exception, httpx, BriefingConfig, _number(), Configuration for the independently run news engine., A key is usable only as printable ASCII; anything else cannot go in an HTTP head, usable_key(), GeminiError (+4 more)
+Cohesion: 0.17
+Nodes (10): Exception, BriefingConfig, _number(), Configuration for the independently run news engine., A key is usable only as printable ASCII; anything else cannot go in an HTTP head, usable_key(), GeminiError, generate_json() (+2 more)
 
 ### Community 145 - "properties"
 Cohesion: 0.09
@@ -710,12 +716,12 @@ Cohesion: 0.09
 Nodes (23): minLength, type, properties, maxLength, minLength, pattern, type, minLength (+15 more)
 
 ### Community 148 - "label"
-Cohesion: 0.10
-Nodes (23): minLength, type, kpi, context, label, value, additionalProperties, properties (+15 more)
+Cohesion: 0.14
+Nodes (14): minLength, type, kpi, additionalProperties, properties, type, additionalProperties, properties (+6 more)
 
 ### Community 149 - "properties"
 Cohesion: 0.12
-Nodes (17): additionalProperties, properties, type, contract_spec, format, pattern, type, exclusiveMinimum (+9 more)
+Nodes (17): properties, pattern, type, format, pattern, type, exclusiveMinimum, type (+9 more)
 
 ### Community 150 - "properties"
 Cohesion: 0.11
@@ -727,11 +733,11 @@ Nodes (19): $ref, $ref, $ref, $ref, additionalProperties, properties, required, 
 
 ### Community 152 - "ht"
 Cohesion: 0.06
-Nodes (7): A(), ht, I, kn, qn(), R(), st
+Nodes (6): A(), ai(), c(), ht, li(), oi
 
 ### Community 154 - "required"
-Cohesion: 0.12
-Nodes (17): additionalProperties, required, type, chapter, source, answer, blocks, date (+9 more)
+Cohesion: 0.08
+Nodes (27): additionalProperties, type, oneOf, additionalProperties, required, type, definitions, asset (+19 more)
 
 ### Community 155 - "properties"
 Cohesion: 0.12
@@ -750,8 +756,16 @@ Cohesion: 0.12
 Nodes (17): anyOf, minLength, pattern, type, date, id, publisher, title (+9 more)
 
 ### Community 159 - "definitions"
-Cohesion: 0.13
-Nodes (15): additionalProperties, type, oneOf, definitions, asset, block, market, price_feed (+7 more)
+Cohesion: 0.14
+Nodes (14): price_feed, type, additionalProperties, allOf, description, properties, type, is_proxy (+6 more)
+
+### Community 160 - "d"
+Cohesion: 0.15
+Nodes (4): d(), gn, v(), ys()
+
+### Community 161 - "daily_briefing.py"
+Cohesion: 0.26
+Nodes (11): asset_contexts(), briefing_config(), index_contexts(), _price(), Portal persistence and explicit input adapter for the independent news engine., run_daily_briefing(), Dated editorial research, separate from the demonstration forecast fixtures., discover_gdelt() (+3 more)
 
 ### Community 162 - "tracking"
 Cohesion: 0.13
@@ -771,7 +785,7 @@ Nodes (14): $ref, anyOf, minLength, type, properties, asset, financials_through,
 
 ### Community 167 - "$ref"
 Cohesion: 0.15
-Nodes (13): items, minItems, type, items, minItems, type, $ref, blocks (+5 more)
+Nodes (13): items, minItems, type, items, minItems, type, $ref, items (+5 more)
 
 ### Community 168 - "$ref"
 Cohesion: 0.15
@@ -845,9 +859,17 @@ Nodes (6): additionalProperties, allOf, description, $schema, title, type
 Cohesion: 0.43
 Nodes (7): high, low, open, dependencies, high, low, open
 
+### Community 186 - "TestStoryV21"
+Cohesion: 0.28
+Nodes (3): equity_v21(), TestStoryV21, _validate()
+
 ### Community 188 - "kpis"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (4): as(), on, ut, wt()
+
+### Community 191 - "FixtureProvider"
+Cohesion: 0.27
+Nodes (6): Protocol, FixtureProvider, MarketDataProvider, Any, Provider adapter interfaces and fixture-backed fallback., Provider adapters for stock_analysis.
 
 ### Community 192 - "blocks"
 Cohesion: 0.50
@@ -857,33 +879,45 @@ Nodes (4): items, minItems, type, blocks
 Cohesion: 0.13
 Nodes (15): additionalProperties, type, oneOf, definitions, asset, block, market, price_feed (+7 more)
 
-### Community 196 - "sources"
-Cohesion: 0.08
-Nodes (5): bn, gn, ji, qi(), T()
+### Community 194 - "ResearchRun"
+Cohesion: 0.33
+Nodes (4): ResearchRequest, ResearchRun, Phase 1 unit tests for contracts and pilot fixtures., TestContractsAndFixtures
 
-### Community 206 - "kpis"
+### Community 195 - ".key"
+Cohesion: 0.43
+Nodes (5): drawDonut(), drawEarnings(), monthLabel(), svgElement(), qs()
+
+### Community 197 - "delete_imported_story"
 Cohesion: 0.50
-Nodes (4): items, minItems, type, kpis
+Nodes (4): delete_imported_story(), ensure_imported_stories_schema(), Upgrade existing SQLite imported_stock_stories tables with typed columns., Delete an imported story by asset_id.
+
+### Community 198 - "sources"
+Cohesion: 0.50
+Nodes (4): sources, items, minItems, type
+
+### Community 199 - "format_ist"
+Cohesion: 0.50
+Nodes (4): format_ist(), parse_utc_datetime(), Parse any datetime, string, or timestamp into a timezone-aware UTC datetime., Format UTC timestamp to IST in various formats:     - chip: '09:20 AM' if today,
 
 ## Knowledge Gaps
 - **1198 isolated node(s):** `$schema`, `title`, `description`, `type`, `additionalProperties` (+1193 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `an()` connect `an` to `pn`, `lightweight-charts.js`, `c`, `upload.js`, `ps`, `lightweight-charts.js`, `ds`, `ji`, `.i_`, `yi`, `.Ou`, `.l`?**
+- **Why does `an()` connect `an` to `gs`, `lightweight-charts.js`, `upload.js`, `ps`, `lightweight-charts.js`, `ds`, `ji`, `se`, `u`, `.i_`, `yi`, `ht`, `.l`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **Why does `get_db()` connect `zi` to `zt`, `web.py`, `analysis_repository.py`, `DailyBriefingTests`, `trade_parser.py`, `N`, `SupabaseStorage`, `ValidationError`, `prices.py`, `database.py`, `TestAnalysisPortal`, `analysis_routes.py`, `os`, `.ju`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **Why does `sn()` connect `.Ou` to `pn`, `c`, `lightweight-charts.js`, `an`, `se`, `.i_`, `yi`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `get_db()` connect `web.py` to `zt`, `daily_briefing.py`, `f`, `analysis_repository.py`, `delete_imported_story`, `DailyBriefingTests`, `trade_parser.py`, `N`, `SupabaseStorage`, `ValidationError`, `prices.py`, `database.py`, `TestAnalysisPortal`, `os`, `.ju`?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
+- **Why does `ki` connect `upload.js` to `gs`, `pn`, `zi`, `lightweight-charts.js`, `ps`, `lightweight-charts.js`, `an`, `ds`, `u`, `yi`, `ht`, `.l`, `j`, `.Ab`, `yn`, `ki`, `c`, `.i_`, `sources`, `.Bn`, `.m_`?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `create_app()` (e.g. with `Path` and `secure_response()`) actually correct?**
   _`create_app()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `$schema`, `title`, `description` to the rest of the system?**
   _1198 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `he` be split into smaller, more focused modules?**
-  _Cohesion score 0.050241545893719805 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07258064516129033 - nodes in this community are weakly interconnected._
 - **Should `web.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.05144230769230769 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04876543209876543 - nodes in this community are weakly interconnected._

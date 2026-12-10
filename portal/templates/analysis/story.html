@@ -22,7 +22,8 @@
 {% set asset = bundle.asset %}
 {% set chapters = story.chapters %}
 {% set roman = {1: 'I', 2: 'II', 3: 'III', 4: 'IV'} %}
-{% set change = market.returns.since_start if market and market.returns else None %}
+{% set hero_mkt = (market.hero_series if market and market.hero_series else market) %}
+{% set change = hero_mkt.returns.since_start if hero_mkt and hero_mkt.returns else None %}
 <div class="story{% if asset.is_imported %} story-imported{% endif %}" data-story="{{ asset.asset_id }}">
   {% if preview_form %}
   <div class="story-preview-banner">
@@ -77,7 +78,7 @@
     <dl class="story-stats">
       {% if market and market.last %}
       <div><dt>{{ {'close': 'Latest close', 'settlement': 'Latest settlement', 'fixing': 'Latest fixing'}.get(market.observation, 'Latest close') if market.source_kind != 'report' or not market.observation else 'Latest reported ' ~ market.observation }}{{ " (proxy)" if story.market.is_proxy }}</dt><dd class="tabular">{{ money(market.last.close) }}</dd><small>{{ human(market.last.date) }} · {{ story.market.label }}</small></div>
-      <div><dt>{{ 'Past year' if market.sessions >= 240 else 'Since first session' }}</dt><dd class="tabular {{ 'pos' if change and change > 0 else 'neg' if change and change < 0 }}">{{ '%+.1f'|format(change) ~ '%' if change is not none else '—' }}</dd><small>{{ market.sessions }} {{ ("observation" if market.sessions == 1 else "observations") if market.source_kind == 'report' else ("session" if market.sessions == 1 else "sessions") }} since {{ human(market.first.date) }}</small></div>
+      <div><dt>{{ ('Since ' ~ hero_mkt.first.date[:4]) if market.hero_series else ('Past year' if hero_mkt.sessions >= 240 else 'Since first session') }}</dt><dd class="tabular {{ 'pos' if change and change > 0 else 'neg' if change and change < 0 }}">{{ '%+.1f'|format(change) ~ '%' if change is not none else '—' }}</dd><small>{{ hero_mkt.sessions }} {{ "months" if hero_mkt.frequency == 'monthly' else (("observation" if hero_mkt.sessions == 1 else "observations") if market.source_kind == 'report' else ("session" if hero_mkt.sessions == 1 else "sessions")) }} since {{ human(hero_mkt.first.date) }}</small></div>
       {% endif %}
       {% for st in story.stats or [] if not asset.is_imported %}
       <div><dt>{{ st.label }}</dt><dd class="tabular">{{ st.value }}</dd><small>{{ st.note }}</small></div>
@@ -99,11 +100,11 @@
     {% if not market and not asset.is_imported %}
     <p class="story-empty">Price charts appear after the next daily market update.</p>
     {% endif %}
-    {% if market and market.series %}
+    {% if hero_mkt and hero_mkt.series %}
     <figure class="story-hero-figure">
       <div id="story-hero-chart" class="story-lwc story-lwc-hero" role="img"
-           aria-label="Daily closing price of {{ story.market.subject }} from {{ human(market.first.date) }} to {{ human(market.last.date) }}, {{ '%+.1f'|format(change) ~ '% overall' if change is not none else 'single observation' }}."></div>
-      <figcaption>{% if market.source_kind == 'report' %}Reported {{ market.observation }} observations, {{ story.market.unit }}.{% else %}Daily closing prices, {{ story.market.unit }}.{% endif %} Green shading is above the first close, red below.{% if story.events|selectattr('date')|list %} Dots mark the developments in chapter {{ (chapters|map(attribute='id')|list).index('news') + 1 }}.{% endif %} Source: {{ market.source }}{% if market.source_kind != 'report' %}, end of day{% endif %}.</figcaption>
+           aria-label="Closing price of {{ story.market.subject }} from {{ human(hero_mkt.first.date) }} to {{ human(hero_mkt.last.date) }}, {{ '%+.1f'|format(change) ~ '% overall' if change is not none else 'single observation' }}."></div>
+      <figcaption>{% if market.hero_series %}Monthly closing prices (up to 20 years), {{ story.market.unit }}.{% elif market.source_kind == 'report' %}Reported {{ market.observation }} observations, {{ story.market.unit }}.{% else %}Daily closing prices, {{ story.market.unit }}.{% endif %} Green shading is above the first close, red below.{% if story.events|selectattr('date')|list %} Dots mark the developments in chapter {{ (chapters|map(attribute='id')|list).index('news') + 1 }}.{% endif %} Source: {{ market.source }}{% if market.source_kind != 'report' %}, end of day{% endif %}.</figcaption>
     </figure>
     {% endif %}
   </header>
@@ -578,7 +579,8 @@
   'shareholding': shareholding,
   'divergence': divergence,
   'outlook': outlook,
-  'market': {'series': market.series, 'first': market.first, 'unit': story.market.unit} if market else None,
+  'market': {'series': hero_mkt.series, 'first': hero_mkt.first, 'unit': story.market.unit} if hero_mkt else None,
+  'tech_market': {'series': market.series, 'first': market.first, 'unit': story.market.unit} if market else None,
   'events': story.get('events', []), 'demand': story.get('demand'),
   'subject': story.market.subject
 }|tojson }}</script>
@@ -587,6 +589,6 @@
 <script src="{{ url_for('static', filename='analysis-forecast.js', v=1) }}"></script>
 {% endif %}
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
-<script src="{{ url_for('static', filename='analysis-story.js', v=6) }}"></script>
+<script src="{{ url_for('static', filename='analysis-story.js', v=7) }}"></script>
 <script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
 {% endblock %}

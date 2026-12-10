@@ -41,7 +41,7 @@ def market_config_for(asset_id: str, story: Optional[dict] = None) -> Optional[d
     """Return {symbol, label, unit, subject, is_proxy, proxy_note, origin} or None. `story` is a normalised payload."""
     curated = STORIES.get(asset_id)
     if curated and curated.get("market"):
-        return {**curated["market"], "origin": "curated"}
+        return {**curated["market"], "origin": "curated", "asset_type": curated.get("asset_type", "equity")}
     if story is None:
         imported = repo.get_imported_story(asset_id, include_drafts=True)
         story = (imported or {}).get("story")
@@ -53,14 +53,15 @@ def market_config_for(asset_id: str, story: Optional[dict] = None) -> Optional[d
         if feed:
             return {"symbol": feed["symbol"], "label": feed["label"], "unit": feed["unit"],
                     "is_proxy": bool(feed["is_proxy"]), "proxy_note": feed.get("proxy_note"),
-                    "subject": feed["label"] if feed["is_proxy"] else story["stock_name"], "origin": "tracking"}
+                    "subject": feed["label"] if feed["is_proxy"] else story["stock_name"],
+                    "origin": "tracking", "asset_type": story.get("asset_type", "equity")}
         if asset_id != "silver":
             return None
     if story.get("format") == "v2" and story.get("asset_type") == "equity" and story.get("currency") == "INR":
         symbol = derive_feed_symbol(story.get("listing"))
         if symbol:
             return {"symbol": symbol, "label": story["listing"], "unit": "\u20b9 / share", "is_proxy": False,
-                    "proxy_note": None, "subject": story["stock_name"], "origin": "derived"}
+                    "proxy_note": None, "subject": story["stock_name"], "origin": "derived", "asset_type": "equity"}
     if asset_id == "silver" and story.get("asset_type") == "commodity" and story.get("currency") == "INR":
         return {
             "symbol": "SILVERBEES.NS",
@@ -70,8 +71,35 @@ def market_config_for(asset_id: str, story: Optional[dict] = None) -> Optional[d
             "proxy_note": "Nippon India Silver ETF (SILVERBEES) stands in for the Indian silver price until MCX data is connected. Its units, costs and trading hours differ from MCX Silver futures.",
             "subject": "Silver ETF proxy (SILVERBEES)",
             "origin": "tracking",
+            "asset_type": "commodity",
         }
     return None                                    # other commodities are never guessed
+
+
+def _build_monthly_hero_series(symbol: str) -> Optional[dict]:
+    try:
+        monthly = fetch_stock_candles(symbol, range_str="20y", interval="1mo")
+    except Exception:
+        return None
+    if monthly.get("status") != "ok":
+        return None
+    seen: dict[int, dict] = {}
+    for c in monthly.get("candles") or []:
+        t, close = c.get("time"), c.get("close")
+        if isinstance(t, int) and isinstance(close, (int, float)) and math.isfinite(close) and close > 0:
+            seen[t] = {"time": t, "close": round(float(close), 2)}
+    bars = [seen[t] for t in sorted(seen)]
+    if len(bars) < 2:
+        return None
+    since_start = round((bars[-1]["close"] / bars[0]["close"] - 1) * 100, 2)
+    return {
+        "series": {"time": [b["time"] for b in bars], "close": [b["close"] for b in bars]},
+        "first": {"date": _ist_date(bars[0]["time"]), "close": bars[0]["close"]},
+        "last": {"date": _ist_date(bars[-1]["time"]), "close": bars[-1]["close"]},
+        "sessions": len(bars),
+        "frequency": "monthly",
+        "returns": {"since_start": since_start},
+    }
 
 
 def build_feed_snapshot(config: dict, *, now: Optional[datetime] = None) -> dict:
@@ -86,6 +114,10 @@ def build_feed_snapshot(config: dict, *, now: Optional[datetime] = None) -> dict
         "source_kind": "feed", "frequency": "daily",
         "source": YAHOO_EOD_SOURCE, "retrieved_at": datetime.now(timezone.utc).isoformat(),
     })
+    if config.get("asset_type") == "commodity":
+        hero = _build_monthly_hero_series(config["symbol"])
+        if hero:
+            snapshot["hero_series"] = hero
     return snapshot
 
 

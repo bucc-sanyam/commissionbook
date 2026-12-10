@@ -109,7 +109,7 @@ def analysis_index():
         human_time=_human,
         index_news=index_impacts(briefing),
         market_news=top_market_items(briefing, 3),
-        sparklines={asset_id: sparkline_points(snap) for asset_id, snap in snapshots.items()},
+        sparklines={asset_id: sparkline_points((snap or {}).get("hero_series") or snap, samples=240) for asset_id, snap in snapshots.items()},
         items=items,
         requests_list=requests_list,
         is_admin=is_admin,

@@ -260,30 +260,32 @@
 
     const techEl = document.getElementById("story-tech-chart");
     const rsiEl = document.getElementById("story-rsi-chart");
-    if (techEl) {
+    const tm = data.tech_market || m;
+    const ts = tm && tm.series;
+    if (techEl && ts && ts.time && ts.time.length) {
       const tech = LW.createChart(techEl, baseOptions(c, true));
       const candles = tech.addCandlestickSeries({
         upColor: c.up, downColor: c.down, borderUpColor: c.up, borderDownColor: c.down, wickUpColor: c.up, wickDownColor: c.down,
         priceLineVisible: false,
       });
-      candles.setData(s.time.map((t, i) => ({ time: t, open: s.open[i], high: s.high[i], low: s.low[i], close: s.close[i] })));
+      candles.setData(ts.time.map((t, i) => ({ time: t, open: ts.open[i], high: ts.high[i], low: ts.low[i], close: ts.close[i] })));
       const volume = tech.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "", lastValueVisible: false, priceLineVisible: false });
       tech.priceScale("").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-      volume.setData(s.time.map((t, i) => ({ time: t, value: s.volume[i] || 0, color: alpha(s.close[i] >= s.open[i] ? c.up : c.down, 0.35) })));
+      volume.setData(ts.time.map((t, i) => ({ time: t, value: ts.volume[i] || 0, color: alpha(ts.close[i] >= ts.open[i] ? c.up : c.down, 0.35) })));
       const line = (values, color) => {
-        if (!values.some((v) => v !== null)) return;
+        if (!values || !values.some((v) => v !== null)) return;
         const series = tech.addLineSeries({ color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-        series.setData(s.time.map((t, i) => (values[i] === null ? { time: t } : { time: t, value: values[i] })));
+        series.setData(ts.time.map((t, i) => (values[i] === null ? { time: t } : { time: t, value: values[i] })));
       };
-      line(s.sma20, c.accent);
-      line(s.sma50, c.warn);
+      line(ts.sma20, c.accent);
+      line(ts.sma50, c.warn);
       tech.timeScale().fitContent();
       charts.push(tech);
 
-      if (rsiEl && s.rsi14.some((v) => v !== null)) {
+      if (rsiEl && ts.rsi14 && ts.rsi14.some((v) => v !== null)) {
         const rsiChart = LW.createChart(rsiEl, { ...baseOptions(c, true), timeScale: { visible: false, fixLeftEdge: true, fixRightEdge: true } });
         const rsi = rsiChart.addLineSeries({ color: c.accent, lineWidth: 2, priceLineVisible: false });
-        rsi.setData(s.time.map((t, i) => (s.rsi14[i] === null ? { time: t } : { time: t, value: s.rsi14[i] })));
+        rsi.setData(ts.time.map((t, i) => (ts.rsi14[i] === null ? { time: t } : { time: t, value: ts.rsi14[i] })));
         [[70, c.neg], [30, c.pos]].forEach(([price, color]) => rsi.createPriceLine({ price, color, lineWidth: 1, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: true, title: "" }));
         rsiChart.priceScale("right").applyOptions({ autoScale: false, scaleMargins: { top: 0.08, bottom: 0.08 } });
         rsi.applyOptions({ autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) });

@@ -87,9 +87,10 @@
         {% endif %}
         <dl class="story-card-stats">
           {% if snap and snap.last %}
+          {% set tile_mkt = (snap.hero_series if snap.hero_series else snap) %}
           <div><dt>{{ 'Latest close (proxy)' if snap.is_proxy else ('Latest reported ' ~ snap.observation if snap.source_kind == 'report' and snap.observation else 'Latest close') }}</dt><dd class="tabular">₹{{ '{:,.2f}'.format(snap.last.close) }}</dd></div>
-          {% if snap.returns and snap.returns.since_start is not none %}
-          <div><dt>{{ 'Past year' if snap.sessions >= 240 else 'Since first session' }}</dt><dd class="tabular {{ 'pos' if snap.returns.since_start > 0 else 'neg' }}">{{ '%+.1f'|format(snap.returns.since_start) }}%</dd></div>
+          {% if tile_mkt.returns and tile_mkt.returns.since_start is not none %}
+          <div><dt>{{ ('Since ' ~ tile_mkt.first.date[:4]) if snap.hero_series else ('Past year' if tile_mkt.sessions >= 240 else 'Since first session') }}</dt><dd class="tabular {{ 'pos' if tile_mkt.returns.since_start > 0 else 'neg' }}">{{ '%+.1f'|format(tile_mkt.returns.since_start) }}%</dd></div>
           {% endif %}
           {% endif %}
           {% if story or item.report %}<div><dt>Chapters</dt><dd>{{ story.chapters|length if story else (asset.chapter_count or (9 if asset.asset_type == 'commodity' else 12)) }}</dd></div>{% endif %}
