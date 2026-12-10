@@ -19,7 +19,7 @@ def _number(environ, key, default, low, high, cast):
 @dataclass(frozen=True)
 class BriefingConfig:
     api_key: str = field(default="", repr=False)
-    model: str = "gemini-3.8-flash"
+    model: str = "gemini-2.5-flash"
     timeout_seconds: float = 25.0
     max_assets_per_call: int = 8
     max_parallel_calls: int = 3
@@ -31,7 +31,7 @@ class BriefingConfig:
     @classmethod
     def from_env(cls, environ=None):
         env = os.environ if environ is None else environ
-        return cls(api_key=env.get("GEMINI_API_KEY", "").strip(), model=env.get("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash",
+        return cls(api_key=env.get("GEMINI_API_KEY", "").strip(), model=env.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
                    timeout_seconds=_number(env, "GEMINI_TIMEOUT_SECONDS", 25., 5., 55., float),
                    max_assets_per_call=_number(env, "BRIEFING_MAX_ASSETS_PER_CALL", 8, 1, 15, int),
                    max_parallel_calls=_number(env, "BRIEFING_MAX_PARALLEL_CALLS", 3, 1, 4, int))
