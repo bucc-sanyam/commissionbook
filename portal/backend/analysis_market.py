@@ -60,7 +60,17 @@ def market_config_for(asset_id: str, story: Optional[dict] = None) -> Optional[d
         if symbol:
             return {"symbol": symbol, "label": story["listing"], "unit": "\u20b9 / share", "is_proxy": False,
                     "proxy_note": None, "subject": story["stock_name"], "origin": "derived"}
-    return None                                    # commodities are never guessed
+    if asset_id == "silver" and story.get("asset_type") == "commodity" and story.get("currency") == "INR":
+        return {
+            "symbol": "SILVERBEES.NS",
+            "label": "NSE: SILVERBEES (proxy)",
+            "unit": "\u20b9 / ETF unit",
+            "is_proxy": True,
+            "proxy_note": "Nippon India Silver ETF (SILVERBEES) stands in for the Indian silver price until MCX data is connected. Its units, costs and trading hours differ from MCX Silver futures.",
+            "subject": "Silver ETF proxy (SILVERBEES)",
+            "origin": "tracking",
+        }
+    return None                                    # other commodities are never guessed
 
 
 def build_feed_snapshot(config: dict, *, now: Optional[datetime] = None) -> dict:

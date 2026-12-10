@@ -645,8 +645,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/index.html": {
-    "mtime": 1796915798.3014681,
-    "ast_hash": "76baf93e6cbd987ccc4bc0defcaa99c8",
+    "mtime": 1796920793.3693254,
+    "ast_hash": "560204f28fbd45edd48b329d81f774da",
     "semantic_hash": ""
   },
   "stock_analysis/IMPLEMENTATION_PLAN.md": {
@@ -712,8 +712,8 @@
     "semantic_hash": ""
   },
   "portal/backend/analysis_market.py": {
-    "mtime": 1796912530.3451853,
-    "ast_hash": "0d9b6ab52fb949c73e9de2ce56f2b982",
+    "mtime": 1796920793.301546,
+    "ast_hash": "bc4a94556f87a49d173922000755ba7c",
     "semantic_hash": ""
   },
   "portal/backend/research_stories.py": {
@@ -738,8 +738,8 @@
     "semantic_hash": ""
   },
   "portal/static/analysis-story.js": {
-    "mtime": 1796911516.2536016,
-    "ast_hash": "6492407c1dd6172b79f561430691f7d4",
+    "mtime": 1796920793.3250828,
+    "ast_hash": "04c39a00f375d4efe642926b1cb79fbe",
     "semantic_hash": ""
   },
   "portal/static/theme-dark.css": {
@@ -804,8 +804,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/story.html": {
-    "mtime": 1796915798.3243504,
-    "ast_hash": "e395320b7066569745da54b973e84e63",
+    "mtime": 1796920793.424311,
+    "ast_hash": "11d45c3499951bb499da2b25f9e8bd79",
     "semantic_hash": ""
   },
   "portal/supabase/migrations/017_analysis_market_snapshots.sql": {
@@ -849,8 +849,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/import.html": {
-    "mtime": 1796915798.3438268,
-    "ast_hash": "7a88df956c5adc75deb7b4ad1c392abc",
+    "mtime": 1796920793.445357,
+    "ast_hash": "073a0db7de60368ea002a1ffc7b6eb91",
     "semantic_hash": ""
   },
   "portal/templates/analysis/imported_story.html": {
@@ -1099,8 +1099,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/briefing.html": {
-    "mtime": 1796915846.288017,
-    "ast_hash": "68f7fe4afb3c6cf6e0a1be0f1b308294",
+    "mtime": 1796920793.3486683,
+    "ast_hash": "1fafde844fc23336b4f009267278c566",
     "semantic_hash": ""
   }
 }

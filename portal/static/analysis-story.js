@@ -245,9 +245,13 @@
         bottomLineColor: c.neg, bottomFillColor1: alpha(c.neg, 0.03), bottomFillColor2: alpha(c.neg, 0.28),
       });
       line.setData(s.time.map((t, i) => ({ time: t, value: s.close[i] })));
-      const markers = (data.events || []).filter((ev) => ev.date).map((ev) => {
+      const firstDate = s.time.length ? istDate(s.time[0]) : "";
+      const seenTimes = new Set();
+      const markers = (data.events || []).filter((ev) => ev.date && (!firstDate || ev.date >= firstDate)).map((ev) => {
         const idx = s.time.findIndex((t) => istDate(t) >= ev.date);
-        return idx < 0 ? null : { time: s.time[idx], position: "aboveBar", color: c.accent, shape: "circle", text: ev.label };
+        if (idx < 0 || seenTimes.has(s.time[idx])) return null;
+        seenTimes.add(s.time[idx]);
+        return { time: s.time[idx], position: "aboveBar", color: c.accent, shape: "circle", text: ev.label };
       }).filter(Boolean).sort((a, b) => a.time - b.time);
       line.setMarkers(markers);
       hero.timeScale().fitContent();

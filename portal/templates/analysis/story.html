@@ -4,7 +4,7 @@
 {% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=8) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=9) }}">
 {% endblock %}
 
 {% macro money(value) -%}₹{{ '{:,.2f}'.format(value) }}{%- endmacro %}
@@ -587,6 +587,6 @@
 <script src="{{ url_for('static', filename='analysis-forecast.js', v=1) }}"></script>
 {% endif %}
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
-<script src="{{ url_for('static', filename='analysis-story.js', v=5) }}"></script>
+<script src="{{ url_for('static', filename='analysis-story.js', v=6) }}"></script>
 <script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
 {% endblock %}
