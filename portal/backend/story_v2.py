@@ -1,6 +1,7 @@
 """Strict parser, semantic validator, and view-model normalizer for Portal Research JSON v2."""
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -88,6 +89,15 @@ _ROOT_REQUIRED = {
     "chapters",
     "datasets",
 }
+_ROOT_OPTIONAL = {"tracking"}
+FEED_SYMBOL_RE = re.compile(r"^[A-Z0-9][A-Z0-9&-]{0,31}\.(NS|BO)$")
+_VENUE_SUFFIX = {"NSE": "NS", "BSE": "BO"}
+_EVENT_LABEL_MAX = 12
+_SCENARIO_NAME_MAX = 40
+_KEYWORD_MAX = 60
+_FEED_LABEL_MAX = 60
+_FEED_UNIT_MAX = 40
+_PROXY_NOTE_MAX = 400
 _ASSET_REQUIRED = {
     "type",
     "name",
@@ -204,7 +214,7 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
     if not isinstance(doc, dict):
         raise StoryImportError("Root JSON value must be an object {...}.")
 
-    extra_root = set(doc.keys()) - _ROOT_REQUIRED
+    extra_root = set(doc.keys()) - (_ROOT_REQUIRED | _ROOT_OPTIONAL)
     if extra_root:
         raise StoryImportError(f"Unexpected root field(s): {', '.join(sorted(extra_root))}.")
     missing_root = _ROOT_REQUIRED - set(doc.keys())
@@ -349,8 +359,13 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
         blocks = ch["blocks"]
         if not isinstance(blocks, list):
             raise StoryImportError(f"{p}.blocks: must be an array.")
+        chapter_ids = frozenset(expected_ids)
         for b_idx, blk in enumerate(blocks):
-            _validate_block(blk, valid_source_ids, f"{p}.blocks[{b_idx}]")
+            _validate_block(blk, valid_source_ids, f"{p}.blocks[{b_idx}]", chapter_ids=chapter_ids)
+
+    # Tracking (v2.1 optional)
+    if "tracking" in doc:
+        _validate_tracking(doc["tracking"], asset)
 
     # Datasets
     datasets = doc["datasets"]
@@ -372,7 +387,13 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
     return doc
 
 
-def _validate_block(blk: Any, valid_source_ids: set[str], path: str) -> None:
+def _validate_block(
+    blk: Any,
+    valid_source_ids: set[str],
+    path: str,
+    *,
+    chapter_ids: frozenset[str] = frozenset(),
+) -> None:
     if not isinstance(blk, dict):
         raise StoryImportError(f"{path}: block must be an object.")
     btype = blk.get("type")
@@ -433,6 +454,21 @@ def _validate_block(blk: Any, valid_source_ids: set[str], path: str) -> None:
             _require_nonempty_str(ev["title"], f"{ep}.title")
             _require_nonempty_str(ev["text"], f"{ep}.text")
             _validate_refs(ev["refs"], valid_source_ids, f"{ep}.refs", allow_empty=False)
+            if ev.get("label") is not None:
+                lbl = _require_nonempty_str(ev["label"], f"{ep}.label")
+                if len(lbl) > _EVENT_LABEL_MAX:
+                    raise StoryImportError(
+                        f"{ep}.label: use at most {_EVENT_LABEL_MAX} characters (got {len(lbl)})."
+                    )
+            if ev.get("affects") is not None:
+                aff = ev["affects"]
+                if not isinstance(aff, list) or not all(isinstance(a, str) for a in aff) or len(set(aff)) != len(aff):
+                    raise StoryImportError(f"{ep}.affects: must be an array of unique chapter IDs.")
+                unknown = [a for a in aff if chapter_ids and a not in chapter_ids]
+                if unknown:
+                    raise StoryImportError(
+                        f"{ep}.affects: unknown chapter ID(s) {unknown}. Use IDs from {sorted(chapter_ids)}."
+                    )
     elif btype == "verdict":
         for k in ("optimism", "caution", "watch"):
             arr = blk.get(k)
@@ -444,14 +480,91 @@ def _validate_block(blk: Any, valid_source_ids: set[str], path: str) -> None:
         seen_cases: set[str] = set()
         for s_idx, sc in enumerate(scenarios):
             sp = f"{path}.scenarios[{s_idx}]"
-            if not isinstance(sc, dict) or set(sc.keys()) != {"case", "text"}:
-                raise StoryImportError(f"{sp}: must have exact keys case, text.")
+            if not isinstance(sc, dict) or not {"case", "text"} <= sc.keys() or (set(sc.keys()) - {"case", "text", "name"}):
+                raise StoryImportError(f"{sp}: must have keys case and text, and may have name.")
             if sc["case"] not in {"base", "bull", "bear"}:
                 raise StoryImportError(f"{sp}.case: must be 'base', 'bull', or 'bear'.")
             if sc["case"] in seen_cases:
                 raise StoryImportError(f"{sp}.case: duplicate scenario case {sc['case']!r}.")
             seen_cases.add(sc["case"])
             _require_nonempty_str(sc["text"], f"{sp}.text")
+            if "name" in sc:
+                sc_name = _require_nonempty_str(sc["name"], f"{sp}.name")
+                if len(sc_name) > _SCENARIO_NAME_MAX:
+                    raise StoryImportError(f"{sp}.name: use at most {_SCENARIO_NAME_MAX} characters.")
+
+
+def _validate_news_keywords(kws: Any) -> None:
+    if not isinstance(kws, list) or not (1 <= len(kws) <= 6):
+        raise StoryImportError("tracking.news_keywords: must be an array of 1 to 6 phrases.")
+    seen: set[str] = set()
+    for idx, kw in enumerate(kws):
+        kp = f"tracking.news_keywords[{idx}]"
+        s = _require_nonempty_str(kw, kp)
+        if not (2 <= len(s) <= _KEYWORD_MAX):
+            raise StoryImportError(f"{kp}: length must be 2–{_KEYWORD_MAX} characters.")
+        low = s.lower()
+        if low in seen:
+            raise StoryImportError(f"{kp}: duplicate phrase {s!r} (case-insensitive).")
+        seen.add(low)
+
+
+def _validate_tracking(tracking: Any, asset: dict[str, Any]) -> None:
+    if not isinstance(tracking, dict) or set(tracking.keys()) != {"price_feed", "news_keywords"}:
+        raise StoryImportError("tracking: must have exact keys price_feed, news_keywords.")
+    _validate_news_keywords(tracking["news_keywords"])
+    feed = tracking["price_feed"]
+    if feed is None:
+        return
+    keys = {"symbol", "label", "unit", "is_proxy", "proxy_note"}
+    if not isinstance(feed, dict) or set(feed.keys()) != keys:
+        raise StoryImportError(
+            "tracking.price_feed: must be null or have exact keys " + ", ".join(sorted(keys)) + "."
+        )
+    symbol = _require_nonempty_str(feed["symbol"], "tracking.price_feed.symbol")
+    if not FEED_SYMBOL_RE.match(symbol):
+        raise StoryImportError(
+            "tracking.price_feed.symbol: use an upper-case NSE (.NS) or BSE (.BO) Yahoo symbol, e.g. BLSPOLY.NS or SILVERBEES.NS."
+        )
+    label = _require_nonempty_str(feed["label"], "tracking.price_feed.label")
+    if len(label) > _FEED_LABEL_MAX:
+        raise StoryImportError(f"tracking.price_feed.label: use at most {_FEED_LABEL_MAX} characters.")
+    unit = _require_nonempty_str(feed["unit"], "tracking.price_feed.unit")
+    if len(unit) > _FEED_UNIT_MAX:
+        raise StoryImportError(f"tracking.price_feed.unit: use at most {_FEED_UNIT_MAX} characters.")
+    if not isinstance(feed["is_proxy"], bool):
+        raise StoryImportError("tracking.price_feed.is_proxy: must be a boolean.")
+    if feed["is_proxy"]:
+        note = _require_nonempty_str(feed["proxy_note"], "tracking.price_feed.proxy_note")
+        if len(note) > _PROXY_NOTE_MAX:
+            raise StoryImportError(f"tracking.price_feed.proxy_note: use at most {_PROXY_NOTE_MAX} characters.")
+    elif feed["proxy_note"] is not None:
+        raise StoryImportError("tracking.price_feed.proxy_note: must be null when is_proxy is false.")
+
+    base, suffix = symbol.rsplit(".", 1)
+    own = (asset.get("symbol") or "").strip().upper()
+    if asset["type"] == "equity":
+        if feed["is_proxy"]:
+            raise StoryImportError("tracking.price_feed.is_proxy: must be false for equities.")
+        if asset["currency"] != "INR":
+            raise StoryImportError("tracking.price_feed: equity feeds are only supported for INR assets.")
+        if not own or base != own:
+            raise StoryImportError(
+                f"tracking.price_feed.symbol: equity feed base ({base}) must match asset.symbol ({own or 'missing'})."
+            )
+        venue = (asset.get("venue") or "").strip().upper()
+        expected_suffix = _VENUE_SUFFIX.get(venue)
+        if expected_suffix and suffix != expected_suffix:
+            raise StoryImportError(
+                f"tracking.price_feed.symbol: expected .{expected_suffix} for venue {venue}."
+            )
+    else:
+        is_self_etf = asset["instrument"] == "etf" and base == own
+        if feed["is_proxy"] == is_self_etf:
+            raise StoryImportError(
+                "tracking.price_feed.is_proxy: must be false only when the feed is the ETF itself; "
+                "set true with a proxy_note for any other listed stand-in."
+            )
 
 
 def _validate_datasets(
@@ -690,5 +803,6 @@ def normalize_v2_story(doc: dict[str, Any], stock_name: Optional[str] = None) ->
         "chapters": chapters,
         "chapter_count": len(chapters),
         "datasets": doc["datasets"],
+        "tracking": copy.deepcopy(doc.get("tracking")),
         "sources": sources,
     }

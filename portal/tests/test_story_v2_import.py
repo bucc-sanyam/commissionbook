@@ -122,6 +122,7 @@ def _make_equity_v2() -> dict:
                 "basis": "Consolidated INR crore",
                 "refs": ["S1"],
                 "rows": [
+                    {"year": "FY2024", "sales": 350, "operating_profit": 40, "net_profit": 25, "operating_cash_flow": 27},
                     {"year": "FY2025", "sales": 400, "operating_profit": 48, "net_profit": 30, "operating_cash_flow": 32},
                     {"year": "FY2026", "sales": 460, "operating_profit": 56, "net_profit": 36, "operating_cash_flow": 38},
                 ],

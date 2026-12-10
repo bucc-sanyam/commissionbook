@@ -79,6 +79,7 @@ def admin_only_required(function):
 @admin_or_client_required
 def analysis_index():
     from portal.backend.analysis_market import load_index_pulse
+    from portal.backend.daily_briefing import SLOTS, _human, index_impacts, latest_briefing, summary_lead, top_market_items
 
     ptype, pid = _current_principal()
     is_admin = ptype == "admin"
@@ -86,11 +87,18 @@ def analysis_index():
     requests_list = repo.list_research_requests(client_id=None if is_admin else pid)
     progress = repo.get_learning_progress(ptype, pid)
     snapshots = {item["asset"]["asset_id"]: repo.get_market_snapshot(item["asset"]["asset_id"]) for item in items}
+    briefing = latest_briefing()
     return render_template(
         "analysis/index.html",
         stories=STORIES,
         snapshots=snapshots,
         index_pulse=load_index_pulse(),
+        briefing=briefing,
+        briefing_summary=summary_lead(briefing, 2),
+        briefing_slots=SLOTS,
+        human_time=_human,
+        index_news=index_impacts(briefing),
+        market_news=top_market_items(briefing, 3),
         sparklines={asset_id: sparkline_points(snap) for asset_id, snap in snapshots.items()},
         items=items,
         requests_list=requests_list,
@@ -101,16 +109,62 @@ def analysis_index():
     )
 
 
+@analysis_bp.route("/briefing", methods=["GET"])
+@admin_or_client_required
+def analysis_briefing():
+    from portal.backend.daily_briefing import SLOTS, _human, latest_briefing, top_market_items
+
+    ptype, _ = _current_principal()
+    is_admin = ptype == "admin"
+    history = repo.list_daily_briefings(14)
+    req_id = (request.args.get("id") or "").strip()
+    valid_ids = {h["briefing_id"] for h in history}
+    if req_id:
+        if req_id not in valid_ids:
+            abort(404, description="Briefing not found.")
+        briefing = repo.get_daily_briefing(req_id)
+    else:
+        briefing = latest_briefing()
+    assets = {item["asset"]["asset_id"]: item["asset"] for item in repo.list_assets(include_drafts=is_admin)}
+    return render_template(
+        "analysis/briefing.html",
+        briefing=briefing,
+        history=history,
+        slots=SLOTS,
+        human_time=_human,
+        market_items=top_market_items(briefing, 10),
+        assets=assets,
+        is_admin=is_admin,
+        active_nav="analysis",
+    )
+
+
 @analysis_bp.route("/<asset_id>", methods=["GET"])
 @admin_or_client_required
 def analysis_detail(asset_id: str):
+    from portal.backend.daily_briefing import asset_news
+
     ptype, pid = _current_principal()
     is_admin = ptype == "admin"
+    todays_news = asset_news(asset_id)
     imported = repo.get_imported_story(asset_id, include_drafts=is_admin)
     if imported:
+        from portal.backend.analysis_market import market_config_for
         from portal.backend.story_view_model import build_imported_story_view_model
-        vm = build_imported_story_view_model(imported["story"], imported["asset_id"])
+
         terms = {e.term_id: e.to_dict() for e in list_glossary_entries()}
+        config = market_config_for(asset_id, imported["story"])
+        feed = repo.get_market_snapshot(asset_id) if config else None
+        if feed and config and feed.get("symbol") != config["symbol"]:
+            feed = None
+        vm = build_imported_story_view_model(
+            imported["story"],
+            imported["asset_id"],
+            feed_snapshot=feed,
+            market_config=config,
+            known_terms=terms,
+            todays_news=todays_news,
+        )
         return render_template(
             "analysis/story.html",
             bundle=vm["bundle"],
@@ -123,6 +177,10 @@ def analysis_detail(asset_id: str):
             divergence=vm["divergence"],
             market=vm["market"],
             outlook=vm["outlook"],
+            diagnostics=vm["diagnostics"],
+            todays_news=vm["todays_news"],
+            can_refresh_market=bool(config),
+            preview_form=None,
             terms=terms,
             is_admin=is_admin,
             imported_asset_id=imported["asset_id"],
@@ -165,6 +223,7 @@ def analysis_detail(asset_id: str):
             "analysis/story.html", bundle=bundle, research=RESEARCH_PROFILES.get(asset_id), story=story, acts=ACTS,
             fundamentals=fundamentals, peer_valuation=peer_valuation, shareholding=shareholding, divergence=divergence,
             market=market, outlook=build_illustrative_outlook(market),
+            todays_news=todays_news, can_refresh_market=True, diagnostics=[], preview_form=None,
             terms=terms, is_admin=is_admin,
             asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
             daily_concept=daily_concept.to_dict() if daily_concept else None, active_nav="analysis",
@@ -295,49 +354,95 @@ def api_calculate_term():
 
 @analysis_bp.route("/api/daily-update", methods=["POST"])
 def api_daily_update():
-    """Refresh public discovery links for published assets."""
+    """Refresh public discovery links, market snapshots, and/or index levels."""
+    import time as _time
     import httpx
+    from portal.backend.analysis_market import refresh_all_market_snapshots, refresh_index_snapshots
     from portal.backend.security import has_cron_credential
     from stock_analysis.providers.public_data import NEWS_QUERIES, discover_news
 
     if not session.get("admin") and not has_cron_credential():
         abort(401, description="Unauthorized daily update invocation.")
-    from portal.backend.analysis_market import refresh_index_snapshots, refresh_market_snapshot
 
-    part = (request.args.get("part") or "").strip().lower()
-    if part == "indices":
+    raw_part = request.args.get("part")
+    part = (raw_part or "").strip().lower()
+    if raw_part is not None and part not in {"links", "market", "indices", "all"}:
+        return jsonify(error=f"Unknown part {raw_part!r}."), 400
+
+    deadline = _time.monotonic() + 50.0
+    run_links = part in {"", "links", "all"}
+    run_market = part in {"", "market", "all"}
+    run_indices = part in {"indices", "all"}
+
+    updates: dict = {}
+    link_failed: list[str] = []
+    if run_links:
+        for item in repo.list_assets():
+            asset_id = item["asset"]["asset_id"]
+            if asset_id not in NEWS_QUERIES:
+                continue
+            try:
+                updates[asset_id] = discover_news(asset_id)
+            except (httpx.HTTPError, ValueError):
+                link_failed.append(asset_id)
+        repo.save_public_news(updates)
+
+    market = {"refreshed": [], "failed": [], "skipped": [], "remaining": []}
+    if run_market:
+        ids = [item["asset"]["asset_id"] for item in repo.list_assets()]
+        market = refresh_all_market_snapshots(ids, deadline=deadline)
+
+    idx_res = {"refreshed": [], "failed": []}
+    if run_indices:
         idx_res = refresh_index_snapshots()
-        status = 503 if idx_res["failed"] and not idx_res["refreshed"] else 200
+
+    if raw_part is None:
+        any_ok = bool(updates or market["refreshed"])
+        any_fail = bool(link_failed or market["failed"])
+        status = 503 if any_fail and not any_ok else 200
         return jsonify(
-            part="indices",
-            indices_refreshed=idx_res["refreshed"],
-            indices_failed=idx_res["failed"],
-            failed=idx_res["failed"],
+            completed=len(updates),
+            failed=link_failed,
+            market_refreshed=market["refreshed"],
+            market_failed=market["failed"],
+            market_skipped=market["skipped"],
+            market_remaining=market["remaining"],
         ), status
 
-    updates = {}
-    failed = []
-    for item in repo.list_assets():
-        asset_id = item["asset"]["asset_id"]
-        if asset_id not in NEWS_QUERIES:
-            continue
-        try:
-            updates[asset_id] = discover_news(asset_id)
-        except (httpx.HTTPError, ValueError):
-            failed.append(asset_id)
-    repo.save_public_news(updates)
-    refreshed, market_failed = [], []
-    for item in repo.list_assets():
-        asset_id = item["asset"]["asset_id"]
-        if asset_id not in STORIES:
-            continue
-        try:
-            refresh_market_snapshot(asset_id)
-            refreshed.append(asset_id)
-        except (httpx.HTTPError, ValueError):
-            market_failed.append(asset_id)
-    status = 503 if (failed or market_failed) and not (updates or refreshed) else 200
-    return jsonify(completed=len(updates), failed=failed, market_refreshed=refreshed, market_failed=market_failed), status
+    all_failed = link_failed + market["failed"] + idx_res["failed"]
+    any_ok = bool(updates or market["refreshed"] or idx_res["refreshed"])
+    status = 503 if all_failed and not any_ok else 200
+    body: dict = {"part": part, "failed": all_failed}
+    if run_links:
+        body["completed"] = len(updates)
+    if run_market:
+        body.update({
+            "market_refreshed": market["refreshed"],
+            "market_failed": market["failed"],
+            "market_skipped": market["skipped"],
+            "market_remaining": market["remaining"],
+        })
+    if run_indices:
+        body.update({
+            "indices_refreshed": idx_res["refreshed"],
+            "indices_failed": idx_res["failed"],
+        })
+    return jsonify(body), status
+
+
+@analysis_bp.route("/api/daily-briefing", methods=["POST"])
+def api_daily_briefing():
+    from portal.backend.daily_briefing import SLOTS, run_daily_briefing
+    from portal.backend.security import has_cron_credential
+
+    if not session.get("admin") and not has_cron_credential():
+        abort(401, description="Unauthorized daily briefing invocation.")
+    slot = (request.args.get("slot") or "manual").strip().lower()
+    if slot not in SLOTS:
+        return jsonify(error=f"Unknown slot {slot!r}."), 400
+    resume = (request.args.get("resume") or "0").strip().lower() in {"1", "true", "yes"}
+    body, status = run_daily_briefing(slot, resume=resume)
+    return jsonify(body), status
 
 
 @analysis_bp.route("/admin/assets/<asset_id>/refresh-market", methods=["POST"])
@@ -345,7 +450,7 @@ def api_daily_update():
 def refresh_market(asset_id: str):
     import httpx
     from flask import flash
-    from portal.backend.analysis_market import refresh_index_snapshots, refresh_market_snapshot
+    from portal.backend.analysis_market import market_config_for, refresh_index_snapshots, refresh_market_snapshot
     if asset_id == "all":
         refreshed, failed = [], []
         for aid in list(STORIES.keys()):
@@ -365,12 +470,13 @@ def refresh_market(asset_id: str):
     imported = repo.get_imported_story(asset_id, include_drafts=True)
     if asset_id not in STORIES and not imported:
         abort(404)
+    story = (imported or {}).get("story")
     try:
-        if asset_id in STORIES:
-            refresh_market_snapshot(asset_id)
-            flash("Market data refreshed.", "success")
+        if not market_config_for(asset_id, story):
+            flash("This story has no price feed. Edit it and add tracking.price_feed to show daily charts.", "info")
         else:
-            flash("Imported story uses its dated research snapshot.", "info")
+            refresh_market_snapshot(asset_id, story=story)
+            flash("Market data refreshed.", "success")
     except (httpx.HTTPError, ValueError) as exc:
         flash(f"Market data could not be refreshed: {exc}", "error")
     return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
@@ -407,6 +513,74 @@ def _parse_import_submission(stock_name: str, raw_markdown: str, json_file) -> t
     return parse_stock_story_markdown(stock_name, text_val), text_val
 
 
+def _refresh_feed_quietly(asset_id: str, story: dict) -> None:
+    import httpx
+    from flask import flash
+    from portal.backend.analysis_market import market_config_for, refresh_market_snapshot
+
+    config = market_config_for(asset_id, story)
+    if not config:
+        repo.delete_market_snapshot(asset_id)
+        return
+    existing = repo.get_market_snapshot(asset_id)
+    if existing and existing.get("symbol") != config["symbol"]:
+        repo.delete_market_snapshot(asset_id)
+    try:
+        refresh_market_snapshot(asset_id, story=story)
+    except (httpx.HTTPError, ValueError):
+        flash("Story saved. Its price chart will appear after the next market refresh.", "info")
+
+
+def _render_v2_preview(parsed: dict, asset_id: str, stock_name: str, raw_markdown: str, expected_updated_at: Optional[str]):
+    import httpx
+    from portal.backend.analysis_market import build_feed_snapshot, market_config_for
+    from portal.backend.daily_briefing import asset_news
+    from portal.backend.story_view_model import build_imported_story_view_model
+
+    terms = {e.term_id: e.to_dict() for e in list_glossary_entries()}
+    config = market_config_for(asset_id, parsed)
+    try:
+        feed = build_feed_snapshot(config) if config else None
+    except (httpx.HTTPError, ValueError):
+        feed = None
+    vm = build_imported_story_view_model(
+        parsed,
+        asset_id,
+        feed_snapshot=feed,
+        market_config=config,
+        known_terms=terms,
+        todays_news=asset_news(asset_id),
+    )
+    return render_template(
+        "analysis/story.html",
+        bundle=vm["bundle"],
+        research=vm["research"],
+        story=vm["story"],
+        acts=ACTS,
+        fundamentals=vm["fundamentals"],
+        peer_valuation=vm["peer_valuation"],
+        shareholding=vm["shareholding"],
+        divergence=vm["divergence"],
+        market=vm["market"],
+        outlook=vm["outlook"],
+        diagnostics=vm["diagnostics"],
+        todays_news=vm["todays_news"],
+        can_refresh_market=False,
+        preview_form={
+            "action_url": request.path,
+            "stock_name": stock_name,
+            "raw_text": raw_markdown,
+            "expected_updated_at": expected_updated_at,
+        },
+        terms=terms,
+        is_admin=True,
+        imported_asset_id=asset_id,
+        asset_options=[item["asset"] for item in repo.list_assets(include_drafts=True)],
+        daily_concept=None,
+        active_nav="analysis",
+    )
+
+
 @analysis_bp.route("/import", methods=["GET", "POST"])
 @admin_only_required
 def import_stock_analysis():
@@ -425,40 +599,44 @@ def import_stock_analysis():
         json_file = request.files.get("json_file")
         action = (request.form.get("action") or "publish").strip().lower()
 
-        try:
-            parsed, raw_markdown = _parse_import_submission(stock_name, raw_markdown, json_file)
-            if action == "preview":
-                preview_story = parsed
-                preview_vm = build_imported_story_view_model(parsed, parsed["asset_id"])
-            else:
-                summary_payload = {
-                    "hook": parsed["hook"],
-                    "research_date": parsed["research_date"],
-                    "industry": parsed["industry"],
-                    "asset_type": parsed["asset_type"],
-                    "currency": parsed["currency"],
-                    "quote_unit": parsed["quote_unit"],
-                    "chapter_count": parsed["chapter_count"],
-                }
-                saved = repo.save_imported_story(
-                    asset_id=parsed["asset_id"],
-                    stock_name=parsed["stock_name"],
-                    normalized_name=normalize_stock_name(parsed["stock_name"]),
-                    listing=parsed["listing"],
-                    raw_markdown=raw_markdown,
-                    story_payload=parsed,
-                    summary_payload=summary_payload,
-                    publication_state="published",
-                    asset_type=parsed["asset_type"],
-                    instrument=parsed["instrument"],
-                    currency=parsed["currency"],
-                    quote_unit=parsed["quote_unit"],
-                    chapter_count=parsed["chapter_count"],
-                    identity_key=parsed["identity_key"],
-                )
-                return redirect(url_for("analysis.analysis_detail", asset_id=saved["asset_id"]))
-        except StoryImportError as exc:
-            error_msg = str(exc)
+        if action != "edit":
+            try:
+                parsed, raw_markdown = _parse_import_submission(stock_name, raw_markdown, json_file)
+                if action == "preview":
+                    if parsed.get("format") == "v2":
+                        return _render_v2_preview(parsed, parsed["asset_id"], stock_name or parsed["stock_name"], raw_markdown, None)
+                    preview_story = parsed
+                    preview_vm = build_imported_story_view_model(parsed, parsed["asset_id"])
+                else:
+                    summary_payload = {
+                        "hook": parsed["hook"],
+                        "research_date": parsed["research_date"],
+                        "industry": parsed["industry"],
+                        "asset_type": parsed["asset_type"],
+                        "currency": parsed["currency"],
+                        "quote_unit": parsed["quote_unit"],
+                        "chapter_count": parsed["chapter_count"],
+                    }
+                    saved = repo.save_imported_story(
+                        asset_id=parsed["asset_id"],
+                        stock_name=parsed["stock_name"],
+                        normalized_name=normalize_stock_name(parsed["stock_name"]),
+                        listing=parsed["listing"],
+                        raw_markdown=raw_markdown,
+                        story_payload=parsed,
+                        summary_payload=summary_payload,
+                        publication_state="published",
+                        asset_type=parsed["asset_type"],
+                        instrument=parsed["instrument"],
+                        currency=parsed["currency"],
+                        quote_unit=parsed["quote_unit"],
+                        chapter_count=parsed["chapter_count"],
+                        identity_key=parsed["identity_key"],
+                    )
+                    _refresh_feed_quietly(saved["asset_id"], parsed)
+                    return redirect(url_for("analysis.analysis_detail", asset_id=saved["asset_id"]))
+            except (StoryImportError, ValueError) as exc:
+                error_msg = str(exc)
 
     terms = {e.term_id: e.to_dict() for e in list_glossary_entries()} if preview_vm else {}
     return render_template(
@@ -480,7 +658,9 @@ def import_stock_analysis():
 @analysis_bp.route("/<asset_id>/delete", methods=["POST"])
 @admin_only_required
 def delete_imported_story(asset_id: str):
-    repo.delete_imported_story(asset_id)
+    if asset_id in STORIES or not repo.delete_imported_story(asset_id):
+        abort(404)
+    repo.delete_market_snapshot(asset_id)
     return redirect(url_for("analysis.analysis_index"))
 
 
@@ -507,42 +687,46 @@ def edit_imported_story(asset_id: str):
         json_file = request.files.get("json_file")
         expected_updated_at = request.form.get("expected_updated_at") or expected_updated_at
         action = (request.form.get("action") or "publish").strip().lower()
-        try:
-            parsed, raw_markdown = _parse_import_submission(stock_name, raw_markdown, json_file)
-            if action == "preview":
-                preview_story = parsed
-                preview_vm = build_imported_story_view_model(parsed, asset_id)
-            else:
-                summary_payload = {
-                    "hook": parsed["hook"],
-                    "research_date": parsed["research_date"],
-                    "industry": parsed["industry"],
-                    "asset_type": parsed["asset_type"],
-                    "currency": parsed["currency"],
-                    "quote_unit": parsed["quote_unit"],
-                    "chapter_count": parsed["chapter_count"],
-                }
-                repo.save_imported_story(
-                    asset_id=asset_id,
-                    stock_name=parsed["stock_name"],
-                    normalized_name=normalize_stock_name(parsed["stock_name"]),
-                    listing=parsed["listing"],
-                    raw_markdown=raw_markdown,
-                    story_payload=parsed,
-                    summary_payload=summary_payload,
-                    publication_state="published",
-                    asset_type=parsed["asset_type"],
-                    instrument=parsed["instrument"],
-                    currency=parsed["currency"],
-                    quote_unit=parsed["quote_unit"],
-                    chapter_count=parsed["chapter_count"],
-                    identity_key=parsed["identity_key"],
-                    explicit_edit=True,
-                    expected_updated_at=expected_updated_at,
-                )
-                return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
-        except StoryImportError as exc:
-            error_msg = str(exc)
+        if action != "edit":
+            try:
+                parsed, raw_markdown = _parse_import_submission(stock_name, raw_markdown, json_file)
+                if action == "preview":
+                    if parsed.get("format") == "v2":
+                        return _render_v2_preview(parsed, asset_id, stock_name or parsed["stock_name"], raw_markdown, expected_updated_at)
+                    preview_story = parsed
+                    preview_vm = build_imported_story_view_model(parsed, asset_id)
+                else:
+                    summary_payload = {
+                        "hook": parsed["hook"],
+                        "research_date": parsed["research_date"],
+                        "industry": parsed["industry"],
+                        "asset_type": parsed["asset_type"],
+                        "currency": parsed["currency"],
+                        "quote_unit": parsed["quote_unit"],
+                        "chapter_count": parsed["chapter_count"],
+                    }
+                    repo.save_imported_story(
+                        asset_id=asset_id,
+                        stock_name=parsed["stock_name"],
+                        normalized_name=normalize_stock_name(parsed["stock_name"]),
+                        listing=parsed["listing"],
+                        raw_markdown=raw_markdown,
+                        story_payload=parsed,
+                        summary_payload=summary_payload,
+                        publication_state="published",
+                        asset_type=parsed["asset_type"],
+                        instrument=parsed["instrument"],
+                        currency=parsed["currency"],
+                        quote_unit=parsed["quote_unit"],
+                        chapter_count=parsed["chapter_count"],
+                        identity_key=parsed["identity_key"],
+                        explicit_edit=True,
+                        expected_updated_at=expected_updated_at,
+                    )
+                    _refresh_feed_quietly(asset_id, parsed)
+                    return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
+            except (StoryImportError, ValueError) as exc:
+                error_msg = str(exc)
 
     terms = {e.term_id: e.to_dict() for e in list_glossary_entries()} if preview_vm else {}
     return render_template(

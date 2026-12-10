@@ -2,23 +2,56 @@ name: Daily analysis news
 
 on:
   schedule:
-    - cron: '37 13 * * *'
+    - cron: '0 2 * * *'      # 07:30 IST every day: pre-open briefing
+    - cron: '0 11 * * 1-5'   # 16:30 IST weekdays: prices, links, post-close briefing
   workflow_dispatch:
+    inputs:
+      slot:
+        type: choice
+        options: [manual, pre_open, post_close]
+        default: manual
 
 permissions: {}
-
 concurrency: analysis-news-refresh
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      UPDATER_ORIGIN: ${{ vars.PUBLIC_BASE_URL || 'https://alder-vane.vercel.app' }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      SLOT: ${{ github.event_name == 'workflow_dispatch' && inputs.slot || (github.event.schedule == '0 2 * * *' && 'pre_open' || 'post_close') }}
     steps:
-      - name: Refresh public news links
-        env:
-          UPDATER_ORIGIN: ${{ vars.PUBLIC_BASE_URL || 'https://alder-vane.vercel.app' }}
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      - name: Check secret
+        run: test -n "$CRON_SECRET"
+      - name: Refresh index levels
         run: |
-          test -n "$CRON_SECRET"
-          curl --proto "=https" --max-time 60 --fail-with-body --silent --show-error \
-            --request POST --header "Authorization: Bearer ${CRON_SECRET}" \
-            "${UPDATER_ORIGIN%/}/analysis/api/daily-update" | jq -e '.failed | length == 0'
+          curl --proto "=https" --max-time 60 --fail-with-body --silent --show-error --request POST \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            "${UPDATER_ORIGIN%/}/analysis/api/daily-update?part=indices" | jq -e '.failed | length == 0'
+      - name: Refresh story prices
+        if: env.SLOT != 'pre_open'
+        run: |
+          curl --proto "=https" --max-time 60 --fail-with-body --silent --show-error --request POST \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            "${UPDATER_ORIGIN%/}/analysis/api/daily-update?part=market" | jq -e '.failed | length == 0'
+      - name: Refresh discovery links
+        if: env.SLOT != 'pre_open'
+        continue-on-error: true
+        run: |
+          curl --proto "=https" --max-time 60 --fail-with-body --silent --show-error --request POST \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            "${UPDATER_ORIGIN%/}/analysis/api/daily-update?part=links" | jq '{completed, failed}'
+      - name: Build news briefing
+        run: |
+          resume=0
+          for attempt in 1 2 3; do
+            body=$(curl --proto "=https" --max-time 60 --silent --show-error --request POST \
+              --header "Authorization: Bearer ${CRON_SECRET}" \
+              "${UPDATER_ORIGIN%/}/analysis/api/daily-briefing?slot=${SLOT}&resume=${resume}")
+            echo "$body" | jq '{status, briefing_id, remaining: (.remaining | length), failed}'
+            [ "$(echo "$body" | jq '.remaining | length')" = "0" ] && break
+            resume=1
+          done
+          echo "$body" | jq -e '.status == "complete" or .status == "partial"'

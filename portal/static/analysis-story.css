@@ -522,3 +522,42 @@ html:has(.story), body:has(.story), .app-shell:has(.story) { overflow-x: clip; }
 .story-imported-metrics dd { margin: 0; overflow-wrap: anywhere; }
 .story-imported-metrics small { display: block; color: var(--muted); }
 .story-chapter-evidence caption { text-align: left; margin-bottom: .5rem; font-weight: 600; }
+.story-preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--s-card, var(--surface));
+}
+.story-diagnostics li.is-warn { color: var(--negative); }
+.story-driver-reading { font-size: 0.9rem; color: var(--muted); margin: 0.25rem 0 0.5rem; }
+.story-component-refs { margin-top: 0.5rem; }
+.story-news-impact {
+  margin: 1rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--s-card, var(--surface));
+}
+.story-news-items { margin: 0.5rem 0; padding-left: 1.15rem; }
+.impact-chip {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+.impact-positive { color: var(--positive); border-color: var(--positive); }
+.impact-negative { color: var(--negative); border-color: var(--negative); }
+.impact-mixed, .impact-neutral, .impact-unclear, .impact-none { color: var(--muted); }
+.pulse-note { margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--muted); }

@@ -4,7 +4,7 @@
 {% block breadcrumb %}Research stories{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=6) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=7) }}">
 {% endblock %}
 
 {% block content %}
@@ -16,13 +16,11 @@
     <div class="library-actions">
       {% if is_admin %}
         <a class="btn btn-primary" href="{{ url_for('analysis.import_stock_analysis') }}">Add analysis</a>
-        <form method="post" action="{{ url_for('analysis.refresh_market', asset_id='all') }}" style="display:inline;">
-          {{ csrf() }}
-          <button type="submit" class="btn">Refresh market data</button>
-        </form>
+        <button type="button" class="btn" id="refresh-market-news">Refresh market &amp; news</button>
       {% endif %}
       <a class="btn" href="{{ url_for('analysis.analysis_glossary') }}">My vocabulary · {{ saved_count }} saved</a>
     </div>
+    {% if is_admin %}<p class="muted" id="refresh-market-news-status" role="status" aria-live="polite"></p>{% endif %}
   </header>
 
   <section class="market-pulse-strip" aria-label="Daily market pulse">
@@ -39,11 +37,26 @@
         {% if card.quote %}<span class="muted">Intraday {{ '{:,.2f}'.format(card.quote.price) }} at {{ card.quote.time_ist }} IST · may be delayed</span>{% endif %}
         {% if card.spark %}<svg class="story-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ card.spark }}"/></svg>{% endif %}
       {% endif %}
+      {% set imp = (index_news or {}).get(card.index_id) %}
+      {% if imp %}<span class="impact-chip impact-{{ imp.impact }}">{{ imp.label }}</span><p class="pulse-note">{{ imp.summary }}</p>{% endif %}
     </div>
     {% endfor %}
     <div class="pulse-card pulse-news">
-      <span class="pulse-label">Past-Day Market News</span>
-      <p class="muted" style="margin:0.25rem 0 0;">Stored daily headlines and macro summaries appear here after the scheduled market update.</p>
+      <span class="pulse-label">Today's market news</span>
+      {% if briefing and briefing.market %}
+        <p class="pulse-note"><strong>{{ briefing_slots.get(briefing.slot, 'Briefing') }}</strong> · {{ human_time(briefing.generated_at) }} IST</p>
+        <p style="margin:0.35rem 0;">{{ briefing_summary }}</p>
+        {% if market_news %}
+        <ul class="story-news-items">
+          {% for it in market_news %}
+          <li><a href="{{ it.url }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a> <span class="muted">· {{ it.source }}</span></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        <a class="story-card-cta" href="{{ url_for('analysis.analysis_briefing') }}">Read today's briefing <span aria-hidden="true">→</span></a>
+      {% else %}
+        <p class="muted" style="margin:0.25rem 0 0;">The first briefing appears after the next scheduled update.</p>
+      {% endif %}
     </div>
   </section>
 
@@ -166,6 +179,34 @@
     if (searchInput) {
       searchInput.addEventListener("input", applyFilters);
     }
+
+    const btn = document.getElementById("refresh-market-news");
+    if (btn) btn.addEventListener("click", async () => {
+      const token = document.querySelector('meta[name="csrf-token"]')?.content || "";
+      const status = document.getElementById("refresh-market-news-status");
+      const steps = [
+        ["Index levels", "/analysis/api/daily-update?part=indices"],
+        ["Story prices", "/analysis/api/daily-update?part=market"],
+        ["News briefing", "/analysis/api/daily-briefing?slot=manual"],
+      ];
+      btn.disabled = true; let ok = 0; const notes = [];
+      for (const [label, url] of steps) {
+        status.textContent = `${label}…`;
+        try {
+          const r = await fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {"X-CSRF-Token": token, "Accept": "application/json"},
+          });
+          const body = await r.json().catch(() => ({}));
+          if (r.ok) ok += 1;
+          else notes.push(`${label}: ${body.error || (r.status === 429 ? "refreshed recently, try again later" : "failed")}`);
+        } catch (_) { notes.push(`${label}: network error`); }
+      }
+      status.textContent = notes.length ? notes.join(" · ") : "Updated. Reloading…";
+      if (ok) setTimeout(() => location.reload(), notes.length ? 2500 : 400);
+      btn.disabled = false;
+    });
   })();
 </script>
 {% endblock %}

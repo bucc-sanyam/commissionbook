@@ -24,3 +24,11 @@ jobs:
           curl --proto "=https" --max-time 60 --fail --silent --show-error --output /dev/null \
             --request POST --header "Authorization: Bearer ${CRON_SECRET}" \
             "${UPDATER_ORIGIN%/}/api/cron/update-prices"
+      - name: Refresh index levels
+        continue-on-error: true
+        env:
+          UPDATER_ORIGIN: ${{ vars.PUBLIC_BASE_URL || 'https://alder-vane.vercel.app' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --proto "=https" --max-time 30 --fail --silent --show-error --output /dev/null --request POST \
+            --header "Authorization: Bearer ${CRON_SECRET}" "${UPDATER_ORIGIN%/}/analysis/api/daily-update?part=indices"

@@ -267,6 +267,97 @@ def save_market_snapshot(asset_id: str, snapshot: dict[str, Any]) -> None:
     )
 
 
+def delete_market_snapshot(asset_id: str) -> None:
+    try:
+        get_db().execute("DELETE FROM analysis_market_snapshots WHERE asset_id = ?", (asset_id,))
+    except Exception:
+        pass
+
+
+def save_daily_briefing(briefing_id: str, slot: str, status: str, payload: dict[str, Any]) -> None:
+    now = utc_now_iso()
+    get_db().execute(
+        "INSERT INTO analysis_daily_briefings (briefing_id, slot, status, payload, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?) "
+        "ON CONFLICT (briefing_id) DO UPDATE SET slot = excluded.slot, status = excluded.status, "
+        "payload = excluded.payload, updated_at = excluded.updated_at",
+        (briefing_id, slot, status, json.dumps(payload), now, now),
+    )
+
+
+def get_daily_briefing(briefing_id: str) -> Optional[dict[str, Any]]:
+    try:
+        row = get_db().execute(
+            "SELECT briefing_id, slot, status, payload, created_at, updated_at "
+            "FROM analysis_daily_briefings WHERE briefing_id = ?",
+            (briefing_id,),
+        ).fetchone()
+    except Exception:
+        return None
+    if not row:
+        return None
+    data = json.loads(row["payload"])
+    return {
+        **data,
+        "briefing_id": row["briefing_id"],
+        "slot": row["slot"],
+        "status": row["status"],
+        "created_at": str(row["created_at"]),
+        "updated_at": str(row["updated_at"]),
+    }
+
+
+def get_latest_daily_briefing() -> Optional[dict[str, Any]]:
+    try:
+        row = get_db().execute(
+            "SELECT briefing_id, slot, status, payload, created_at, updated_at "
+            "FROM analysis_daily_briefings WHERE status IN ('complete', 'partial') "
+            "ORDER BY created_at DESC LIMIT 1"
+        ).fetchone()
+    except Exception:
+        return None
+    if not row:
+        return None
+    data = json.loads(row["payload"])
+    return {
+        **data,
+        "briefing_id": row["briefing_id"],
+        "slot": row["slot"],
+        "status": row["status"],
+        "created_at": str(row["created_at"]),
+        "updated_at": str(row["updated_at"]),
+    }
+
+
+def list_daily_briefings(limit: int = 14) -> list[dict[str, Any]]:
+    try:
+        rows = get_db().execute(
+            "SELECT briefing_id, slot, status, created_at "
+            "FROM analysis_daily_briefings ORDER BY created_at DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    except Exception:
+        return []
+    return [
+        {
+            "briefing_id": r["briefing_id"],
+            "slot": r["slot"],
+            "status": r["status"],
+            "created_at": str(r["created_at"]),
+        }
+        for r in rows
+    ]
+
+
+def prune_daily_briefings(keep_days: int = 30) -> None:
+    from datetime import datetime, timedelta, timezone
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=keep_days)).isoformat()
+    try:
+        get_db().execute("DELETE FROM analysis_daily_briefings WHERE created_at < ?", (cutoff,))
+    except Exception:
+        pass
+
+
 def ensure_imported_stories_schema(db) -> None:
     """Upgrade existing SQLite imported_stock_stories tables with typed columns."""
     if getattr(db, "is_postgres", False) or "psycopg" in type(getattr(db, "connection", None)).__module__:
