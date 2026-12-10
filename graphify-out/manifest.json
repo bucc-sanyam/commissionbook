@@ -640,13 +640,13 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/glossary.html": {
-    "mtime": 1796840261.0,
-    "ast_hash": "4bd52218027662ae35e06b72ff1c68ba",
+    "mtime": 1796928786.900513,
+    "ast_hash": "9b65583179d6763bcb912a46f5f2a1eb",
     "semantic_hash": ""
   },
   "portal/templates/analysis/index.html": {
-    "mtime": 1796928240.9999928,
-    "ast_hash": "27dc185f0910b87118c1447661c960f5",
+    "mtime": 1796929107.1958935,
+    "ast_hash": "a1216325dc7545e2233bca24c5be8025",
     "semantic_hash": ""
   },
   "stock_analysis/IMPLEMENTATION_PLAN.md": {
@@ -749,8 +749,8 @@
     "semantic_hash": ""
   },
   "portal/tests/test_research_stories.py": {
-    "mtime": 1796925787.1057801,
-    "ast_hash": "77a3ded0116780a4e492349a8c95e146",
+    "mtime": 1796929107.21727,
+    "ast_hash": "d7b1115c87e39d1cd8ddb19e3211d3a5",
     "semantic_hash": ""
   },
   "portal/tests/test_theme.py": {
@@ -804,8 +804,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/story.html": {
-    "mtime": 1796927325.1803663,
-    "ast_hash": "7852c4b7ebce43a4de940f778e638393",
+    "mtime": 1796928786.8720334,
+    "ast_hash": "d054f1c3c9a85d83adc00500f5a9f0d6",
     "semantic_hash": ""
   },
   "portal/supabase/migrations/017_analysis_market_snapshots.sql": {
@@ -849,13 +849,13 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/import.html": {
-    "mtime": 1796920793.445357,
-    "ast_hash": "073a0db7de60368ea002a1ffc7b6eb91",
+    "mtime": 1796928786.8791065,
+    "ast_hash": "ef584adcdd18d04a7ecfda604ef8a794",
     "semantic_hash": ""
   },
   "portal/templates/analysis/imported_story.html": {
-    "mtime": 1796840261.0,
-    "ast_hash": "357e4fc544dca77fd9b97c441c1d36da",
+    "mtime": 1796928786.8863196,
+    "ast_hash": "f8d400bb9917d24db7ff6f0e365c22dc",
     "semantic_hash": ""
   },
   "stock_analysis/bharat rasayan.md": {
@@ -1099,8 +1099,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/briefing.html": {
-    "mtime": 1796928241.0051432,
-    "ast_hash": "85fd7ad1a9811284dc7ed2fb55bad9a7",
+    "mtime": 1796928786.8637874,
+    "ast_hash": "51cfdf7007299d78b2b22112af88ba6e",
     "semantic_hash": ""
   }
 }

@@ -138,6 +138,7 @@
   "136": "story-v2.schema.json",
   "137": "dependencies",
   "138": ".Hu",
+  "139": ".Ot",
   "140": "datasets",
   "141": "blocks",
   "142": ".St",
@@ -155,6 +156,7 @@
   "154": "required",
   "155": "properties",
   "156": "properties",
+  "157": "c",
   "158": "properties",
   "159": "definitions",
   "160": "d",
@@ -188,7 +190,9 @@
   "188": "kpis",
   "189": "ji",
   "190": ".Su",
+  "191": "sources",
   "192": "blocks",
   "193": "parseSource",
+  "194": "TestEquityStoryNewSections",
   "196": "sources"
 }

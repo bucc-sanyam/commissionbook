@@ -1,16 +1,16 @@
 # Graph Report - Commission  (2026-12-11)
 
 ## Corpus Check
-- 141 files · ~390,467 words
+- 141 files · ~390,492 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3995 nodes · 7745 edges · 196 communities (160 shown, 36 thin omitted)
+- 3995 nodes · 7745 edges · 197 communities (160 shown, 37 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 167 edges (avg confidence: 0.68)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aaf8ca3c`
+- Built from commit: `ca543637`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -207,6 +207,7 @@
 - blocks
 - parseSource
 - TestEquityStoryNewSections
+- kpis
 - sources
 
 ## God Nodes (most connected - your core abstractions)
@@ -236,23 +237,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (196 total, 36 thin omitted)
+## Communities (197 total, 37 thin omitted)
 
 ### Community 0 - "he"
-Cohesion: 0.05
-Nodes (46): minLength, type, properties, minLength, type, anyOf, enum, type (+38 more)
+Cohesion: 0.07
+Nodes (35): minLength, type, properties, minLength, type, anyOf, pattern, type (+27 more)
 
 ### Community 1 - "web.py"
 Cohesion: 0.04
 Nodes (93): click, defusedxml_common, hashlib, hmac, itsdangerous, math, openpyxl, openpyxl_cell_cell (+85 more)
 
 ### Community 2 - "pn"
-Cohesion: 0.08
+Cohesion: 0.10
 Nodes (3): ii, pn, ys()
 
 ### Community 3 - "zi"
 Cohesion: 0.07
-Nodes (32): minLength, type, properties, minLength, type, anyOf, pattern, type (+24 more)
+Nodes (35): minLength, type, properties, minLength, type, anyOf, pattern, type (+27 more)
 
 ### Community 4 - "zi"
 Cohesion: 0.22
@@ -335,8 +336,8 @@ Cohesion: 0.18
 Nodes (20): build_illustrative_outlook(), Zero-drift volatility scenarios, not a fitted forecasting model., build_imported_story_view_model(), _build_market_from_v2(), _complete_annual_rows(), _demand_from_balances(), _events_from_timeline(), _iso_to_utc_seconds() (+12 more)
 
 ### Community 30 - "ks"
-Cohesion: 0.06
-Nodes (36): properties, minLength, type, close, dii_pct, fii_pct, financial_from, financial_to (+28 more)
+Cohesion: 0.05
+Nodes (39): additionalProperties, properties, items, minItems, type, close, dii_pct, fii_pct (+31 more)
 
 ### Community 31 - ".Ab"
 Cohesion: 0.14
@@ -374,10 +375,6 @@ Nodes (24): Appendix B: Research stories code, B1. Technical indicators and read
 Cohesion: 0.17
 Nodes (17): statistics, atr_series(), build_technical_snapshot(), _date(), _human(), max_drawdown(), _money(), _pct() (+9 more)
 
-### Community 45 - "ji"
-Cohesion: 0.50
-Nodes (4): items, minItems, type, kpis
-
 ### Community 46 - "z"
 Cohesion: 0.06
 Nodes (35): 10. Admin research and daily updates, 11. LangGraph workflow, 12. Forecast methodology and evaluation, 13. API and user flows, 14. Implementation phases and acceptance, 15. Costs and external dependencies, 16. Context-efficient implementation handoff, 17. Copy-and-paste implementation prompt (+27 more)
@@ -399,8 +396,8 @@ Cohesion: 0.08
 Nodes (38): additionalProperties, properties, required, type, additionalProperties, properties, required, type (+30 more)
 
 ### Community 52 - "AnalysisStore"
-Cohesion: 0.07
-Nodes (45): additionalProperties, properties, required, type, additionalProperties, properties, required, type (+37 more)
+Cohesion: 0.08
+Nodes (38): additionalProperties, properties, required, type, additionalProperties, properties, required, type (+30 more)
 
 ### Community 53 - ".Fc"
 Cohesion: 0.20
@@ -423,8 +420,8 @@ Cohesion: 0.26
 Nodes (7): collect_news(), parse_feed(), parse_published(), `timeout` limits each feed; `deadline` (a time.monotonic() value) limits the who, Feed, Feed registry; discovery is optional and not a source of article bodies., NewsFeedTests
 
 ### Community 62 - "at"
-Cohesion: 0.06
-Nodes (33): properties, close, dii_pct, fii_pct, financial_from, financial_to, geography, group (+25 more)
+Cohesion: 0.05
+Nodes (39): additionalProperties, properties, items, minItems, type, close, dii_pct, fii_pct (+31 more)
 
 ### Community 64 - "zt"
 Cohesion: 0.18
@@ -455,15 +452,15 @@ Cohesion: 0.10
 Nodes (19): ACT I — THE BUSINESS, ACT II — THE NUMBERS, ACT III — THE MARKET, ACT IV — THE VERDICT, Bharat Rasayan Limited, Chapter 10: Both Sides, Scenarios & Watchlist, Chapter 11: Key Takeaways & Concept to Master, Chapter 12: Illustrative 1-Month Volatility Outlook (+11 more)
 
 ### Community 73 - ".O_"
-Cohesion: 0.06
-Nodes (39): minLength, type, properties, minLength, type, anyOf, pattern, type (+31 more)
+Cohesion: 0.07
+Nodes (34): minLength, type, properties, minLength, type, anyOf, pattern, type (+26 more)
 
 ### Community 74 - "gt"
 Cohesion: 0.17
 Nodes (11): 1. Project Overview, 2. Technology Stack, 3. Directory Structure & Key Files, 4. Financial & Business Logic, 5. Security & Authentication, 6. Development & Deployment Guidelines, Commission Book — Project Summary, Commission Rules (+3 more)
 
 ### Community 75 - "typing"
-Cohesion: 0.22
+Cohesion: 0.35
 Nodes (4): hn(), ln(), rn(), tn()
 
 ### Community 78 - "Appendix A: Dark theme code"
@@ -472,19 +469,19 @@ Nodes (11): A1. Colour bridge codemod (`/tmp/dark_bridge_codemod.py`), A2. Dark 
 
 ### Community 84 - "vn"
 Cohesion: 0.06
-Nodes (34): additionalProperties, required, dii_pct, fii_pct, financial_from, financial_to, geography, group (+26 more)
+Nodes (33): required, close, dii_pct, fii_pct, financial_from, financial_to, fixing, geography (+25 more)
 
 ### Community 85 - "ft"
 Cohesion: 0.06
-Nodes (38): additionalProperties, pattern, required, type, dii_pct, fii_pct, financial_from, financial_to (+30 more)
+Nodes (34): required, close, dii_pct, fii_pct, financial_from, financial_to, fixing, geography (+26 more)
 
 ### Community 86 - "Appendix C: Quality assurance"
 Cohesion: 0.25
 Nodes (7): Appendix C: Quality assurance, C1. Sample data, C1a. `qa_seed.py` (save as `/tmp/qa_seed.py`), C2. Two servers for comparison, C3. Dark audit (`/tmp/qa_dark_audit.py`), C4. Light-mode equivalence (`/tmp/qa_light_equivalence.py`), C5. Manual checklist (390 px phone and 1440 px desktop)
 
 ### Community 87 - "kpis"
-Cohesion: 0.12
-Nodes (17): additionalProperties, required, type, chapter, source, answer, blocks, date (+9 more)
+Cohesion: 0.08
+Nodes (27): additionalProperties, type, oneOf, additionalProperties, required, type, definitions, asset (+19 more)
 
 ### Community 88 - "fundamentals.py"
 Cohesion: 0.50
@@ -511,8 +508,8 @@ Cohesion: 0.08
 Nodes (4): ge(), O(), se(), xe
 
 ### Community 94 - ".Fi"
-Cohesion: 0.05
-Nodes (39): additionalProperties, required, close, dii_pct, fii_pct, financial_from, financial_to, fixing (+31 more)
+Cohesion: 0.06
+Nodes (33): required, close, dii_pct, fii_pct, financial_from, financial_to, fixing, geography (+25 more)
 
 ### Community 96 - "theme.js"
 Cohesion: 0.50
@@ -543,8 +540,8 @@ Cohesion: 0.10
 Nodes (24): additionalProperties, required, type, asset, market, adjustment, category, contract (+16 more)
 
 ### Community 104 - "upload.js"
-Cohesion: 0.05
-Nodes (13): dt, G(), H, ki, L, ni, os(), tt (+5 more)
+Cohesion: 0.06
+Nodes (12): dt, G(), H, ki, L, ni, tt, u() (+4 more)
 
 ### Community 105 - "required"
 Cohesion: 0.10
@@ -567,8 +564,8 @@ Cohesion: 0.10
 Nodes (22): minLength, type, kpi, context, label, value, additionalProperties, properties (+14 more)
 
 ### Community 113 - "properties"
-Cohesion: 0.12
-Nodes (16): minLength, type, properties, minLength, type, answer, lesson, question (+8 more)
+Cohesion: 0.09
+Nodes (22): minLength, type, properties, minLength, pattern, type, minLength, minLength (+14 more)
 
 ### Community 114 - "story_view_model.py"
 Cohesion: 0.12
@@ -579,16 +576,16 @@ Cohesion: 0.11
 Nodes (19): $ref, $ref, $ref, $ref, additionalProperties, properties, required, type (+11 more)
 
 ### Community 116 - "items"
-Cohesion: 0.43
-Nodes (7): high, low, open, dependencies, high, low, open
+Cohesion: 0.14
+Nodes (18): high, low, open, additionalProperties, dependencies, minLength, pattern, type (+10 more)
 
 ### Community 117 - "required"
-Cohesion: 0.14
-Nodes (14): additionalProperties, required, type, chapter, answer, blocks, date, id (+6 more)
+Cohesion: 0.12
+Nodes (17): additionalProperties, required, type, chapter, source, answer, blocks, date (+9 more)
 
 ### Community 118 - "properties"
 Cohesion: 0.12
-Nodes (16): anyOf, source, date, publisher, title, url, minLength, type (+8 more)
+Nodes (17): anyOf, minLength, pattern, type, date, id, publisher, title (+9 more)
 
 ### Community 119 - "properties"
 Cohesion: 0.09
@@ -596,19 +593,19 @@ Nodes (22): additionalProperties, properties, required, type, contract_spec, for
 
 ### Community 120 - "properties"
 Cohesion: 0.12
-Nodes (17): anyOf, minLength, pattern, type, date, id, publisher, title (+9 more)
+Nodes (16): anyOf, source, date, publisher, title, url, minLength, type (+8 more)
 
 ### Community 121 - "properties"
-Cohesion: 0.09
-Nodes (22): minLength, type, properties, minLength, pattern, type, minLength, minLength (+14 more)
+Cohesion: 0.12
+Nodes (16): minLength, type, properties, minLength, type, answer, lesson, question (+8 more)
 
 ### Community 122 - "properties"
 Cohesion: 0.11
 Nodes (19): $ref, $ref, $ref, $ref, additionalProperties, properties, required, type (+11 more)
 
 ### Community 123 - "required"
-Cohesion: 0.12
-Nodes (17): additionalProperties, required, type, chapter, source, answer, blocks, date (+9 more)
+Cohesion: 0.14
+Nodes (14): additionalProperties, required, type, chapter, answer, blocks, date, id (+6 more)
 
 ### Community 124 - "properties"
 Cohesion: 0.15
@@ -663,16 +660,16 @@ Cohesion: 0.29
 Nodes (6): additionalProperties, allOf, description, $schema, title, type
 
 ### Community 137 - "dependencies"
-Cohesion: 0.14
-Nodes (18): high, low, open, additionalProperties, dependencies, minLength, pattern, type (+10 more)
+Cohesion: 0.16
+Nodes (16): high, low, open, additionalProperties, dependencies, pattern, type, high (+8 more)
 
 ### Community 138 - ".Hu"
 Cohesion: 0.11
 Nodes (24): required, required, adjustment, category, contract, currency, effective_date, frequency (+16 more)
 
 ### Community 140 - "datasets"
-Cohesion: 0.09
-Nodes (27): additionalProperties, required, type, required, asset, adjustment, category, contract (+19 more)
+Cohesion: 0.11
+Nodes (24): required, required, adjustment, category, contract, currency, effective_date, frequency (+16 more)
 
 ### Community 141 - "blocks"
 Cohesion: 0.67
@@ -719,12 +716,12 @@ Cohesion: 0.09
 Nodes (4): A(), en(), ht, st
 
 ### Community 154 - "required"
-Cohesion: 0.12
-Nodes (17): additionalProperties, required, type, chapter, source, answer, blocks, date (+9 more)
+Cohesion: 0.08
+Nodes (27): additionalProperties, type, oneOf, additionalProperties, required, type, definitions, asset (+19 more)
 
 ### Community 155 - "properties"
-Cohesion: 0.10
-Nodes (20): additionalProperties, properties, type, pattern, type, contract_spec, format, pattern (+12 more)
+Cohesion: 0.12
+Nodes (17): additionalProperties, properties, type, contract_spec, format, pattern, type, exclusiveMinimum (+9 more)
 
 ### Community 156 - "properties"
 Cohesion: 0.12
@@ -739,8 +736,8 @@ Cohesion: 0.12
 Nodes (17): anyOf, minLength, pattern, type, date, id, publisher, title (+9 more)
 
 ### Community 159 - "definitions"
-Cohesion: 0.13
-Nodes (15): additionalProperties, type, oneOf, definitions, asset, block, market, price_feed (+7 more)
+Cohesion: 0.14
+Nodes (14): price_feed, type, additionalProperties, allOf, description, properties, type, is_proxy (+6 more)
 
 ### Community 161 - "daily_briefing.py"
 Cohesion: 0.13
@@ -764,11 +761,11 @@ Nodes (14): $ref, anyOf, minLength, type, properties, asset, financials_through,
 
 ### Community 167 - "$ref"
 Cohesion: 0.15
-Nodes (13): items, minItems, type, items, minItems, type, $ref, blocks (+5 more)
+Nodes (13): items, minItems, type, items, minItems, type, $ref, items (+5 more)
 
 ### Community 168 - "$ref"
 Cohesion: 0.15
-Nodes (13): items, minItems, type, items, minItems, type, $ref, items (+5 more)
+Nodes (13): items, minItems, type, items, minItems, type, $ref, blocks (+5 more)
 
 ### Community 169 - "Phase 01 · Schema v2.1 (validator and normaliser)"
 Cohesion: 0.15
@@ -843,8 +840,8 @@ Cohesion: 0.24
 Nodes (6): equity_v21(), Tests for the additive v2.1 fields: tracking, event label/affects, scenario name, silver_v21(), TestStoryV21, _validate(), _make_equity_v2()
 
 ### Community 188 - "kpis"
-Cohesion: 0.14
-Nodes (5): as(), ls(), on, ut, wt()
+Cohesion: 0.10
+Nodes (6): as(), ls(), on, os(), ut, wt()
 
 ### Community 189 - "ji"
 Cohesion: 0.20
@@ -862,6 +859,10 @@ Nodes (4): items, minItems, type, blocks
 Cohesion: 0.14
 Nodes (14): price_feed, type, additionalProperties, allOf, description, properties, type, is_proxy (+6 more)
 
+### Community 195 - "kpis"
+Cohesion: 0.50
+Nodes (4): items, minItems, type, kpis
+
 ### Community 196 - "sources"
 Cohesion: 0.10
 Nodes (4): bn, ji, qi(), T()
@@ -869,14 +870,14 @@ Nodes (4): bn, ji, qi(), T()
 ## Knowledge Gaps
 - **1198 isolated node(s):** `$schema`, `title`, `description`, `type`, `additionalProperties` (+1193 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **36 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `an()` connect `an` to `lightweight-charts.js`, `ps`, `lightweight-charts.js`, `typing`, `ds`, `.St`, `TestAnalysisPortal`, `u`, `.l`, `ji`?**
   _High betweenness centrality (0.010) - this node is a cross-community bridge._
-- **Why does `ki` connect `upload.js` to `gs`, `pn`, `zi`, `lightweight-charts.js`, `ps`, `lightweight-charts.js`, `an`, `ds`, `.St`, `database.py`, `u`, `yi`, `ht`, `.l`, `.Ab`, `ki`, `c`, `.ko`, `.i_`, `__init__.py`, `sources`, `.Bn`, `typing`, `.m_`?**
+- **Why does `ki` connect `upload.js` to `gs`, `pn`, `zi`, `lightweight-charts.js`, `ps`, `lightweight-charts.js`, `an`, `ds`, `.St`, `database.py`, `u`, `yi`, `ht`, `.l`, `.Ab`, `ki`, `c`, `.ko`, `.i_`, `__init__.py`, `kpis`, `sources`, `.Bn`, `typing`, `.m_`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Why does `create_app()` connect `ValidationError` to `web.py`, `TestEquityStoryNewSections`, `.key`, `analysis_repository.py`, `trade_parser.py`, `prices.py`, `os`, `ResearchStoryTests`, `.ju`, `.Ot`?**
   _High betweenness centrality (0.007) - this node is a cross-community bridge._
@@ -885,6 +886,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `$schema`, `title`, `description` to the rest of the system?**
   _1198 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `he` be split into smaller, more focused modules?**
-  _Cohesion score 0.04927536231884058 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06554621848739496 - nodes in this community are weakly interconnected._
 - **Should `web.py` be split into smaller, more focused modules?**
   _Cohesion score 0.03533294505921181 - nodes in this community are weakly interconnected._

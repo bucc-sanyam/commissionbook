@@ -4,7 +4,7 @@
 {% block breadcrumb %}Research stories{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=11) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=12) }}">
 {% endblock %}
 
 {% block content %}
@@ -23,9 +23,9 @@
     {% if is_admin %}<p class="muted" id="refresh-market-news-status" role="status" aria-live="polite"></p>{% endif %}
   </header>
 
-  <section class="market-pulse-strip" aria-label="Daily market pulse">
+  <section class="market-pulse-strip pulse-card pulse-unified" aria-label="Daily market pulse and briefing">
     {% for card in index_pulse %}
-    <div class="pulse-card" data-index="{{ card.index_id }}">
+    <div class="pulse-section pulse-index" data-index="{{ card.index_id }}">
       <span class="pulse-label">{{ card.label }}</span>
       {% if card.status == 'missing' %}
         <strong class="pulse-val">Awaiting update</strong>
@@ -41,7 +41,7 @@
       {% if imp %}<span class="impact-chip impact-{{ imp.impact }}">{{ imp.label }}</span><p class="pulse-note">{{ imp.summary }}</p>{% endif %}
     </div>
     {% endfor %}
-    <div class="pulse-card pulse-news">
+    <div class="pulse-section pulse-news">
       <span class="pulse-label">Today's market news</span>
       {% if briefing and briefing.market %}
         <p class="pulse-note"><strong>{{ briefing_slots.get(briefing.slot, 'Briefing') }}</strong> · {{ human_time(briefing.generated_at) }} IST</p>

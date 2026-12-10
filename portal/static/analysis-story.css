@@ -412,6 +412,35 @@ html:has(.story) { scroll-behavior: smooth; }
   margin: 1rem 0;
 }
 
+.market-pulse-strip.pulse-unified {
+  grid-template-columns: minmax(170px, 1fr) minmax(170px, 1fr) minmax(260px, 1.45fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.pulse-section {
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.pulse-section + .pulse-section {
+  border-left: 1px solid var(--line);
+}
+
+@media (max-width: 860px) {
+  .market-pulse-strip.pulse-unified {
+    grid-template-columns: 1fr;
+  }
+  .pulse-section + .pulse-section {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
 .pulse-card {
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);

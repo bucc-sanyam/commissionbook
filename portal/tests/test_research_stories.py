@@ -179,7 +179,9 @@ class ResearchStoryTests(unittest.TestCase):
         self.assertNotIn('id="sidebar"', library.text)
         story = self.client.get("/analysis/eq_bls_polymers")
         self.assertEqual(story.status_code, 200)
-        self.assertNotIn("Refresh market data", story.text)
+        for hidden_admin_ui in ("Add analysis", "Refresh market &amp; news", "Refresh market & news", "Edit story", "Delete story", "Refresh market data"):
+            self.assertNotIn(hidden_admin_ui, library.text)
+            self.assertNotIn(hidden_admin_ui, story.text)
         self.assertIn("Research stories", self.client.get("/portal").text)
 
     def test_clients_cannot_refresh_market_data(self):
