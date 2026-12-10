@@ -331,6 +331,19 @@ def refresh_market(asset_id: str):
     import httpx
     from flask import flash
     from portal.backend.analysis_market import refresh_market_snapshot
+    if asset_id == "all":
+        refreshed, failed = 0, []
+        for aid in list(STORIES.keys()) + ["^NSEI", "^NSEBANK"]:
+            try:
+                refresh_market_snapshot(aid)
+                refreshed += 1
+            except (httpx.HTTPError, ValueError):
+                failed.append(aid)
+        if refreshed:
+            flash(f"Market data refreshed for {refreshed} symbol(s).", "success")
+        if failed:
+            flash(f"Could not refresh: {', '.join(failed)}", "error")
+        return redirect(url_for("analysis.analysis_index"))
     imported = repo.get_imported_story(asset_id, include_drafts=True)
     if asset_id not in STORIES and not imported:
         abort(404)
