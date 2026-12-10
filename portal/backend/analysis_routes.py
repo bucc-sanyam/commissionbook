@@ -462,16 +462,13 @@ def refresh_market(asset_id: str):
     from flask import flash
     from portal.backend.analysis_market import market_config_for, refresh_index_snapshots, refresh_market_snapshot
     if asset_id == "all":
-        refreshed, failed = [], []
-        for aid in list(STORIES.keys()):
-            try:
-                refresh_market_snapshot(aid)
-                refreshed.append(aid)
-            except (httpx.HTTPError, ValueError):
-                failed.append(aid)
+        import time as _time
+        from portal.backend.analysis_market import refresh_all_market_snapshots
+        ids = [item["asset"]["asset_id"] for item in repo.list_assets()]
+        mkt_res = refresh_all_market_snapshots(ids, deadline=_time.monotonic() + 45.0)
         idx_res = refresh_index_snapshots()
-        refreshed.extend(idx_res["refreshed"])
-        failed.extend(idx_res["failed"])
+        refreshed = mkt_res["refreshed"] + idx_res["refreshed"]
+        failed = mkt_res["failed"] + idx_res["failed"]
         if refreshed:
             flash(f"Market data refreshed for {len(refreshed)} symbol(s).", "success")
         if failed:

@@ -45,17 +45,18 @@ def market_config_for(asset_id: str, story: Optional[dict] = None) -> Optional[d
     if story is None:
         imported = repo.get_imported_story(asset_id, include_drafts=True)
         story = (imported or {}).get("story")
-    if not story or story.get("format") != "v2":
+    if not story:
         return None
-    tracking = story.get("tracking")
+    tracking = story.get("tracking") if story.get("format") == "v2" else None
     if tracking is not None:                       # explicit choice, including price_feed: null
         feed = tracking.get("price_feed")
-        if not feed:
+        if feed:
+            return {"symbol": feed["symbol"], "label": feed["label"], "unit": feed["unit"],
+                    "is_proxy": bool(feed["is_proxy"]), "proxy_note": feed.get("proxy_note"),
+                    "subject": feed["label"] if feed["is_proxy"] else story["stock_name"], "origin": "tracking"}
+        if asset_id != "silver":
             return None
-        return {"symbol": feed["symbol"], "label": feed["label"], "unit": feed["unit"],
-                "is_proxy": bool(feed["is_proxy"]), "proxy_note": feed.get("proxy_note"),
-                "subject": feed["label"] if feed["is_proxy"] else story["stock_name"], "origin": "tracking"}
-    if story.get("asset_type") == "equity" and story.get("currency") == "INR":
+    if story.get("format") == "v2" and story.get("asset_type") == "equity" and story.get("currency") == "INR":
         symbol = derive_feed_symbol(story.get("listing"))
         if symbol:
             return {"symbol": symbol, "label": story["listing"], "unit": "\u20b9 / share", "is_proxy": False,
