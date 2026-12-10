@@ -2848,7 +2848,7 @@
       "source_location": "L335",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions",
-      "community": 50,
+      "community": 139,
       "norm_label": "definitions"
     },
     {
@@ -2858,7 +2858,7 @@
       "source_location": "L336",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions_asset",
-      "community": 138,
+      "community": 139,
       "norm_label": "asset"
     },
     {
@@ -2868,7 +2868,7 @@
       "source_location": "L337",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_asset_type",
-      "community": 138,
+      "community": 139,
       "norm_label": "type"
     },
     {
@@ -2878,7 +2878,7 @@
       "source_location": "L338",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_asset_additionalproperties",
-      "community": 138,
+      "community": 139,
       "norm_label": "additionalproperties"
     },
     {
@@ -2938,7 +2938,7 @@
       "source_location": "L346",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_name",
-      "community": 62,
+      "community": 0,
       "norm_label": "name"
     },
     {
@@ -2948,7 +2948,7 @@
       "source_location": "L347",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_name_type",
-      "community": 62,
+      "community": 0,
       "norm_label": "type"
     },
     {
@@ -2958,7 +2958,7 @@
       "source_location": "L348",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_name_minlength",
-      "community": 62,
+      "community": 0,
       "norm_label": "minlength"
     },
     {
@@ -3098,7 +3098,7 @@
       "source_location": "L393",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_currency",
-      "community": 0,
+      "community": 155,
       "norm_label": "currency"
     },
     {
@@ -3108,7 +3108,7 @@
       "source_location": "L394",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_currency_type",
-      "community": 0,
+      "community": 155,
       "norm_label": "type"
     },
     {
@@ -3118,7 +3118,7 @@
       "source_location": "L395",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_currency_pattern",
-      "community": 0,
+      "community": 155,
       "norm_label": "pattern"
     },
     {
@@ -3688,7 +3688,7 @@
       "source_location": "L478",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_refs_items",
-      "community": 145,
+      "community": 91,
       "norm_label": "items"
     },
     {
@@ -3698,7 +3698,7 @@
       "source_location": "L479",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_items_type",
-      "community": 145,
+      "community": 91,
       "norm_label": "type"
     },
     {
@@ -3708,7 +3708,7 @@
       "source_location": "L480",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_items_pattern",
-      "community": 145,
+      "community": 91,
       "norm_label": "pattern"
     },
     {
@@ -4048,7 +4048,7 @@
       "source_location": "L551",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_terms",
-      "community": 145,
+      "community": 91,
       "norm_label": "terms"
     },
     {
@@ -4058,7 +4058,7 @@
       "source_location": "L552",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_terms_type",
-      "community": 145,
+      "community": 91,
       "norm_label": "type"
     },
     {
@@ -4068,7 +4068,7 @@
       "source_location": "L553",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_terms_items",
-      "community": 145,
+      "community": 91,
       "norm_label": "items"
     },
     {
@@ -4078,7 +4078,7 @@
       "source_location": "L555",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_items_minlength",
-      "community": 145,
+      "community": 91,
       "norm_label": "minlength"
     },
     {
@@ -4088,7 +4088,7 @@
       "source_location": "L557",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_terms_minitems",
-      "community": 145,
+      "community": 91,
       "norm_label": "minitems"
     },
     {
@@ -4148,7 +4148,7 @@
       "source_location": "L569",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions_block",
-      "community": 50,
+      "community": 139,
       "norm_label": "block"
     },
     {
@@ -4158,7 +4158,7 @@
       "source_location": "L570",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_block_oneof",
-      "community": 50,
+      "community": 139,
       "norm_label": "oneof"
     },
     {
@@ -5098,7 +5098,7 @@
       "source_location": "L1381",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions_contract_spec",
-      "community": 155,
+      "community": 139,
       "norm_label": "contract_spec"
     },
     {
@@ -5108,7 +5108,7 @@
       "source_location": "L1382",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_contract_spec_type",
-      "community": 155,
+      "community": 139,
       "norm_label": "type"
     },
     {
@@ -5118,7 +5118,7 @@
       "source_location": "L1383",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_contract_spec_additionalproperties",
-      "community": 155,
+      "community": 139,
       "norm_label": "additionalproperties"
     },
     {
@@ -5318,7 +5318,7 @@
       "source_location": "L1425",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions_market",
-      "community": 50,
+      "community": 139,
       "norm_label": "market"
     },
     {
@@ -5328,7 +5328,7 @@
       "source_location": "L1426",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_market_type",
-      "community": 50,
+      "community": 139,
       "norm_label": "type"
     },
     {
@@ -5338,7 +5338,7 @@
       "source_location": "L1427",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_market_additionalproperties",
-      "community": 50,
+      "community": 139,
       "norm_label": "additionalproperties"
     },
     {
@@ -5398,7 +5398,7 @@
       "source_location": "L1470",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_observation",
-      "community": 84,
+      "community": 0,
       "norm_label": "observation"
     },
     {
@@ -5408,7 +5408,7 @@
       "source_location": "L1471",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_observation_enum",
-      "community": 84,
+      "community": 0,
       "norm_label": "enum"
     },
     {
@@ -5418,7 +5418,7 @@
       "source_location": "L1471",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_json_ref_close",
-      "community": 84,
+      "community": 0,
       "norm_label": "close"
     },
     {
@@ -5428,7 +5428,7 @@
       "source_location": "L1471",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_json_ref_settlement",
-      "community": 84,
+      "community": 0,
       "norm_label": "settlement"
     },
     {
@@ -5438,7 +5438,7 @@
       "source_location": "L1471",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_json_ref_fixing",
-      "community": 84,
+      "community": 0,
       "norm_label": "fixing"
     },
     {
@@ -5798,7 +5798,7 @@
       "source_location": "L1577",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_market_allof",
-      "community": 50,
+      "community": 139,
       "norm_label": "allof"
     },
     {
@@ -5808,7 +5808,7 @@
       "source_location": "L1604",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions_tracking",
-      "community": 91,
+      "community": 139,
       "norm_label": "tracking"
     },
     {
@@ -5818,7 +5818,7 @@
       "source_location": "L1605",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_tracking_type",
-      "community": 91,
+      "community": 139,
       "norm_label": "type"
     },
     {
@@ -5828,7 +5828,7 @@
       "source_location": "L1606",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_tracking_additionalproperties",
-      "community": 91,
+      "community": 139,
       "norm_label": "additionalproperties"
     },
     {
@@ -5838,7 +5838,7 @@
       "source_location": "L1607",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_tracking_description",
-      "community": 91,
+      "community": 139,
       "norm_label": "description"
     },
     {
@@ -5898,7 +5898,7 @@
       "source_location": "L1621",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_news_keywords_items",
-      "community": 145,
+      "community": 91,
       "norm_label": "items"
     },
     {
@@ -5908,7 +5908,7 @@
       "source_location": "L1624",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_items_maxlength",
-      "community": 145,
+      "community": 91,
       "norm_label": "maxlength"
     },
     {
@@ -5948,7 +5948,7 @@
       "source_location": "L1631",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_tracking_required",
-      "community": 91,
+      "community": 139,
       "norm_label": "required"
     },
     {
@@ -5958,7 +5958,7 @@
       "source_location": "L1631",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_json_ref_price_feed",
-      "community": 91,
+      "community": 139,
       "norm_label": "price_feed"
     },
     {
@@ -5968,7 +5968,7 @@
       "source_location": "L1631",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_json_ref_news_keywords",
-      "community": 91,
+      "community": 139,
       "norm_label": "news_keywords"
     },
     {
@@ -6378,7 +6378,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_chapters",
-      "community": 125,
+      "community": 200,
       "norm_label": "chapters"
     },
     {
@@ -6388,7 +6388,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_chapters_type",
-      "community": 125,
+      "community": 200,
       "norm_label": "type"
     },
     {
@@ -6398,7 +6398,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_chapters_items",
-      "community": 125,
+      "community": 200,
       "norm_label": "items"
     },
     {
@@ -6408,7 +6408,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_chapters_minitems",
-      "community": 125,
+      "community": 200,
       "norm_label": "minitems"
     },
     {
@@ -7608,7 +7608,7 @@
       "source_location": "L475",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_refs_items",
-      "community": 85,
+      "community": 116,
       "norm_label": "items"
     },
     {
@@ -7618,7 +7618,7 @@
       "source_location": "L476",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_type",
-      "community": 85,
+      "community": 116,
       "norm_label": "type"
     },
     {
@@ -7628,7 +7628,7 @@
       "source_location": "L477",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_pattern",
-      "community": 85,
+      "community": 116,
       "norm_label": "pattern"
     },
     {
@@ -7848,7 +7848,7 @@
       "source_location": "L519",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_blocks",
-      "community": 139,
+      "community": 125,
       "norm_label": "blocks"
     },
     {
@@ -7858,7 +7858,7 @@
       "source_location": "L520",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_blocks_type",
-      "community": 139,
+      "community": 125,
       "norm_label": "type"
     },
     {
@@ -7868,7 +7868,7 @@
       "source_location": "L521",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_blocks_items",
-      "community": 139,
+      "community": 125,
       "norm_label": "items"
     },
     {
@@ -7878,7 +7878,7 @@
       "source_location": "L524",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_blocks_minitems",
-      "community": 139,
+      "community": 125,
       "norm_label": "minitems"
     },
     {
@@ -8178,7 +8178,7 @@
       "source_location": "L940",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_rows_items",
-      "community": 85,
+      "community": 116,
       "norm_label": "items"
     },
     {
@@ -8188,7 +8188,7 @@
       "source_location": "L942",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_additionalproperties",
-      "community": 85,
+      "community": 116,
       "norm_label": "additionalproperties"
     },
     {
@@ -9318,7 +9318,7 @@
       "source_location": "L1431",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_observation",
-      "community": 73,
+      "community": 85,
       "norm_label": "observation"
     },
     {
@@ -9328,7 +9328,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_observation_enum",
-      "community": 73,
+      "community": 85,
       "norm_label": "enum"
     },
     {
@@ -9338,7 +9338,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_close",
-      "community": 73,
+      "community": 85,
       "norm_label": "close"
     },
     {
@@ -9348,7 +9348,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_settlement",
-      "community": 73,
+      "community": 85,
       "norm_label": "settlement"
     },
     {
@@ -9358,7 +9358,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_fixing",
-      "community": 73,
+      "community": 85,
       "norm_label": "fixing"
     },
     {
@@ -9488,7 +9488,7 @@
       "source_location": "L1472",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_points",
-      "community": 85,
+      "community": 116,
       "norm_label": "points"
     },
     {
@@ -9498,7 +9498,7 @@
       "source_location": "L1473",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_type",
-      "community": 85,
+      "community": 116,
       "norm_label": "type"
     },
     {
@@ -9508,7 +9508,7 @@
       "source_location": "L1474",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_items",
-      "community": 85,
+      "community": 116,
       "norm_label": "items"
     },
     {
@@ -9638,7 +9638,7 @@
       "source_location": "L1510",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_minitems",
-      "community": 85,
+      "community": 116,
       "norm_label": "minitems"
     },
     {
@@ -16738,7 +16738,7 @@
       "source_location": "L475",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_refs_items",
-      "community": 137,
+      "community": 98,
       "norm_label": "items"
     },
     {
@@ -16748,7 +16748,7 @@
       "source_location": "L476",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_items_type",
-      "community": 137,
+      "community": 98,
       "norm_label": "type"
     },
     {
@@ -16758,7 +16758,7 @@
       "source_location": "L477",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_items_pattern",
-      "community": 137,
+      "community": 98,
       "norm_label": "pattern"
     },
     {
@@ -17308,7 +17308,7 @@
       "source_location": "L940",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_rows_items",
-      "community": 137,
+      "community": 98,
       "norm_label": "items"
     },
     {
@@ -17318,7 +17318,7 @@
       "source_location": "L942",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_items_additionalproperties",
-      "community": 137,
+      "community": 98,
       "norm_label": "additionalproperties"
     },
     {
@@ -18448,7 +18448,7 @@
       "source_location": "L1431",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_properties_observation",
-      "community": 98,
+      "community": 33,
       "norm_label": "observation"
     },
     {
@@ -18458,7 +18458,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_observation_enum",
-      "community": 98,
+      "community": 33,
       "norm_label": "enum"
     },
     {
@@ -18468,7 +18468,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_json_ref_close",
-      "community": 98,
+      "community": 33,
       "norm_label": "close"
     },
     {
@@ -18478,7 +18478,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_json_ref_settlement",
-      "community": 98,
+      "community": 33,
       "norm_label": "settlement"
     },
     {
@@ -18488,7 +18488,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_json_ref_fixing",
-      "community": 98,
+      "community": 33,
       "norm_label": "fixing"
     },
     {
@@ -18618,7 +18618,7 @@
       "source_location": "L1472",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_properties_points",
-      "community": 137,
+      "community": 98,
       "norm_label": "points"
     },
     {
@@ -18628,7 +18628,7 @@
       "source_location": "L1473",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_points_type",
-      "community": 137,
+      "community": 98,
       "norm_label": "type"
     },
     {
@@ -18638,7 +18638,7 @@
       "source_location": "L1474",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_points_items",
-      "community": 137,
+      "community": 98,
       "norm_label": "items"
     },
     {
@@ -18768,7 +18768,7 @@
       "source_location": "L1510",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_points_minitems",
-      "community": 137,
+      "community": 98,
       "norm_label": "minitems"
     },
     {
@@ -18858,7 +18858,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portal_static_analysis_forecast",
-      "community": 11,
+      "community": 201,
       "norm_label": "analysis-forecast.js"
     },
     {
@@ -18868,7 +18868,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "portal_static_analysis_forecast_themecolors",
-      "community": 11,
+      "community": 201,
       "norm_label": "themecolors()"
     },
     {
@@ -18878,7 +18878,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "portal_static_analysis_forecast_renderchartandtable",
-      "community": 11,
+      "community": 201,
       "norm_label": "renderchartandtable()"
     },
     {
@@ -19045,7 +19045,7 @@
       "label": "setActive()",
       "file_type": "code",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L311",
+      "source_location": "L302",
       "_origin": "ast",
       "id": "portal_static_analysis_story_setactive",
       "community": 35,
@@ -19055,7 +19055,7 @@
       "label": "progress()",
       "file_type": "code",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L328",
+      "source_location": "L319",
       "_origin": "ast",
       "id": "portal_static_analysis_story_progress",
       "community": 35,
@@ -19065,7 +19065,7 @@
       "label": "drawAll()",
       "file_type": "code",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L359",
+      "source_location": "L350",
       "_origin": "ast",
       "id": "portal_static_analysis_story_drawall",
       "community": 35,
@@ -19378,7 +19378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_c",
-      "community": 152,
+      "community": 128,
       "norm_label": "c()"
     },
     {
@@ -19478,7 +19478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_k_l",
-      "community": 27,
+      "community": 9,
       "norm_label": ".l()"
     },
     {
@@ -19568,7 +19568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_a",
-      "community": 152,
+      "community": 20,
       "norm_label": "a()"
     },
     {
@@ -19648,7 +19648,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_i",
-      "community": 152,
+      "community": 198,
       "norm_label": "i"
     },
     {
@@ -19658,7 +19658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_i_constructor",
-      "community": 152,
+      "community": 198,
       "norm_label": ".constructor()"
     },
     {
@@ -19668,7 +19668,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_i_x",
-      "community": 152,
+      "community": 198,
       "norm_label": ".x()"
     },
     {
@@ -19678,7 +19678,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_i_k",
-      "community": 152,
+      "community": 198,
       "norm_label": ".k()"
     },
     {
@@ -19798,7 +19798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_j_xt",
-      "community": 152,
+      "community": 104,
       "norm_label": ".xt()"
     },
     {
@@ -19808,7 +19808,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_j_st",
-      "community": 2,
+      "community": 20,
       "norm_label": ".st()"
     },
     {
@@ -19868,7 +19868,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_u_xt",
-      "community": 152,
+      "community": 104,
       "norm_label": ".xt()"
     },
     {
@@ -20218,7 +20218,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_et_zi",
-      "community": 142,
+      "community": 2,
       "norm_label": ".zi()"
     },
     {
@@ -20228,7 +20228,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_et_gi",
-      "community": 142,
+      "community": 2,
       "norm_label": ".gi()"
     },
     {
@@ -20298,7 +20298,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_constructor",
-      "community": 2,
+      "community": 152,
       "norm_label": ".constructor()"
     },
     {
@@ -20448,7 +20448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_tn",
-      "community": 152,
+      "community": 20,
       "norm_label": ".tn()"
     },
     {
@@ -20468,7 +20468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_on",
-      "community": 20,
+      "community": 152,
       "norm_label": ".on()"
     },
     {
@@ -20748,7 +20748,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ct",
-      "community": 20,
+      "community": 152,
       "norm_label": "ct"
     },
     {
@@ -20758,7 +20758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ct_constructor",
-      "community": 20,
+      "community": 152,
       "norm_label": ".constructor()"
     },
     {
@@ -20768,7 +20768,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ct_format",
-      "community": 20,
+      "community": 152,
       "norm_label": ".format()"
     },
     {
@@ -21458,7 +21458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yt_constructor",
-      "community": 2,
+      "community": 20,
       "norm_label": ".constructor()"
     },
     {
@@ -22548,7 +22548,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ri_zh",
-      "community": 2,
+      "community": 20,
       "norm_label": ".zh()"
     },
     {
@@ -23068,7 +23068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_yr",
-      "community": 2,
+      "community": 20,
       "norm_label": ".yr()"
     },
     {
@@ -23088,7 +23088,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_nh",
-      "community": 20,
+      "community": 11,
       "norm_label": ".nh()"
     },
     {
@@ -23098,7 +23098,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_it",
-      "community": 20,
+      "community": 11,
       "norm_label": ".it()"
     },
     {
@@ -23108,7 +23108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_zl",
-      "community": 20,
+      "community": 11,
       "norm_label": ".zl()"
     },
     {
@@ -23188,7 +23188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_zn",
-      "community": 152,
+      "community": 20,
       "norm_label": ".zn()"
     },
     {
@@ -23258,7 +23258,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_oa",
-      "community": 142,
+      "community": 198,
       "norm_label": ".oa()"
     },
     {
@@ -23368,7 +23368,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_tt",
-      "community": 2,
+      "community": 20,
       "norm_label": ".tt()"
     },
     {
@@ -23478,7 +23478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_yl",
-      "community": 20,
+      "community": 11,
       "norm_label": ".yl()"
     },
     {
@@ -23508,7 +23508,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_xi_ca",
-      "community": 2,
+      "community": 20,
       "norm_label": ".ca()"
     },
     {
@@ -23738,7 +23738,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_un",
-      "community": 142,
+      "community": 2,
       "norm_label": "un()"
     },
     {
@@ -23948,7 +23948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_ot",
-      "community": 2,
+      "community": 20,
       "norm_label": ".ot()"
     },
     {
@@ -24008,7 +24008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_no",
-      "community": 142,
+      "community": 2,
       "norm_label": ".no()"
     },
     {
@@ -24038,7 +24038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_pt",
-      "community": 2,
+      "community": 20,
       "norm_label": ".pt()"
     },
     {
@@ -24068,7 +24068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_o",
-      "community": 14,
+      "community": 142,
       "norm_label": ".$o()"
     },
     {
@@ -24318,7 +24318,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_constructor",
-      "community": 2,
+      "community": 9,
       "norm_label": ".constructor()"
     },
     {
@@ -24338,7 +24338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_d",
-      "community": 14,
+      "community": 2,
       "norm_label": ".d_()"
     },
     {
@@ -24408,7 +24408,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_m",
-      "community": 14,
+      "community": 2,
       "norm_label": ".m_()"
     },
     {
@@ -24448,7 +24448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_fo",
-      "community": 14,
+      "community": 2,
       "norm_label": ".fo()"
     },
     {
@@ -24568,7 +24568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_no",
-      "community": 142,
+      "community": 2,
       "norm_label": ".no()"
     },
     {
@@ -24608,7 +24608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_g",
-      "community": 142,
+      "community": 2,
       "norm_label": ".g_()"
     },
     {
@@ -24668,7 +24668,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_bn_constructor",
-      "community": 152,
+      "community": 128,
       "norm_label": ".constructor()"
     },
     {
@@ -24888,7 +24888,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_mn",
-      "community": 2,
+      "community": 152,
       "norm_label": ".mn()"
     },
     {
@@ -24918,7 +24918,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_fi",
-      "community": 2,
+      "community": 20,
       "norm_label": ".fi()"
     },
     {
@@ -24928,7 +24928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_sn_ya",
-      "community": 20,
+      "community": 11,
       "norm_label": ".ya()"
     },
     {
@@ -25548,7 +25548,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_kn_st",
-      "community": 152,
+      "community": 104,
       "norm_label": ".st()"
     },
     {
@@ -25558,7 +25558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_cn",
-      "community": 142,
+      "community": 198,
       "norm_label": "cn"
     },
     {
@@ -25568,7 +25568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_cn_constructor",
-      "community": 142,
+      "community": 198,
       "norm_label": ".constructor()"
     },
     {
@@ -25588,7 +25588,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_cn_pn",
-      "community": 142,
+      "community": 198,
       "norm_label": ".pn()"
     },
     {
@@ -25598,7 +25598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_cn_w",
-      "community": 142,
+      "community": 198,
       "norm_label": ".w()"
     },
     {
@@ -25658,7 +25658,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_ul",
-      "community": 20,
+      "community": 11,
       "norm_label": ".ul()"
     },
     {
@@ -25708,7 +25708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_ec",
-      "community": 14,
+      "community": 11,
       "norm_label": ".ec()"
     },
     {
@@ -25718,7 +25718,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_ic",
-      "community": 14,
+      "community": 11,
       "norm_label": ".ic()"
     },
     {
@@ -25728,7 +25728,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_kt",
-      "community": 11,
+      "community": 9,
       "norm_label": ".kt()"
     },
     {
@@ -25748,7 +25748,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_nc",
-      "community": 11,
+      "community": 6,
       "norm_label": ".nc()"
     },
     {
@@ -25878,7 +25878,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_uc",
-      "community": 11,
+      "community": 20,
       "norm_label": ".uc()"
     },
     {
@@ -25988,7 +25988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_kl",
-      "community": 20,
+      "community": 11,
       "norm_label": ".kl()"
     },
     {
@@ -25998,7 +25998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_cr",
-      "community": 20,
+      "community": 11,
       "norm_label": ".cr()"
     },
     {
@@ -26068,7 +26068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_hd",
-      "community": 152,
+      "community": 11,
       "norm_label": ".hd()"
     },
     {
@@ -26078,7 +26078,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_hl",
-      "community": 20,
+      "community": 11,
       "norm_label": ".hl()"
     },
     {
@@ -26158,7 +26158,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_ad",
-      "community": 14,
+      "community": 11,
       "norm_label": ".ad()"
     },
     {
@@ -26208,7 +26208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_ac",
-      "community": 20,
+      "community": 11,
       "norm_label": ".ac()"
     },
     {
@@ -26228,7 +26228,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_rd",
-      "community": 14,
+      "community": 11,
       "norm_label": ".rd()"
     },
     {
@@ -26618,7 +26618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_us",
-      "community": 27,
+      "community": 6,
       "norm_label": "us()"
     },
     {
@@ -26928,7 +26928,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_xs",
-      "community": 142,
+      "community": 198,
       "norm_label": "xs()"
     },
     {
@@ -27028,7 +27028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_xv",
-      "community": 6,
+      "community": 142,
       "norm_label": ".xv()"
     },
     {
@@ -27038,7 +27038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_ji",
-      "community": 14,
+      "community": 142,
       "norm_label": ".ji()"
     },
     {
@@ -27128,7 +27128,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_iv",
-      "community": 142,
+      "community": 20,
       "norm_label": ".iv()"
     },
     {
@@ -27188,7 +27188,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_tp",
-      "community": 142,
+      "community": 9,
       "norm_label": ".tp()"
     },
     {
@@ -27218,7 +27218,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ks_ip",
-      "community": 142,
+      "community": 6,
       "norm_label": ".ip()"
     },
     {
@@ -27278,7 +27278,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_constructor",
-      "community": 27,
+      "community": 6,
       "norm_label": ".constructor()"
     },
     {
@@ -27298,7 +27298,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_kv",
-      "community": 6,
+      "community": 12,
       "norm_label": ".kv()"
     },
     {
@@ -27358,7 +27358,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_p",
-      "community": 11,
+      "community": 6,
       "norm_label": ".p_()"
     },
     {
@@ -27528,7 +27528,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_br",
-      "community": 142,
+      "community": 198,
       "norm_label": ".br()"
     },
     {
@@ -27598,7 +27598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_zp",
-      "community": 6,
+      "community": 12,
       "norm_label": ".zp()"
     },
     {
@@ -27608,7 +27608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_gp",
-      "community": 6,
+      "community": 12,
       "norm_label": ".gp()"
     },
     {
@@ -27798,7 +27798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_constructor",
-      "community": 27,
+      "community": 12,
       "norm_label": ".constructor()"
     },
     {
@@ -27838,7 +27838,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_yv",
-      "community": 6,
+      "community": 27,
       "norm_label": ".yv()"
     },
     {
@@ -27898,7 +27898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_constructor",
-      "community": 27,
+      "community": 9,
       "norm_label": ".constructor()"
     },
     {
@@ -27968,7 +27968,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_es_tv",
-      "community": 11,
+      "community": 9,
       "norm_label": ".tv()"
     },
     {
@@ -28338,7 +28338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_nh",
-      "community": 12,
+      "community": 11,
       "norm_label": ".nh()"
     },
     {
@@ -28378,7 +28378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_tb",
-      "community": 6,
+      "community": 12,
       "norm_label": ".tb()"
     },
     {
@@ -28388,7 +28388,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_nb",
-      "community": 6,
+      "community": 12,
       "norm_label": ".nb()"
     },
     {
@@ -28448,7 +28448,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_ib",
-      "community": 6,
+      "community": 12,
       "norm_label": ".ib()"
     },
     {
@@ -28458,7 +28458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_ob",
-      "community": 6,
+      "community": 12,
       "norm_label": ".ob()"
     },
     {
@@ -28608,7 +28608,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_sb",
-      "community": 6,
+      "community": 12,
       "norm_label": ".sb()"
     },
     {
@@ -28618,7 +28618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ns_eb",
-      "community": 6,
+      "community": 12,
       "norm_label": ".eb()"
     },
     {
@@ -29258,7 +29258,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ye_constructor",
-      "community": 27,
+      "community": 9,
       "norm_label": ".constructor()"
     },
     {
@@ -29338,7 +29338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ye_setvisiblelogicalrange",
-      "community": 152,
+      "community": 128,
       "norm_label": ".setvisiblelogicalrange()"
     },
     {
@@ -73433,7 +73433,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L359",
+      "source_location": "L350",
       "weight": 1.0,
       "source": "portal_static_analysis_story",
       "target": "portal_static_analysis_story_drawall",
@@ -73503,7 +73503,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L328",
+      "source_location": "L319",
       "weight": 1.0,
       "source": "portal_static_analysis_story",
       "target": "portal_static_analysis_story_progress",
@@ -73513,7 +73513,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L311",
+      "source_location": "L302",
       "weight": 1.0,
       "source": "portal_static_analysis_story",
       "target": "portal_static_analysis_story_setactive",
@@ -73666,7 +73666,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L359",
+      "source_location": "L350",
       "weight": 1.0,
       "source": "portal_static_analysis_story_drawall",
       "target": "portal_static_analysis_story_drawoutlook",
@@ -73710,7 +73710,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L359",
+      "source_location": "L350",
       "weight": 1.0,
       "source": "portal_static_analysis_story_drawall",
       "target": "portal_static_analysis_story_drawfundamentals",
@@ -73743,7 +73743,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "portal/static/analysis-story.js",
-      "source_location": "L359",
+      "source_location": "L350",
       "weight": 1.0,
       "source": "portal_static_analysis_story_drawall",
       "target": "portal_static_analysis_story_drawpricecharts",
@@ -121407,5 +121407,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "18038d849a99f468cdbc4dbb4b628f5a1a77df8b"
+  "built_at_commit": "938cfaecb70d0b65668dc5f8dd38897198d882bd"
 }

@@ -4,7 +4,7 @@
 {% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=9) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=10) }}">
 {% endblock %}
 
 {% macro money(value) -%}₹{{ '{:,.2f}'.format(value) }}{%- endmacro %}
@@ -16,6 +16,26 @@
     {% for t in known %}<button type="button" class="term-chip" data-term-id="{{ t }}">{{ terms[t].term }}</button>{% endfor %}
   </div>
   {% endif %}
+{%- endmacro %}
+{% set _src_ns = namespace(by_ref={}) %}
+{% for number, label, url in (research.sources if research and research.sources else []) %}
+  {% set _ = _src_ns.by_ref.update({(number|string): number}) %}
+  {% set lbl = label|default('', true)|string %}
+  {% if ' · ' in lbl %}
+    {% set _ = _src_ns.by_ref.update({lbl.split(' · ')[0]|trim: number}) %}
+  {% endif %}
+{% endfor %}
+{% macro cite_ref(token) -%}
+  {%- set key = (token|string)|trim -%}
+  {%- set target = _src_ns.by_ref.get(key) -%}
+  {%- if target is not none -%}<a class="story-source-ref" href="#source-{{ target }}">{{ key }}</a>{%- else -%}{{ key }}{%- endif -%}
+{%- endmacro %}
+{% macro cite_sources(raw) -%}
+  {%- if raw is sequence and raw is not string -%}
+    {%- for r in raw -%}{{ cite_ref(r) }}{{ ', ' if not loop.last }}{%- endfor -%}
+  {%- else -%}
+    {%- for r in (raw|string).split(',') -%}{{ cite_ref(r) }}{{ ', ' if not loop.last }}{%- endfor -%}
+  {%- endif -%}
 {%- endmacro %}
 
 {% block content %}
@@ -155,16 +175,16 @@
             {% endfor %}
           </ol>
           {% if research.why %}<p class="story-text">{{ research.why }}</p>{% endif %}
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'sales_bars' and fundamentals %}
           <figure class="story-figure">
             <figcaption class="story-figure-title">Sales, ₹ crore</figcaption>
             <div class="story-svg" data-chart="sales" role="img" aria-label="Sales by year: {% for y in fundamentals.years %}{{ y }} ₹{{ fundamentals.sales[loop.index0] }} crore{{ ', ' if not loop.last }}{% endfor %}."></div>
-            <figcaption class="story-source">{{ story.fundamentals.basis }}. Source [{{ story.fundamentals.source }}].</figcaption>
+            <figcaption class="story-source">{{ story.fundamentals.basis }}.{% if story.fundamentals.source %} Source [{{ cite_sources(story.fundamentals.source) }}].{% endif %}</figcaption>
           </figure>
           {% if fundamentals.notes|length > 0 %}<p class="story-text">{{ fundamentals.notes[0].text }}</p>{% endif %}
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'profit_margin' and fundamentals %}
           <div class="story-figure-pair">
@@ -177,28 +197,28 @@
               <div class="story-svg" data-chart="profit" role="img" aria-label="Net profit by year: {% for y in fundamentals.years %}{{ y }} ₹{{ fundamentals.net_profit[loop.index0] }} crore{{ ', ' if not loop.last }}{% endfor %}."></div>
             </figure>
           </div>
-          <p class="story-source">{{ story.fundamentals.basis }}. Source [{{ story.fundamentals.source }}].</p>
+          <p class="story-source">{{ story.fundamentals.basis }}.{% if story.fundamentals.source %} Source [{{ cite_sources(story.fundamentals.source) }}].{% endif %}</p>
           {% if fundamentals.notes|length > 1 %}<p class="story-text">{{ fundamentals.notes[1].text }}</p>{% endif %}
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'cash_vs_profit' and fundamentals %}
           <figure class="story-figure">
             <figcaption class="story-figure-title">Net profit and operating cash flow, ₹ crore</figcaption>
             <div class="story-legend"><span class="story-swatch swatch-profit"></span>Net profit<span class="story-swatch swatch-cash"></span>Operating cash flow</div>
             <div class="story-svg" data-chart="cash" role="img" aria-label="Net profit versus operating cash flow by year: {% for y in fundamentals.years %}{{ y }} profit ₹{{ fundamentals.net_profit[loop.index0] }} crore, cash ₹{{ fundamentals.operating_cash_flow[loop.index0] }} crore{{ '; ' if not loop.last }}{% endfor %}."></div>
-            <figcaption class="story-source">{{ story.fundamentals.basis }}. Source [{{ story.fundamentals.source }}].</figcaption>
+            <figcaption class="story-source">{{ story.fundamentals.basis }}.{% if story.fundamentals.source %} Source [{{ cite_sources(story.fundamentals.source) }}].{% endif %}</figcaption>
           </figure>
           {% if fundamentals.notes|length > 2 %}<p class="story-text">{{ fundamentals.notes[2].text }}</p>{% endif %}
           {% if ch.extra %}<p class="story-text">{{ ch.extra }}</p>{% endif %}
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'demand_bars' and story.demand %}
           <figure class="story-figure">
             <figcaption class="story-figure-title">{{ story.demand.title }}</figcaption>
             <div class="story-svg" data-chart="demand" role="img" aria-label="{% for label, value in story.demand.rows %}{{ label }} {{ value }} {{ story.demand.unit or 'tonnes' }}{{ ', ' if not loop.last }}{% endfor %}."></div>
-            <figcaption class="story-source">{{ story.demand.caption or 'Quarterly demand estimates, not a price forecast.' }} Source [{{ story.demand.source }}].</figcaption>
+            <figcaption class="story-source">{{ story.demand.caption or 'Quarterly demand estimates, not a price forecast.' }}{% if story.demand.source %} Source [{{ cite_sources(story.demand.source) }}].{% endif %}</figcaption>
           </figure>
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'drivers' %}
           <div class="story-drivers">
@@ -206,7 +226,7 @@
             <article><p class="story-driver-if">{{ cause }}</p><p>{{ mechanism }}</p>{% if ch.driver_readings %}<p class="story-driver-reading">Now: {{ ch.driver_readings[loop.index0] }}</p>{% endif %}<span class="story-driver-effect">{{ effect }}</span></article>
             {% endfor %}
           </div>
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'lot_lesson' and story.lot %}
           <div class="story-calc story-lot"
@@ -223,7 +243,7 @@
             <p class="story-calc-result" aria-live="polite"><span id="story-lot-sentence"></span></p>
             <p class="story-calc-note">Before brokerage, taxes and other costs. Margin rules come from the exchange and your broker.</p>
           </div>
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'valuation_lesson' and peer_valuation %}
           <p class="story-summary-note">{{ peer_valuation.summary }}</p>
@@ -259,7 +279,7 @@
               </tbody>
             </table>
           </div>
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'shareholding' and shareholding %}
           <div class="story-signal-row">
@@ -292,7 +312,7 @@
             </table>
           </div>
           <p class="story-summary-note">{{ shareholding.note }}</p>
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'growth_vs_price' and divergence %}
           <div class="story-svg" data-chart="divergence"></div>
@@ -324,7 +344,7 @@
             </table>
           </div>
           <p class="story-summary-note">{% if asset.is_imported %}Each figure is a cumulative change between the stated endpoints. Business growth and share-price moves can diverge for long periods.{% else %}{{ divergence.note }}{% endif %}</p>
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'technical' and market %}
           {% if story.market.proxy_note %}<aside class="story-caveat"><strong>About this chart.</strong> {{ story.market.proxy_note }}</aside>{% endif %}
@@ -377,20 +397,6 @@
             {% for s in story.scenarios %}<article><strong>{{ s.name }}</strong><p>{{ s.text }}</p></article>{% endfor %}
           </div>
           <p class="story-source">Scenarios describe possibilities to watch, not predictions or price targets.</p>
-          {% if is_admin and bundle.forecasts %}
-          <details class="story-more story-admin-model">
-            <summary>Sample scenario model (admins only, unvalidated)</summary>
-            <p class="story-source">Fixture scenarios from the development model. They are hidden from clients until a validated model replaces them.</p>
-            <div class="horizon-tabs" role="group" aria-label="Forecast horizons">
-              {% for h in ['1w', '1m', '3m', '6m', '1y'] %}<button type="button" class="horizon-btn {% if h == '1m' %}active{% endif %}" data-horizon="{{ h }}" aria-pressed="{{ 'true' if h == '1m' else 'false' }}">{{ h|upper }}</button>{% endfor %}
-            </div>
-            <div id="forecast-chart-container" class="forecast-chart-box" role="img" data-history-label="Sample" aria-describedby="forecast-chart-caption"></div>
-            <div id="forecast-unavailable-banner" class="analysis-empty-banner" hidden></div>
-            <div class="scenario-cards" id="scenario-cards"></div>
-            <p id="forecast-chart-caption" class="analysis-chart-caption">Sample prices and scenarios, not market data or validated predictions.</p>
-            <table class="data-table" id="forecast-data-table"><thead><tr><th>Series</th><th>Date</th><th>Value</th><th>Status</th></tr></thead><tbody></tbody></table>
-          </details>
-          {% endif %}
           {% if story.watch %}
           <h4 class="story-subhead">What would change the view</h4>
           <ul>{% for item in story.watch %}<li>{{ item }}</li>{% endfor %}</ul>
@@ -398,7 +404,7 @@
           <h4 class="story-subhead">What would change the view</h4>
           <p class="story-text">{{ research.watch }}</p>
           {% endif %}
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'outlook' %}
           {% if outlook.available %}
@@ -518,7 +524,7 @@
             <a class="btn" href="{{ url_for('analysis.analysis_glossary') }}">My vocabulary</a>
           </div>
           {% endif %}
-          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ ch.component_refs|join(', ') }}</p>{% endif %}
+          {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}
         {% endif %}
 
         {% if ch.blocks or ch.key_figure and not ch.body_html %}
@@ -543,7 +549,7 @@
               {% endfor %}
             </div>
             {% endif %}
-            {% if block.refs %}<p class="story-source">Sources: {{ block.refs|join(', ') }}</p>{% endif %}
+            {% if block.refs %}<p class="story-source">Sources: {{ cite_sources(block.refs) }}</p>{% endif %}
           {% endfor %}
         </details>
         {% endif %}
@@ -560,7 +566,7 @@
       <section class="story-sources" aria-labelledby="sources-title">
         <h2 id="sources-title">Sources and method</h2>
         <p>{% if research.method_note %}{{ research.method_note }}{% else %}This story is an editorial snapshot reviewed {{ research.reviewed }}. Annual figures are rounded and come from a third-party compilation; check company filings for authoritative numbers. Technical readings describe historical end-of-day data. The outlook separately illustrates hypothetical ranges using recent volatility; it is not a validated forecast.{% endif %}</p>
-        <ol>{% for number, label, url in research.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ol>
+        <ol>{% for number, label, url in research.sources %}<li id="source-{{ number }}"><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ol>
       </section>
     </article>
   </div>
@@ -584,10 +590,6 @@
   'events': story.get('events', []), 'demand': story.get('demand'),
   'subject': story.market.subject
 }|tojson }}</script>
-{% if is_admin and bundle.forecasts %}
-<script nonce="{{ g.csp_nonce }}">window.__ANALYSIS_BUNDLE__ = {{ {'asset': bundle.asset, 'series': bundle.series, 'quotes': bundle.quotes, 'forecasts': bundle.forecasts}|tojson }};</script>
-<script src="{{ url_for('static', filename='analysis-forecast.js', v=1) }}"></script>
-{% endif %}
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
 <script src="{{ url_for('static', filename='analysis-story.js', v=8) }}"></script>
 <script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>

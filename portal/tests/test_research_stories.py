@@ -219,3 +219,12 @@ class TestEquityStoryNewSections(unittest.TestCase):
         gold_html = gold.get_data(as_text=True)
         self.assertNotIn("data-chart=\"shareholding\"", gold_html)
         self.assertNotIn("data-chart=\"divergence\"", gold_html)
+
+    def test_clickable_sources_and_no_admin_sample_model_in_verdict(self):
+        res = self.client.get("/analysis/eq_technocraft_ventures")
+        self.assertEqual(res.status_code, 200)
+        html = res.get_data(as_text=True)
+        self.assertIn('href="#source-1">1</a>', html)
+        self.assertIn('id="source-1"', html)
+        self.assertNotIn("Sample scenario model", html)
+        self.assertNotIn("story-admin-model", html)

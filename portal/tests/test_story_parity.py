@@ -467,6 +467,8 @@ class StoryParityRenderTests(unittest.TestCase):
                        'class="story-sides"', 'class="story-takeaways"', 'story-lesson-card',
                        'id="story-outlook-chart"', "Current leaning"):
             self.assertIn(needle, html)
+        self.assertIn('href="#source-1">S1</a>', html)
+        self.assertIn('id="source-1"', html)
         # Imported divergence table drops the curated Delta/Reading columns.
         self.assertNotIn("Delta (Sales+Profit", html)
         self.assertIn("FY2025–FY2026 · 2025-12-08–2026-12-08", html)

@@ -197,5 +197,8 @@
   "195": ".key",
   "196": "sources",
   "197": "delete_imported_story",
-  "199": "format_ist"
+  "198": ".br",
+  "199": "format_ist",
+  "200": "chapters",
+  "201": "renderChartAndTable"
 }

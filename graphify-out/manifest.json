@@ -585,8 +585,8 @@
     "semantic_hash": ""
   },
   "stock_analysis/learning/glossary.py": {
-    "mtime": 1796840261.0,
-    "ast_hash": "380d366b160c4c1064a7f21a0242b3f7",
+    "mtime": 1796925715.595056,
+    "ast_hash": "c5fab1f1c1fed7fb5afe9347ca0a36e7",
     "semantic_hash": ""
   },
   "stock_analysis/observability.py": {
@@ -749,8 +749,8 @@
     "semantic_hash": ""
   },
   "portal/tests/test_research_stories.py": {
-    "mtime": 1796840261.0,
-    "ast_hash": "eb7914cfeece2fce2161f0331893525c",
+    "mtime": 1796925787.1057801,
+    "ast_hash": "77a3ded0116780a4e492349a8c95e146",
     "semantic_hash": ""
   },
   "portal/tests/test_theme.py": {
@@ -774,8 +774,8 @@
     "semantic_hash": ""
   },
   "stock_analysis/tests/test_story_glossary.py": {
-    "mtime": 1796840261.0,
-    "ast_hash": "39887541fe8dcaa3abfac171ffa0fe20",
+    "mtime": 1796925781.0823944,
+    "ast_hash": "3e344afe5b60ba6d9aca037edc8c9de2",
     "semantic_hash": ""
   },
   "portal/plans/dark-theme-and-research-stories/APPENDIX_A_DARK_THEME.md": {
@@ -804,8 +804,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/story.html": {
-    "mtime": 1796923742.1727397,
-    "ast_hash": "32ecfb0d5de8e15b786457f29ef8be06",
+    "mtime": 1796925742.4526339,
+    "ast_hash": "becf1aab66defc53399fec4dfc3b8c2e",
     "semantic_hash": ""
   },
   "portal/supabase/migrations/017_analysis_market_snapshots.sql": {
@@ -959,8 +959,8 @@
     "semantic_hash": ""
   },
   "portal/tests/test_story_parity.py": {
-    "mtime": 1796912530.3494105,
-    "ast_hash": "86074f13e6e15f6678d2912cd32e8449",
+    "mtime": 1796925787.112661,
+    "ast_hash": "358a29092db14eadeb1b3ba21e4ebbe6",
     "semantic_hash": ""
   },
   "portal/tests/test_story_v21.py": {

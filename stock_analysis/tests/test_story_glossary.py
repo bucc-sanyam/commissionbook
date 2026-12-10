@@ -15,6 +15,13 @@ class StoryGlossaryTests(unittest.TestCase):
                 self.assertLess(entry.check_answer_index, len(entry.check_options))
                 self.assertTrue(entry.source_url.startswith("https://"))
 
+    def test_all_glossary_entries_have_specific_source_urls(self):
+        for term_id, entry in GLOSSARY_ENTRIES.items():
+            with self.subTest(term=term_id):
+                self.assertNotEqual(entry.source_url.rstrip("/"), "https://zerodha.com/varsity")
+                self.assertNotIn("the-p-e-ratio", entry.source_url)
+                self.assertTrue(entry.source_url.startswith("https://"))
+
     def test_new_calculators(self):
         margin = evaluate_calculator("operating_margin", {"operating_profit": 42, "sales": 349})
         self.assertTrue(margin["ok"])

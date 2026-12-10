@@ -183,11 +183,13 @@
 .story-lesson-card .btn + .btn { margin-left: 0; }
 
 /* Sources */
+.story-source-ref { color: var(--s-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .story-sources { padding: 34px 0 10px; }
 .story-sources h2 { margin-bottom: 10px; font: 400 26px/1.2 var(--display); }
 .story-sources p { max-width: 46em; color: var(--muted); line-height: 1.7; }
 .story-sources ol { margin-top: 14px; padding-left: 20px; }
-.story-sources li { padding: 4px 0; overflow-wrap: anywhere; }
+.story-sources li { padding: 4px 6px; border-radius: 6px; overflow-wrap: anywhere; scroll-margin-top: calc(var(--s-sticky-top, 0px) + 72px); }
+.story-sources li:target { background: var(--s-accent-soft); }
 .story-sources a { color: var(--s-accent); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Glossary dialog as a bottom sheet on phones */
@@ -215,7 +217,7 @@
   .story-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
   .story-stats > div:nth-child(3) { padding-left: 0; border-left: 0; }
   .story-flow { grid-template-columns: 1fr; gap: 18px; }
-  .story-flow li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: -17px; left: 26px; transform: none; }
+  .story-flow li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: -17px; left: 50%; transform: translateX(-50%); }
   .story-figure-pair, .story-sides, .story-readings, .story-scenarios { grid-template-columns: 1fr; }
   .story-timeline li { grid-template-columns: 1fr; gap: 4px; }
   .story-lwc-hero { height: 190px; }
@@ -284,6 +286,8 @@
 
 /* Sticky chapter navigation needs a non-scrolling ancestor chain on story pages. */
 html:has(.story), body:has(.story), .app-shell:has(.story) { overflow-x: clip; }
+html:has(.story) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:has(.story) { scroll-behavior: auto; } }
 
 /* Library */
 .library-hero { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
@@ -339,8 +343,15 @@ html:has(.story), body:has(.story), .app-shell:has(.story) { overflow-x: clip; }
   white-space: nowrap;
 }
 
-.story-row-highlight {
+.story-row-highlight,
+.story-row-highlight td {
   background: var(--s-accent-soft);
+  color: var(--ink);
+}
+[data-theme="dark"] .story-row-highlight,
+[data-theme="dark"] .story-row-highlight td {
+  background: var(--dk-accent-soft);
+  color: var(--dk-ink);
 }
 
 .story-row-median td {
