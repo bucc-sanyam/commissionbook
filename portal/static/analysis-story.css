@@ -413,6 +413,7 @@ html:has(.story) { scroll-behavior: smooth; }
 }
 
 .market-pulse-strip.pulse-unified {
+  display: grid;
   grid-template-columns: minmax(170px, 1fr) minmax(170px, 1fr) minmax(260px, 1.45fr);
   gap: 0;
   padding: 0;
