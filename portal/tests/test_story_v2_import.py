@@ -245,3 +245,14 @@ class TestStoryV2Import(unittest.TestCase):
         )
         self.assertEqual(del_resp.status_code, 200)
         self.assertEqual(self.client.get(f"/analysis/{asset_id}").status_code, 404)
+
+    def test_markdown_wrapped_source_urls_are_unwrapped_and_unsafe_rejected(self):
+        doc = _make_commodity_v2()
+        doc["sources"][0]["url"] = "[https://example.com/report.pdf](https://example.com/report.pdf)"
+        parsed = parse_and_validate_v2(doc["asset"]["name"], json.dumps(doc))
+        self.assertEqual(parsed["sources"][0]["url"], "https://example.com/report.pdf")
+
+        bad = _make_commodity_v2()
+        bad["sources"][0]["url"] = "[click](javascript:alert(1))"
+        with self.assertRaises(StoryImportError):
+            parse_and_validate_v2(bad["asset"]["name"], json.dumps(bad))

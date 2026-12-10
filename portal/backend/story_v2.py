@@ -171,6 +171,9 @@ def _require_optional_str(val: Any, path: str) -> Optional[str]:
     return _require_nonempty_str(val, path)
 
 
+_MD_LINK_RE = re.compile(r"^\[[^\]]*\]\(([^)\s]+)\)$")
+
+
 def _is_safe_http_url(url: Any) -> bool:
     if not isinstance(url, str):
         return False
@@ -179,6 +182,16 @@ def _is_safe_http_url(url: Any) -> bool:
         return parsed.scheme.lower() in {"http", "https"} and bool(parsed.netloc)
     except Exception:
         return False
+
+
+def _normalize_source_url(url: Any) -> str | None:
+    if not isinstance(url, str):
+        return None
+    cleaned = url.strip()
+    m = _MD_LINK_RE.match(cleaned)
+    if m:
+        cleaned = m.group(1).strip()
+    return cleaned if _is_safe_http_url(cleaned) else None
 
 
 def _validate_refs(refs: Any, valid_ids: set[str], path: str, *, allow_empty: bool = True) -> list[str]:
@@ -297,8 +310,10 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
         valid_source_ids.add(sid)
         _require_nonempty_str(src["title"], f"{p}.title")
         _require_nonempty_str(src["publisher"], f"{p}.publisher")
-        if not _is_safe_http_url(src["url"]):
+        clean_url = _normalize_source_url(src["url"])
+        if not clean_url:
             raise StoryImportError(f"{p}.url: must be a valid http(s) URL.")
+        src["url"] = clean_url
         if src["date"] is not None:
             _parse_iso_date(src["date"], f"{p}.date")
 
