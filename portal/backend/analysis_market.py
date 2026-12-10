@@ -41,7 +41,8 @@ def market_config_for(asset_id: str, story: Optional[dict] = None) -> Optional[d
     """Return {symbol, label, unit, subject, is_proxy, proxy_note, origin} or None. `story` is a normalised payload."""
     curated = STORIES.get(asset_id)
     if curated and curated.get("market"):
-        return {**curated["market"], "origin": "curated", "asset_type": curated.get("asset_type", "equity")}
+        atype = curated.get("asset_type") or ("commodity" if asset_id.startswith("cmd_") else "equity")
+        return {**curated["market"], "origin": "curated", "asset_type": atype}
     if story is None:
         imported = repo.get_imported_story(asset_id, include_drafts=True)
         story = (imported or {}).get("story")
