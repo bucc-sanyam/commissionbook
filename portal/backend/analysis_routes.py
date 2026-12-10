@@ -333,7 +333,7 @@ def refresh_market(asset_id: str):
     from portal.backend.analysis_market import refresh_market_snapshot
     if asset_id == "all":
         refreshed, failed = 0, []
-        for aid in list(STORIES.keys()) + ["^NSEI", "^NSEBANK"]:
+        for aid in list(STORIES.keys()):
             try:
                 refresh_market_snapshot(aid)
                 refreshed += 1
