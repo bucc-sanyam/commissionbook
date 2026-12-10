@@ -446,18 +446,18 @@
           <section class="outlook-method" aria-labelledby="outlook-method-title">
             <h4 id="outlook-method-title">Behind the outlook</h4>
             <dl class="outlook-metrics">
-              <div><dt>Recent daily variability</dt><dd>{{ '%.2f'|format(outlook.daily_sd_pct) }}%</dd><small>Based on {{ outlook.observations }} daily changes</small></div>
-              <div><dt>Looking ahead</dt><dd>About 1 month</dd><small>{{ outlook.horizon }} trading sessions from {{ human(outlook.date) }}</small></div>
+              <div><dt>Typical daily swing</dt><dd>±{{ '%.2f'|format(outlook.daily_sd_pct) }}%</dd><small>From the last {{ outlook.observations }} trading days</small></div>
+              <div><dt>Time window</dt><dd>About 1 month</dd><small>{{ outlook.horizon }} trading days from {{ human(outlook.date) }}</small></div>
               <div><dt>Starting close</dt><dd>{{ money(outlook.anchor) }}</dd><small>{{ story.market.label }} · not a live quote</small></div>
             </dl>
             <ol class="outlook-steps">
-              <li><strong>Start with recorded prices</strong><p>We look at recent day-to-day percentage changes, rather than inventing a target price.</p></li>
-              <li><strong>Let the ranges widen</strong><p>Bigger recent swings create wider possible paths. The base range stays around the starting close.</p></li>
-              <li><strong>Connect the story</strong><p>The conditions on each card explain what to watch. Trend and RSI choose the highlighted path, not its price range.</p></li>
+              <li><strong>Measure recent daily swings</strong><p>Over the last {{ outlook.observations }} trading days, the price typically moved by about ±{{ '%.2f'|format(outlook.daily_sd_pct) }}% a day. Steadier assets get narrower bands; volatile ones get wider bands.</p></li>
+              <li><strong>Sketch 1-month ranges</strong><p>Scaling that daily swing across {{ outlook.horizon }} trading days gives three zones around {{ money(outlook.anchor) }}: Base stays near today's price, while Bull and Bear step one level up or down.</p></li>
+              <li><strong>Mark the current trend</strong><p>Recent price trend and RSI choose which card gets the "Current leaning" tag — they describe today's momentum, not a forecast.</p></li>
             </ol>
             <div class="outlook-limits">
               <strong>What this cannot tell you</strong>
-              <p>These are untested scenarios, not odds or confidence intervals. They assume recent volatility continues. News, earnings and sudden gaps can take prices outside every band.</p>
+              <p>These ranges are not price targets or odds. They assume recent swings stay similar, so earnings, news, or sudden gaps can push prices outside every band.</p>
               {% if outlook.short_history %}<p><strong>Limited history:</strong> fewer than 60 sessions are available. Both the ranges and the current leaning deserve extra caution.</p>{% endif %}
             </div>
           <details class="story-more">
