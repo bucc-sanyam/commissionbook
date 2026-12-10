@@ -581,6 +581,16 @@ html:has(.story) { scroll-behavior: smooth; }
   color: var(--dk-on-accent);
 }
 
+.library-filters.vocab-filters {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.vocab-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
 @media (max-width: 680px) {
   .library-toolbar {
     gap: 8px;

@@ -195,6 +195,7 @@ class ResearchStoryTests(unittest.TestCase):
         self.assertIn("My saved (1)", glossary.text)
         self.assertIn('data-vocab-filter="saved" aria-pressed="true"', glossary.text)
         self.assertIn("data-reader-back", glossary.text)
+        self.assertNotIn("Back to Analysis", glossary.text)
 
         self.client.post("/analysis/requests", data={"csrf_token": token, "asset_text": "RNITAI", "note": ""})
         from portal.backend import analysis_repository as repo

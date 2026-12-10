@@ -3,7 +3,7 @@
 {% block breadcrumb %}Analysis{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=11) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=14) }}">
 {% endblock %}
 
 {% block content %}
@@ -13,17 +13,16 @@
       <h1>Vocabulary Notebook &amp; Glossary</h1>
       <p class="muted">Your saved terms, concept checks, and spaced-repetition review schedule.</p>
     </div>
-    <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
   </header>
 
   {% set saved_count = progress.values()|selectattr('saved_at')|list|length %}
   {% set default_tab = 'saved' if saved_count > 0 else 'all' %}
-  <div class="library-filters" role="group" aria-label="Filter vocabulary terms" style="margin-bottom: 1.25rem;">
+  <div class="library-filters vocab-filters" role="group" aria-label="Filter vocabulary terms">
     <button type="button" class="filter-pill {{ 'is-active' if default_tab == 'saved' else '' }}" data-vocab-filter="saved" aria-pressed="{{ 'true' if default_tab == 'saved' else 'false' }}">My saved ({{ saved_count }})</button>
     <button type="button" class="filter-pill {{ 'is-active' if default_tab == 'all' else '' }}" data-vocab-filter="all" aria-pressed="{{ 'true' if default_tab == 'all' else 'false' }}">All terms ({{ entries|length }})</button>
   </div>
 
-  <div class="analysis-grid" id="vocab-grid">
+  <div class="analysis-grid vocab-grid" id="vocab-grid">
     {% for entry in entries %}
       {% set p = progress.get(entry.term_id) %}
       <article class="card" data-saved="{{ '1' if p and p.saved_at else '0' }}" {% if default_tab == 'saved' and not (p and p.saved_at) %}hidden{% endif %}>
