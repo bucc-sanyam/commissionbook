@@ -78,6 +78,8 @@ def admin_only_required(function):
 @analysis_bp.route("/", methods=["GET"])
 @admin_or_client_required
 def analysis_index():
+    from portal.backend.analysis_market import load_index_pulse
+
     ptype, pid = _current_principal()
     is_admin = ptype == "admin"
     items = repo.list_assets(include_drafts=is_admin)
@@ -88,6 +90,7 @@ def analysis_index():
         "analysis/index.html",
         stories=STORIES,
         snapshots=snapshots,
+        index_pulse=load_index_pulse(),
         sparklines={asset_id: sparkline_points(snap) for asset_id, snap in snapshots.items()},
         items=items,
         requests_list=requests_list,
@@ -299,6 +302,19 @@ def api_daily_update():
 
     if not session.get("admin") and not has_cron_credential():
         abort(401, description="Unauthorized daily update invocation.")
+    from portal.backend.analysis_market import refresh_index_snapshots, refresh_market_snapshot
+
+    part = (request.args.get("part") or "").strip().lower()
+    if part == "indices":
+        idx_res = refresh_index_snapshots()
+        status = 503 if idx_res["failed"] and not idx_res["refreshed"] else 200
+        return jsonify(
+            part="indices",
+            indices_refreshed=idx_res["refreshed"],
+            indices_failed=idx_res["failed"],
+            failed=idx_res["failed"],
+        ), status
+
     updates = {}
     failed = []
     for item in repo.list_assets():
@@ -310,7 +326,6 @@ def api_daily_update():
         except (httpx.HTTPError, ValueError):
             failed.append(asset_id)
     repo.save_public_news(updates)
-    from portal.backend.analysis_market import refresh_market_snapshot
     refreshed, market_failed = [], []
     for item in repo.list_assets():
         asset_id = item["asset"]["asset_id"]
@@ -330,17 +345,20 @@ def api_daily_update():
 def refresh_market(asset_id: str):
     import httpx
     from flask import flash
-    from portal.backend.analysis_market import refresh_market_snapshot
+    from portal.backend.analysis_market import refresh_index_snapshots, refresh_market_snapshot
     if asset_id == "all":
-        refreshed, failed = 0, []
-        for aid in list(STORIES.keys()) + ["idx_nifty50", "idx_banknifty"]:
+        refreshed, failed = [], []
+        for aid in list(STORIES.keys()):
             try:
                 refresh_market_snapshot(aid)
-                refreshed += 1
+                refreshed.append(aid)
             except (httpx.HTTPError, ValueError):
                 failed.append(aid)
+        idx_res = refresh_index_snapshots()
+        refreshed.extend(idx_res["refreshed"])
+        failed.extend(idx_res["failed"])
         if refreshed:
-            flash(f"Market data refreshed for {refreshed} symbol(s).", "success")
+            flash(f"Market data refreshed for {len(refreshed)} symbol(s).", "success")
         if failed:
             flash(f"Could not refresh: {', '.join(failed)}", "error")
         return redirect(url_for("analysis.analysis_index"))

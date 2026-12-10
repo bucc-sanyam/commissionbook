@@ -515,8 +515,8 @@
     "semantic_hash": ""
   },
   "portal/backend/analysis_routes.py": {
-    "mtime": 1796911516.248773,
-    "ast_hash": "ff79c8fdf86cba6809712bc749097acb",
+    "mtime": 1796913658.389655,
+    "ast_hash": "0f632cffe635455b77a08b065c35eff3",
     "semantic_hash": ""
   },
   "portal/static/theme.js": {
@@ -645,8 +645,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/index.html": {
-    "mtime": 1796912801.3880086,
-    "ast_hash": "494af1743eb083166d6ee06cad6026d8",
+    "mtime": 1796913658.4016585,
+    "ast_hash": "865bad997932c12292d52b31f28e4f57",
     "semantic_hash": ""
   },
   "stock_analysis/IMPLEMENTATION_PLAN.md": {

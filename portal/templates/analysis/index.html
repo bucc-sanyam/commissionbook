@@ -26,16 +26,21 @@
   </header>
 
   <section class="market-pulse-strip" aria-label="Daily market pulse">
-    <div class="pulse-card">
-      <span class="pulse-label">Nifty 50</span>
-      <strong class="pulse-val">{{ (snapshots.get('idx_nifty50') or snapshots.get('^NSEI') or {}).get('latest_close', 'Awaiting update') }}</strong>
-      <span class="muted">Daily index snapshot</span>
+    {% for card in index_pulse %}
+    <div class="pulse-card" data-index="{{ card.index_id }}">
+      <span class="pulse-label">{{ card.label }}</span>
+      {% if card.status == 'missing' %}
+        <strong class="pulse-val">Awaiting update</strong>
+        <span class="muted">Index levels appear after the next market refresh.</span>
+      {% else %}
+        <strong class="pulse-val tabular">{{ '{:,.2f}'.format(card.close) }}</strong>
+        <span class="tabular {{ 'pos' if card.change_pct > 0 else 'neg' if card.change_pct < 0 }}">{{ '%+.2f'|format(card.change_pct) }}% on the day</span>
+        <span class="muted">Close · {{ card.close_date_human }}{% if card.status == 'stale' %} · not updated recently{% endif %}</span>
+        {% if card.quote %}<span class="muted">Intraday {{ '{:,.2f}'.format(card.quote.price) }} at {{ card.quote.time_ist }} IST · may be delayed</span>{% endif %}
+        {% if card.spark %}<svg class="story-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ card.spark }}"/></svg>{% endif %}
+      {% endif %}
     </div>
-    <div class="pulse-card">
-      <span class="pulse-label">Bank Nifty</span>
-      <strong class="pulse-val">{{ (snapshots.get('idx_banknifty') or snapshots.get('^NSEBANK') or {}).get('latest_close', 'Awaiting update') }}</strong>
-      <span class="muted">Daily banking snapshot</span>
-    </div>
+    {% endfor %}
     <div class="pulse-card pulse-news">
       <span class="pulse-label">Past-Day Market News</span>
       <p class="muted" style="margin:0.25rem 0 0;">Stored daily headlines and macro summaries appear here after the scheduled market update.</p>
