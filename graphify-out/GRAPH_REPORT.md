@@ -1,16 +1,16 @@
 # Graph Report - Commission  (2026-12-10)
 
 ## Corpus Check
-- 141 files · ~390,388 words
+- 141 files · ~390,306 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3991 nodes · 7736 edges · 199 communities (165 shown, 34 thin omitted)
+- 3991 nodes · 7736 edges · 202 communities (166 shown, 36 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 166 edges (avg confidence: 0.68)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `18038d84`
+- Built from commit: `938cfaec`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -211,7 +211,10 @@
 - .key
 - sources
 - delete_imported_story
+- .br
 - format_ist
+- chapters
+- renderChartAndTable
 
 ## God Nodes (most connected - your core abstractions)
 1. `ki` - 81 edges
@@ -240,11 +243,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (199 total, 34 thin omitted)
+## Communities (202 total, 36 thin omitted)
 
 ### Community 0 - "he"
-Cohesion: 0.07
-Nodes (32): minLength, type, properties, minLength, type, anyOf, pattern, type (+24 more)
+Cohesion: 0.06
+Nodes (37): minLength, type, properties, minLength, type, anyOf, enum, close (+29 more)
 
 ### Community 1 - "web.py"
 Cohesion: 0.05
@@ -264,7 +267,7 @@ Nodes (37): properties, minLength, type, close, dii_pct, fii_pct, financial_from
 
 ### Community 6 - "lightweight-charts.js"
 Cohesion: 0.07
-Nodes (6): cs(), ds(), f(), fs(), ii, Ts()
+Nodes (7): cs(), ds(), f(), fs(), ii, Ts(), us()
 
 ### Community 7 - "trade_parser.py"
 Cohesion: 0.08
@@ -279,8 +282,8 @@ Cohesion: 0.06
 Nodes (13): ae(), bt(), di(), E, ee(), H, jt, le() (+5 more)
 
 ### Community 11 - "an"
-Cohesion: 0.08
-Nodes (5): renderChartAndTable(), themeColors(), an(), Fn, ss()
+Cohesion: 0.07
+Nodes (3): an(), Fn, ss()
 
 ### Community 13 - "ValidationError"
 Cohesion: 0.11
@@ -308,7 +311,7 @@ Nodes (24): addRow(), authorization(), checkRow(), commitSubmission(), csrfToken
 
 ### Community 20 - "yi"
 Cohesion: 0.06
-Nodes (4): ct, Hi(), si, yi()
+Nodes (4): A(), Hi(), si, yi()
 
 ### Community 21 - "app.js"
 Cohesion: 0.14
@@ -331,8 +334,8 @@ Cohesion: 0.09
 Nodes (16): build_index_snapshot(), _intraday_quote(), _pct(), Return a same-day intraday level (measured against the last complete close), or, Build the compact index card payload from one fetch_index_chart result., BuildIndexSnapshotTests, FetchIndexChartTests, index_candles() (+8 more)
 
 ### Community 27 - ".l"
-Cohesion: 0.11
-Nodes (4): b(), k, S(), us()
+Cohesion: 0.12
+Nodes (3): b(), k, S()
 
 ### Community 28 - "j"
 Cohesion: 0.12
@@ -347,8 +350,8 @@ Cohesion: 0.05
 Nodes (40): properties, minLength, type, close, dii_pct, fii_pct, financial_from, financial_to (+32 more)
 
 ### Community 33 - "c"
-Cohesion: 0.07
-Nodes (34): minLength, type, properties, minLength, type, anyOf, pattern, type (+26 more)
+Cohesion: 0.06
+Nodes (39): minLength, type, properties, minLength, type, anyOf, pattern, type (+31 more)
 
 ### Community 34 - "push.py"
 Cohesion: 0.29
@@ -403,8 +406,8 @@ Cohesion: 0.29
 Nodes (6): bom1, builds, crons, regions, routes, version
 
 ### Community 50 - ".od"
-Cohesion: 0.07
-Nodes (45): additionalProperties, properties, required, type, additionalProperties, properties, required, type (+37 more)
+Cohesion: 0.08
+Nodes (38): additionalProperties, properties, required, type, additionalProperties, properties, required, type (+30 more)
 
 ### Community 51 - ".i_"
 Cohesion: 0.07
@@ -436,7 +439,7 @@ Nodes (16): canonical_url(), clean_text(), collect_news(), fetch_feed(), parse_f
 
 ### Community 62 - "at"
 Cohesion: 0.06
-Nodes (36): properties, minLength, type, close, dii_pct, fii_pct, financial_from, financial_to (+28 more)
+Nodes (33): properties, close, dii_pct, fii_pct, financial_from, financial_to, geography, group (+25 more)
 
 ### Community 64 - "zt"
 Cohesion: 0.13
@@ -467,8 +470,8 @@ Cohesion: 0.10
 Nodes (19): ACT I — THE BUSINESS, ACT II — THE NUMBERS, ACT III — THE MARKET, ACT IV — THE VERDICT, Bharat Rasayan Limited, Chapter 10: Both Sides, Scenarios & Watchlist, Chapter 11: Key Takeaways & Concept to Master, Chapter 12: Illustrative 1-Month Volatility Outlook (+11 more)
 
 ### Community 73 - ".O_"
-Cohesion: 0.06
-Nodes (39): minLength, type, properties, minLength, type, anyOf, pattern, type (+31 more)
+Cohesion: 0.07
+Nodes (34): minLength, type, properties, minLength, type, anyOf, pattern, type (+26 more)
 
 ### Community 74 - "gt"
 Cohesion: 0.17
@@ -483,12 +486,12 @@ Cohesion: 0.17
 Nodes (11): A1. Colour bridge codemod (`/tmp/dark_bridge_codemod.py`), A2. Dark stylesheet, A3. Finalise `style.css` (`/tmp/style_finalize.py`), A4. Theme controller, A5. Chart patch (`/tmp/chart_patch.py`), A6. `base.html`, A7. `settings.html`, A8. `web.py` (+3 more)
 
 ### Community 84 - "vn"
-Cohesion: 0.05
-Nodes (39): additionalProperties, required, close, dii_pct, fii_pct, financial_from, financial_to, fixing (+31 more)
+Cohesion: 0.06
+Nodes (34): additionalProperties, required, dii_pct, fii_pct, financial_from, financial_to, geography, group (+26 more)
 
 ### Community 85 - "ft"
 Cohesion: 0.06
-Nodes (38): additionalProperties, pattern, required, type, dii_pct, fii_pct, financial_from, financial_to (+30 more)
+Nodes (34): required, close, dii_pct, fii_pct, financial_from, financial_to, fixing, geography (+26 more)
 
 ### Community 86 - "Appendix C: Quality assurance"
 Cohesion: 0.25
@@ -511,8 +514,8 @@ Cohesion: 0.13
 Nodes (7): normalize_v2_story(), Normalize a validated v2 JSON document into the portal's internal story payload., _full_equity_v21(), Complete equity v2.1: 5 annual rows, 3 peers, 4 ownership quarters, a full     b, _make_commodity_v2(), _make_equity_v2(), TestStoryV2Import
 
 ### Community 91 - "gn"
-Cohesion: 0.13
-Nodes (15): tracking, news_keywords, price_feed, maxItems, minItems, type, uniqueItems, anyOf (+7 more)
+Cohesion: 0.12
+Nodes (18): maxLength, minLength, pattern, type, items, maxItems, minItems, type (+10 more)
 
 ### Community 92 - "analysis_market.py"
 Cohesion: 0.13
@@ -536,7 +539,7 @@ Nodes (15): build_imported_story_charts_and_forecasts(), _is_safe_url(), make_as
 
 ### Community 98 - "xe"
 Cohesion: 0.06
-Nodes (34): required, close, dii_pct, fii_pct, financial_from, financial_to, fixing, geography (+26 more)
+Nodes (38): additionalProperties, pattern, required, type, dii_pct, fii_pct, financial_from, financial_to (+30 more)
 
 ### Community 101 - "definitions"
 Cohesion: 0.08
@@ -587,8 +590,8 @@ Cohesion: 0.11
 Nodes (19): $ref, $ref, $ref, $ref, additionalProperties, properties, required, type (+11 more)
 
 ### Community 116 - "items"
-Cohesion: 0.43
-Nodes (7): high, low, open, dependencies, high, low, open
+Cohesion: 0.16
+Nodes (16): high, low, open, additionalProperties, dependencies, pattern, type, high (+8 more)
 
 ### Community 117 - "required"
 Cohesion: 0.14
@@ -624,7 +627,7 @@ Nodes (13): $ref, anyOf, properties, asset, financials_through, reporting_basis,
 
 ### Community 125 - "$ref"
 Cohesion: 0.15
-Nodes (13): items, minItems, type, $ref, items, minItems, type, chapters (+5 more)
+Nodes (13): items, minItems, type, $ref, items, minItems, type, blocks (+5 more)
 
 ### Community 126 - "properties"
 Cohesion: 0.15
@@ -635,8 +638,8 @@ Cohesion: 0.15
 Nodes (13): items, minItems, type, $ref, items, minItems, type, chapters (+5 more)
 
 ### Community 128 - "gs"
-Cohesion: 0.09
-Nodes (7): at, In, Pe(), qn(), R(), xn(), Zn
+Cohesion: 0.08
+Nodes (8): at, c(), In, Pe(), qn(), R(), xn(), Zn
 
 ### Community 129 - "required"
 Cohesion: 0.18
@@ -671,16 +674,16 @@ Cohesion: 0.29
 Nodes (6): additionalProperties, allOf, description, $schema, title, type
 
 ### Community 137 - "dependencies"
-Cohesion: 0.16
-Nodes (16): high, low, open, additionalProperties, dependencies, pattern, type, high (+8 more)
+Cohesion: 0.43
+Nodes (7): high, low, open, dependencies, high, low, open
 
 ### Community 138 - ".Hu"
-Cohesion: 0.09
-Nodes (27): additionalProperties, required, type, required, asset, adjustment, category, contract (+19 more)
+Cohesion: 0.11
+Nodes (24): required, required, adjustment, category, contract, currency, effective_date, frequency (+16 more)
 
 ### Community 139 - "blocks"
-Cohesion: 0.50
-Nodes (4): items, minItems, type, blocks
+Cohesion: 0.10
+Nodes (20): additionalProperties, type, oneOf, additionalProperties, type, definitions, asset, block (+12 more)
 
 ### Community 140 - "datasets"
 Cohesion: 0.11
@@ -689,10 +692,6 @@ Nodes (24): required, required, adjustment, category, contract, currency, effect
 ### Community 141 - "blocks"
 Cohesion: 0.67
 Nodes (3): minLength, type, hook
-
-### Community 142 - ".St"
-Cohesion: 0.08
-Nodes (5): Cn, ks, ls(), un(), xs()
 
 ### Community 143 - "hook"
 Cohesion: 0.67
@@ -703,8 +702,8 @@ Cohesion: 0.17
 Nodes (10): Exception, BriefingConfig, _number(), Configuration for the independently run news engine., A key is usable only as printable ASCII; anything else cannot go in an HTTP head, usable_key(), GeminiError, generate_json() (+2 more)
 
 ### Community 145 - "properties"
-Cohesion: 0.09
-Nodes (23): minLength, type, properties, maxLength, minLength, pattern, type, minLength (+15 more)
+Cohesion: 0.15
+Nodes (13): minLength, type, properties, minLength, type, answer, lesson, question (+5 more)
 
 ### Community 146 - "label"
 Cohesion: 0.10
@@ -731,8 +730,8 @@ Cohesion: 0.11
 Nodes (19): $ref, $ref, $ref, $ref, additionalProperties, properties, required, type (+11 more)
 
 ### Community 152 - "ht"
-Cohesion: 0.05
-Nodes (8): A(), ai(), c(), ht, I, kn, li(), oi
+Cohesion: 0.06
+Nodes (6): ai(), ct, ht, kn, li(), oi
 
 ### Community 154 - "required"
 Cohesion: 0.12
@@ -740,7 +739,7 @@ Nodes (17): additionalProperties, required, type, chapter, source, answer, block
 
 ### Community 155 - "properties"
 Cohesion: 0.12
-Nodes (17): additionalProperties, properties, type, contract_spec, format, pattern, type, exclusiveMinimum (+9 more)
+Nodes (17): properties, pattern, type, format, pattern, type, exclusiveMinimum, type (+9 more)
 
 ### Community 156 - "properties"
 Cohesion: 0.12
@@ -890,19 +889,27 @@ Nodes (5): drawDonut(), drawEarnings(), monthLabel(), svgElement(), qs()
 Cohesion: 0.50
 Nodes (4): delete_imported_story(), ensure_imported_stories_schema(), Upgrade existing SQLite imported_stock_stories tables with typed columns., Delete an imported story by asset_id.
 
+### Community 198 - ".br"
+Cohesion: 0.18
+Nodes (3): Cn, I, xs()
+
 ### Community 199 - "format_ist"
 Cohesion: 0.50
 Nodes (4): format_ist(), parse_utc_datetime(), Parse any datetime, string, or timestamp into a timezone-aware UTC datetime., Format UTC timestamp to IST in various formats:     - chip: '09:20 AM' if today,
 
+### Community 200 - "chapters"
+Cohesion: 0.50
+Nodes (4): items, minItems, type, chapters
+
 ## Knowledge Gaps
 - **1198 isolated node(s):** `$schema`, `title`, `description`, `type`, `additionalProperties` (+1193 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **36 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `an()` connect `an` to `gs`, `lightweight-charts.js`, `ps`, `lightweight-charts.js`, `ds`, `se`, `.St`, `u`, `.i_`, `yi`, `ht`, `.l`?**
+- **Why does `an()` connect `an` to `gs`, `lightweight-charts.js`, `ps`, `lightweight-charts.js`, `ds`, `.St`, `u`, `.i_`, `yi`, `.l`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Why does `get_db()` connect `web.py` to `zt`, `daily_briefing.py`, `f`, `analysis_repository.py`, `delete_imported_story`, `DailyBriefingTests`, `trade_parser.py`, `N`, `SupabaseStorage`, `ValidationError`, `prices.py`, `database.py`, `TestAnalysisPortal`, `os`, `.ju`?**
   _High betweenness centrality (0.007) - this node is a cross-community bridge._
@@ -913,6 +920,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `$schema`, `title`, `description` to the rest of the system?**
   _1198 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `he` be split into smaller, more focused modules?**
-  _Cohesion score 0.07258064516129033 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06006006006006006 - nodes in this community are weakly interconnected._
 - **Should `web.py` be split into smaller, more focused modules?**
   _Cohesion score 0.04876543209876543 - nodes in this community are weakly interconnected._
