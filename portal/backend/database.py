@@ -28,6 +28,10 @@ CREATE TABLE IF NOT EXISTS analysis_portal_state (
 CREATE TABLE IF NOT EXISTS analysis_market_snapshots (
     asset_id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS analysis_daily_briefings (
+    briefing_id TEXT PRIMARY KEY, slot TEXT NOT NULL, status TEXT NOT NULL,
+    payload TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS imported_stock_stories (
     asset_id TEXT PRIMARY KEY,
     stock_name TEXT NOT NULL,

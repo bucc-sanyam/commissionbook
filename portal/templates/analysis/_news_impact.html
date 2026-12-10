@@ -1,0 +1,13 @@
+{% if todays_news %}
+<aside class="story-news-impact impact-{{ todays_news.impact }}" aria-labelledby="news-impact-title">
+  <p class="story-chapter-kicker">{{ todays_news.slot_label }} · {{ todays_news.generated_human }} IST</p>
+  <h4 id="news-impact-title">Today's news impact: {{ todays_news.label }}{% if todays_news.impact != 'none' %} · {{ todays_news.confidence }} confidence{% endif %}</h4>
+  <p>{{ todays_news.summary }}</p>
+  {% if todays_news.why %}<p class="story-text">{{ todays_news.why }}</p>{% endif %}
+  {% if todays_news['items'] %}<ul class="story-news-items">{% for it in todays_news['items'] %}
+    <li><a href="{{ it.url }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a> <span class="muted">· {{ it.source }} · {{ it.published_human }}</span></li>
+  {% endfor %}</ul>{% endif %}
+  {% if todays_news.watch_next %}<p class="story-source">Next to watch: {{ todays_news.watch_next }}</p>{% endif %}
+  <p class="story-source">{{ todays_news.disclaimer }} <a href="{{ url_for('analysis.analysis_briefing') }}">Full briefing</a></p>
+</aside>
+{% endif %}

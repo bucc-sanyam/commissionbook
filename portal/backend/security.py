@@ -158,7 +158,7 @@ def has_cron_credential():
 def require_csrf():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return
-    if request.endpoint in {"admin_update_prices", "analysis.api_daily_update"} and has_cron_credential():
+    if request.endpoint in {"admin_update_prices", "analysis.api_daily_update", "analysis.api_daily_briefing"} and has_cron_credential():
         return
     provided = request.headers.get("X-CSRF-Token") or request.headers.get("X-CSRFToken")
     if not provided and request.mimetype in ("application/x-www-form-urlencoded", "multipart/form-data"):

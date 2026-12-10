@@ -60,7 +60,7 @@ def build_fundamental_story(rows: list[dict[str, Any]], *, subject: str) -> dict
     return {
         "subject": subject, "years": years, "sales": sales, "operating_profit": op, "net_profit": net,
         "operating_cash_flow": ocf, "operating_margin_pct": op_margin, "net_margin_pct": net_margin,
-        "sales_growth_pct": growth, "sales_cagr_pct": round(sales_cagr * 100, 1) if sales_cagr else None,
+        "sales_growth_pct": growth, "sales_cagr_pct": round(sales_cagr * 100, 1) if sales_cagr is not None else None,
         "net_profit_multiple": round(profit_multiple, 2) if profit_multiple else None,
         "cash_conversion_total": round(conversion_total, 2) if conversion_total is not None else None,
         "cash_conversion_latest": round(conversion_latest, 2) if conversion_latest is not None else None,

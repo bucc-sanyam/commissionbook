@@ -7,8 +7,10 @@ portal/ owns the Flask backend, Jinja templates, static assets, trade parser,
 price updater, dependencies, website documentation, migrations, and tests.
 
 stock_analysis/ owns LangGraph workflows, Langfuse tracing, shared research
-contracts and calculations. The portal's research-story backend imports its
-contracts and calculations. Its AGENTS.md, README.md, and scoped graph are
+contracts and calculations. `stock_analysis/news/` collects headlines and builds
+Gemini briefings without Flask; `portal/backend/daily_briefing.py` adapts and stores
+the results. The portal's research-story backend imports shared contracts and
+calculations. Its AGENTS.md, README.md, and scoped graph are
 the entry points for stock-analysis work.
 
 Root adapters and runtime files
@@ -85,6 +87,7 @@ Commission/
 │   │   ├── analysis_market.py
 │   │   ├── analysis_repository.py
 │   │   ├── analysis_routes.py
+│   │   ├── daily_briefing.py
 │   │   ├── database.py
 │   │   ├── prices.py
 │   │   ├── push.py

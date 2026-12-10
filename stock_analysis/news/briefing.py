@@ -1,0 +1,198 @@
+"""Assemble, validate and resume a news-impact briefing."""
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import replace
+
+from .gemini_client import GeminiError, generate_json
+from .matching import market_items, match_assets
+from .prompts import ASSETS_SCHEMA, MARKET_SCHEMA, SYSTEM_INSTRUCTION, render_assets_input, render_market_input
+
+DISCLAIMER = ("Generated automatically by Google Gemini from the linked headlines. It can be wrong or incomplete "
+              "and is not investment advice. Read the original sources before acting.")
+IMPACT_LABELS = {"positive": "Supportive", "negative": "Headwind", "mixed": "Mixed", "neutral": "Neutral",
+                 "unclear": "Unclear", "none": "No material news"}
+NO_NEWS = "No material news in the monitored sources."
+WITHHELD = "Automatic summary withheld; see the linked headlines."
+_RUPEES = re.compile(r"\b(?:Rs|RS|INR)\.?\s?(?=\d)")
+# A sentence ends at . ! or ? unless the dot closes an initial (U.S.) or a common abbreviation.
+_END = r"(?<=[.!?])(?<!\b[A-Z]\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bNo\.)(?<!\bvs\.)(?<!\bCo\.)(?<!\bInc\.)(?<!\bLtd\.)"
+_MODAL = r"\b(?:will|could|may|might|can|likely\s+to|set\s+to|expected\s+to|poised\s+to)\s+"
+_MOVE = r"(?:rise|fall|rally|drop|climb|slide|surge|jump|gain|lose|decline|reach|hit|touch|test|retest|cross|breach)"
+_LEVEL = r"(?:[₹$]\s?\d|\b\d{1,3}(?:,\d{2,3})+\b|\b(?!(?:19|20)\d\d\b)\d{4,}\b|\b\d+(?:\.\d+)?\s?(?:lakh|crore|points?|pts)\b)"
+_ADVICE = re.compile("|".join((
+    r"\b(?:strong\s+)?(?:buy|sell|hold|accumulate|reduce|exit)\s+(?:rating|call|signal|recommendation)\b",
+    r"\b(?:upgraded|downgraded|upgrades|downgrades|rated|rating\s+of)\s+(?:the\s+(?:stock|shares?)\s+|it\s+)?(?:to\s+|as\s+)?['\"‘“]?"
+    r"(?:buy|sell|hold|accumulate|reduce|add|neutral|overweight|underweight|outperform|underperform)\b",
+    r"\b(?:we|you|investors?|traders?)\s+(?:should|must|may\s+want\s+to)\s+(?:consider\s+|look\s+to\s+)?(?:buy|sell|hold|accumulate|exit|book|short|add|avoid)",
+    r"^\W*(?:buy|sell|accumulate|book\s+profits?)\b(?![-‐])",
+    r"\bbuy\s+(?:on|the)\s+dips?\b",
+    r"(?<!inflation\s)(?<!deficit\s)\b(?:targets?|stop[- ]?loss(?:es)?|price\s+objectives?)\b[^.]{0,30}\d",
+    _MODAL + _MOVE + r"\s+(?:to|towards?|near|above|below|past|beyond)\s+[₹$]?\s?\d",
+    _MODAL + _MOVE + r"\b[^.]{0,30}?" + _LEVEL,
+    _MODAL + _MOVE + r"\s+(?:by\s+|another\s+|up\s+to\s+|as\s+much\s+as\s+)*\d+(?:\.\d+)?\s?(?:%|per\s?cent|percent)",
+    r"\b\d{1,3}(?:\.\d+)?\s?(?:%|per\s?cent|percent)\s+(?:probability|chance|odds|likelihood)\b",
+    r"\b(?:probability|chance|likelihood)\b[^.]{0,20}\d",
+    r"(?<!\bat\s)\bodds\b[^.]{0,20}\d")), re.I)
+
+
+def _clean_text(value, words):
+    if not isinstance(value, str):
+        return ""
+    value = re.sub(r"https?://\S+|www\.\S+", "", value, flags=re.I)
+    value = _RUPEES.sub("₹", value)
+    sentences = re.split(_END + r"\s+", value.strip())
+    value = " ".join(s.strip() for s in sentences if s.strip() and not _ADVICE.search(s.strip()))
+    parts = value.split()
+    if len(parts) > words:
+        clipped = " ".join(parts[:words])
+        ends = list(re.finditer(_END + r"(?:\s|$)", clipped))
+        value = clipped[:ends[-1].end()].strip() if ends else clipped.rstrip(" ,;:") + "…"
+    if len(value) > words * 8:                       # a long unbroken token is not a word count problem
+        value = value[:words * 8].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+    return value
+
+
+def _clean_assessment(raw, allowed_ids, allowed_items, failed, scope):
+    if not isinstance(raw, dict) or not isinstance(raw.get("id"), str) or raw["id"] not in allowed_ids:
+        return None
+    impact, confidence, horizon = raw.get("impact"), raw.get("confidence"), raw.get("horizon")
+    if not isinstance(impact, str) or impact not in IMPACT_LABELS or confidence not in ("low", "medium", "high") or horizon not in ("days", "weeks", "months"):
+        impact, confidence, horizon = "unclear", "low", "days"
+    cited = raw.get("item_ids") if isinstance(raw.get("item_ids"), list) else []
+    cited = list(dict.fromkeys(x for x in cited if isinstance(x, str) and x in allowed_items))
+    summary, why = _clean_text(raw.get("summary"), 60), _clean_text(raw.get("why"), 60)
+    watch = _clean_text(raw.get("watch_next"), 25) or None
+    if impact == "none":
+        cited, summary, why = [], NO_NEWS, ""
+    else:
+        if not cited:
+            impact, confidence = "unclear", "low"
+            failed.append({"scope": scope, "code": "uncited"})
+        if not summary:
+            summary, impact, confidence = WITHHELD, "unclear", "low"
+    return {"id": raw["id"], "impact": impact, "label": IMPACT_LABELS[impact], "confidence": confidence,
+            "horizon": horizon, "summary": summary, "why": why, "item_ids": cited, "watch_next": watch}
+
+
+def _none(identifier):
+    return {"id": identifier, "impact": "none", "label": IMPACT_LABELS["none"], "confidence": "low", "horizon": "days",
+            "summary": NO_NEWS, "why": "", "item_ids": [], "watch_next": None}
+
+
+def build_daily_briefing(*, slot, now, since, items, source_status, assets, indices, config, deadline,
+                         existing=None, generate=None):
+    if not config.enabled:
+        raise GeminiError("not_configured")
+    generate = generate or generate_json
+    existing = existing or {}
+    old_items = dict(existing.get("items") or {})
+    # Item IDs are per collection run. Prevent old citations silently changing destination on resume.
+    reserved = set(old_items) | {item.item_id for item in items}
+    next_id = max([int(x[1:]) for x in reserved if re.fullmatch(r"N\d+", x)] or [0]) + 1
+    remapped = []
+    for item in items:
+        ident = item.item_id
+        if ident in old_items and old_items[ident].get("url") != item.url:
+            while f"N{next_id}" in reserved:
+                next_id += 1
+            ident = f"N{next_id}"
+            next_id += 1
+        reserved.add(ident)
+        remapped.append(replace(item, item_id=ident))
+    items = remapped
+    lookup = {item.item_id: item for item in items}
+    market = market_items(items, limit=config.max_market_items)
+    matches = match_assets(items, assets, per_asset=config.max_items_per_asset)
+    macro = [x.item_id for x in market[:config.max_macro_items_per_call]]
+    failed, remaining = [], []
+    assessments = dict(existing.get("assets") or {})
+    market_result = existing.get("market")
+
+    def call(prompt, schema, tokens):
+        for attempt in range(2):
+            available = deadline - time.monotonic()
+            if available < 6:
+                raise GeminiError("deadline")
+            try:
+                result = generate(api_key=config.api_key, model=config.model, system_instruction=SYSTEM_INSTRUCTION,
+                                  prompt=prompt, schema=schema, timeout=min(config.timeout_seconds, available - 2),
+                                  max_output_tokens=tokens)
+                if not isinstance(result, dict):
+                    raise GeminiError("bad_json")
+                expected = ("indices", "key_items") if schema is MARKET_SCHEMA else ("assets",)
+                if any(not isinstance(result.get(key), list) for key in expected):
+                    raise GeminiError("bad_json")
+                return result
+            except GeminiError as exc:
+                if attempt or exc.code not in ("rate_limited", "server") or deadline - time.monotonic() < 8:
+                    raise
+                time.sleep(2)
+
+    if not market_result and deadline - time.monotonic() >= 6:
+        try:
+            response = call(render_market_input(slot_label=slot, now=now, since=since, items=market, indices=indices), MARKET_SCHEMA, 2048)
+            allowed = {x.item_id for x in market}
+            index_ids = {x.index_id for x in indices}
+            index_out = {}
+            for entry in response.get("indices", []):
+                clean = _clean_assessment(entry, index_ids, allowed, failed, "market")
+                if clean:
+                    index_out[clean["id"]] = clean
+            for index in indices:
+                index_out.setdefault(index.index_id, _none(index.index_id))
+            keys = []
+            for row in response.get("key_items", []):
+                if isinstance(row, dict) and isinstance(row.get("item_id"), str) and row["item_id"] in allowed:
+                    keys.append({"item_id": row["item_id"], "why": _clean_text(row.get("why"), 30)})
+            market_result = {"summary": _clean_text(response.get("summary"), 100) or WITHHELD,
+                             "key_items": keys[:5], "indices": index_out}
+        except GeminiError as exc:
+            failed.append({"scope": "market", "code": exc.code})
+    elif not market_result:
+        failed.append({"scope": "market", "code": "deadline"})
+
+    pending = [a for a in assets if a.asset_id not in assessments]
+    chunks = [pending[i:i + config.max_assets_per_call] for i in range(0, len(pending), config.max_assets_per_call)]
+
+    def run_chunk(chunk):
+        allowed = set(macro + [i for a in chunk for i in matches.get(a.asset_id, [])])
+        prompt = render_assets_input(slot_label=slot, now=now, since=since, assets=chunk, items_by_id=lookup, matches=matches, macro_ids=macro)
+        return call(prompt, ASSETS_SCHEMA, 4096), allowed
+
+    with ThreadPoolExecutor(max_workers=config.max_parallel_calls) as pool:
+        futures = {pool.submit(run_chunk, chunk): (n, chunk) for n, chunk in enumerate(chunks, 1)
+                   if deadline - time.monotonic() >= 6}
+        scheduled = {a.asset_id for _, chunk in futures.values() for a in chunk}
+        remaining.extend(a.asset_id for a in pending if a.asset_id not in scheduled)
+        for future in as_completed(futures):
+            n, chunk = futures[future]
+            ids = {a.asset_id for a in chunk}
+            try:
+                result, allowed = future.result()
+                for entry in result.get("assets", []):
+                    clean = _clean_assessment(entry, ids, allowed, failed, f"chunk-{n}")
+                    if clean:
+                        assessments[clean["id"]] = clean
+                for a in chunk:
+                    assessments.setdefault(a.asset_id, _none(a.asset_id))
+            except GeminiError as exc:
+                if exc.code != "deadline":
+                    failed.append({"scope": f"chunk-{n}", "code": exc.code})
+                remaining.extend(a.asset_id for a in chunk)
+
+    cited = set()
+    for assessment in list(assessments.values()) + list((market_result or {}).get("indices", {}).values()):
+        cited.update(assessment.get("item_ids", []))
+    cited.update(x["item_id"] for x in (market_result or {}).get("key_items", []))
+    resolved = {k: v for k, v in old_items.items() if k in cited}
+    for k in cited:
+        if k in lookup:
+            item = lookup[k]
+            resolved[k] = {"title": item.title, "url": item.url, "source": item.source_name,
+                           "kind": item.kind, "published_at": item.published_at}
+    succeeded = bool(market_result or assessments)
+    return {"slot": slot, "generated_at": now.isoformat(), "window": {"from": since.isoformat(), "to": now.isoformat()},
+            "model": config.model, "status": ("partial" if failed or remaining else "complete") if succeeded else "failed",
+            "market": market_result, "assets": assessments, "items": resolved, "remaining": remaining,
+            "failed": failed, "sources_status": source_status, "disclaimer": DISCLAIMER}

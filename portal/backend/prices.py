@@ -7,7 +7,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
-
 import httpx
 from flask import g, has_app_context
 
@@ -409,12 +408,8 @@ def get_all_ledger_stocks_summary(db) -> list[dict]:
     return result
 
 
-@lru_cache(maxsize=64)
-def _provider_candles(ticker, range_str, interval, minute):
-    # The minute is part of the cache key. Only provider data enters this shared cache.
-    result = _chart_result(ticker, range_str, interval)
-    if not result:
-        return []
+def _candles_from_result(result) -> list[dict]:
+    """Turn one Yahoo chart result into validated daily candles (empty when unusable)."""
     quotes = (result.get("indicators") or {}).get("quote") or []
     if not quotes or not isinstance(quotes[0], dict):
         return []
@@ -435,6 +430,30 @@ def _provider_candles(ticker, range_str, interval, minute):
         candles[ts] = {"time": ts, "open": round(op, 2), "high": round(high, 2), "low": round(low, 2),
                        "close": round(close, 2), "volume": volume if type(volume) is int and volume >= 0 else 0}
     return [candles[ts] for ts in sorted(candles)[-2500:]]
+
+
+@lru_cache(maxsize=64)
+def _provider_candles(ticker, range_str, interval, minute):
+    # The minute is part of the cache key. Only provider data enters this shared cache.
+    result = _chart_result(ticker, range_str, interval)
+    return _candles_from_result(result) if result else []
+
+
+INDEX_SYMBOLS = {"^NSEI": "Nifty 50", "^NSEBANK": "Bank Nifty"}
+
+
+def fetch_index_chart(symbol: str, range_str: str = "1y", interval: str = "1d") -> dict:
+    """Fetch one allow-listed index. Never accepts a user-supplied symbol."""
+    if symbol not in INDEX_SYMBOLS or range_str not in RANGES or interval not in INTERVALS:
+        return {"status": "unavailable", "symbol": symbol, "candles": [], "quote": None}
+    result = _chart_result(symbol, range_str, interval)
+    candles = _candles_from_result(result) if result else []
+    meta = (result or {}).get("meta") or {}
+    price, ts = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    quote = ({"price": float(price), "time": int(ts)}
+             if type(price) in (int, float) and 0 < price < 1e7 and type(ts) is int and ts > 0 else None)
+    return {"status": "ok" if candles else "unavailable", "symbol": symbol, "candles": candles,
+            "quote": quote, "source": "Yahoo Finance chart data"}
 
 
 def fetch_stock_candles(raw_symbol: str, range_str: str = "1mo", interval: str = "1d", db=None) -> dict:

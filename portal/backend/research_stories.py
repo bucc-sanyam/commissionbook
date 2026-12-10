@@ -9,6 +9,7 @@ ACTS = {1: "The business", 2: "The numbers", 3: "The market", 4: "The verdict"}
 
 STORIES = {
     "eq_bls_polymers": {
+        "news_keywords": ["BLS Polymers", "BLSPOLY"],
         "kicker": "Equity story · NSE: BLSPOLY · Polymer compounds",
         "hook": "A maker of cable and pipeline materials whose profit grew almost seven-fold in four years. "
                 "The question now is whether cash keeps pace with profit.",
@@ -159,6 +160,7 @@ STORIES = {
 }
 
 STORIES["eq_technocraft_ventures"] = {
+    "news_keywords": ["Technocraft Ventures", "TECHNOCRAF"],
     "kicker": "Equity story · NSE: TECHNOCRAF · Public infrastructure (EPC)",
     "hook": "A public-infrastructure contractor whose sales nearly tripled in four years. "
             "The catch: cash has lagged profit, and customers are taking longer to pay.",
@@ -308,6 +310,7 @@ STORIES["eq_technocraft_ventures"] = {
 }
 
 STORIES["cmd_mcx_gold"] = {
+    "news_keywords": ["gold price", "MCX gold", "bullion", "gold ETF"],
     "kicker": "Commodity story · MCX GOLD · Precious metals",
     "hook": "Gold earns no profit and pays no interest, yet investors, jewellers and central banks keep buying it. "
             "Learn what moves its price in India, and why a futures contract is different from a gold coin.",
@@ -315,7 +318,12 @@ STORIES["cmd_mcx_gold"] = {
                "subject": "Gold ETF proxy (GOLDBEES)",
                "proxy_note": "Until licensed MCX data is connected, this chapter uses Nippon India ETF Gold BeES, an "
                              "exchange-traded fund that holds gold, as a stand-in for the Indian gold price. Its units, "
-                             "costs and trading hours differ from MCX GOLD futures."},
+                             "costs and trading hours differ from MCX GOLD futures.",
+                "proxy_outlook_title": "Gold proxy only.",
+                "proxy_outlook_note": "These are GOLDBEES ETF prices per unit, not MCX GOLD prices per 10 g or futures targets. They cannot be applied to an MCX lot."},
+    "lot": {"quote_quantity": 10, "lot_quantity": 1000, "physical_unit": "g", "currency": "INR", "ratio": 100,
+            "quote_label": "per 10 g", "move_label": "Price move per 10 g",
+            "formula": "Change in contract value = move per 10 g × 100 × lots", "move_max": 2000},
     "demand": {
         "title": "Gold demand in Q3 2026, tonnes", "source": 1,
         "rows": [["Jewellery consumption (global)", 313], ["Bar and coin (global)", 268],

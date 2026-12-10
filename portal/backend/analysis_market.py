@@ -2,17 +2,80 @@
 from __future__ import annotations
 
 from datetime import datetime, time, timedelta, timezone
+import httpx
 import math
+import re
+import time as _time
 from statistics import pstdev
 from typing import Any, Optional
 
 from portal.backend import analysis_repository as repo
-from portal.backend.prices import fetch_stock_candles
+from portal.backend.prices import fetch_index_chart, fetch_stock_candles
 from portal.backend.research_stories import STORIES
 from stock_analysis.calculations.technicals import build_technical_snapshot
 
 IST = timezone(timedelta(hours=5, minutes=30))
 SESSION_CLOSE = time(15, 45)
+
+FEED_SYMBOL_RE = re.compile(r"^[A-Z0-9][A-Z0-9&-]{0,31}\.(NS|BO)$")
+_VENUE_SUFFIX = {"NSE": "NS", "BSE": "BO"}
+YAHOO_EOD_SOURCE = "Yahoo Finance chart data (end of day)"
+
+INDEX_FEEDS = {
+    "idx_nifty50":   {"symbol": "^NSEI",    "label": "Nifty 50",   "subject": "Nifty 50 index",   "unit": "index points"},
+    "idx_banknifty": {"symbol": "^NSEBANK", "label": "Bank Nifty", "subject": "Nifty Bank index", "unit": "index points"},
+}
+MARKET_OPEN, MARKET_CLOSE = time(9, 15), time(15, 30)
+_QUOTE_FRESH_SECONDS = 30 * 60
+
+
+def derive_feed_symbol(listing: Optional[str]) -> Optional[str]:
+    """'NSE: BLSPOLY' -> 'BLSPOLY.NS'; 'BSE: 543210' -> '543210.BO'; anything else -> None."""
+    venue, sep, symbol = (listing or "").partition(":")
+    suffix = _VENUE_SUFFIX.get(venue.strip().upper()) if sep else None
+    candidate = f"{symbol.strip().upper()}.{suffix}" if suffix else ""
+    return candidate if FEED_SYMBOL_RE.match(candidate) else None
+
+
+def market_config_for(asset_id: str, story: Optional[dict] = None) -> Optional[dict]:
+    """Return {symbol, label, unit, subject, is_proxy, proxy_note, origin} or None. `story` is a normalised payload."""
+    curated = STORIES.get(asset_id)
+    if curated and curated.get("market"):
+        return {**curated["market"], "origin": "curated"}
+    if story is None:
+        imported = repo.get_imported_story(asset_id, include_drafts=True)
+        story = (imported or {}).get("story")
+    if not story or story.get("format") != "v2":
+        return None
+    tracking = story.get("tracking")
+    if tracking is not None:                       # explicit choice, including price_feed: null
+        feed = tracking.get("price_feed")
+        if not feed:
+            return None
+        return {"symbol": feed["symbol"], "label": feed["label"], "unit": feed["unit"],
+                "is_proxy": bool(feed["is_proxy"]), "proxy_note": feed.get("proxy_note"),
+                "subject": feed["label"] if feed["is_proxy"] else story["stock_name"], "origin": "tracking"}
+    if story.get("asset_type") == "equity" and story.get("currency") == "INR":
+        symbol = derive_feed_symbol(story.get("listing"))
+        if symbol:
+            return {"symbol": symbol, "label": story["listing"], "unit": "\u20b9 / share", "is_proxy": False,
+                    "proxy_note": None, "subject": story["stock_name"], "origin": "derived"}
+    return None                                    # commodities are never guessed
+
+
+def build_feed_snapshot(config: dict, *, now: Optional[datetime] = None) -> dict:
+    data = fetch_stock_candles(config["symbol"], range_str="1y", interval="1d")
+    candles = _complete_sessions(data.get("candles") or [], now)
+    if data.get("status") != "ok" or len(candles) < 2:
+        raise ValueError(f"No usable price history for {config['symbol']}.")
+    snapshot = build_technical_snapshot(candles, subject=config["subject"], unit=config["unit"])
+    snapshot.update({
+        "symbol": config["symbol"], "label": config["label"], "is_proxy": bool(config.get("is_proxy")),
+        "proxy_note": config.get("proxy_note"), "origin": config["origin"],
+        "source_kind": "feed", "frequency": "daily",
+        "source": YAHOO_EOD_SOURCE, "retrieved_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return snapshot
 
 
 def build_illustrative_outlook(snapshot: Optional[dict[str, Any]]) -> dict[str, Any]:
@@ -69,28 +132,171 @@ def build_illustrative_outlook(snapshot: Optional[dict[str, Any]]) -> dict[str, 
 
 
 def _complete_sessions(candles: list[dict[str, Any]], now: Optional[datetime] = None) -> list[dict[str, Any]]:
-    """Drop today's candle while the Indian session is still open, so volume and close are final."""
+    """Keep one bar per IST date and drop today's bars while the session is open, so closes are final."""
     now = (now or datetime.now(timezone.utc)).astimezone(IST)
-    if not candles or now.time() >= SESSION_CLOSE:
-        return candles
-    last_day = datetime.fromtimestamp(candles[-1]["time"], timezone.utc).astimezone(IST).date()
-    return candles[:-1] if last_day == now.date() else candles
+    by_day: dict = {}
+    for candle in candles:
+        by_day[datetime.fromtimestamp(candle["time"], timezone.utc).astimezone(IST).date()] = candle
+    if now.time() < SESSION_CLOSE:
+        by_day.pop(now.date(), None)
+    return list(by_day.values())
 
 
-def refresh_market_snapshot(asset_id: str, *, now: Optional[datetime] = None) -> dict[str, Any]:
-    story = STORIES.get(asset_id)
-    if not story or not story.get("market"):
+def refresh_market_snapshot(asset_id: str, *, now: Optional[datetime] = None, story: Optional[dict] = None) -> dict[str, Any]:
+    config = market_config_for(asset_id, story)
+    if not config:
         raise ValueError(f"No market symbol is configured for {asset_id}.")
-    market = story["market"]
-    data = fetch_stock_candles(market["symbol"], range_str="1y", interval="1d")
-    candles = _complete_sessions(data.get("candles") or [], now)
-    if data.get("status") != "ok" or len(candles) < 2:
-        raise ValueError(f"No usable price history for {market['symbol']}.")
-    snapshot = build_technical_snapshot(candles, subject=market["subject"], unit=market["unit"])
-    snapshot.update({
-        "symbol": market["symbol"], "label": market["label"], "is_proxy": bool(market.get("is_proxy")),
-        "source": "Yahoo Finance chart data (end of day)",
-        "retrieved_at": datetime.now(timezone.utc).isoformat(),
-    })
+    snapshot = build_feed_snapshot(config, now=now)
     repo.save_market_snapshot(asset_id, snapshot)
     return snapshot
+
+
+def refresh_all_market_snapshots(asset_ids, *, deadline: float, now=None) -> dict:
+    """Refresh one asset at a time and stop starting new work after `deadline` (a time.monotonic() value)."""
+    out = {"refreshed": [], "failed": [], "skipped": [], "remaining": []}
+    for asset_id in asset_ids:
+        if _time.monotonic() >= deadline:
+            out["remaining"].append(asset_id)
+            continue
+        if not market_config_for(asset_id):
+            out["skipped"].append(asset_id)
+            continue
+        try:
+            refresh_market_snapshot(asset_id, now=now)
+            out["refreshed"].append(asset_id)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):   # includes odd provider payloads
+            out["failed"].append(asset_id)
+    return out
+
+
+def _ist_date(ts: int) -> str:
+    return datetime.fromtimestamp(ts, timezone.utc).astimezone(IST).date().isoformat()
+
+
+def _pct(closes: list[float], sessions: int) -> Optional[float]:
+    if len(closes) > sessions and closes[-1 - sessions] > 0:
+        return round((closes[-1] / closes[-1 - sessions] - 1) * 100, 2)
+    return None
+
+
+def _intraday_quote(quote: Optional[dict], last_complete: dict, now: datetime) -> Optional[dict]:
+    """Return a same-day intraday level (measured against the last complete close), or None."""
+    if not quote or type(quote.get("price")) not in (int, float) or type(quote.get("time")) is not int:
+        return None
+    price = float(quote["price"])
+    if not 0 < price < 1e7:
+        return None
+    quote_dt = datetime.fromtimestamp(quote["time"], timezone.utc).astimezone(IST)
+    now_ist = now.astimezone(IST)
+    last_date = datetime.fromtimestamp(last_complete["time"], timezone.utc).astimezone(IST).date()
+    if quote_dt.date() != now_ist.date():
+        return None                       # the quote is not from today (IST)
+    if not (MARKET_OPEN <= quote_dt.time() < MARKET_CLOSE):
+        return None                       # outside 09:15–15:30 IST
+    if quote_dt > now_ist:
+        return None                       # a future timestamp is unusable
+    if last_date >= now_ist.date():
+        return None                       # today already has a complete close; the quote would duplicate it
+    change_pct = (price / float(last_complete["close"]) - 1) * 100 if last_complete.get("close") else None
+    return {
+        "price": round(price, 2),
+        "time_ist": quote_dt.strftime("%H:%M"),
+        "date": quote_dt.date().isoformat(),
+        "change_pct_vs_close": round(change_pct, 2) if change_pct is not None else None,
+    }
+
+
+def build_index_snapshot(index_id: str, data: dict, *, now: Optional[datetime] = None) -> dict:
+    """Build the compact index card payload from one fetch_index_chart result."""
+    candles = _complete_sessions(data.get("candles") or [], now)
+    if len(candles) < 2:
+        raise ValueError(f"No usable index history for {INDEX_FEEDS[index_id]['symbol']}.")
+    closes = [c["close"] for c in candles]
+    last, prev = candles[-1], candles[-2]
+    return {
+        "kind": "index", "index_id": index_id, **INDEX_FEEDS[index_id],
+        "last": {"date": _ist_date(last["time"]), "close": last["close"]},
+        "previous": {"date": _ist_date(prev["time"]), "close": prev["close"]},
+        "change": round(last["close"] - prev["close"], 2),
+        "change_pct": round((last["close"] / prev["close"] - 1) * 100, 2),
+        "returns": {"1m": _pct(closes, 21), "1y": _pct(closes, 240),
+                    "since_start": round((closes[-1] / closes[0] - 1) * 100, 2)},
+        "high_52w": max(closes), "low_52w": min(closes), "sessions": len(candles),
+        "series": {"close": closes[-60:]},
+        "quote": _intraday_quote(data.get("quote"), last, (now or datetime.now(timezone.utc))),
+        "source": data.get("source", "Yahoo Finance chart data"),
+        "retrieved_at": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(),
+    }
+
+
+def refresh_index_snapshots(*, now: Optional[datetime] = None) -> dict:
+    """Fetch every allow-listed index and store a snapshot under its idx_ id (table 017)."""
+    out = {"refreshed": [], "failed": []}
+    for index_id in INDEX_FEEDS:
+        try:
+            data = fetch_index_chart(INDEX_FEEDS[index_id]["symbol"], range_str="1y", interval="1d")
+            if data.get("status") != "ok":
+                raise ValueError(f"Index chart unavailable for {INDEX_FEEDS[index_id]['symbol']}.")
+            snapshot = build_index_snapshot(index_id, data, now=now)
+            repo.save_market_snapshot(index_id, snapshot)
+            out["refreshed"].append(index_id)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):   # includes odd provider payloads
+            out["failed"].append(index_id)
+    return out
+
+
+def _previous_weekday(d) -> str:
+    """The most recent weekday strictly before `d`, as an ISO date."""
+    day = d - timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    return day.isoformat()
+
+
+def load_index_pulse(*, now: Optional[datetime] = None, sparkline_fn=None) -> list[dict]:
+    """One card per index, in INDEX_FEEDS order. No network calls: reads stored snapshots only."""
+    if sparkline_fn is None:
+        from portal.backend.analysis_routes import sparkline_points
+        sparkline_fn = sparkline_points
+
+    now_ist = (now or datetime.now(timezone.utc)).astimezone(IST)
+    cards = []
+    for index_id in INDEX_FEEDS:
+        snapshot = repo.get_market_snapshot(index_id)
+        card = {"index_id": index_id, "label": INDEX_FEEDS[index_id]["label"], "status": "missing",
+                "close": None, "close_date": None, "close_date_human": None,
+                "change": None, "change_pct": None, "quote": None, "spark": "", "updated_at": None}
+        if not snapshot:
+            cards.append(card)
+            continue
+        last = (snapshot.get("last") or {})
+        card.update({
+            "status": "ok",
+            "close": last.get("close"),
+            "close_date": last.get("date"),
+            "change": snapshot.get("change"),
+            "change_pct": snapshot.get("change_pct"),
+            "spark": sparkline_fn(snapshot),
+            "updated_at": snapshot.get("updated_at") or snapshot.get("retrieved_at"),
+        })
+        if last.get("date"):
+            try:
+                close_day = datetime.fromisoformat(last["date"]).date()
+                card["close_date_human"] = f"{close_day.day} {close_day.strftime('%b')} {close_day.year}"
+                if close_day < now_ist.date():
+                    if close_day < datetime.fromisoformat(_previous_weekday(now_ist.date())).date():
+                        card["status"] = "stale"
+            except ValueError:
+                pass
+        retrieved = snapshot.get("retrieved_at") or ""
+        quote = snapshot.get("quote")
+        in_session = now_ist.weekday() < 5 and MARKET_OPEN <= now_ist.time() < MARKET_CLOSE
+        if quote and retrieved and in_session:
+            try:
+                age = now_ist - datetime.fromisoformat(retrieved)
+                if 0 <= age.total_seconds() < _QUOTE_FRESH_SECONDS and quote.get("date") == now_ist.date().isoformat():
+                    card["quote"] = quote
+            except (TypeError, ValueError):
+                pass
+        cards.append(card)
+    return cards
