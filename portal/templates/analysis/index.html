@@ -16,6 +16,10 @@
     <div class="library-actions">
       {% if is_admin %}
         <a class="btn btn-primary" href="{{ url_for('analysis.import_stock_analysis') }}">Add analysis</a>
+        <form method="post" action="{{ url_for('analysis.refresh_market', asset_id='all') }}" style="display:inline;">
+          {{ csrf() }}
+          <button type="submit" class="btn">Refresh market data</button>
+        </form>
       {% endif %}
       <a class="btn" href="{{ url_for('analysis.analysis_glossary') }}">My vocabulary · {{ saved_count }} saved</a>
     </div>
