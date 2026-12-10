@@ -61,7 +61,7 @@
     {% set snap = snapshots.get(asset.asset_id) %}
     <article class="story-card" data-asset-type="{{ asset.asset_type or 'equity' }}" data-search-text="{{ (asset.name ~ ' ' ~ asset.exchange ~ ' ' ~ (story.hook if story else (item.report.summary if item.report else '')))|lower }}">
       <a class="story-card-link" href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">
-        <p class="story-kicker">{{ story.kicker if story else asset.exchange }}</p>
+        <p class="story-kicker">{{ story.kicker if story else (asset.asset_type|upper ~ ' STORY · ' ~ asset.exchange) }}</p>
         <h2>{{ asset.name }}</h2>
         <p class="story-card-hook">{{ story.hook if story else (item.report.summary if item.report else '') }}</p>
         {% if sparklines.get(asset.asset_id) %}
@@ -72,7 +72,7 @@
           <div><dt>Latest close{{ ' (proxy)' if snap.is_proxy }}</dt><dd class="tabular">₹{{ '{:,.2f}'.format(snap.last.close) }}</dd></div>
           <div><dt>{{ 'Past year' if snap.sessions >= 240 else 'Since first session' }}</dt><dd class="tabular {{ 'pos' if snap.returns.since_start > 0 else 'neg' }}">{{ '%+.1f'|format(snap.returns.since_start) }}%</dd></div>
           {% endif %}
-          {% if story %}<div><dt>Chapters</dt><dd>{{ story.chapters|length }}</dd></div>{% endif %}
+          {% if story or item.report %}<div><dt>Chapters</dt><dd>{{ story.chapters|length if story else (9 if asset.asset_type == 'commodity' else 12) }}</dd></div>{% endif %}
         </dl>
         <span class="story-card-cta">Read the story <span aria-hidden="true">→</span></span>
       </a>
