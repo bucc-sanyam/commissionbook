@@ -591,6 +591,47 @@ html:has(.story) { scroll-behavior: smooth; }
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 }
 
+.vocab-grid .card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--dk-surface, #ffffff);
+  color: var(--dk-ink, var(--ink));
+}
+
+.vocab-grid .card p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.vocab-grid .card .term-chip {
+  align-self: flex-start;
+}
+
+.vocab-grid .card code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.vocab-grid .card .analysis-card-meta {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+[data-theme="dark"] .vocab-grid .card {
+  background: var(--dk-surface);
+  color: var(--dk-ink);
+  border-color: var(--dk-line);
+}
+
 @media (max-width: 680px) {
   .library-toolbar {
     gap: 8px;
