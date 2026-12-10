@@ -28,12 +28,12 @@
   <section class="market-pulse-strip" aria-label="Daily market pulse">
     <div class="pulse-card">
       <span class="pulse-label">Nifty 50</span>
-      <strong class="pulse-val">{{ (snapshots.get('^NSEI') or {}).get('latest_close', 'Awaiting update') }}</strong>
+      <strong class="pulse-val">{{ (snapshots.get('idx_nifty50') or snapshots.get('^NSEI') or {}).get('latest_close', 'Awaiting update') }}</strong>
       <span class="muted">Daily index snapshot</span>
     </div>
     <div class="pulse-card">
       <span class="pulse-label">Bank Nifty</span>
-      <strong class="pulse-val">{{ (snapshots.get('^NSEBANK') or {}).get('latest_close', 'Awaiting update') }}</strong>
+      <strong class="pulse-val">{{ (snapshots.get('idx_banknifty') or snapshots.get('^NSEBANK') or {}).get('latest_close', 'Awaiting update') }}</strong>
       <span class="muted">Daily banking snapshot</span>
     </div>
     <div class="pulse-card pulse-news">
