@@ -3,7 +3,7 @@
 {% block body_class %}reader-body{% endblock %}
 {% block shell %}
 <header class="reader-topbar">
-  <a class="reader-back" href="{{ url_for('client_portal') }}">{{ icon('arrow-left', 16) }}<span>My portfolio</span></a>
+  <a class="reader-back" href="{{ url_for('client_portal') }}" data-reader-back>{{ icon('arrow-left', 16) }}<span data-reader-back-label>My portfolio</span></a>
   <a class="reader-brand" href="{{ url_for('analysis.analysis_index') }}" aria-label="Research stories">{{ brand() }}</a>
   <div class="reader-actions">{% include "_theme_toggle.html" %}</div>
 </header>
@@ -12,4 +12,21 @@
   {% block content %}{% endblock %}
   <footer class="reader-footer">Educational research. Not investment advice.</footer>
 </main>
+<script nonce="{{ g.csp_nonce }}">
+  (function () {
+    const link = document.querySelector("[data-reader-back]");
+    if (!link || window.history.length <= 1 || !document.referrer) return;
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === window.location.origin && ref.pathname !== window.location.pathname) {
+        const label = link.querySelector("[data-reader-back-label]");
+        if (label && ref.pathname !== "{{ url_for('client_portal') }}") label.textContent = "Back";
+        link.addEventListener("click", function (event) {
+          event.preventDefault();
+          window.history.back();
+        });
+      }
+    } catch (_) {}
+  })();
+</script>
 {% endblock %}

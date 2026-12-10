@@ -16,10 +16,17 @@
     <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
   </header>
 
-  <div class="analysis-grid">
+  {% set saved_count = progress.values()|selectattr('saved_at')|list|length %}
+  {% set default_tab = 'saved' if saved_count > 0 else 'all' %}
+  <div class="library-filters" role="group" aria-label="Filter vocabulary terms" style="margin-bottom: 1.25rem;">
+    <button type="button" class="filter-pill {{ 'is-active' if default_tab == 'saved' else '' }}" data-vocab-filter="saved" aria-pressed="{{ 'true' if default_tab == 'saved' else 'false' }}">My saved ({{ saved_count }})</button>
+    <button type="button" class="filter-pill {{ 'is-active' if default_tab == 'all' else '' }}" data-vocab-filter="all" aria-pressed="{{ 'true' if default_tab == 'all' else 'false' }}">All terms ({{ entries|length }})</button>
+  </div>
+
+  <div class="analysis-grid" id="vocab-grid">
     {% for entry in entries %}
       {% set p = progress.get(entry.term_id) %}
-      <article class="card">
+      <article class="card" data-saved="{{ '1' if p and p.saved_at else '0' }}" {% if default_tab == 'saved' and not (p and p.saved_at) %}hidden{% endif %}>
         <div class="analysis-card-top">
           <strong>{{ entry.term }}</strong>
           {% if p and p.saved_at %}<span class="badge">Saved</span>{% endif %}
@@ -48,4 +55,22 @@
   <div id="glossary-dialog-body"></div>
 </dialog>
 <script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
+<script nonce="{{ g.csp_nonce }}">
+  (function () {
+    const buttons = Array.from(document.querySelectorAll("[data-vocab-filter]"));
+    const cards = Array.from(document.querySelectorAll("#vocab-grid [data-saved]"));
+    if (!buttons.length || !cards.length) return;
+    function applyFilter(mode) {
+      buttons.forEach((btn) => {
+        const active = btn.dataset.vocabFilter === mode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      cards.forEach((card) => {
+        card.hidden = mode === "saved" && card.dataset.saved !== "1";
+      });
+    }
+    buttons.forEach((btn) => btn.addEventListener("click", () => applyFilter(btn.dataset.vocabFilter)));
+  })();
+</script>
 {% endblock %}

@@ -184,6 +184,28 @@ class ResearchStoryTests(unittest.TestCase):
             self.assertNotIn(hidden_admin_ui, story.text)
         self.assertIn("Research stories", self.client.get("/portal").text)
 
+    def test_client_glossary_defaults_to_saved_and_hides_admin_decision_note(self):
+        self._login_client()
+        self._enable_client_access()
+        token = self._token("/analysis")
+        # Save one term and create an approved request with an admin_decision
+        self.client.post("/analysis/api/learning/progress", json={"term_id": "cash_flow", "saved": True}, headers={"X-CSRF-Token": token})
+        glossary = self.client.get("/analysis/glossary")
+        self.assertEqual(glossary.status_code, 200)
+        self.assertIn("My saved (1)", glossary.text)
+        self.assertIn('data-vocab-filter="saved" aria-pressed="true"', glossary.text)
+        self.assertIn("data-reader-back", glossary.text)
+
+        self.client.post("/analysis/requests", data={"csrf_token": token, "asset_text": "RNITAI", "note": ""})
+        from portal.backend import analysis_repository as repo
+        with self.app.app_context():
+            reqs = repo.list_research_requests()
+            repo.decide_research_request(reqs[0]["request_id"], "approved", "Reviewed in portal")
+        library = self.client.get("/analysis")
+        self.assertEqual(library.status_code, 200)
+        self.assertIn("RNITAI", library.text)
+        self.assertNotIn("Reviewed in portal", library.text)
+
     def test_clients_cannot_refresh_market_data(self):
         self._login_client()
         self._enable_client_access()

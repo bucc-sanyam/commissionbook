@@ -124,7 +124,7 @@
         <li>
           <div><strong>{{ req.asset_text }}</strong> <span class="badge">{{ req.status|replace('_', ' ') }}</span>
             {% if req.note %}<p class="muted">{{ req.note }}</p>{% endif %}
-            {% if req.admin_decision %}<p class="muted">Decision: {{ req.admin_decision }}</p>{% endif %}</div>
+            {% if is_admin and req.admin_decision %}<p class="muted">Decision: {{ req.admin_decision }}</p>{% endif %}</div>
           {% if is_admin and req.status in ['requested', 'under_review'] %}
           <form method="post" action="{{ url_for('analysis.decide_research_request', request_id=req.request_id) }}" class="analysis-inline-actions">
             {{ csrf() }}

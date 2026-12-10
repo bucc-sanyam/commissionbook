@@ -2388,7 +2388,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_kpis",
-      "community": 45,
+      "community": 167,
       "norm_label": "kpis"
     },
     {
@@ -2398,7 +2398,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_kpis_type",
-      "community": 45,
+      "community": 167,
       "norm_label": "type"
     },
     {
@@ -2408,7 +2408,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_kpis_items",
-      "community": 45,
+      "community": 167,
       "norm_label": "items"
     },
     {
@@ -2428,7 +2428,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_kpis_minitems",
-      "community": 45,
+      "community": 167,
       "norm_label": "minitems"
     },
     {
@@ -2688,7 +2688,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_sources",
-      "community": 167,
+      "community": 191,
       "norm_label": "sources"
     },
     {
@@ -2698,7 +2698,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_sources_type",
-      "community": 167,
+      "community": 191,
       "norm_label": "type"
     },
     {
@@ -2708,7 +2708,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_sources_items",
-      "community": 167,
+      "community": 191,
       "norm_label": "items"
     },
     {
@@ -2718,7 +2718,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_sources_minitems",
-      "community": 167,
+      "community": 191,
       "norm_label": "minitems"
     },
     {
@@ -2848,7 +2848,7 @@
       "source_location": "L335",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions",
-      "community": 159,
+      "community": 154,
       "norm_label": "definitions"
     },
     {
@@ -2858,7 +2858,7 @@
       "source_location": "L336",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions_asset",
-      "community": 159,
+      "community": 154,
       "norm_label": "asset"
     },
     {
@@ -2868,7 +2868,7 @@
       "source_location": "L337",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_asset_type",
-      "community": 159,
+      "community": 154,
       "norm_label": "type"
     },
     {
@@ -2878,7 +2878,7 @@
       "source_location": "L338",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_asset_additionalproperties",
-      "community": 159,
+      "community": 154,
       "norm_label": "additionalproperties"
     },
     {
@@ -3098,7 +3098,7 @@
       "source_location": "L393",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_currency",
-      "community": 155,
+      "community": 0,
       "norm_label": "currency"
     },
     {
@@ -3108,7 +3108,7 @@
       "source_location": "L394",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_currency_type",
-      "community": 155,
+      "community": 0,
       "norm_label": "type"
     },
     {
@@ -3118,7 +3118,7 @@
       "source_location": "L395",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_currency_pattern",
-      "community": 155,
+      "community": 0,
       "norm_label": "pattern"
     },
     {
@@ -4148,7 +4148,7 @@
       "source_location": "L569",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions_block",
-      "community": 159,
+      "community": 154,
       "norm_label": "block"
     },
     {
@@ -4158,7 +4158,7 @@
       "source_location": "L570",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_block_oneof",
-      "community": 159,
+      "community": 154,
       "norm_label": "oneof"
     },
     {
@@ -4258,7 +4258,7 @@
       "source_location": "L979",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_rows_items",
-      "community": 84,
+      "community": 62,
       "norm_label": "items"
     },
     {
@@ -4268,7 +4268,7 @@
       "source_location": "L981",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_items_additionalproperties",
-      "community": 84,
+      "community": 62,
       "norm_label": "additionalproperties"
     },
     {
@@ -5028,7 +5028,7 @@
       "source_location": "L1358",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_unit",
-      "community": 0,
+      "community": 159,
       "norm_label": "unit"
     },
     {
@@ -5318,7 +5318,7 @@
       "source_location": "L1425",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_definitions_market",
-      "community": 159,
+      "community": 154,
       "norm_label": "market"
     },
     {
@@ -5328,7 +5328,7 @@
       "source_location": "L1426",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_market_type",
-      "community": 159,
+      "community": 154,
       "norm_label": "type"
     },
     {
@@ -5338,7 +5338,7 @@
       "source_location": "L1427",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_market_additionalproperties",
-      "community": 159,
+      "community": 154,
       "norm_label": "additionalproperties"
     },
     {
@@ -5398,7 +5398,7 @@
       "source_location": "L1470",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_observation",
-      "community": 0,
+      "community": 84,
       "norm_label": "observation"
     },
     {
@@ -5408,7 +5408,7 @@
       "source_location": "L1471",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_observation_enum",
-      "community": 0,
+      "community": 84,
       "norm_label": "enum"
     },
     {
@@ -5418,7 +5418,7 @@
       "source_location": "L1471",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_json_ref_close",
-      "community": 0,
+      "community": 84,
       "norm_label": "close"
     },
     {
@@ -5428,7 +5428,7 @@
       "source_location": "L1471",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_json_ref_settlement",
-      "community": 0,
+      "community": 84,
       "norm_label": "settlement"
     },
     {
@@ -5438,7 +5438,7 @@
       "source_location": "L1471",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_json_ref_fixing",
-      "community": 0,
+      "community": 84,
       "norm_label": "fixing"
     },
     {
@@ -5528,7 +5528,7 @@
       "source_location": "L1488",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_is_proxy",
-      "community": 0,
+      "community": 159,
       "norm_label": "is_proxy"
     },
     {
@@ -5538,7 +5538,7 @@
       "source_location": "L1489",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_is_proxy_type",
-      "community": 0,
+      "community": 159,
       "norm_label": "type"
     },
     {
@@ -5548,7 +5548,7 @@
       "source_location": "L1491",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_proxy_note",
-      "community": 0,
+      "community": 159,
       "norm_label": "proxy_note"
     },
     {
@@ -5558,7 +5558,7 @@
       "source_location": "L1492",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_proxy_note_anyof",
-      "community": 0,
+      "community": 159,
       "norm_label": "anyof"
     },
     {
@@ -5568,7 +5568,7 @@
       "source_location": "L1511",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_properties_points",
-      "community": 84,
+      "community": 62,
       "norm_label": "points"
     },
     {
@@ -5578,7 +5578,7 @@
       "source_location": "L1512",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_points_type",
-      "community": 84,
+      "community": 62,
       "norm_label": "type"
     },
     {
@@ -5588,7 +5588,7 @@
       "source_location": "L1513",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_points_items",
-      "community": 84,
+      "community": 62,
       "norm_label": "items"
     },
     {
@@ -5718,7 +5718,7 @@
       "source_location": "L1558",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_points_minitems",
-      "community": 84,
+      "community": 62,
       "norm_label": "minitems"
     },
     {
@@ -5798,7 +5798,7 @@
       "source_location": "L1577",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_market_allof",
-      "community": 159,
+      "community": 154,
       "norm_label": "allof"
     },
     {
@@ -6018,7 +6018,7 @@
       "source_location": "L1640",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_price_feed_properties",
-      "community": 0,
+      "community": 159,
       "norm_label": "properties"
     },
     {
@@ -6058,7 +6058,7 @@
       "source_location": "L1652",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_unit_type",
-      "community": 0,
+      "community": 159,
       "norm_label": "type"
     },
     {
@@ -6068,7 +6068,7 @@
       "source_location": "L1653",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_unit_minlength",
-      "community": 0,
+      "community": 159,
       "norm_label": "minlength"
     },
     {
@@ -6078,7 +6078,7 @@
       "source_location": "L1654",
       "_origin": "ast",
       "id": "portal_backend_story_v2_1_schema_unit_maxlength",
-      "community": 0,
+      "community": 159,
       "norm_label": "maxlength"
     },
     {
@@ -7208,7 +7208,7 @@
       "source_location": "L415",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_definitions_source",
-      "community": 118,
+      "community": 117,
       "norm_label": "source"
     },
     {
@@ -7218,7 +7218,7 @@
       "source_location": "L416",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_source_type",
-      "community": 118,
+      "community": 117,
       "norm_label": "type"
     },
     {
@@ -7228,7 +7228,7 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_source_additionalproperties",
-      "community": 118,
+      "community": 117,
       "norm_label": "additionalproperties"
     },
     {
@@ -7248,7 +7248,7 @@
       "source_location": "L419",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_id",
-      "community": 121,
+      "community": 118,
       "norm_label": "id"
     },
     {
@@ -7258,7 +7258,7 @@
       "source_location": "L420",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_id_type",
-      "community": 121,
+      "community": 118,
       "norm_label": "type"
     },
     {
@@ -7268,7 +7268,7 @@
       "source_location": "L421",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_id_pattern",
-      "community": 121,
+      "community": 118,
       "norm_label": "pattern"
     },
     {
@@ -7608,7 +7608,7 @@
       "source_location": "L475",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_refs_items",
-      "community": 85,
+      "community": 116,
       "norm_label": "items"
     },
     {
@@ -7618,7 +7618,7 @@
       "source_location": "L476",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_type",
-      "community": 85,
+      "community": 116,
       "norm_label": "type"
     },
     {
@@ -7628,7 +7628,7 @@
       "source_location": "L477",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_pattern",
-      "community": 85,
+      "community": 116,
       "norm_label": "pattern"
     },
     {
@@ -7748,7 +7748,7 @@
       "source_location": "L496",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_id_minlength",
-      "community": 121,
+      "community": 118,
       "norm_label": "minlength"
     },
     {
@@ -7988,7 +7988,7 @@
       "source_location": "L550",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_terms_items",
-      "community": 121,
+      "community": 116,
       "norm_label": "items"
     },
     {
@@ -7998,7 +7998,7 @@
       "source_location": "L552",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_minlength",
-      "community": 121,
+      "community": 116,
       "norm_label": "minlength"
     },
     {
@@ -8178,7 +8178,7 @@
       "source_location": "L940",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_rows_items",
-      "community": 85,
+      "community": 116,
       "norm_label": "items"
     },
     {
@@ -8188,7 +8188,7 @@
       "source_location": "L942",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_items_additionalproperties",
-      "community": 85,
+      "community": 116,
       "norm_label": "additionalproperties"
     },
     {
@@ -9318,7 +9318,7 @@
       "source_location": "L1431",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_observation",
-      "community": 73,
+      "community": 85,
       "norm_label": "observation"
     },
     {
@@ -9328,7 +9328,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_observation_enum",
-      "community": 73,
+      "community": 85,
       "norm_label": "enum"
     },
     {
@@ -9338,7 +9338,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_close",
-      "community": 73,
+      "community": 85,
       "norm_label": "close"
     },
     {
@@ -9348,7 +9348,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_settlement",
-      "community": 73,
+      "community": 85,
       "norm_label": "settlement"
     },
     {
@@ -9358,7 +9358,7 @@
       "source_location": "L1432",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_json_ref_fixing",
-      "community": 73,
+      "community": 85,
       "norm_label": "fixing"
     },
     {
@@ -9488,7 +9488,7 @@
       "source_location": "L1472",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_properties_points",
-      "community": 85,
+      "community": 116,
       "norm_label": "points"
     },
     {
@@ -9498,7 +9498,7 @@
       "source_location": "L1473",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_type",
-      "community": 85,
+      "community": 116,
       "norm_label": "type"
     },
     {
@@ -9508,7 +9508,7 @@
       "source_location": "L1474",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_items",
-      "community": 85,
+      "community": 116,
       "norm_label": "items"
     },
     {
@@ -9638,7 +9638,7 @@
       "source_location": "L1510",
       "_origin": "ast",
       "id": "portal_backend_story_v2_schema_points_minitems",
-      "community": 85,
+      "community": 116,
       "norm_label": "minitems"
     },
     {
@@ -11528,7 +11528,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_properties_kpis",
-      "community": 168,
+      "community": 195,
       "norm_label": "kpis"
     },
     {
@@ -11538,7 +11538,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_kpis_type",
-      "community": 168,
+      "community": 195,
       "norm_label": "type"
     },
     {
@@ -11548,7 +11548,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_kpis_items",
-      "community": 168,
+      "community": 195,
       "norm_label": "items"
     },
     {
@@ -11568,7 +11568,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_kpis_minitems",
-      "community": 168,
+      "community": 195,
       "norm_label": "minitems"
     },
     {
@@ -11828,7 +11828,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_properties_sources",
-      "community": 191,
+      "community": 168,
       "norm_label": "sources"
     },
     {
@@ -11838,7 +11838,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_sources_type",
-      "community": 191,
+      "community": 168,
       "norm_label": "type"
     },
     {
@@ -11848,7 +11848,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_sources_items",
-      "community": 191,
+      "community": 168,
       "norm_label": "items"
     },
     {
@@ -11858,7 +11858,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_sources_minitems",
-      "community": 191,
+      "community": 168,
       "norm_label": "minitems"
     },
     {
@@ -11988,7 +11988,7 @@
       "source_location": "L335",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_definitions",
-      "community": 52,
+      "community": 87,
       "norm_label": "definitions"
     },
     {
@@ -11998,7 +11998,7 @@
       "source_location": "L336",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_definitions_asset",
-      "community": 140,
+      "community": 87,
       "norm_label": "asset"
     },
     {
@@ -12008,7 +12008,7 @@
       "source_location": "L337",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_asset_type",
-      "community": 140,
+      "community": 87,
       "norm_label": "type"
     },
     {
@@ -12018,7 +12018,7 @@
       "source_location": "L338",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_asset_additionalproperties",
-      "community": 140,
+      "community": 87,
       "norm_label": "additionalproperties"
     },
     {
@@ -12078,7 +12078,7 @@
       "source_location": "L346",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_properties_name",
-      "community": 30,
+      "community": 3,
       "norm_label": "name"
     },
     {
@@ -12088,7 +12088,7 @@
       "source_location": "L347",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_name_type",
-      "community": 30,
+      "community": 3,
       "norm_label": "type"
     },
     {
@@ -12098,7 +12098,7 @@
       "source_location": "L348",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_name_minlength",
-      "community": 30,
+      "community": 3,
       "norm_label": "minlength"
     },
     {
@@ -13288,7 +13288,7 @@
       "source_location": "L569",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_definitions_block",
-      "community": 52,
+      "community": 87,
       "norm_label": "block"
     },
     {
@@ -13298,7 +13298,7 @@
       "source_location": "L570",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_block_oneof",
-      "community": 52,
+      "community": 87,
       "norm_label": "oneof"
     },
     {
@@ -13398,7 +13398,7 @@
       "source_location": "L979",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_rows_items",
-      "community": 94,
+      "community": 30,
       "norm_label": "items"
     },
     {
@@ -13408,7 +13408,7 @@
       "source_location": "L981",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_items_additionalproperties",
-      "community": 94,
+      "community": 30,
       "norm_label": "additionalproperties"
     },
     {
@@ -14458,7 +14458,7 @@
       "source_location": "L1425",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_definitions_market",
-      "community": 52,
+      "community": 87,
       "norm_label": "market"
     },
     {
@@ -14468,7 +14468,7 @@
       "source_location": "L1426",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_market_type",
-      "community": 52,
+      "community": 87,
       "norm_label": "type"
     },
     {
@@ -14478,7 +14478,7 @@
       "source_location": "L1427",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_market_additionalproperties",
-      "community": 52,
+      "community": 87,
       "norm_label": "additionalproperties"
     },
     {
@@ -14708,7 +14708,7 @@
       "source_location": "L1511",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_properties_points",
-      "community": 94,
+      "community": 30,
       "norm_label": "points"
     },
     {
@@ -14718,7 +14718,7 @@
       "source_location": "L1512",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_points_type",
-      "community": 94,
+      "community": 30,
       "norm_label": "type"
     },
     {
@@ -14728,7 +14728,7 @@
       "source_location": "L1513",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_points_items",
-      "community": 94,
+      "community": 30,
       "norm_label": "items"
     },
     {
@@ -14858,7 +14858,7 @@
       "source_location": "L1558",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_points_minitems",
-      "community": 94,
+      "community": 30,
       "norm_label": "minitems"
     },
     {
@@ -14938,7 +14938,7 @@
       "source_location": "L1577",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_1_schema_market_allof",
-      "community": 52,
+      "community": 87,
       "norm_label": "allof"
     },
     {
@@ -16348,7 +16348,7 @@
       "source_location": "L415",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_definitions_source",
-      "community": 123,
+      "community": 120,
       "norm_label": "source"
     },
     {
@@ -16358,7 +16358,7 @@
       "source_location": "L416",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_source_type",
-      "community": 123,
+      "community": 120,
       "norm_label": "type"
     },
     {
@@ -16368,7 +16368,7 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_source_additionalproperties",
-      "community": 123,
+      "community": 120,
       "norm_label": "additionalproperties"
     },
     {
@@ -16388,7 +16388,7 @@
       "source_location": "L419",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_properties_id",
-      "community": 120,
+      "community": 113,
       "norm_label": "id"
     },
     {
@@ -16398,7 +16398,7 @@
       "source_location": "L420",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_id_type",
-      "community": 120,
+      "community": 113,
       "norm_label": "type"
     },
     {
@@ -16408,7 +16408,7 @@
       "source_location": "L421",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_id_pattern",
-      "community": 120,
+      "community": 113,
       "norm_label": "pattern"
     },
     {
@@ -16888,7 +16888,7 @@
       "source_location": "L496",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_id_minlength",
-      "community": 120,
+      "community": 113,
       "norm_label": "minlength"
     },
     {
@@ -17128,7 +17128,7 @@
       "source_location": "L550",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_terms_items",
-      "community": 137,
+      "community": 113,
       "norm_label": "items"
     },
     {
@@ -17138,7 +17138,7 @@
       "source_location": "L552",
       "_origin": "ast",
       "id": "portal_plans_stock_story_import_story_v2_schema_items_minlength",
-      "community": 137,
+      "community": 113,
       "norm_label": "minlength"
     },
     {
@@ -19818,7 +19818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_j_st",
-      "community": 2,
+      "community": 45,
       "norm_label": ".st()"
     },
     {
@@ -19948,7 +19948,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_j_k",
-      "community": 104,
+      "community": 31,
       "norm_label": ".k()"
     },
     {
@@ -21338,7 +21338,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ht_gs",
-      "community": 139,
+      "community": 45,
       "norm_label": ".gs()"
     },
     {
@@ -21468,7 +21468,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yt_constructor",
-      "community": 2,
+      "community": 45,
       "norm_label": ".constructor()"
     },
     {
@@ -21568,7 +21568,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_zt_gs",
-      "community": 139,
+      "community": 45,
       "norm_label": ".gs()"
     },
     {
@@ -21818,7 +21818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ei_yr",
-      "community": 139,
+      "community": 45,
       "norm_label": ".yr()"
     },
     {
@@ -22478,7 +22478,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pi_ii",
-      "community": 2,
+      "community": 45,
       "norm_label": ".ii()"
     },
     {
@@ -22558,7 +22558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ri_zh",
-      "community": 2,
+      "community": 45,
       "norm_label": ".zh()"
     },
     {
@@ -23318,7 +23318,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_ua",
-      "community": 75,
+      "community": 139,
       "norm_label": ".ua()"
     },
     {
@@ -23378,7 +23378,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_yi_tt",
-      "community": 2,
+      "community": 45,
       "norm_label": ".tt()"
     },
     {
@@ -23598,7 +23598,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_nn",
-      "community": 139,
+      "community": 45,
       "norm_label": "nn()"
     },
     {
@@ -23758,7 +23758,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn",
-      "community": 51,
+      "community": 139,
       "norm_label": "vn"
     },
     {
@@ -23788,7 +23788,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_w",
-      "community": 51,
+      "community": 139,
       "norm_label": ".w()"
     },
     {
@@ -23798,7 +23798,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_nh",
-      "community": 75,
+      "community": 139,
       "norm_label": ".nh()"
     },
     {
@@ -23838,7 +23838,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_co",
-      "community": 51,
+      "community": 139,
       "norm_label": ".co()"
     },
     {
@@ -23848,7 +23848,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_kr",
-      "community": 139,
+      "community": 45,
       "norm_label": ".kr()"
     },
     {
@@ -23868,7 +23868,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_do",
-      "community": 51,
+      "community": 139,
       "norm_label": ".do()"
     },
     {
@@ -23878,7 +23878,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_p",
-      "community": 51,
+      "community": 139,
       "norm_label": ".p()"
     },
     {
@@ -23888,7 +23888,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_et",
-      "community": 51,
+      "community": 139,
       "norm_label": ".et()"
     },
     {
@@ -23898,7 +23898,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_oo",
-      "community": 51,
+      "community": 139,
       "norm_label": ".oo()"
     },
     {
@@ -23938,7 +23938,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_fi",
-      "community": 51,
+      "community": 139,
       "norm_label": ".fi()"
     },
     {
@@ -23958,7 +23958,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_ot",
-      "community": 139,
+      "community": 45,
       "norm_label": ".ot()"
     },
     {
@@ -23988,7 +23988,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_pn",
-      "community": 51,
+      "community": 139,
       "norm_label": ".pn()"
     },
     {
@@ -23998,7 +23998,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_lo",
-      "community": 51,
+      "community": 139,
       "norm_label": ".lo()"
     },
     {
@@ -24008,7 +24008,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_ta",
-      "community": 51,
+      "community": 139,
       "norm_label": ".ta()"
     },
     {
@@ -24028,7 +24028,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_fo",
-      "community": 75,
+      "community": 139,
       "norm_label": ".fo()"
     },
     {
@@ -24038,7 +24038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_jo",
-      "community": 75,
+      "community": 139,
       "norm_label": ".jo()"
     },
     {
@@ -24048,7 +24048,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_pt",
-      "community": 2,
+      "community": 45,
       "norm_label": ".pt()"
     },
     {
@@ -24068,7 +24068,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_ia",
-      "community": 2,
+      "community": 45,
       "norm_label": ".ia()"
     },
     {
@@ -24108,7 +24108,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_yo",
-      "community": 51,
+      "community": 139,
       "norm_label": ".yo()"
     },
     {
@@ -24208,7 +24208,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_sa",
-      "community": 75,
+      "community": 139,
       "norm_label": ".sa()"
     },
     {
@@ -24218,7 +24218,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_vn_wo",
-      "community": 75,
+      "community": 139,
       "norm_label": ".wo()"
     },
     {
@@ -24458,7 +24458,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_fo",
-      "community": 2,
+      "community": 39,
       "norm_label": ".fo()"
     },
     {
@@ -24578,7 +24578,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_no",
-      "community": 2,
+      "community": 39,
       "norm_label": ".no()"
     },
     {
@@ -24618,7 +24618,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_pn_g",
-      "community": 2,
+      "community": 39,
       "norm_label": ".g_()"
     },
     {
@@ -26038,7 +26038,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_an_sd",
-      "community": 9,
+      "community": 12,
       "norm_label": ".sd()"
     },
     {
@@ -26558,7 +26558,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os",
-      "community": 104,
+      "community": 188,
       "norm_label": "os()"
     },
     {
@@ -27708,7 +27708,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_ds_pp",
-      "community": 9,
+      "community": 12,
       "norm_label": ".pp()"
     },
     {
@@ -27818,7 +27818,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_s",
-      "community": 104,
+      "community": 188,
       "norm_label": ".s()"
     },
     {
@@ -27828,7 +27828,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_jv",
-      "community": 104,
+      "community": 188,
       "norm_label": ".jv()"
     },
     {
@@ -27838,7 +27838,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_p",
-      "community": 104,
+      "community": 188,
       "norm_label": ".$p()"
     },
     {
@@ -27868,7 +27868,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_sp",
-      "community": 104,
+      "community": 188,
       "norm_label": ".sp()"
     },
     {
@@ -27888,7 +27888,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "portal_static_lightweight_charts_os_ve",
-      "community": 104,
+      "community": 188,
       "norm_label": ".ve()"
     },
     {
@@ -31655,7 +31655,7 @@
       "label": ".test_clients_cannot_refresh_market_data()",
       "file_type": "code",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L185",
+      "source_location": "L187",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_researchstorytests_test_clients_cannot_refresh_market_data",
       "community": 44,
@@ -31665,7 +31665,7 @@
       "label": "TestEquityStoryNewSections",
       "file_type": "code",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L197",
+      "source_location": "L199",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_testequitystorynewsections",
       "community": 194,
@@ -31675,7 +31675,7 @@
       "label": ".setUp()",
       "file_type": "code",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L198",
+      "source_location": "L200",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_testequitystorynewsections_setup",
       "community": 194,
@@ -31685,7 +31685,7 @@
       "label": ".test_equity_stories_render_new_sections_and_gold_omits_them()",
       "file_type": "code",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L207",
+      "source_location": "L209",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_testequitystorynewsections_test_equity_stories_render_new_sections_and_gold_omits_them",
       "community": 194,
@@ -31695,7 +31695,7 @@
       "label": ".test_clickable_sources_and_no_admin_sample_model_in_verdict()",
       "file_type": "code",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L223",
+      "source_location": "L225",
       "_origin": "ast",
       "id": "portal_tests_test_research_stories_testequitystorynewsections_test_clickable_sources_and_no_admin_sample_model_in_verdict",
       "community": 194,
@@ -63795,7 +63795,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L200",
+      "source_location": "L202",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories_testequitystorynewsections_setup",
       "target": "portal_backend_web_create_app"
@@ -106488,7 +106488,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L197",
+      "source_location": "L199",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories",
       "target": "portal_tests_test_research_stories_testequitystorynewsections",
@@ -106833,7 +106833,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L185",
+      "source_location": "L187",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories_researchstorytests",
       "target": "portal_tests_test_research_stories_researchstorytests_test_clients_cannot_refresh_market_data",
@@ -106978,7 +106978,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L188",
+      "source_location": "L190",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories_researchstorytests_test_clients_cannot_refresh_market_data",
       "target": "portal_tests_test_research_stories_researchstorytests_token",
@@ -107033,7 +107033,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L186",
+      "source_location": "L188",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories_researchstorytests_test_clients_cannot_refresh_market_data",
       "target": "portal_tests_test_research_stories_researchstorytests_login_client",
@@ -107055,7 +107055,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L187",
+      "source_location": "L189",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories_researchstorytests_test_clients_cannot_refresh_market_data",
       "target": "portal_tests_test_research_stories_researchstorytests_enable_client_access",
@@ -107076,7 +107076,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L198",
+      "source_location": "L200",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories_testequitystorynewsections",
       "target": "portal_tests_test_research_stories_testequitystorynewsections_setup",
@@ -107086,7 +107086,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L223",
+      "source_location": "L225",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories_testequitystorynewsections",
       "target": "portal_tests_test_research_stories_testequitystorynewsections_test_clickable_sources_and_no_admin_sample_model_in_verdict",
@@ -107096,7 +107096,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "portal/tests/test_research_stories.py",
-      "source_location": "L207",
+      "source_location": "L209",
       "weight": 1.0,
       "source": "portal_tests_test_research_stories_testequitystorynewsections",
       "target": "portal_tests_test_research_stories_testequitystorynewsections_test_equity_stories_render_new_sections_and_gold_omits_them",
@@ -121542,5 +121542,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "aaf8ca3c696dd6da3817d9e0f29b63edb35b2546"
+  "built_at_commit": "ca543637ea1797b8bb7850edb6a261334020609b"
 }
