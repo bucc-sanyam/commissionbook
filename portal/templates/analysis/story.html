@@ -4,7 +4,7 @@
 {% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=15) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=16) }}">
 {% endblock %}
 
 {% macro money(value, currency='INR') -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or
@@ -90,9 +90,8 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       {% else %}
       <p class="story-hook">{{ story.hook }}</p>
       {% endif %}
-      <p class="story-meta">{% if asset.is_imported %}Research as of {{ research.as_of or "unavailable" }}{% else
-        %}Reviewed {{ research.reviewed }}{% endif %} · {{ chapters|length }} chapters · Educational content, not
-        investment advice</p>
+      {% set _meta_date = ('Research as of ' ~ (research.as_of or 'unavailable')) if asset.is_imported else ('Reviewed ' ~ research.reviewed) %}
+      <p class="story-meta">{{ _meta_date }} · {{ chapters|length }} chapters · Educational content, not investment advice</p>
       {% if is_admin and not preview_form %}
       {% if imported_asset_id %}
       <div class="story-admin-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
@@ -110,14 +109,27 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       <form method="post" action="{{ url_for('analysis.refresh_market', asset_id=asset.asset_id) }}"
         class="story-admin">
         {{ csrf() }}
-        <span>Market data {{ ('updated ' ~ (market.updated_at|ist('full'))) if market and market.updated_at else 'not
-          loaded yet' }}</span>
+        {% set _mkt_status = ('updated ' ~ (market.updated_at|ist('full'))) if market and market.updated_at else 'not loaded yet' %}
+        <span>Market data {{ _mkt_status }}</span>
         <button class="btn btn-sm" type="submit">Refresh market data</button>
         {% if pending_updates_count %}
-        <a class="btn btn-secondary btn-sm" href="{{ url_for('analysis.review_pending_updates') }}">Review pending ({{
-          pending_updates_count }})</a>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('analysis.review_pending_updates') }}">Review pending ({{ pending_updates_count }})</a>
         {% endif %}
       </form>
+      {% endif %}
+      {% if admin_signal %}
+      <aside class="admin-signal-banner" aria-label="Admin only Gemini prediction">
+        <div class="admin-signal-banner-top">
+          <span class="badge">Admin only · Gemini call</span>
+          <span class="signal-badge is-{{ admin_signal.action|lower }}">{{ admin_signal.action }}</span>
+          <strong class="tabular">Entry {{ money(admin_signal.entry_price, admin_signal.currency) if admin_signal.entry_price is not none else '—' }}</strong>
+          {% if admin_signal.target_price is not none %}<span class="tabular pos">Target {{ money(admin_signal.target_price, admin_signal.currency) }}</span>{% endif %}
+          {% if admin_signal.stop_loss is not none %}<span class="tabular neg">Stop {{ money(admin_signal.stop_loss, admin_signal.currency) }}</span>{% endif %}
+          {% if admin_signal.directional_return_pct is not none %}<span class="tabular {{ 'pos' if admin_signal.directional_return_pct > 0 else 'neg' }}">{{ '%+.2f'|format(admin_signal.directional_return_pct) }}% ({{ admin_signal.status_label }})</span>{% endif %}
+          <a class="story-card-cta" href="{{ url_for('analysis.admin_signals_view') }}" style="margin-left:auto;">Call Tracker →</a>
+        </div>
+        <p class="muted" style="margin:0.35rem 0 0;font-size:13px;">{{ admin_signal.rationale }}</p>
+      </aside>
       {% endif %}
       {% endif %}
 
@@ -125,9 +137,9 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       <dl class="story-stats">
         {% if market and market.last %}
         <div>
-          <dt>{{ {'close': 'Latest close', 'settlement': 'Latest settlement', 'fixing': 'Latest
-            fixing'}.get(market.observation, 'Latest close') if market.source_kind != 'report' or not market.observation
-            else 'Latest reported ' ~ market.observation }}{{ " (proxy)" if story.market.is_proxy }}</dt>
+          {% set _obs_map = {'close': 'Latest close', 'settlement': 'Latest settlement', 'fixing': 'Latest fixing'} %}
+          {% set _obs_label = _obs_map.get(market.observation, 'Latest close') if market.source_kind != 'report' or not market.observation else ('Latest reported ' ~ market.observation) %}
+          <dt>{{ _obs_label }}{{ " (proxy)" if story.market.is_proxy }}</dt>
           <dd class="tabular">{{ money(market.last.close, mkt_currency) }}</dd><small>{{ human(market.last.date) }} · {{
             story.market.label }}</small>
         </div>
@@ -304,9 +316,8 @@ story.market.currency else asset.currency)) | default('INR', true) %}
           <div class="story-svg" data-chart="demand" role="img"
             aria-label="{% for label, value in story.demand.rows %}{{ label }} {{ value }} {{ story.demand.unit or 'tonnes' }}{{ ', ' if not loop.last }}{% endfor %}.">
           </div>
-          <figcaption class="story-source">{{ story.demand.caption or 'Quarterly demand estimates, not a price
-            forecast.' }}{% if story.demand.source %} Source [{{ cite_sources(story.demand.source) }}].{% endif %}
-          </figcaption>
+          {% set _dem_cap = story.demand.caption or 'Quarterly demand estimates, not a price forecast.' %}
+          <figcaption class="story-source">{{ _dem_cap }}{% if story.demand.source %} Source [{{ cite_sources(story.demand.source) }}].{% endif %}</figcaption>
         </figure>
         {% if ch.component_refs and asset.is_imported and not (story.demand and story.demand.source) %}<p
           class="story-source story-component-refs">Sources: {{ cite_sources(ch.component_refs) }}</p>{% endif %}

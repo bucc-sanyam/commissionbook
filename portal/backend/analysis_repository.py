@@ -717,3 +717,82 @@ def list_imported_stories(include_drafts: bool = False) -> list[dict[str, Any]]:
         return out
     except Exception:
         return []
+
+
+def get_admin_signals() -> dict[str, Any]:
+    """Return persisted admin-only Gemini buy/sell signals and prediction history."""
+    try:
+        from flask import has_app_context
+        if not has_app_context():
+            return {"latest": {}, "history": [], "generated_at": None, "model": None}
+        state = _load_state()
+        raw = state.get("admin_signals") or {}
+        return {
+            "latest": dict(raw.get("latest") or {}),
+            "history": list(raw.get("history") or []),
+            "generated_at": raw.get("generated_at"),
+            "model": raw.get("model"),
+        }
+    except Exception:
+        return {"latest": {}, "history": [], "generated_at": None, "model": None}
+
+
+def save_admin_signals_batch(
+    signals: list[dict[str, Any]],
+    *,
+    generated_at: str,
+    model: str,
+    max_history: int = 150,
+) -> dict[str, Any]:
+    """Persist new admin-only Gemini predictions in analysis_portal_state."""
+    state = _load_state(for_update=True)
+    current = state.get("admin_signals") or {"latest": {}, "history": []}
+    latest = dict(current.get("latest") or {})
+    history = list(current.get("history") or [])
+
+    for row in signals:
+        aid = row.get("asset_id")
+        if not aid:
+            continue
+        latest[aid] = row
+        history.insert(0, dict(row))
+
+    state["admin_signals"] = {
+        "latest": latest,
+        "history": history[:max_history],
+        "generated_at": generated_at,
+        "model": model,
+    }
+    _save_state(state)
+    return state["admin_signals"]
+
+
+def set_admin_signal_outcome(signal_id: str, outcome: Optional[str]) -> bool:
+    """Record or clear an admin manual evaluation ('correct', 'wrong', or None) for a signal."""
+    clean = outcome if outcome in {"correct", "wrong"} else None
+    state = _load_state(for_update=True)
+    current = state.get("admin_signals") or {}
+    latest = dict(current.get("latest") or {})
+    history = list(current.get("history") or [])
+    changed = False
+
+    for aid, row in list(latest.items()):
+        if row.get("signal_id") == signal_id:
+            updated = dict(row)
+            updated["outcome"] = clean
+            latest[aid] = updated
+            changed = True
+
+    for idx, row in enumerate(history):
+        if row.get("signal_id") == signal_id:
+            updated = dict(row)
+            updated["outcome"] = clean
+            history[idx] = updated
+            changed = True
+
+    if changed:
+        current["latest"] = latest
+        current["history"] = history
+        state["admin_signals"] = current
+        _save_state(state)
+    return changed

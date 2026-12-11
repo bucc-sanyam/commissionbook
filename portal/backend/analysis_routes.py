@@ -116,6 +116,7 @@ def analysis_index():
         saved_count=sum(1 for p in progress.values() if p.saved_at),
         research_profiles=RESEARCH_PROFILES,
         pending_updates_count=repo.count_pending_updates() if is_admin else 0,
+        admin_signals_count=len((repo.get_admin_signals().get("latest") or {})) if is_admin else 0,
         active_nav="analysis",
     )
 
@@ -176,6 +177,8 @@ def analysis_detail(asset_id: str):
             known_terms=terms,
             todays_news=todays_news,
         )
+        from portal.backend.admin_signals import evaluate_single_admin_signal
+        admin_sig = evaluate_single_admin_signal(asset_id) if is_admin else None
         return render_template(
             "analysis/story.html",
             bundle=vm["bundle"],
@@ -196,6 +199,7 @@ def analysis_detail(asset_id: str):
             is_admin=is_admin,
             imported_asset_id=imported["asset_id"],
             pending_updates_count=repo.count_pending_updates() if is_admin else 0,
+            admin_signal=admin_sig,
             asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
             daily_concept=None,
             active_nav="analysis",
@@ -231,6 +235,8 @@ def analysis_detail(asset_id: str):
         else:
             divergence = None
         terms = {e.term_id: e.to_dict() for e in list_glossary_entries()}
+        from portal.backend.admin_signals import evaluate_single_admin_signal
+        admin_sig = evaluate_single_admin_signal(asset_id) if is_admin else None
         return render_template(
             "analysis/story.html", bundle=bundle, research=RESEARCH_PROFILES.get(asset_id), story=story, acts=ACTS,
             fundamentals=fundamentals, peer_valuation=peer_valuation, shareholding=shareholding, divergence=divergence,
@@ -238,6 +244,7 @@ def analysis_detail(asset_id: str):
             todays_news=todays_news, can_refresh_market=True, diagnostics=[], preview_form=None,
             terms=terms, is_admin=is_admin,
             pending_updates_count=repo.count_pending_updates() if is_admin else 0,
+            admin_signal=admin_sig,
             asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
             daily_concept=daily_concept.to_dict() if daily_concept else None, active_nav="analysis",
         )
@@ -466,6 +473,26 @@ def api_daily_briefing():
     return jsonify(body), status
 
 
+def _refresh_admin_signals_quietly(asset_ids: Optional[list[str]] = None) -> int:
+    """Refresh admin-only Gemini buy/sell calls when market refresh runs without blocking redirects."""
+    import time as _time
+    from portal.backend.admin_signals import run_admin_signals
+    from stock_analysis.news.config import BriefingConfig
+
+    cfg = BriefingConfig.from_env()
+    if not cfg.enabled:
+        return 0
+    try:
+        res, status = run_admin_signals(
+            asset_ids=asset_ids,
+            deadline=_time.monotonic() + 20.0,
+            config=cfg,
+        )
+        return int(res.get("generated", 0)) if status == 200 else 0
+    except Exception:
+        return 0
+
+
 @analysis_bp.route("/admin/assets/<asset_id>/refresh-market", methods=["POST"])
 @admin_only_required
 def refresh_market(asset_id: str):
@@ -485,6 +512,7 @@ def refresh_market(asset_id: str):
         staged = mkt_res["refreshed"] + idx_res["refreshed"]
         failed = mkt_res["failed"] + idx_res["failed"]
         if staged:
+            _refresh_admin_signals_quietly(None)
             flash(f"Staged market changes for {len(staged)} symbol(s). Review and approve before stories update.", "info")
         if failed:
             flash(f"Could not fetch: {', '.join(failed)}", "error")
@@ -495,14 +523,65 @@ def refresh_market(asset_id: str):
     story = (imported or {}).get("story")
     try:
         if not market_config_for(asset_id, story):
+            _refresh_admin_signals_quietly([asset_id])
             flash("This story has no price feed. Edit it and add tracking.price_feed to show daily charts.", "info")
             return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
         stage_market_snapshot(asset_id, story=story)
+        _refresh_admin_signals_quietly([asset_id])
         flash("Market update staged for review. Live research story is unchanged until approved.", "info")
         return redirect(url_for("analysis.review_pending_updates"))
     except (httpx.HTTPError, ValueError) as exc:
         flash(f"Market data could not be refreshed: {exc}", "error")
         return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
+
+
+@analysis_bp.route("/admin/signals", methods=["GET"])
+@admin_only_required
+def admin_signals_view():
+    from portal.backend.admin_signals import build_signals_dashboard
+    from portal.backend.daily_briefing import _human
+
+    dashboard = build_signals_dashboard()
+    return render_template(
+        "analysis/admin_signals.html",
+        dashboard=dashboard,
+        human_time=_human,
+        pending_updates_count=repo.count_pending_updates(),
+        admin_signals_count=dashboard["scorecard"]["total_calls"],
+        is_admin=True,
+        active_nav="analysis",
+    )
+
+
+@analysis_bp.route("/admin/signals/refresh", methods=["POST"])
+@admin_only_required
+def refresh_admin_signals_route():
+    from flask import flash
+    from portal.backend.admin_signals import run_admin_signals
+
+    wants_json = "application/json" in (request.headers.get("Accept") or "") or request.is_json
+    asset_id = (request.form.get("asset_id") or "").strip() or None
+    body, status = run_admin_signals(asset_ids=[asset_id] if asset_id else None)
+    if wants_json:
+        return jsonify(body), status
+    if status == 200:
+        flash(f"Generated {body.get('generated', 0)} admin Gemini call(s).", "success")
+    else:
+        flash(f"Admin Gemini calls could not be updated ({body.get('error', 'error')}).", "error")
+    return redirect(url_for("analysis.admin_signals_view"))
+
+
+@analysis_bp.route("/admin/signals/<signal_id>/outcome", methods=["POST"])
+@admin_only_required
+def mark_admin_signal_outcome_route(signal_id: str):
+    from flask import flash
+
+    outcome = (request.form.get("outcome") or "").strip().lower() or None
+    if repo.set_admin_signal_outcome(signal_id, outcome):
+        flash("Prediction outcome updated.", "success")
+    else:
+        flash("Signal record not found.", "error")
+    return redirect(url_for("analysis.admin_signals_view"))
 
 
 @analysis_bp.route("/admin/review", methods=["GET"])

@@ -1,0 +1,476 @@
+"""Admin-only Gemini buy/sell/hold prediction generator and accuracy tracker."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import math
+import time
+import uuid
+from typing import Any, Optional
+
+import httpx
+
+from portal.backend import analysis_repository as repo
+from portal.backend.analysis_market import market_config_for
+from portal.backend.daily_briefing import asset_news
+from portal.backend.research_profiles import RESEARCH_PROFILES
+from portal.backend.research_stories import STORIES
+from portal.backend.story_view_model import _build_market_from_v2
+from stock_analysis.news.config import BriefingConfig
+from stock_analysis.news.gemini_client import GeminiError, generate_json
+
+ADMIN_SIGNAL_SYSTEM_INSTRUCTION = """You are generating INTERNAL ADMIN-ONLY directional calls (BUY, SELL, or HOLD) and numeric price levels for our research desk's prediction-accuracy benchmark across Indian stocks, commodities, and IPOs. Clients will NEVER see these outputs.
+
+Strict rules:
+1. For each asset, output exactly one record with a concrete action ("BUY", "SELL", or "HOLD"), horizon, entry_price, target_price, stop_loss, confidence, price_unit, price_basis, rationale, and invalidation.
+2. Anchor prices strictly to the provided snapshot (latest_price, price_unit, price_symbol) when present. If a commodity uses an ETF proxy (is_proxy = true, e.g. GOLDBEES.NS or SILVERBEES.NS), quote entry_price, target_price, and stop_loss in that exact ETF proxy unit so automated price tracking compares like for like, and state the proxy in price_basis.
+3. If no live feed exists, anchor to the supplied report reference close or IPO upper price band in its exact unit; only set entry_price/target_price/stop_loss to null if zero reference price exists.
+4. For BUY: target_price > entry_price and stop_loss < entry_price. For SELL: target_price < entry_price and stop_loss > entry_price (meaning expect downside / exit / avoid). For HOLD: provide neutral range triggers or null target/stop.
+5. Keep rationale to 2 concise sentences naming the primary drivers/valuation check and risk; keep invalidation to 1 concise sentence. Plain text only; never invent URLs or unseen quotes."""
+
+SIGNAL_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["signals"],
+    "properties": {
+        "signals": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": [
+                    "asset_id",
+                    "action",
+                    "horizon",
+                    "entry_price",
+                    "target_price",
+                    "stop_loss",
+                    "confidence",
+                    "price_unit",
+                    "price_basis",
+                    "rationale",
+                    "invalidation",
+                ],
+                "properties": {
+                    "asset_id": {"type": "string"},
+                    "action": {"type": "string", "enum": ["BUY", "SELL", "HOLD"]},
+                    "horizon": {"type": "string"},
+                    "entry_price": {"type": ["number", "null"]},
+                    "target_price": {"type": ["number", "null"]},
+                    "stop_loss": {"type": ["number", "null"]},
+                    "confidence": {"type": "string", "enum": ["High", "Medium", "Low"]},
+                    "price_unit": {"type": "string"},
+                    "price_basis": {"type": "string"},
+                    "rationale": {"type": "string"},
+                    "invalidation": {"type": "string"},
+                },
+            },
+        }
+    },
+}
+
+
+def _finite_pos(value: Any) -> Optional[float]:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0:
+        return round(float(value), 2)
+    return None
+
+
+def _clean_text(value: Any, max_len: int = 400) -> str:
+    text = " ".join(str(value or "").split())
+    return text[:max_len].strip()
+
+
+def _prefer_newer_snapshot(
+    staged_entry: Optional[dict[str, Any]],
+    live_snap: Optional[dict[str, Any]],
+    symbol: Optional[str] = None,
+    *,
+    allow_any_symbol: bool = False,
+) -> Optional[dict[str, Any]]:
+    staged_snap = (staged_entry or {}).get("snapshot")
+    staged_ts = (staged_entry or {}).get("staged_at") or ""
+
+    def _usable(snap: Optional[dict[str, Any]]) -> bool:
+        if not snap or not snap.get("last"):
+            return False
+        if symbol:
+            return snap.get("symbol") == symbol
+        return allow_any_symbol or bool(snap.get("symbol"))
+
+    candidates: list[tuple[tuple[str, str], dict[str, Any]]] = []
+    for snap, ts in ((staged_snap, staged_ts), (live_snap, (live_snap or {}).get("updated_at") or "")):
+        if _usable(snap):
+            day = str((snap.get("last") or {}).get("date") or "")
+            candidates.append(((day, str(ts)), snap))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    return candidates[0][1]
+
+
+def _best_snapshot(asset_id: str, story: dict[str, Any], *, staged_market: dict[str, dict[str, Any]], is_curated: bool) -> Optional[dict[str, Any]]:
+    config = market_config_for(asset_id, None if is_curated else story)
+    staged_entry = staged_market.get(asset_id)
+    live_snap = repo.get_market_snapshot(asset_id)
+
+    chosen = _prefer_newer_snapshot(
+        staged_entry,
+        live_snap,
+        symbol=config.get("symbol") if config else None,
+        allow_any_symbol=is_curated,
+    )
+    if chosen:
+        return chosen
+
+    datasets = story.get("datasets") or {}
+    if story.get("format") == "v2" and datasets.get("market"):
+        return _build_market_from_v2(datasets["market"])
+    return None
+
+
+def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[str, Any]]:
+    """Collect grounded market + research contexts for published assets."""
+    pending = repo.list_pending_updates()
+    staged_market = {row["asset_id"]: row for row in (pending.get("market") or [])}
+    wanted = set(asset_ids) if asset_ids else None
+
+    contexts: list[dict[str, Any]] = []
+    for item in repo.list_assets(include_drafts=False):
+        asset = item["asset"]
+        aid = asset["asset_id"]
+        if wanted is not None and aid not in wanted:
+            continue
+        curated = STORIES.get(aid)
+        imported = None if curated else repo.get_imported_story(aid, include_drafts=False)
+        story = curated or (imported or {}).get("story") or {}
+        if not story:
+            continue
+
+        is_curated = curated is not None
+        snap = _best_snapshot(aid, story, staged_market=staged_market, is_curated=is_curated)
+        blocks = [b for ch in story.get("chapters", []) for b in (ch.get("blocks") or [])]
+        verdict_ch = next((ch for ch in story.get("chapters", []) if ch.get("id") == "verdict"), {})
+        verdict_blk = next((b for b in blocks if b.get("type") == "verdict"), {})
+        profile = RESEARCH_PROFILES.get(aid) or {}
+        news_ctx = asset_news(aid)
+
+        last = (snap or {}).get("last") or {}
+        ref_key = verdict_ch.get("key_figure") or verdict_ch.get("key_number")
+        ctx = {
+            "asset_id": aid,
+            "name": asset["name"],
+            "asset_type": asset.get("asset_type", "equity"),
+            "instrument": asset.get("instrument", asset.get("asset_type", "equity")),
+            "exchange": asset.get("exchange", ""),
+            "currency": asset.get("currency", "INR"),
+            "quote_unit": asset.get("units", "₹ / share"),
+            "latest_price": _finite_pos(last.get("close")),
+            "latest_date": last.get("date"),
+            "price_symbol": (snap or {}).get("symbol"),
+            "price_label": (snap or {}).get("label"),
+            "price_unit": (snap or {}).get("unit") or asset.get("units", "₹ / share"),
+            "is_proxy": bool((snap or {}).get("is_proxy")),
+            "sma20": _finite_pos((snap or {}).get("sma20")),
+            "sma50": _finite_pos((snap or {}).get("sma50")),
+            "rsi14": (snap or {}).get("rsi14"),
+            "returns": (snap or {}).get("returns") or {},
+            "reference_key_figure": ref_key,
+            "hook": _clean_text(story.get("hook"), 260),
+            "verdict_answer": _clean_text(verdict_ch.get("answer") or profile.get("summary"), 260),
+            "optimism": (story.get("optimism") or verdict_blk.get("optimism") or [])[:3],
+            "caution": (story.get("caution") or verdict_blk.get("caution") or [])[:3],
+            "watch": (
+                [profile["watch"]]
+                if profile.get("watch")
+                else (story.get("watch") or verdict_blk.get("watch") or [])[:3]
+            ),
+            "news_summary": _clean_text((news_ctx or {}).get("summary"), 220),
+        }
+        contexts.append(ctx)
+    return contexts
+
+
+def _render_batch_prompt(contexts: list[dict[str, Any]], as_of_iso: str) -> str:
+    lines = [
+        f"As of {as_of_iso}, produce one internal admin-only directional trading/investment call per asset below.",
+        "Return strict JSON matching the schema with the exact asset_id strings.",
+        "",
+    ]
+    for ctx in contexts:
+        lines.append(f"=== ASSET {ctx['asset_id']} ===")
+        lines.append(
+            f"Name: {ctx['name']} | Type: {ctx['asset_type']} ({ctx['instrument']}) | Exchange: {ctx['exchange']}"
+        )
+        if ctx["latest_price"] is not None:
+            proxy_flag = " [PROXY FEED]" if ctx["is_proxy"] else ""
+            lines.append(
+                f"Tracked Feed{proxy_flag}: {ctx['price_label'] or ctx['price_symbol']} ({ctx['price_symbol']}) | "
+                f"Latest Close: {ctx['latest_price']} {ctx['price_unit']} on {ctx['latest_date']}"
+            )
+            lines.append(
+                f"Technicals: SMA20={ctx['sma20']}, SMA50={ctx['sma50']}, RSI14={ctx['rsi14']}, Returns={ctx['returns']}"
+            )
+        else:
+            lines.append(f"Tracked Feed: None. Quote unit: {ctx['quote_unit']}.")
+        if ctx["reference_key_figure"]:
+            lines.append(f"Research Key Figure: {ctx['reference_key_figure']}")
+        lines.append(f"Thesis Hook: {ctx['hook']}")
+        if ctx["verdict_answer"]:
+            lines.append(f"Research Verdict: {ctx['verdict_answer']}")
+        if ctx["optimism"]:
+            lines.append("Bull points: " + " | ".join(_clean_text(x, 140) for x in ctx["optimism"]))
+        if ctx["caution"]:
+            lines.append("Risk points: " + " | ".join(_clean_text(x, 140) for x in ctx["caution"]))
+        if ctx["watch"]:
+            lines.append("Watch items: " + " | ".join(_clean_text(x, 120) for x in ctx["watch"]))
+        if ctx["news_summary"]:
+            lines.append(f"Latest briefing news: {ctx['news_summary']}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _normalize_signal(entry: dict[str, Any], ctx: dict[str, Any], generated_at: str, model: str) -> Optional[dict[str, Any]]:
+    action = str(entry.get("action") or "").upper()
+    if action not in {"BUY", "SELL", "HOLD"}:
+        return None
+    entry_price = _finite_pos(entry.get("entry_price"))
+    if entry_price is None and ctx.get("latest_price") is not None:
+        entry_price = ctx["latest_price"]
+    target_price = _finite_pos(entry.get("target_price"))
+    stop_loss = _finite_pos(entry.get("stop_loss"))
+
+    if action == "BUY" and entry_price is not None:
+        if target_price is not None and target_price <= entry_price:
+            target_price = None
+        if stop_loss is not None and stop_loss >= entry_price:
+            stop_loss = None
+    elif action == "SELL" and entry_price is not None:
+        if target_price is not None and target_price >= entry_price:
+            target_price = None
+        if stop_loss is not None and stop_loss <= entry_price:
+            stop_loss = None
+
+    confidence = str(entry.get("confidence") or "Medium").title()
+    if confidence not in {"High", "Medium", "Low"}:
+        confidence = "Medium"
+
+    return {
+        "signal_id": f"sig_{uuid.uuid4().hex[:10]}",
+        "asset_id": ctx["asset_id"],
+        "asset_name": ctx["name"],
+        "asset_type": ctx["asset_type"],
+        "symbol": ctx.get("price_symbol") or ctx.get("exchange") or "",
+        "currency": ctx.get("currency", "INR"),
+        "price_unit": _clean_text(entry.get("price_unit") or ctx.get("price_unit"), 60),
+        "price_basis": _clean_text(
+            entry.get("price_basis")
+            or (
+                f"{ctx['price_label'] or ctx['price_symbol']} close {ctx['latest_date']}"
+                if ctx.get("latest_date")
+                else "Research report reference"
+            ),
+            120,
+        ),
+        "is_proxy": bool(ctx.get("is_proxy")),
+        "action": action,
+        "horizon": _clean_text(entry.get("horizon") or "Medium-term (3–12M)", 48),
+        "entry_price": entry_price,
+        "target_price": target_price,
+        "stop_loss": stop_loss,
+        "confidence": confidence,
+        "rationale": _clean_text(entry.get("rationale"), 500) or ctx.get("verdict_answer", ""),
+        "invalidation": _clean_text(entry.get("invalidation"), 260),
+        "created_at": generated_at,
+        "model": model,
+        "outcome": None,
+    }
+
+
+def run_admin_signals(
+    *,
+    asset_ids: Optional[list[str]] = None,
+    deadline: Optional[float] = None,
+    config: Optional[BriefingConfig] = None,
+) -> tuple[dict[str, Any], int]:
+    """Generate and persist admin-only Gemini buy/sell/hold calls with price levels."""
+    config = config or BriefingConfig.from_env()
+    if not config.enabled:
+        return {"status": "failed", "error": "gemini_not_configured", "generated": 0}, 503
+
+    contexts = build_signal_contexts(asset_ids=asset_ids)
+    if not contexts:
+        return {"status": "ok", "generated": 0, "signals": []}, 200
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    deadline = deadline or (time.monotonic() + 35.0)
+    by_id = {c["asset_id"]: c for c in contexts}
+    produced: list[dict[str, Any]] = []
+    batch_size = min(config.max_assets_per_call, 6)
+
+    for i in range(0, len(contexts), batch_size):
+        remaining_time = deadline - time.monotonic()
+        if remaining_time < 5.0:
+            if not produced:
+                return {"status": "failed", "error": "deadline", "generated": 0}, 503
+            break
+        chunk = contexts[i : i + batch_size]
+        prompt = _render_batch_prompt(chunk, now_iso)
+        try:
+            res = generate_json(
+                api_key=config.api_key,
+                model=config.model,
+                system_instruction=ADMIN_SIGNAL_SYSTEM_INSTRUCTION,
+                prompt=prompt,
+                schema=SIGNAL_SCHEMA,
+                timeout=min(config.timeout_seconds, remaining_time - 1.0),
+                max_output_tokens=2048,
+                thinking_level="low",
+            )
+        except (GeminiError, httpx.HTTPError) as exc:
+            code = exc.code if isinstance(exc, GeminiError) else "network_error"
+            if not produced:
+                return {"status": "failed", "error": code, "generated": 0}, 503
+            break
+        for entry in (res or {}).get("signals") or []:
+            if not isinstance(entry, dict):
+                continue
+            aid = entry.get("asset_id")
+            ctx = by_id.get(aid)
+            if not ctx:
+                continue
+            clean = _normalize_signal(entry, ctx, now_iso, config.model)
+            if clean:
+                produced.append(clean)
+
+    if produced:
+        repo.save_admin_signals_batch(produced, generated_at=now_iso, model=config.model)
+        from portal.backend.database import get_db
+        get_db().commit()
+    return {
+        "status": "ok",
+        "generated": len(produced),
+        "generated_at": now_iso,
+        "model": config.model,
+        "asset_ids": [p["asset_id"] for p in produced],
+    }, 200
+
+
+def evaluate_single_admin_signal(asset_id: str) -> Optional[dict[str, Any]]:
+    """Return live-evaluated latest admin call for one asset, or None."""
+    stored = repo.get_admin_signals()
+    row = (stored.get("latest") or {}).get(asset_id)
+    if not row:
+        return None
+    pending = repo.list_pending_updates()
+    staged_entries = {r["asset_id"]: r for r in (pending.get("market") or [])}
+    snap = _prefer_newer_snapshot(staged_entries.get(asset_id), repo.get_market_snapshot(asset_id), allow_any_symbol=True)
+    return evaluate_signal_row(row, {asset_id: snap})
+
+
+def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[dict[str, Any]]]) -> dict[str, Any]:
+    """Attach live price comparison, return %, and outcome status for admin audit."""
+    out = dict(sig)
+    snap = live_snapshots.get(sig["asset_id"])
+    last = (snap or {}).get("last") or {}
+    snap_sym = (snap or {}).get("symbol")
+    sig_sym = sig.get("symbol") or ""
+    symbol_matches = bool(snap) and (not sig_sym or not snap_sym or snap_sym == sig_sym or "." not in sig_sym)
+
+    cur_price = _finite_pos(last.get("close")) if symbol_matches else None
+    cur_date = last.get("date") if symbol_matches else None
+    entry_price = _finite_pos(sig.get("entry_price"))
+    target_price = _finite_pos(sig.get("target_price"))
+    stop_loss = _finite_pos(sig.get("stop_loss"))
+    action = sig.get("action", "HOLD")
+
+    dir_pct: Optional[float] = None
+    raw_pct: Optional[float] = None
+    if entry_price and cur_price:
+        raw_pct = round((cur_price - entry_price) / entry_price * 100.0, 2)
+        if action == "BUY":
+            dir_pct = raw_pct
+        elif action == "SELL":
+            dir_pct = round(-raw_pct, 2)
+        else:
+            dir_pct = raw_pct
+
+    manual = sig.get("outcome")
+    if manual == "correct":
+        status_label, status_tone, is_win = "Marked correct", "pos", True
+    elif manual == "wrong":
+        status_label, status_tone, is_win = "Marked missed", "neg", False
+    elif action == "HOLD":
+        status_label, status_tone, is_win = ("Neutral / Watch", "neutral", None)
+    elif cur_price is None or entry_price is None:
+        status_label, status_tone, is_win = "Awaiting price feed", "neutral", None
+    elif action == "BUY" and target_price and cur_price >= target_price:
+        status_label, status_tone, is_win = "Target hit", "pos", True
+    elif action == "BUY" and stop_loss and cur_price <= stop_loss:
+        status_label, status_tone, is_win = "Stop hit", "neg", False
+    elif action == "SELL" and target_price and cur_price <= target_price:
+        status_label, status_tone, is_win = "Target hit", "pos", True
+    elif action == "SELL" and stop_loss and cur_price >= stop_loss:
+        status_label, status_tone, is_win = "Stop hit", "neg", False
+    elif dir_pct is not None and dir_pct > 0:
+        status_label, status_tone, is_win = "Working (+)", "pos", True
+    elif dir_pct is not None and dir_pct < 0:
+        status_label, status_tone, is_win = "Against call (-)", "neg", False
+    else:
+        status_label, status_tone, is_win = "Flat (0.0%)", "neutral", None
+
+    out.update({
+        "current_price": cur_price,
+        "current_date": cur_date,
+        "raw_move_pct": raw_pct,
+        "directional_return_pct": dir_pct,
+        "status_label": status_label,
+        "status_tone": status_tone,
+        "is_win": is_win,
+    })
+    return out
+
+
+def build_signals_dashboard() -> dict[str, Any]:
+    """Assemble current admin calls, historical prediction log, and scorecard metrics."""
+    stored = repo.get_admin_signals()
+    pending = repo.list_pending_updates()
+    staged_entries = {r["asset_id"]: r for r in (pending.get("market") or [])}
+
+    live_snaps: dict[str, Optional[dict[str, Any]]] = {}
+    asset_meta: dict[str, dict[str, Any]] = {}
+    for item in repo.list_assets(include_drafts=False):
+        aid = item["asset"]["asset_id"]
+        asset_meta[aid] = item["asset"]
+        live_snaps[aid] = _prefer_newer_snapshot(
+            staged_entries.get(aid),
+            repo.get_market_snapshot(aid),
+            allow_any_symbol=True,
+        )
+
+    latest_raw = list((stored.get("latest") or {}).values())
+    latest_rows = [evaluate_signal_row(row, live_snaps) for row in latest_raw]
+    latest_rows.sort(key=lambda r: ({"BUY": 0, "SELL": 1, "HOLD": 2}.get(r.get("action"), 3), r.get("asset_name", "")))
+
+    history_rows = [evaluate_signal_row(row, live_snaps) for row in (stored.get("history") or [])]
+
+    evaluated = [r for r in latest_rows if r.get("action") in {"BUY", "SELL"} and r.get("is_win") is not None]
+    wins = sum(1 for r in evaluated if r["is_win"])
+    dir_returns = [r["directional_return_pct"] for r in latest_rows if r.get("action") in {"BUY", "SELL"} and r.get("directional_return_pct") is not None]
+    scorecard = {
+        "total_calls": len(latest_rows),
+        "buy_count": sum(1 for r in latest_rows if r.get("action") == "BUY"),
+        "sell_count": sum(1 for r in latest_rows if r.get("action") == "SELL"),
+        "hold_count": sum(1 for r in latest_rows if r.get("action") == "HOLD"),
+        "evaluated_count": len(evaluated),
+        "win_count": wins,
+        "win_rate_pct": round(wins / len(evaluated) * 100.0, 1) if evaluated else None,
+        "avg_return_pct": round(sum(dir_returns) / len(dir_returns), 2) if dir_returns else None,
+        "history_count": len(history_rows),
+    }
+    return {
+        "latest_rows": latest_rows,
+        "history_rows": history_rows,
+        "scorecard": scorecard,
+        "generated_at": stored.get("generated_at"),
+        "model": stored.get("model"),
+    }

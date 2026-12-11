@@ -256,6 +256,8 @@ class TestEquityStoryNewSections(unittest.TestCase):
         gold_html = gold.get_data(as_text=True)
         self.assertNotIn("data-chart=\"shareholding\"", gold_html)
         self.assertNotIn("data-chart=\"divergence\"", gold_html)
+        self.assertIn("Central banks (net)", gold_html)
+        self.assertNotIn('"Bar and coin (India)"', gold_html)
 
     def test_clickable_sources_and_no_admin_sample_model_in_verdict(self):
         res = self.client.get("/analysis/eq_technocraft_ventures")

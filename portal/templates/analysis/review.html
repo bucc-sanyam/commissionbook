@@ -4,11 +4,20 @@
 {% block breadcrumb %}Review updates{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=15) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=16) }}">
 {% endblock %}
 
 {% block content %}
 <div class="story review-page">
+  <nav class="admin-research-tabs" aria-label="Admin research views">
+    <a class="admin-tab" href="{{ url_for('analysis.analysis_index') }}">Research stories</a>
+    <a class="admin-tab" href="{{ url_for('analysis.admin_signals_view') }}">
+      Admin Call Tracker <span class="badge">Admin only</span>
+    </a>
+    <a class="admin-tab is-active" href="{{ url_for('analysis.review_pending_updates') }}" aria-current="page">
+      Pending review{% if pending_count %} <span class="badge badge-amber">{{ pending_count }}</span>{% endif %}
+    </a>
+  </nav>
   <header class="library-hero">
     <nav class="story-crumbs" aria-label="Breadcrumb">
       <a href="{{ url_for('analysis.analysis_index') }}">Research stories</a>

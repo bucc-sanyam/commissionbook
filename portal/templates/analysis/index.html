@@ -4,11 +4,24 @@
 {% block breadcrumb %}Research stories{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=15) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=16) }}">
 {% endblock %}
 
 {% block content %}
 <div class="story library">
+  {% if is_admin %}
+  <nav class="admin-research-tabs" aria-label="Admin research views">
+    <a class="admin-tab is-active" href="{{ url_for('analysis.analysis_index') }}" aria-current="page">Research stories</a>
+    <a class="admin-tab" href="{{ url_for('analysis.admin_signals_view') }}">
+      Admin Call Tracker <span class="badge">Admin only{% if admin_signals_count %} · {{ admin_signals_count }}{% endif %}</span>
+    </a>
+    {% if pending_updates_count %}
+    <a class="admin-tab" href="{{ url_for('analysis.review_pending_updates') }}">
+      Pending review <span class="badge badge-amber">{{ pending_updates_count }}</span>
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}
   <header class="library-hero">
     <p class="story-kicker">Research stories</p>
     <h1>Learn the market one story at a time</h1>
@@ -200,6 +213,7 @@
         ["Index levels", "/analysis/api/daily-update?part=indices"],
         ["Story prices", "/analysis/api/daily-update?part=market"],
         ["News briefing", "/analysis/api/daily-briefing?slot=manual"],
+        ["Admin Gemini calls", "/analysis/admin/signals/refresh"],
       ];
       btn.disabled = true; let ok = 0; const notes = [];
       for (const [label, url] of steps) {

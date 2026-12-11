@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Admin Call Tracker · Research stories{% endblock %}
+{% block breadcrumb %}Admin Call Tracker{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=16) }}">
+{% endblock %}
+
+{% macro fmt_p(val, currency='INR') -%}{%- if val is not none -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or 'INR')|upper, ((currency or 'INR')|upper) ~ ' ') -%}{{ sym }}{{ '{:,.2f}'.format(val) }}{%- else -%}—{%- endif -%}{%- endmacro %}
+
+{% block content %}
+<div class="story signals-page">
+  <nav class="admin-research-tabs" aria-label="Admin research views">
+    <a class="admin-tab" href="{{ url_for('analysis.analysis_index') }}">Research stories</a>
+    <a class="admin-tab is-active" href="{{ url_for('analysis.admin_signals_view') }}" aria-current="page">
+      Admin Call Tracker <span class="badge">Admin only{% if admin_signals_count %} · {{ admin_signals_count }}{% endif %}</span>
+    </a>
+    <a class="admin-tab" href="{{ url_for('analysis.review_pending_updates') }}">
+      Pending review{% if pending_updates_count %} <span class="badge badge-amber">{{ pending_updates_count }}</span>{% endif %}
+    </a>
+  </nav>
+
+  <header class="library-hero">
+    <p class="story-kicker">Internal admin benchmark · Hidden from clients</p>
+    <h1>Gemini Buy / Sell Call Tracker</h1>
+    <p class="story-hook">Refreshes automatically when you run market updates. Compares Gemini's directional call and entry, target, and stop prices against subsequent closes so you can audit whether predictions work.</p>
+    <div class="library-actions" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+      <form method="post" action="{{ url_for('analysis.refresh_admin_signals_route') }}" style="display:inline;">
+        {{ csrf() }}
+        <button type="submit" class="btn btn-primary">Generate fresh calls (Gemini)</button>
+      </form>
+      <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to library</a>
+      {% if dashboard.generated_at %}
+      <span class="muted" style="font-size:13px;">Last run {{ human_time(dashboard.generated_at) or dashboard.generated_at }} IST · {{ dashboard.model or 'Gemini' }}</span>
+      {% endif %}
+    </div>
+  </header>
+
+  {% set sc = dashboard.scorecard %}
+  <section class="scorecard-grid" aria-label="Prediction accuracy scorecard">
+    <div class="scorecard-card">
+      <span class="scorecard-label">Tracked calls</span>
+      <strong class="scorecard-value tabular">{{ sc.total_calls }}</strong>
+      <span class="scorecard-sub">{{ sc.buy_count }} BUY · {{ sc.sell_count }} SELL · {{ sc.hold_count }} HOLD</span>
+    </div>
+    <div class="scorecard-card">
+      <span class="scorecard-label">Directional win rate</span>
+      <strong class="scorecard-value tabular">{{ '%.1f'|format(sc.win_rate_pct) ~ '%' if sc.win_rate_pct is not none else '—' }}</strong>
+      <span class="scorecard-sub">{{ sc.win_count }} of {{ sc.evaluated_count }} evaluated BUY/SELL</span>
+    </div>
+    <div class="scorecard-card">
+      <span class="scorecard-label">Avg return vs entry</span>
+      <strong class="scorecard-value tabular {{ 'pos' if sc.avg_return_pct and sc.avg_return_pct > 0 else 'neg' if sc.avg_return_pct and sc.avg_return_pct < 0 }}">{{ '%+.2f'|format(sc.avg_return_pct) ~ '%' if sc.avg_return_pct is not none else '—' }}</strong>
+      <span class="scorecard-sub">Directional performance since entry</span>
+    </div>
+    <div class="scorecard-card">
+      <span class="scorecard-label">Logged runs</span>
+      <strong class="scorecard-value tabular">{{ sc.history_count }}</strong>
+      <span class="scorecard-sub">Historical audit trail entries</span>
+    </div>
+  </section>
+
+  {% if dashboard.latest_rows %}
+  <div class="library-toolbar" style="margin-bottom:1rem;">
+    <div class="library-filters" role="group" aria-label="Filter calls by instrument type">
+      <button type="button" class="filter-pill is-active" data-sig-type="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-pill" data-sig-type="equity" aria-pressed="false">Stocks</button>
+      <button type="button" class="filter-pill" data-sig-type="commodity" aria-pressed="false">Commodities</button>
+      <button type="button" class="filter-pill" data-sig-type="ipo" aria-pressed="false">IPOs</button>
+    </div>
+    <div class="library-filters" role="group" aria-label="Filter calls by action">
+      <button type="button" class="filter-pill is-active" data-sig-action="all" aria-pressed="true">All calls</button>
+      <button type="button" class="filter-pill" data-sig-action="BUY" aria-pressed="false">BUY</button>
+      <button type="button" class="filter-pill" data-sig-action="SELL" aria-pressed="false">SELL</button>
+      <button type="button" class="filter-pill" data-sig-action="HOLD" aria-pressed="false">HOLD</button>
+    </div>
+  </div>
+
+  <section class="signals-grid" aria-label="Latest admin calls">
+    {% for row in dashboard.latest_rows %}
+    <article class="signal-card" data-sig-type="{{ row.asset_type }}" data-sig-action="{{ row.action }}">
+      <div class="signal-card-head">
+        <div>
+          <p class="story-kicker" style="margin-bottom:0.2rem;">{{ row.asset_type|upper }} · {{ row.symbol or 'Reference' }}{% if row.is_proxy %} · Proxy{% endif %}</p>
+          <h2><a href="{{ url_for('analysis.analysis_detail', asset_id=row.asset_id) }}" style="color:inherit;text-decoration:none;">{{ row.asset_name }}</a></h2>
+        </div>
+        <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+          <span class="signal-badge is-{{ row.action|lower }}">{{ row.action }}</span>
+          <span class="badge">{{ row.confidence }}</span>
+        </div>
+      </div>
+
+      <dl class="signal-prices">
+        <div>
+          <dt>Entry price</dt>
+          <dd class="tabular">{{ fmt_p(row.entry_price, row.currency) }}</dd>
+          <small>{{ row.price_unit }}</small>
+        </div>
+        <div>
+          <dt>Current close</dt>
+          <dd class="tabular">{{ fmt_p(row.current_price, row.currency) }}</dd>
+          <small>{{ row.current_date or 'No feed' }}</small>
+        </div>
+        <div>
+          <dt>Target price</dt>
+          <dd class="tabular pos">{{ fmt_p(row.target_price, row.currency) }}</dd>
+          <small>{{ row.horizon }}</small>
+        </div>
+        <div>
+          <dt>Stop loss</dt>
+          <dd class="tabular neg">{{ fmt_p(row.stop_loss, row.currency) }}</dd>
+          <small>{{ row.price_basis }}</small>
+        </div>
+      </dl>
+
+      <div class="signal-status-row">
+        <span class="story-signal-badge is-{{ 'positive' if row.status_tone == 'pos' else 'caution' if row.status_tone == 'neg' else 'mixed' }}">{{ row.status_label }}</span>
+        {% if row.directional_return_pct is not none %}
+        <span class="tabular {{ 'pos' if row.directional_return_pct > 0 else 'neg' if row.directional_return_pct < 0 }}" style="font-weight:700;">
+          {{ '%+.2f'|format(row.directional_return_pct) }}% directional
+        </span>
+        {% endif %}
+      </div>
+
+      <p class="story-text" style="margin:0.65rem 0 0.4rem;">{{ row.rationale }}</p>
+      {% if row.invalidation %}
+      <p class="muted" style="font-size:13px;margin:0;"><strong>Invalidation:</strong> {{ row.invalidation }}</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+
+  {% if dashboard.history_rows %}
+  <section style="margin-top:2rem;" aria-labelledby="history-log-title">
+    <h2 id="history-log-title" class="story-subhead">Prediction history &amp; audit log</h2>
+    <p class="muted" style="margin-bottom:0.75rem;font-size:13px;">Every Gemini call saved across market refreshes, compared automatically against the latest stored close or marked manually.</p>
+    <div class="story-table-wrap">
+      <table class="story-compare-table signals-table">
+        <thead>
+          <tr>
+            <th>Generated (IST)</th>
+            <th>Asset</th>
+            <th>Call</th>
+            <th>Entry</th>
+            <th>Latest</th>
+            <th>Target / Stop</th>
+            <th>Directional</th>
+            <th>Status</th>
+            <th>Audit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in dashboard.history_rows %}
+          <tr>
+            <td>{{ human_time(h.created_at) or h.created_at[:16] }}</td>
+            <td><strong>{{ h.asset_name }}</strong><br><small class="muted">{{ h.asset_type|upper }} · {{ h.price_unit }}</small></td>
+            <td><span class="signal-badge is-{{ h.action|lower }}">{{ h.action }}</span></td>
+            <td class="tabular">{{ fmt_p(h.entry_price, h.currency) }}</td>
+            <td class="tabular">{{ fmt_p(h.current_price, h.currency) }}</td>
+            <td class="tabular">{{ fmt_p(h.target_price, h.currency) }} / {{ fmt_p(h.stop_loss, h.currency) }}</td>
+            <td class="tabular {{ 'pos' if h.directional_return_pct and h.directional_return_pct > 0 else 'neg' if h.directional_return_pct and h.directional_return_pct < 0 }}">{{ '%+.2f'|format(h.directional_return_pct) ~ '%' if h.directional_return_pct is not none else '—' }}</td>
+            <td>{{ h.status_label }}</td>
+            <td>
+              <form method="post" action="{{ url_for('analysis.mark_admin_signal_outcome_route', signal_id=h.signal_id) }}" style="display:flex;gap:0.25rem;flex-wrap:wrap;">
+                {{ csrf() }}
+                <button type="submit" name="outcome" value="correct" class="btn btn-sm">Correct</button>
+                <button type="submit" name="outcome" value="wrong" class="btn btn-sm">Missed</button>
+                {% if h.outcome %}<button type="submit" name="outcome" value="" class="btn btn-sm">Auto</button>{% endif %}
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+  {% else %}
+  <p class="story-empty">No admin Gemini calls generated yet. Click <strong>Generate fresh calls (Gemini)</strong> above or run <strong>Refresh market &amp; news</strong> from the library.</p>
+  {% endif %}
+</div>
+
+<script nonce="{{ g.csp_nonce }}">
+  (() => {
+    const cards = Array.from(document.querySelectorAll(".signals-grid .signal-card"));
+    if (!cards.length) return;
+    let activeType = "all", activeAction = "all";
+    const typeBtns = Array.from(document.querySelectorAll("[data-sig-type]"));
+    const actBtns = Array.from(document.querySelectorAll("[data-sig-action]"));
+
+    function applyFilters() {
+      cards.forEach((card) => {
+        const okType = activeType === "all" || card.dataset.sigType === activeType;
+        const okAct = activeAction === "all" || card.dataset.sigAction === activeAction;
+        card.hidden = !(okType && okAct);
+      });
+    }
+    typeBtns.forEach((btn) => btn.addEventListener("click", () => {
+      activeType = btn.dataset.sigType || "all";
+      typeBtns.forEach((b) => { const s = b === btn; b.classList.toggle("is-active", s); b.setAttribute("aria-pressed", s ? "true" : "false"); });
+      applyFilters();
+    }));
+    actBtns.forEach((btn) => btn.addEventListener("click", () => {
+      activeAction = btn.dataset.sigAction || "all";
+      actBtns.forEach((b) => { const s = b === btn; b.classList.toggle("is-active", s); b.setAttribute("aria-pressed", s ? "true" : "false"); });
+      applyFilters();
+    }));
+  })();
+</script>
+{% endblock %}
