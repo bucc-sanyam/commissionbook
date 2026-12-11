@@ -2191,11 +2191,24 @@ def create_app(config=None):
             return
         if session.get("client_id") or session.get("admin"):
             sid = session.get("sid")
-            if not sid or not get_db().execute(
-                "SELECT 1 FROM auth_sessions WHERE token_hash=? AND expires_at>?",
-                (credential_version(app.secret_key, sid), int(time.time())),
-            ).fetchone():
+            now = int(time.time())
+            auth_row = (
+                get_db().execute(
+                    "SELECT expires_at FROM auth_sessions WHERE token_hash=? AND expires_at>?",
+                    (credential_version(app.secret_key, sid), now),
+                ).fetchone()
+                if sid
+                else None
+            )
+            if not auth_row:
                 session.clear()
+            else:
+                lifetime = int(current_app.permanent_session_lifetime.total_seconds())
+                if lifetime > 0 and auth_row["expires_at"] < now + lifetime - 86400:
+                    get_db().execute(
+                        "UPDATE auth_sessions SET expires_at=? WHERE token_hash=?",
+                        (now + lifetime, credential_version(app.secret_key, sid)),
+                    )
         if session.get("admin"):
             _, version = admin_credentials()
             if not version or session.get("auth_version") != version:

@@ -124,3 +124,40 @@ class AccessTests(unittest.TestCase):
         self.assertEqual(self.admin.post(path, data=form).status_code, 302)
         self.assertEqual(self.admin.post(path, data=form).status_code, 400)
         self.assertEqual(self.execute("SELECT amount FROM payments"), [{"amount": 10}])
+
+    def test_sessions_last_30_days_and_slide_on_activity(self):
+        import time
+        from datetime import datetime, timedelta, timezone
+        from email.utils import parsedate_to_datetime
+
+        self.assertEqual(self.app.permanent_session_lifetime, timedelta(days=30))
+        self.assertTrue(self.app.config["SESSION_REFRESH_EACH_REQUEST"])
+
+        def _cookie_expires_seconds(resp):
+            raw = " ".join(resp.headers.getlist("Set-Cookie"))
+            m = re.search(r"Expires=([^;]+)", raw, re.I)
+            self.assertIsNotNone(m, raw)
+            exp_dt = parsedate_to_datetime(m.group(1)).astimezone(timezone.utc)
+            return (exp_dt - datetime.now(timezone.utc)).total_seconds()
+
+        login_resp = self.login(self.client, "client")
+        self.assertGreater(_cookie_expires_seconds(login_resp), 29 * 86400)
+
+        rows = self.execute("SELECT token_hash, expires_at FROM auth_sessions")
+        self.assertEqual(len(rows), 1)
+        now = int(time.time())
+        self.assertGreater(rows[0]["expires_at"], now + 29 * 86400)
+
+        # Simulate aging the session past 24 hours (e.g., 10 days remaining): next request slides both DB & cookie out to 30 days
+        self.execute("UPDATE auth_sessions SET expires_at=?", (now + 10 * 86400,))
+        visit = self.client.get("/portal")
+        self.assertEqual(visit.status_code, 200)
+        self.assertGreater(_cookie_expires_seconds(visit), 29 * 86400)
+        renewed = self.execute("SELECT expires_at FROM auth_sessions")[0]["expires_at"]
+        self.assertGreater(renewed, now + 29 * 86400)
+
+        # Past expiry still forces logout cleanly
+        self.execute("UPDATE auth_sessions SET expires_at=?", (now - 10,))
+        expired_visit = self.client.get("/portal")
+        self.assertEqual(expired_visit.status_code, 302)
+        self.assertIn("/login", expired_visit.location)

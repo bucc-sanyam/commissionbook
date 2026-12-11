@@ -44,8 +44,8 @@ def configure_app(app, overrides=None):
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": production or cloud,
-        "PERMANENT_SESSION_LIFETIME": timedelta(hours=12),
-        "SESSION_REFRESH_EACH_REQUEST": False,
+        "PERMANENT_SESSION_LIFETIME": timedelta(days=30),
+        "SESSION_REFRESH_EACH_REQUEST": True,
         "CRON_SECRET": os.environ.get("CRON_SECRET", ""),
         "SEND_FILE_MAX_AGE_DEFAULT": 0,
     }

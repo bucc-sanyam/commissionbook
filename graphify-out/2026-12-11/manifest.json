@@ -510,13 +510,13 @@
     "semantic_hash": ""
   },
   "portal/backend/analysis_repository.py": {
-    "mtime": 1796933653.4785764,
-    "ast_hash": "557c7e202985489d429b3ec993406af2",
+    "mtime": 1796978152.669713,
+    "ast_hash": "06815b3a0f1e3035d2481141469e06c4",
     "semantic_hash": ""
   },
   "portal/backend/analysis_routes.py": {
-    "mtime": 1796933683.2944362,
-    "ast_hash": "4cba623fe21ea116111787e3f32683fe",
+    "mtime": 1796978188.441417,
+    "ast_hash": "81ef91904c576d0aac613e2bc3e0ec09",
     "semantic_hash": ""
   },
   "portal/static/theme.js": {
@@ -645,8 +645,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/index.html": {
-    "mtime": 1796933701.8612368,
-    "ast_hash": "92e05c04e5445beea1b8c3f7eee236f5",
+    "mtime": 1796978210.287143,
+    "ast_hash": "7617aa77ed903ff1c89c1d9882d268da",
     "semantic_hash": ""
   },
   "stock_analysis/IMPLEMENTATION_PLAN.md": {
@@ -804,8 +804,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/story.html": {
-    "mtime": 1796977378.7119696,
-    "ast_hash": "f084d9878e7f32c31cbce455c6740644",
+    "mtime": 1796978210.3185308,
+    "ast_hash": "174b93059928d373888874888e5b84a5",
     "semantic_hash": ""
   },
   "portal/supabase/migrations/017_analysis_market_snapshots.sql": {
@@ -1104,8 +1104,8 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/review.html": {
-    "mtime": 1796933701.84803,
-    "ast_hash": "229f6843d3aa67d6726a90069d8c41b1",
+    "mtime": 1796978210.304903,
+    "ast_hash": "f610c84b97203fdd34686cd18cdb0c4a",
     "semantic_hash": ""
   },
   "portal/output/pdf/stock-story-prompt-evidence-review.pdf": {
@@ -1119,8 +1119,23 @@
     "semantic_hash": ""
   },
   "portal/plans/stock-story-import/12-gemini-ipo-research-system-prompt.txt": {
-    "mtime": 1796977613.7831485,
-    "ast_hash": "f2c941a372602460869a88fa4050c209",
+    "mtime": 1796978229.363573,
+    "ast_hash": "9ec05f8d4a1b7ff8de17ceef15f87dae",
+    "semantic_hash": ""
+  },
+  "portal/backend/admin_signals.py": {
+    "mtime": 1796978313.2016275,
+    "ast_hash": "5a5942df5eb7a86f79a9fda934a4636d",
+    "semantic_hash": ""
+  },
+  "portal/tests/test_admin_signals.py": {
+    "mtime": 1796978415.786439,
+    "ast_hash": "1c7c436151a3ab394858c2f7efcb702f",
+    "semantic_hash": ""
+  },
+  "portal/templates/analysis/admin_signals.html": {
+    "mtime": 1796978210.2697785,
+    "ast_hash": "89445e721f570c5100f93cee6bdb0720",
     "semantic_hash": ""
   }
 }

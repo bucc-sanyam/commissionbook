@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "portal/backend/security.py": {
-    "mtime": 1796912530.3461876,
-    "ast_hash": "c250fe5553aea9c5b29a0ebab6ea31ad",
+    "mtime": 1796984939.4057937,
+    "ast_hash": "2d0be7a8ca6c0f93d1dbef69f347aa03",
     "semantic_hash": ""
   },
   "portal/backend/storage.py": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "portal/backend/web.py": {
-    "mtime": 1796976342.2463417,
-    "ast_hash": "b6303c20498c1678bbdf2cda3d071048",
+    "mtime": 1796984939.4259512,
+    "ast_hash": "68de138adf2c71b583a60a7f886810e9",
     "semantic_hash": ""
   },
   "portal/static/app.js": {
@@ -220,8 +220,8 @@
     "semantic_hash": ""
   },
   "portal/tests/test_access.py": {
-    "mtime": 1796840261.0,
-    "ast_hash": "b9c69e5673f8c5972873a143e038f2fe",
+    "mtime": 1796985046.8841102,
+    "ast_hash": "0aaccc363703eff86eaf9b3e85c4025b",
     "semantic_hash": ""
   },
   "portal/tests/test_ledger.py": {
@@ -804,7 +804,7 @@
     "semantic_hash": ""
   },
   "portal/templates/analysis/story.html": {
-    "mtime": 1796978210.3185308,
+    "mtime": 1796980142.5188286,
     "ast_hash": "174b93059928d373888874888e5b84a5",
     "semantic_hash": ""
   },
@@ -1119,8 +1119,8 @@
     "semantic_hash": ""
   },
   "portal/plans/stock-story-import/12-gemini-ipo-research-system-prompt.txt": {
-    "mtime": 1796978229.363573,
-    "ast_hash": "9ec05f8d4a1b7ff8de17ceef15f87dae",
+    "mtime": 1796984939.446331,
+    "ast_hash": "b8e0f2f440d7a2a305d47b2748a05158",
     "semantic_hash": ""
   },
   "portal/backend/admin_signals.py": {
