@@ -2,15 +2,15 @@
 {% block title %}{{ 'Edit Stock Analysis' if editing_asset_id else 'Add Stock Analysis' }} · Alder & Vane{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=12) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=17) }}">
 {% endblock %}
 
 {% block content %}
 <div class="analysis-shell">
   <header class="analysis-page-header">
     <div>
-      <h1>{{ 'Edit Stock Analysis' if editing_asset_id else 'Add Stock Analysis' }}</h1>
-      <p class="muted">Enter the exact display name (matching <code>asset.name</code>) and paste the v2.1 JSON (or upload a <code>.json</code> file) from Gemini Chat to preview and publish.</p>
+      <h1>{{ 'Edit Analysis' if editing_asset_id else 'Add Stock, Commodity, or IPO Analysis' }}</h1>
+      <p class="muted">Enter the exact display name (matching <code>asset.name</code>) and paste the equity/commodity <code>v2.1</code> JSON or IPO <code>ipo-v1</code> JSON (or upload a <code>.json</code> file) from Gemini Chat to preview and publish.</p>
     </div>
     <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
   </header>
@@ -26,14 +26,14 @@
     {% if expected_updated_at %}
       <input type="hidden" name="expected_updated_at" value="{{ expected_updated_at }}">
     {% endif %}
-    <label>Stock or commodity name
-      <input type="text" name="stock_name" required value="{{ stock_name }}" placeholder="e.g. Bharat Rasayan Limited or MCX SILVER">
+    <label>Stock, commodity, or IPO name
+      <input type="text" name="stock_name" required value="{{ stock_name }}" placeholder="e.g. Bharat Rasayan Limited, MCX SILVER, or Acme Solar Holdings">
     </label>
-    <label>Upload v2 .json file (UTF-8)
+    <label>Upload .json file (UTF-8)
       <input type="file" name="json_file" accept=".json,application/json">
     </label>
-    <label>Or paste Gemini response (v2 JSON or v1/legacy Markdown)
-      <textarea name="raw_markdown" rows="18" placeholder="Paste the full JSON v2 or Markdown document here...">{{ raw_markdown }}</textarea>
+    <label>Or paste Gemini response (v2.1 / ipo-v1 JSON or Markdown)
+      <textarea name="raw_markdown" rows="18" placeholder="Paste the full JSON (schema_version 2 or 'ipo-v1') or Markdown document here...">{{ raw_markdown }}</textarea>
     </label>
     <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
       <button type="submit" name="action" value="preview" class="btn btn-secondary">Preview</button>

@@ -43,6 +43,19 @@ COMMODITY_CHAPTER_IDS = [
     "outlook",
 ]
 
+IPO_CHAPTER_IDS = [
+    "business",
+    "issue_structure",
+    "growth",
+    "profit",
+    "cash",
+    "ownership_lockin",
+    "valuation",
+    "risks_rhp",
+    "verdict",
+    "takeaways",
+]
+
 CHAPTER_ACT_MAP = {
     "equity": {
         "business": 1,
@@ -68,6 +81,18 @@ CHAPTER_ACT_MAP = {
         "verdict": 4,
         "takeaways": 4,
         "outlook": 4,
+    },
+    "ipo": {
+        "business": 1,
+        "issue_structure": 1,
+        "growth": 2,
+        "profit": 2,
+        "cash": 2,
+        "ownership_lockin": 2,
+        "valuation": 2,
+        "risks_rhp": 3,
+        "verdict": 4,
+        "takeaways": 4,
     },
 }
 
@@ -109,10 +134,56 @@ _ASSET_REQUIRED = {
     "quote_unit",
     "category",
 }
+_IPO_ASSET_REQUIRED = {
+    "type",
+    "name",
+    "board",
+    "icdr_route",
+    "venue",
+    "symbol",
+    "instrument",
+    "currency",
+    "quote_unit",
+    "category",
+}
+_IPO_ASSET_OPTIONAL = {"contract"}
+_IPO_BOARDS = {"mainboard", "sme"}
+_IPO_OFFER_STAGES = {
+    "draft",
+    "pre_open",
+    "bidding",
+    "closed",
+    "allotted",
+    "listed",
+    "postponed",
+    "withdrawn",
+}
+_IPO_PRICING_METHODS = {"book_built", "fixed_price"}
+_IPO_OBJECT_CATEGORIES = {
+    "capex",
+    "debt_repayment",
+    "working_capital",
+    "acquisitions",
+    "gcp",
+    "other",
+}
 _COMMODITY_INSTRUMENTS = {"spot", "futures", "continuous_futures", "benchmark", "etf"}
 _EQUITY_DATASETS = {"annuals", "peers", "ownership", "business_vs_price"}
 _COMMODITY_DATASETS = {"balances", "contract_spec"}
-_ALLOWED_DATASETS = _EQUITY_DATASETS | _COMMODITY_DATASETS | {"market"}
+_IPO_DATASETS = {
+    "issue_terms",
+    "objects_of_issue",
+    "annuals",
+    "ownership_transition",
+    "lockin_schedule",
+    "peers",
+}
+_ALLOWED_DATASETS = _EQUITY_DATASETS | _COMMODITY_DATASETS | _IPO_DATASETS | {"market"}
+_CHAPTER_IDS_BY_TYPE = {
+    "equity": EQUITY_CHAPTER_IDS,
+    "commodity": COMMODITY_CHAPTER_IDS,
+    "ipo": IPO_CHAPTER_IDS,
+}
 _ALLOWED_BLOCK_TYPES = {"paragraph", "bullets", "table", "flow", "drivers", "timeline", "verdict"}
 
 
@@ -236,25 +307,42 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
     if missing_root:
         raise StoryImportError(f"Missing required root field(s): {', '.join(sorted(missing_root))}.")
 
-    if doc["schema_version"] != 2 or isinstance(doc["schema_version"], bool):
-        raise StoryImportError(
-            f"schema_version: expected integer 2, got {doc['schema_version']!r}."
-        )
-
-    # Asset
+    # Asset & schema_version
     asset = doc["asset"]
     if not isinstance(asset, dict):
         raise StoryImportError("asset: must be an object.")
-    extra_asset = set(asset.keys()) - _ASSET_REQUIRED
-    if extra_asset:
-        raise StoryImportError(f"asset: unexpected field(s): {', '.join(sorted(extra_asset))}.")
-    missing_asset = _ASSET_REQUIRED - set(asset.keys())
-    if missing_asset:
-        raise StoryImportError(f"asset: missing required field(s): {', '.join(sorted(missing_asset))}.")
 
-    asset_type = asset["type"]
-    if asset_type not in {"equity", "commodity"}:
-        raise StoryImportError("asset.type: must be 'equity' or 'commodity'.")
+    asset_type = asset.get("type")
+    if asset_type not in {"equity", "commodity", "ipo"}:
+        raise StoryImportError("asset.type: must be 'equity', 'commodity', or 'ipo'.")
+
+    schema_version = doc["schema_version"]
+    if asset_type == "ipo" or schema_version == "ipo-v1":
+        if schema_version != "ipo-v1":
+            raise StoryImportError(
+                f"schema_version: expected string 'ipo-v1' for ipo, got {schema_version!r}."
+            )
+        if asset_type != "ipo":
+            raise StoryImportError(
+                f"asset.type: must be 'ipo' when schema_version is 'ipo-v1', got {asset_type!r}."
+            )
+        extra_asset = set(asset.keys()) - (_IPO_ASSET_REQUIRED | _IPO_ASSET_OPTIONAL)
+        if extra_asset:
+            raise StoryImportError(f"asset: unexpected field(s): {', '.join(sorted(extra_asset))}.")
+        missing_asset = _IPO_ASSET_REQUIRED - set(asset.keys())
+        if missing_asset:
+            raise StoryImportError(f"asset: missing required field(s): {', '.join(sorted(missing_asset))}.")
+    else:
+        if schema_version != 2 or isinstance(schema_version, bool):
+            raise StoryImportError(
+                f"schema_version: expected integer 2, got {schema_version!r}."
+            )
+        extra_asset = set(asset.keys()) - _ASSET_REQUIRED
+        if extra_asset:
+            raise StoryImportError(f"asset: unexpected field(s): {', '.join(sorted(extra_asset))}.")
+        missing_asset = _ASSET_REQUIRED - set(asset.keys())
+        if missing_asset:
+            raise StoryImportError(f"asset: missing required field(s): {', '.join(sorted(missing_asset))}.")
 
     asset_name = _require_nonempty_str(asset["name"], "asset.name")
     if stock_name and normalize_stock_name(stock_name) != normalize_stock_name(asset_name):
@@ -265,14 +353,24 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
     instrument = asset["instrument"]
     if asset_type == "equity" and instrument != "equity":
         raise StoryImportError("asset.instrument: must be 'equity' when asset.type is 'equity'.")
+    if asset_type == "ipo" and instrument != "equity":
+        raise StoryImportError("asset.instrument: must be 'equity' when asset.type is 'ipo'.")
     if asset_type == "commodity" and instrument not in _COMMODITY_INSTRUMENTS:
         raise StoryImportError(
             f"asset.instrument: must be one of {sorted(_COMMODITY_INSTRUMENTS)} for commodity."
         )
 
+    if asset_type == "ipo":
+        board = _require_optional_str(asset["board"], "asset.board")
+        if board is not None and board not in _IPO_BOARDS:
+            raise StoryImportError(
+                f"asset.board: must be 'mainboard', 'sme', or null, got {board!r}."
+            )
+        _require_optional_str(asset["icdr_route"], "asset.icdr_route")
+
     _require_optional_str(asset["venue"], "asset.venue")
     _require_optional_str(asset["symbol"], "asset.symbol")
-    contract = _require_optional_str(asset["contract"], "asset.contract")
+    contract = _require_optional_str(asset.get("contract"), "asset.contract")
     if instrument in {"futures", "continuous_futures"} and not contract:
         raise StoryImportError(
             "asset.contract: required for 'futures' and 'continuous_futures' instruments."
@@ -340,7 +438,7 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
 
     # Chapters
     chapters = doc["chapters"]
-    expected_ids = EQUITY_CHAPTER_IDS if asset_type == "equity" else COMMODITY_CHAPTER_IDS
+    expected_ids = _CHAPTER_IDS_BY_TYPE[asset_type]
     if not isinstance(chapters, list) or len(chapters) != len(expected_ids):
         raise StoryImportError(
             f"chapters: expected exactly {len(expected_ids)} chapters for {asset_type} in order {expected_ids}."
@@ -396,13 +494,19 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
     if extra_ds:
         raise StoryImportError(f"datasets: unexpected key(s): {', '.join(sorted(extra_ds))}.")
     if asset_type == "equity":
-        bad = set(datasets.keys()) & _COMMODITY_DATASETS
+        bad = set(datasets.keys()) - (_EQUITY_DATASETS | {"market"})
         if bad:
-            raise StoryImportError(f"datasets: commodity dataset(s) {sorted(bad)} not allowed on equity.")
+            raise StoryImportError(f"datasets: non-equity dataset(s) {sorted(bad)} not allowed on equity.")
+    elif asset_type == "commodity":
+        bad = set(datasets.keys()) - (_COMMODITY_DATASETS | {"market"})
+        if bad:
+            raise StoryImportError(f"datasets: non-commodity dataset(s) {sorted(bad)} not allowed on commodity.")
     else:
-        bad = set(datasets.keys()) & _EQUITY_DATASETS
+        bad = set(datasets.keys()) - (_IPO_DATASETS | {"market"})
         if bad:
-            raise StoryImportError(f"datasets: equity dataset(s) {sorted(bad)} not allowed on commodity.")
+            raise StoryImportError(f"datasets: unsupported dataset(s) {sorted(bad)} on ipo.")
+        if "issue_terms" not in datasets:
+            raise StoryImportError("datasets.issue_terms: required for asset.type 'ipo'.")
 
     _validate_datasets(datasets, asset, cutoff_date, valid_source_ids)
     return doc
@@ -564,14 +668,18 @@ def _validate_tracking(tracking: Any, asset: dict[str, Any]) -> None:
 
     base, suffix = symbol.rsplit(".", 1)
     own = (asset.get("symbol") or "").strip().upper()
-    if asset["type"] == "equity":
+    if asset["type"] in {"equity", "ipo"}:
         if feed["is_proxy"]:
-            raise StoryImportError("tracking.price_feed.is_proxy: must be false for equities.")
+            raise StoryImportError(
+                f"tracking.price_feed.is_proxy: must be false for {asset['type']}."
+            )
         if asset["currency"] != "INR":
-            raise StoryImportError("tracking.price_feed: equity feeds are only supported for INR assets.")
+            raise StoryImportError(
+                f"tracking.price_feed: {asset['type']} feeds are only supported for INR assets."
+            )
         if not own or base != own:
             raise StoryImportError(
-                f"tracking.price_feed.symbol: equity feed base ({base}) must match asset.symbol ({own or 'missing'})."
+                f"tracking.price_feed.symbol: {asset['type']} feed base ({base}) must match asset.symbol ({own or 'missing'})."
             )
         venue = (asset.get("venue") or "").strip().upper()
         expected_suffix = _VENUE_SUFFIX.get(venue)
@@ -606,7 +714,12 @@ def _validate_datasets(
 
     if "peers" in datasets:
         ds = datasets["peers"]
-        _validate_table_dataset(ds, {"role", "name", "symbol", "pe", "pb", "sales_growth_pct", "op_margin_pct"}, valid_source_ids, "datasets.peers")
+        peer_keys = {"role", "name", "symbol", "pe", "pb", "sales_growth_pct", "op_margin_pct"}
+        peer_num_keys = ("pe", "pb", "sales_growth_pct", "op_margin_pct")
+        if asset["type"] == "ipo":
+            peer_keys = peer_keys | {"roce_pct"}
+            peer_num_keys = peer_num_keys + ("roce_pct",)
+        _validate_table_dataset(ds, peer_keys, valid_source_ids, "datasets.peers")
         subjects = 0
         for idx, row in enumerate(ds["rows"]):
             if row["role"] not in {"subject", "peer"}:
@@ -615,11 +728,54 @@ def _validate_datasets(
                 subjects += 1
             _require_nonempty_str(row["name"], f"datasets.peers.rows[{idx}].name")
             _require_optional_str(row["symbol"], f"datasets.peers.rows[{idx}].symbol")
-            for k in ("pe", "pb", "sales_growth_pct", "op_margin_pct"):
+            for k in peer_num_keys:
                 if row[k] is not None and not _is_finite_number(row[k]):
                     raise StoryImportError(f"datasets.peers.rows[{idx}].{k}: must be finite number or null.")
         if subjects != 1:
             raise StoryImportError(f"datasets.peers.rows: expected exactly 1 row with role 'subject', found {subjects}.")
+
+    if "issue_terms" in datasets:
+        _validate_issue_terms(datasets["issue_terms"], valid_source_ids)
+
+    if "objects_of_issue" in datasets:
+        ds = datasets["objects_of_issue"]
+        _validate_table_dataset(ds, {"object", "amount_cr", "pct_of_net_fresh", "category"}, valid_source_ids, "datasets.objects_of_issue")
+        for idx, row in enumerate(ds["rows"]):
+            rp = f"datasets.objects_of_issue.rows[{idx}]"
+            _require_nonempty_str(row["object"], f"{rp}.object")
+            if row["amount_cr"] is not None and (not _is_finite_number(row["amount_cr"]) or row["amount_cr"] < 0):
+                raise StoryImportError(f"{rp}.amount_cr: must be a non-negative finite number or null.")
+            if row["pct_of_net_fresh"] is not None and (not _is_finite_number(row["pct_of_net_fresh"]) or row["pct_of_net_fresh"] < 0 or row["pct_of_net_fresh"] > 100):
+                raise StoryImportError(f"{rp}.pct_of_net_fresh: must be 0-100 or null.")
+            if row["category"] not in _IPO_OBJECT_CATEGORIES:
+                raise StoryImportError(
+                    f"{rp}.category: must be one of {sorted(_IPO_OBJECT_CATEGORIES)}, got {row['category']!r}."
+                )
+
+    if "ownership_transition" in datasets:
+        ds = datasets["ownership_transition"]
+        _validate_table_dataset(ds, {"holder_group", "pre_issue_pct", "ofs_cr", "post_issue_pct", "waca_per_share"}, valid_source_ids, "datasets.ownership_transition")
+        for idx, row in enumerate(ds["rows"]):
+            rp = f"datasets.ownership_transition.rows[{idx}]"
+            _require_nonempty_str(row["holder_group"], f"{rp}.holder_group")
+            for k in ("pre_issue_pct", "post_issue_pct"):
+                v = row[k]
+                if v is not None and (not _is_finite_number(v) or v < 0 or v > 100):
+                    raise StoryImportError(f"{rp}.{k}: must be 0-100 or null.")
+            for k in ("ofs_cr", "waca_per_share"):
+                v = row[k]
+                if v is not None and (not _is_finite_number(v) or v < 0):
+                    raise StoryImportError(f"{rp}.{k}: must be a non-negative finite number or null.")
+
+    if "lockin_schedule" in datasets:
+        ds = datasets["lockin_schedule"]
+        _validate_table_dataset(ds, {"category", "shares_or_pct", "lockin_period", "unlock_note"}, valid_source_ids, "datasets.lockin_schedule")
+        for idx, row in enumerate(ds["rows"]):
+            rp = f"datasets.lockin_schedule.rows[{idx}]"
+            _require_nonempty_str(row["category"], f"{rp}.category")
+            _require_nonempty_str(row["shares_or_pct"], f"{rp}.shares_or_pct")
+            _require_nonempty_str(row["lockin_period"], f"{rp}.lockin_period")
+            _require_optional_str(row["unlock_note"], f"{rp}.unlock_note")
 
     if "ownership" in datasets:
         ds = datasets["ownership"]
@@ -733,6 +889,76 @@ def _validate_datasets(
                     raise StoryImportError(f"{pp}.volume: must be a non-negative finite number.")
 
 
+def _validate_issue_terms(it: Any, valid_source_ids: set[str]) -> None:
+    expected = {
+        "basis",
+        "refs",
+        "offer_stage",
+        "pricing_method",
+        "price_band_low",
+        "price_band_high",
+        "fixed_offer_price",
+        "final_offer_price",
+        "face_value",
+        "lot_size",
+        "fresh_issue_cr",
+        "ofs_cr",
+        "total_issue_cr",
+        "pre_issue_shares_cr",
+        "post_issue_shares_cr",
+        "open_date",
+        "close_date",
+        "allotment_date",
+        "listing_date",
+    }
+    if not isinstance(it, dict) or set(it.keys()) != expected:
+        raise StoryImportError(
+            "datasets.issue_terms: must have exact keys " + ", ".join(sorted(expected)) + "."
+        )
+    _require_nonempty_str(it["basis"], "datasets.issue_terms.basis")
+    _validate_refs(it["refs"], valid_source_ids, "datasets.issue_terms.refs", allow_empty=False)
+    if it["offer_stage"] not in _IPO_OFFER_STAGES:
+        raise StoryImportError(
+            f"datasets.issue_terms.offer_stage: must be one of {sorted(_IPO_OFFER_STAGES)}, got {it['offer_stage']!r}."
+        )
+    if it["pricing_method"] is not None and it["pricing_method"] not in _IPO_PRICING_METHODS:
+        raise StoryImportError(
+            f"datasets.issue_terms.pricing_method: must be 'book_built', 'fixed_price', or null, got {it['pricing_method']!r}."
+        )
+    for k in (
+        "price_band_low",
+        "price_band_high",
+        "fixed_offer_price",
+        "final_offer_price",
+        "face_value",
+        "pre_issue_shares_cr",
+        "post_issue_shares_cr",
+    ):
+        v = it[k]
+        if v is not None and (not _is_finite_number(v) or v <= 0):
+            raise StoryImportError(f"datasets.issue_terms.{k}: must be a positive finite number or null.")
+    if (
+        it["price_band_low"] is not None
+        and it["price_band_high"] is not None
+        and it["price_band_low"] > it["price_band_high"]
+    ):
+        raise StoryImportError("datasets.issue_terms: price_band_low cannot exceed price_band_high.")
+    if it["lot_size"] is not None:
+        ls = it["lot_size"]
+        if not _is_finite_number(ls) or ls <= 0 or not float(ls).is_integer():
+            raise StoryImportError("datasets.issue_terms.lot_size: must be a positive integer or null.")
+    for k in ("fresh_issue_cr", "ofs_cr", "total_issue_cr"):
+        v = it[k]
+        if v is not None and (not _is_finite_number(v) or v < 0):
+            raise StoryImportError(f"datasets.issue_terms.{k}: must be a non-negative finite number or null.")
+    dates: dict[str, date] = {}
+    for dk in ("open_date", "close_date", "allotment_date", "listing_date"):
+        if it[dk] is not None:
+            dates[dk] = _parse_iso_date(it[dk], f"datasets.issue_terms.{dk}")
+    if "open_date" in dates and "close_date" in dates and dates["open_date"] > dates["close_date"]:
+        raise StoryImportError("datasets.issue_terms: open_date cannot be later than close_date.")
+
+
 def _validate_table_dataset(ds: Any, row_keys: set[str], valid_source_ids: set[str], path: str) -> None:
     if not isinstance(ds, dict) or set(ds.keys()) != {"basis", "refs", "rows"}:
         raise StoryImportError(f"{path}: must have exact keys basis, refs, rows.")
@@ -805,13 +1031,15 @@ def normalize_v2_story(doc: dict[str, Any], stock_name: Optional[str] = None) ->
 
     return {
         "format": "v2",
-        "schema_version": 2,
+        "schema_version": doc["schema_version"],
         "asset_id": asset_id,
         "identity_key": identity_key,
         "stock_name": display_name,
         "asset_type": asset_type,
         "instrument": instrument,
         "contract": contract or None,
+        "board": asset.get("board"),
+        "icdr_route": asset.get("icdr_route"),
         "listing": listing,
         "industry": asset["category"],
         "currency": asset["currency"],

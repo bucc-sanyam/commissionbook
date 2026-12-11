@@ -4,7 +4,7 @@
 {% block breadcrumb %}Research stories{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=16) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=17) }}">
 {% endblock %}
 
 {% block content %}
@@ -85,12 +85,13 @@
   <div class="library-toolbar">
     <div class="library-search-wrap">
       <svg class="library-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="search" id="library-search" class="library-search-input" placeholder="Search shares or commodities..." aria-label="Search analysis reports">
+      <input type="search" id="library-search" class="library-search-input" placeholder="Search shares, commodities, or IPOs..." aria-label="Search analysis reports">
     </div>
     <div class="library-filters" role="group" aria-label="Filter by asset type">
       <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
       <button type="button" class="filter-pill" data-filter="equity" aria-pressed="false">Equities</button>
       <button type="button" class="filter-pill" data-filter="commodity" aria-pressed="false">Commodities</button>
+      <button type="button" class="filter-pill" data-filter="ipo" aria-pressed="false">IPOs</button>
     </div>
   </div>
 
@@ -99,9 +100,15 @@
     {% set asset = item.asset %}
     {% set story = stories.get(asset.asset_id) %}
     {% set snap = snapshots.get(asset.asset_id) %}
-    <article class="story-card" data-asset-type="{{ asset.asset_type or 'equity' }}" data-search-text="{{ (asset.name ~ ' ' ~ asset.exchange ~ ' ' ~ (story.hook if story else (item.report.summary if item.report else '')))|lower }}">
+    <article class="story-card" data-asset-type="{{ asset.asset_type or 'equity' }}" data-search-text="{{ (asset.name ~ ' ' ~ asset.exchange ~ ' ' ~ (asset.ipo.offer_stage_label ~ ' ' ~ (asset.ipo.board_label or '') if asset.ipo else '') ~ ' ' ~ (story.hook if story else (item.report.summary if item.report else '')))|lower }}">
       <a class="story-card-link" href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">
         <p class="story-kicker">{{ story.kicker if story else (asset.asset_type|upper ~ ' STORY · ' ~ asset.exchange ~ (' · ' ~ asset.industry if asset.industry else '')) }}</p>
+        {% if asset.asset_type == 'ipo' and asset.ipo %}
+        <div class="ipo-card-badges">
+          <span class="ipo-stage-badge is-{{ asset.ipo.offer_stage }}">{{ asset.ipo.offer_stage_label }}</span>
+          {% if asset.ipo.board_label %}<span class="badge">{{ asset.ipo.board_label }}</span>{% endif %}
+        </div>
+        {% endif %}
         <h2>{{ asset.name }}</h2>
         <p class="story-card-hook">{{ story.hook if story else (item.report.summary if item.report else '') }}</p>
         {% if sparklines.get(asset.asset_id) %}
@@ -115,7 +122,12 @@
           <div><dt>{{ ('Since ' ~ tile_mkt.first.date[:4]) if snap.hero_series else ('Past year' if tile_mkt.sessions >= 240 else 'Since first session') }}</dt><dd class="tabular {{ 'pos' if tile_mkt.returns.since_start > 0 else 'neg' }}">{{ '%+.1f'|format(tile_mkt.returns.since_start) }}%</dd></div>
           {% endif %}
           {% endif %}
-          {% if story or item.report %}<div><dt>Chapters</dt><dd>{{ story.chapters|length if story else (asset.chapter_count or (9 if asset.asset_type == 'commodity' else 12)) }}</dd></div>{% endif %}
+          {% if asset.asset_type == 'ipo' and asset.ipo %}
+          <div><dt>Offer price</dt><dd class="tabular">{{ asset.ipo.price_display }}</dd></div>
+          <div><dt>Issue size</dt><dd class="tabular">{{ asset.ipo.issue_size_display }}</dd></div>
+          <div><dt>Window</dt><dd>{{ asset.ipo.window_display }}</dd></div>
+          {% endif %}
+          {% if story or item.report %}<div><dt>Chapters</dt><dd>{{ story.chapters|length if story else (asset.chapter_count or (10 if asset.asset_type == 'ipo' else (9 if asset.asset_type == 'commodity' else 12))) }}</dd></div>{% endif %}
         </dl>
         <span class="story-card-cta">Read the story <span aria-hidden="true">→</span></span>
       </a>
@@ -130,10 +142,10 @@
   <section class="library-requests">
     <div>
       <h2>Ask for a story</h2>
-      <p class="muted">Tell us which stock or commodity you would like explained. Requests go to your adviser for review.</p>
+      <p class="muted">Tell us which stock, commodity, or IPO you would like explained. Requests go to your adviser for review.</p>
       <form method="post" action="{{ url_for('analysis.submit_research_request') }}" class="analysis-form">
         {{ csrf() }}
-        <label>Stock or commodity<input type="text" name="asset_text" required maxlength="120" placeholder="For example, Tata Elxsi or MCX SILVER"></label>
+        <label>Stock, commodity, or IPO<input type="text" name="asset_text" required maxlength="120" placeholder="For example, Tata Elxsi, MCX SILVER, or NSDL IPO"></label>
         <label>What would you like to understand? <span class="optional">Optional</span><textarea name="note" rows="2" maxlength="1000"></textarea></label>
         <button type="submit" class="btn btn-primary">Send request</button>
       </form>

@@ -24,7 +24,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_explanation="P/E = 240 / 12 = 20x. Always check whether EPS is trailing (TTM) or forward, and whether exceptional items are excluded.",
         source_url="https://zerodha.com/varsity/chapter/financial-ratios-part-3/",
         reviewed_at="2026-12-08",
-        applicability=["equity"],
+        applicability=["equity", "ipo"],
         calculator_kind="pe",
     ),
     "pb": GlossaryEntry(
@@ -46,7 +46,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_explanation="Negative or heavily intangible-driven book value distorts P/B.",
         source_url="https://zerodha.com/varsity/chapter/financial-ratios-part-3/",
         reviewed_at="2026-12-08",
-        applicability=["equity"],
+        applicability=["equity", "ipo"],
         calculator_kind="pb",
     ),
     "face_value": GlossaryEntry(
@@ -64,7 +64,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_explanation="50% of ₹10 face value equals ₹5 per share, regardless of the current market price.",
         source_url="https://zerodha.com/varsity/chapter/five-corporate-actions-and-its-impact-on-stock-prices/",
         reviewed_at="2026-12-08",
-        applicability=["equity"],
+        applicability=["equity", "ipo"],
         calculator_kind="face_value_dividend",
     ),
     "eps": GlossaryEntry(
@@ -86,7 +86,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_explanation="Diluted EPS reflects the conservative per-share profit if convertible securities become shares.",
         source_url="https://zerodha.com/varsity/chapter/understanding-pl-statement-part2/",
         reviewed_at="2026-12-08",
-        applicability=["equity"],
+        applicability=["equity", "ipo"],
         calculator_kind="eps",
     ),
     "cash_flow": GlossaryEntry(
@@ -108,7 +108,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_explanation="Rising receivables or inventory tie up cash even when accounting revenue is booked.",
         source_url="https://zerodha.com/varsity/chapter/cash-flow-statement/",
         reviewed_at="2026-12-08",
-        applicability=["equity"],
+        applicability=["equity", "ipo"],
         calculator_kind=None,
     ),
     "order_book": GlossaryEntry(
@@ -129,7 +129,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_explanation="Execution, input costs, and payment collection determine whether orders turn into cash profit.",
         source_url="https://en.wikipedia.org/wiki/Book-to-bill_ratio",
         reviewed_at="2026-12-08",
-        applicability=["equity"],
+        applicability=["equity", "ipo"],
         calculator_kind=None,
     ),
     "rsi": GlossaryEntry(
@@ -223,7 +223,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_question="A company has sales of ₹200 crore and operating profit of ₹30 crore. What is its operating margin?",
         check_options=["6.7%", "15%", "30%"], check_answer_index=1,
         check_explanation="₹30 crore ÷ ₹200 crore = 0.15, which is 15%.",
-        source_url="https://zerodha.com/varsity/chapter/financial-ratio-analysis/", reviewed_at="2026-12-08", applicability=["equity"], calculator_kind="operating_margin",
+        source_url="https://zerodha.com/varsity/chapter/financial-ratio-analysis/", reviewed_at="2026-12-08", applicability=["equity", "ipo"], calculator_kind="operating_margin",
     ),
     "cagr": GlossaryEntry(
         term_id="cagr", version=1, term="CAGR (Compound Annual Growth Rate)",
@@ -235,7 +235,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_question="Sales grow from ₹100 crore to ₹121 crore over two years. What is the CAGR?",
         check_options=["10%", "10.5%", "21%"], check_answer_index=0,
         check_explanation="(121 ÷ 100)^(1/2) − 1 = 1.1 − 1 = 10% a year.",
-        source_url="https://zerodha.com/varsity/chapter/measuring-mutual-fund-returns/", reviewed_at="2026-12-08", applicability=["equity", "commodity"], calculator_kind="cagr",
+        source_url="https://zerodha.com/varsity/chapter/measuring-mutual-fund-returns/", reviewed_at="2026-12-08", applicability=["equity", "commodity", "ipo"], calculator_kind="cagr",
     ),
     "moving_average": GlossaryEntry(
         term_id="moving_average", version=1, term="Moving Average",
@@ -259,7 +259,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_question="One share typically moves about ±3.6% a day, another about ±1%. The first is…",
         check_options=["More volatile", "Less volatile", "Certain to rise"], check_answer_index=0,
         check_explanation="Larger typical moves mean higher volatility. It says nothing about direction.",
-        source_url="https://zerodha.com/varsity/chapter/understanding-volatility-part-1/", reviewed_at="2026-12-08", applicability=["equity", "commodity"],
+        source_url="https://zerodha.com/varsity/chapter/understanding-volatility-part-1/", reviewed_at="2026-12-08", applicability=["equity", "commodity", "ipo"],
     ),
     "drawdown": GlossaryEntry(
         term_id="drawdown", version=1, term="Drawdown",
@@ -271,7 +271,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_question="A price falls from ₹300 to ₹240. What is the drawdown?",
         check_options=["−20%", "−25%", "−60%"], check_answer_index=0,
         check_explanation="(240 − 300) ÷ 300 = −0.20, a 20% drawdown.",
-        source_url="https://zerodha.com/varsity/chapter/know-your-fund/", reviewed_at="2026-12-08", applicability=["equity", "commodity"],
+        source_url="https://zerodha.com/varsity/chapter/know-your-fund/", reviewed_at="2026-12-08", applicability=["equity", "commodity", "ipo"],
     ),
     "receivable_days": GlossaryEntry(
         term_id="receivable_days", version=1, term="Receivable (Debtor) Days",
@@ -283,7 +283,7 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         check_question="Debtor days rise from 76 to 125. What does that suggest?",
         check_options=["Customers are taking longer to pay", "Sales doubled", "The company paid its suppliers faster"], check_answer_index=0,
         check_explanation="More debtor days means money owed by customers is taking longer to arrive.",
-        source_url="https://zerodha.com/varsity/chapter/financial-ratios-part-2/", reviewed_at="2026-12-08", applicability=["equity"],
+        source_url="https://zerodha.com/varsity/chapter/financial-ratios-part-2/", reviewed_at="2026-12-08", applicability=["equity", "ipo"],
     ),
     "real_yield": GlossaryEntry(
         term_id="real_yield", version=1, term="Real Yield",

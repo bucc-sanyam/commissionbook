@@ -743,7 +743,7 @@ def _render_v2_preview(parsed: dict, asset_id: str, stock_name: str, raw_markdow
 @admin_only_required
 def import_stock_analysis():
     from portal.backend.story_importer import StoryImportError, normalize_stock_name
-    from portal.backend.story_view_model import build_imported_story_view_model
+    from portal.backend.story_view_model import build_imported_story_view_model, build_summary_payload
 
     stock_name = ""
     raw_markdown = ""
@@ -766,15 +766,7 @@ def import_stock_analysis():
                     preview_story = parsed
                     preview_vm = build_imported_story_view_model(parsed, parsed["asset_id"])
                 else:
-                    summary_payload = {
-                        "hook": parsed["hook"],
-                        "research_date": parsed["research_date"],
-                        "industry": parsed["industry"],
-                        "asset_type": parsed["asset_type"],
-                        "currency": parsed["currency"],
-                        "quote_unit": parsed["quote_unit"],
-                        "chapter_count": parsed["chapter_count"],
-                    }
+                    summary_payload = build_summary_payload(parsed)
                     saved = repo.save_imported_story(
                         asset_id=parsed["asset_id"],
                         stock_name=parsed["stock_name"],
@@ -826,7 +818,7 @@ def delete_imported_story(asset_id: str):
 @admin_only_required
 def edit_imported_story(asset_id: str):
     from portal.backend.story_importer import StoryImportError, normalize_stock_name
-    from portal.backend.story_view_model import build_imported_story_view_model
+    from portal.backend.story_view_model import build_imported_story_view_model, build_summary_payload
 
     existing = repo.get_imported_story(asset_id, include_drafts=True)
     if not existing:
@@ -854,15 +846,7 @@ def edit_imported_story(asset_id: str):
                     preview_story = parsed
                     preview_vm = build_imported_story_view_model(parsed, asset_id)
                 else:
-                    summary_payload = {
-                        "hook": parsed["hook"],
-                        "research_date": parsed["research_date"],
-                        "industry": parsed["industry"],
-                        "asset_type": parsed["asset_type"],
-                        "currency": parsed["currency"],
-                        "quote_unit": parsed["quote_unit"],
-                        "chapter_count": parsed["chapter_count"],
-                    }
+                    summary_payload = build_summary_payload(parsed)
                     repo.save_imported_story(
                         asset_id=asset_id,
                         stock_name=parsed["stock_name"],

@@ -14,7 +14,7 @@ from portal.backend.analysis_market import market_config_for
 from portal.backend.daily_briefing import asset_news
 from portal.backend.research_profiles import RESEARCH_PROFILES
 from portal.backend.research_stories import STORIES
-from portal.backend.story_view_model import _build_market_from_v2
+from portal.backend.story_view_model import _build_market_from_v2, build_ipo_summary
 from stock_analysis.news.config import BriefingConfig
 from stock_analysis.news.gemini_client import GeminiError, generate_json
 
@@ -156,6 +156,11 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
 
         last = (snap or {}).get("last") or {}
         ref_key = verdict_ch.get("key_figure") or verdict_ch.get("key_number")
+        ipo_sum = (
+            build_ipo_summary(story.get("datasets") or {}, board=story.get("board"), icdr_route=story.get("icdr_route"))
+            if asset.get("asset_type") == "ipo"
+            else None
+        )
         ctx = {
             "asset_id": aid,
             "name": asset["name"],
@@ -175,6 +180,7 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
             "rsi14": (snap or {}).get("rsi14"),
             "returns": (snap or {}).get("returns") or {},
             "reference_key_figure": ref_key,
+            "ipo_summary": ipo_sum,
             "hook": _clean_text(story.get("hook"), 260),
             "verdict_answer": _clean_text(verdict_ch.get("answer") or profile.get("summary"), 260),
             "optimism": (story.get("optimism") or verdict_blk.get("optimism") or [])[:3],
@@ -214,6 +220,13 @@ def _render_batch_prompt(contexts: list[dict[str, Any]], as_of_iso: str) -> str:
             lines.append(f"Tracked Feed: None. Quote unit: {ctx['quote_unit']}.")
         if ctx["reference_key_figure"]:
             lines.append(f"Research Key Figure: {ctx['reference_key_figure']}")
+        if ctx.get("ipo_summary"):
+            ipo_s = ctx["ipo_summary"]
+            lines.append(
+                f"IPO Offer Terms: Stage={ipo_s['offer_stage_label']} | "
+                f"Price={ipo_s['price_display']} | Lot={ipo_s['lot_display']} | "
+                f"Size={ipo_s['issue_size_display']} | Window={ipo_s['window_display']}"
+            )
         lines.append(f"Thesis Hook: {ctx['hook']}")
         if ctx["verdict_answer"]:
             lines.append(f"Research Verdict: {ctx['verdict_answer']}")

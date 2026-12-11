@@ -700,6 +700,7 @@ def list_imported_stories(include_drafts: bool = False) -> list[dict[str, Any]]:
                     "currency": curr,
                     "units": qunit,
                     "chapter_count": ch_count,
+                    "ipo": summary.get("ipo"),
                     "is_imported": True,
                     "is_fixture": False,
                 },

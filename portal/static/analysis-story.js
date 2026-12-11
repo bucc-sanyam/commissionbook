@@ -183,6 +183,16 @@
 
   function drawFundamentals() {
     if (data.demand) document.querySelectorAll('[data-chart="demand"]').forEach((el) => hbarChart(el, data.demand.rows, data.demand.unit));
+    if (data.objects) document.querySelectorAll('[data-chart="objects"]').forEach((el) => hbarChart(el, data.objects.rows, data.objects.unit));
+    if (data.ipo_ownership && data.ipo_ownership.groups && data.ipo_ownership.groups.length) {
+      const own = data.ipo_ownership;
+      document.querySelectorAll('[data-chart="ipo_ownership"]').forEach((el) => {
+        barChart(el, own.groups, [
+          { values: own.series[0].values, className: () => "bar" },
+          { values: own.series[1].values, className: () => "bar is-last" },
+        ], { format: (v) => v.toFixed(1) + "%", height: 210 });
+      });
+    }
     if (data.shareholding && data.shareholding.quarters && data.shareholding.quarters.length) {
       const qs = data.shareholding.quarters;
       document.querySelectorAll('[data-chart="shareholding"]').forEach((el) => {

@@ -4,7 +4,7 @@
 {% block breadcrumb %}Admin Call Tracker{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=16) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=17) }}">
 {% endblock %}
 
 {% macro fmt_p(val, currency='INR') -%}{%- if val is not none -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or 'INR')|upper, ((currency or 'INR')|upper) ~ ' ') -%}{{ sym }}{{ '{:,.2f}'.format(val) }}{%- else -%}—{%- endif -%}{%- endmacro %}

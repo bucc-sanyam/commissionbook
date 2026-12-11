@@ -32,6 +32,43 @@ CHAPTER_KINDS = {
         "takeaways": "takeaways",
         "outlook": "outlook",
     },
+    "ipo": {
+        "business": "flow",
+        "issue_structure": "ipo_issue",
+        "growth": "sales_bars",
+        "profit": "profit_margin",
+        "cash": "cash_vs_profit",
+        "ownership_lockin": "ipo_ownership",
+        "valuation": "valuation_lesson",
+        "risks_rhp": "timeline",
+        "verdict": "verdict",
+        "takeaways": "takeaways",
+    },
+}
+
+_IPO_STAGE_LABELS = {
+    "draft": "DRHP Filed",
+    "pre_open": "Upcoming",
+    "bidding": "Open Now",
+    "closed": "Closed",
+    "allotted": "Allotted",
+    "listed": "Listed",
+    "postponed": "Postponed",
+    "withdrawn": "Withdrawn",
+}
+
+_IPO_PRICING_LABELS = {
+    "book_built": "Book Built",
+    "fixed_price": "Fixed Price",
+}
+
+_IPO_OBJECT_CATEGORY_LABELS = {
+    "capex": "Capex",
+    "debt_repayment": "Debt Repayment",
+    "working_capital": "Working Capital",
+    "acquisitions": "Acquisitions",
+    "gcp": "General Corporate",
+    "other": "Other",
 }
 
 DEFAULT_SCENARIO_NAMES = {
@@ -319,6 +356,244 @@ def _demand_from_balances(
     return None
 
 
+def _fmt_iso_short(iso_str: Optional[str]) -> Optional[str]:
+    if not iso_str:
+        return None
+    try:
+        dt = datetime.strptime(iso_str, "%Y-%m-%d")
+        return f"{dt.day} {_MONTHS[dt.month - 1]} {dt.year}"
+    except Exception:
+        return iso_str
+
+
+def _fmt_iso_window(open_iso: Optional[str], close_iso: Optional[str]) -> str:
+    if open_iso and close_iso:
+        try:
+            d1 = datetime.strptime(open_iso, "%Y-%m-%d")
+            d2 = datetime.strptime(close_iso, "%Y-%m-%d")
+            if d1.year == d2.year and d1.month == d2.month:
+                return f"{d1.day}–{d2.day} {_MONTHS[d1.month - 1]} {d1.year}"
+            if d1.year == d2.year:
+                return f"{d1.day} {_MONTHS[d1.month - 1]}–{d2.day} {_MONTHS[d2.month - 1]} {d1.year}"
+            return f"{d1.day} {_MONTHS[d1.month - 1]} {d1.year}–{d2.day} {_MONTHS[d2.month - 1]} {d2.year}"
+        except Exception:
+            return f"{open_iso} to {close_iso}"
+    if open_iso:
+        return f"Opens {_fmt_iso_short(open_iso)}"
+    if close_iso:
+        return f"Closes {_fmt_iso_short(close_iso)}"
+    return "Dates TBD"
+
+
+def _fmt_comma(val: Any) -> str:
+    if isinstance(val, int) or (isinstance(val, float) and val.is_integer()):
+        return f"{int(val):,}"
+    if isinstance(val, float):
+        return f"{val:,.2f}".rstrip("0").rstrip(".")
+    return str(val)
+
+
+def build_ipo_summary(
+    datasets: dict[str, Any],
+    *,
+    board: Optional[str] = None,
+    icdr_route: Optional[str] = None,
+) -> Optional[dict[str, Any]]:
+    """Build compact display summary for an IPO story from datasets.issue_terms."""
+    it = datasets.get("issue_terms")
+    if not isinstance(it, dict):
+        return None
+    low = it.get("price_band_low")
+    high = it.get("price_band_high")
+    fixed = it.get("fixed_offer_price")
+    final = it.get("final_offer_price")
+    if final is not None:
+        price_display = f"₹{_fmt_comma(final)}"
+    elif fixed is not None:
+        price_display = f"₹{_fmt_comma(fixed)}"
+    elif low is not None and high is not None:
+        price_display = f"₹{_fmt_comma(low)}–₹{_fmt_comma(high)}" if low != high else f"₹{_fmt_comma(high)}"
+    elif high is not None:
+        price_display = f"Up to ₹{_fmt_comma(high)}"
+    elif low is not None:
+        price_display = f"From ₹{_fmt_comma(low)}"
+    else:
+        price_display = "Price TBD"
+
+    ref_price = next((p for p in (final, fixed, high, low) if p is not None), None)
+    lot_size = int(it["lot_size"]) if it.get("lot_size") is not None else None
+    lot_display = f"{lot_size:,} shares" if lot_size is not None else "Lot TBD"
+    min_lot_amount = round(lot_size * ref_price) if (lot_size is not None and ref_price is not None) else None
+    min_lot_display = f"₹{min_lot_amount:,}" if min_lot_amount is not None else None
+
+    fresh = it.get("fresh_issue_cr")
+    ofs = it.get("ofs_cr")
+    total = it.get("total_issue_cr")
+    if total is not None:
+        size_display = f"₹{_fmt_comma(total)} Cr"
+    elif fresh is not None and ofs is not None:
+        size_display = f"₹{_fmt_comma(fresh + ofs)} Cr"
+    elif fresh is not None:
+        size_display = f"₹{_fmt_comma(fresh)} Cr fresh"
+    elif ofs is not None:
+        size_display = f"₹{_fmt_comma(ofs)} Cr OFS"
+    else:
+        size_display = "Size TBD"
+
+    stage = it.get("offer_stage") or "draft"
+    board_label = "Mainboard" if board == "mainboard" else ("SME" if board == "sme" else None)
+    pricing_method = it.get("pricing_method")
+    is_pure_ofs = bool(fresh is not None and fresh == 0 and ofs is not None and ofs > 0)
+
+    return {
+        "offer_stage": stage,
+        "offer_stage_label": _IPO_STAGE_LABELS.get(stage, stage.replace("_", " ").title()),
+        "board": board,
+        "board_label": board_label,
+        "icdr_route": icdr_route,
+        "pricing_method": pricing_method,
+        "pricing_method_label": _IPO_PRICING_LABELS.get(pricing_method, "Undetermined"),
+        "price_display": price_display,
+        "reference_price": ref_price,
+        "face_value": it.get("face_value"),
+        "lot_size": lot_size,
+        "lot_display": lot_display,
+        "min_lot_amount": min_lot_amount,
+        "min_lot_display": min_lot_display,
+        "fresh_issue_cr": fresh,
+        "ofs_cr": ofs,
+        "total_issue_cr": total,
+        "issue_size_display": size_display,
+        "is_pure_ofs": is_pure_ofs,
+        "pre_issue_shares_cr": it.get("pre_issue_shares_cr"),
+        "post_issue_shares_cr": it.get("post_issue_shares_cr"),
+        "open_date": it.get("open_date"),
+        "close_date": it.get("close_date"),
+        "allotment_date": it.get("allotment_date"),
+        "listing_date": it.get("listing_date"),
+        "open_display": _fmt_iso_short(it.get("open_date")),
+        "close_display": _fmt_iso_short(it.get("close_date")),
+        "allotment_display": _fmt_iso_short(it.get("allotment_date")),
+        "listing_display": _fmt_iso_short(it.get("listing_date")),
+        "window_display": _fmt_iso_window(it.get("open_date"), it.get("close_date")),
+    }
+
+
+def build_summary_payload(parsed: dict[str, Any]) -> dict[str, Any]:
+    """Build library index summary payload stored alongside imported stories."""
+    payload: dict[str, Any] = {
+        "hook": parsed["hook"],
+        "research_date": parsed["research_date"],
+        "industry": parsed["industry"],
+        "asset_type": parsed["asset_type"],
+        "currency": parsed["currency"],
+        "quote_unit": parsed["quote_unit"],
+        "chapter_count": parsed["chapter_count"],
+    }
+    if parsed.get("asset_type") == "ipo":
+        ipo_sum = build_ipo_summary(
+            parsed.get("datasets") or {},
+            board=parsed.get("board"),
+            icdr_route=parsed.get("icdr_route"),
+        )
+        if ipo_sum:
+            payload["ipo"] = ipo_sum
+    return payload
+
+
+def _safe_ipo_issue(
+    datasets: dict[str, Any],
+    ipo_summary: Optional[dict[str, Any]],
+) -> tuple[Optional[dict[str, Any]], Optional[dict[str, Any]]]:
+    it = datasets.get("issue_terms")
+    if not isinstance(it, dict) or not ipo_summary:
+        return None, None
+    obj_ds = datasets.get("objects_of_issue")
+    obj_block = None
+    objects_chart = None
+    if isinstance(obj_ds, dict) and obj_ds.get("rows"):
+        rows_out = []
+        bars = []
+        has_amounts = any(r.get("amount_cr") is not None for r in obj_ds["rows"])
+        for r in obj_ds["rows"]:
+            cat = r.get("category") or "other"
+            amt = r.get("amount_cr")
+            pct = r.get("pct_of_net_fresh")
+            rows_out.append({
+                "object": r["object"],
+                "amount_cr": amt,
+                "pct_of_net_fresh": pct,
+                "category": cat,
+                "category_label": _IPO_OBJECT_CATEGORY_LABELS.get(cat, cat.title()),
+            })
+            val = amt if has_amounts else pct
+            if val is not None and val >= 0:
+                bars.append([r["object"], float(val)])
+        unit = "₹ Cr" if has_amounts else "% of net fresh"
+        obj_block = {
+            "basis": obj_ds.get("basis", ""),
+            "refs": list(obj_ds.get("refs") or []),
+            "rows": rows_out,
+        }
+        if bars:
+            objects_chart = {
+                "title": "Objects of the Fresh Issue",
+                "unit": unit,
+                "rows": bars,
+                "source": ", ".join(obj_ds.get("refs") or []),
+                "caption": obj_ds.get("basis", ""),
+            }
+    return {
+        "basis": it.get("basis", ""),
+        "refs": list(it.get("refs") or []),
+        "summary": ipo_summary,
+        "is_pure_ofs": ipo_summary["is_pure_ofs"],
+        "objects": obj_block,
+    }, objects_chart
+
+
+def _safe_ipo_ownership(datasets: dict[str, Any]) -> tuple[Optional[dict[str, Any]], Optional[dict[str, Any]]]:
+    trans = datasets.get("ownership_transition")
+    lockin = datasets.get("lockin_schedule")
+    if not (isinstance(trans, dict) and trans.get("rows")) and not (isinstance(lockin, dict) and lockin.get("rows")):
+        return None, None
+
+    trans_block = None
+    chart_payload = None
+    if isinstance(trans, dict) and trans.get("rows"):
+        rows = trans["rows"]
+        trans_block = {
+            "basis": trans.get("basis", ""),
+            "refs": list(trans.get("refs") or []),
+            "rows": rows,
+        }
+        groups = [r["holder_group"] for r in rows]
+        pre_vals = [r.get("pre_issue_pct") for r in rows]
+        post_vals = [r.get("post_issue_pct") for r in rows]
+        if any(v is not None for v in pre_vals) or any(v is not None for v in post_vals):
+            chart_payload = {
+                "groups": groups,
+                "series": [
+                    {"name": "Pre-Issue %", "color": "#8b949e", "values": [v if v is not None else 0 for v in pre_vals]},
+                    {"name": "Post-Issue %", "color": "#2f6fed", "values": [v if v is not None else 0 for v in post_vals]},
+                ],
+                "unit": "%",
+            }
+
+    lockin_block = None
+    if isinstance(lockin, dict) and lockin.get("rows"):
+        lockin_block = {
+            "basis": lockin.get("basis", ""),
+            "refs": list(lockin.get("refs") or []),
+            "rows": lockin["rows"],
+        }
+
+    return {
+        "transition": trans_block,
+        "lockin": lockin_block,
+    }, chart_payload
+
+
 def _lot_from_spec(spec: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
     if not spec:
         return None
@@ -390,7 +665,7 @@ def build_imported_story_view_model(
             "chapter": "chart",
             "message": f"The {market_config['label']} daily price feed has not loaded yet.",
         })
-    elif not market_config:
+    elif not market_config and asset_type != "ipo":
         diagnostics.append({
             "level": "info",
             "chapter": "chart",
@@ -435,9 +710,20 @@ def build_imported_story_view_model(
     divergence = _safe_divergence(datasets.get("business_vs_price"), subject) if is_v2 else None
     demand = _demand_from_balances(balances, diagnostics) if is_v2 else None
     lot = _lot_from_spec(contract_spec) if is_v2 else None
+    ipo_summary = (
+        build_ipo_summary(
+            datasets,
+            board=imp_story.get("board"),
+            icdr_route=imp_story.get("icdr_route"),
+        )
+        if (is_v2 and asset_type == "ipo")
+        else None
+    )
+    ipo_issue, objects_chart = _safe_ipo_issue(datasets, ipo_summary) if asset_type == "ipo" else (None, None)
+    ipo_ownership, ipo_ownership_chart = _safe_ipo_ownership(datasets) if asset_type == "ipo" else (None, None)
 
     chapters = [{**ch, "blocks": [dict(b) for b in ch.get("blocks", [])]} for ch in imp_story.get("chapters", [])]
-    if not any(ch.get("id") == "outlook" for ch in chapters):
+    if asset_type != "ipo" and not any(ch.get("id") == "outlook" for ch in chapters):
         chapters.append({
             "id": "outlook",
             "act": 4,
@@ -520,6 +806,20 @@ def build_imported_story_view_model(
                 if lot is not None:
                     assigned = "lot_lesson"
                     ch["component_refs"] = list((contract_spec or {}).get("refs") or ch.get("refs") or [])
+            elif wanted == "ipo_issue":
+                if ipo_issue is not None:
+                    assigned = "ipo_issue"
+                    ch["component_refs"] = list(ipo_issue.get("refs") or ch.get("refs") or [])
+            elif wanted == "ipo_ownership":
+                if ipo_ownership is not None:
+                    assigned = "ipo_ownership"
+                    comp_refs = (
+                        (ipo_ownership.get("transition") or {}).get("refs")
+                        or (ipo_ownership.get("lockin") or {}).get("refs")
+                        or ch.get("refs")
+                        or []
+                    )
+                    ch["component_refs"] = list(comp_refs)
             elif wanted == "technical":
                 if feed_snapshot and feed_snapshot.get("sessions", 0) >= 2:
                     assigned = "technical"
@@ -540,7 +840,7 @@ def build_imported_story_view_model(
                     events = _events_from_timeline(blk, diagnostics)
                     ch["component_refs"] = list(blk.get("refs") or ch.get("refs") or [])
                     assigned = "timeline"
-                else:
+                elif cid != "risks_rhp":
                     diagnostics.append({"level": "info", "chapter": cid, "message": "No timeline block found; showing narrative."})
             elif wanted == "verdict":
                 blk = _take_first_block(ch, "verdict")
@@ -623,8 +923,15 @@ def build_imported_story_view_model(
             "They are not futures prices or targets and cannot be applied to a futures lot."
         )
 
+    if asset_type == "ipo" and ipo_summary and ipo_summary.get("board_label"):
+        kicker_text = f"{ipo_summary['board_label']} IPO · {imp_story.get('listing', '')} · {sector}"
+    elif asset_type == "ipo":
+        kicker_text = f"IPO story · {imp_story.get('listing', '')} · {sector}"
+    else:
+        kicker_text = f"{asset_type.title()} story · {imp_story.get('listing', '')} · {sector}"
+
     story_ctx: dict[str, Any] = {
-        "kicker": f"{asset_type.title()} story · {imp_story.get('listing', '')} · {sector}",
+        "kicker": kicker_text,
         "hook": imp_story.get("hook", ""),
         "events": events,
         "optimism": optimism,
@@ -636,6 +943,11 @@ def build_imported_story_view_model(
         "lesson_term": lesson_term,
         "demand": demand,
         "lot": lot,
+        "ipo": ipo_summary,
+        "ipo_issue": ipo_issue,
+        "ipo_ownership": ipo_ownership,
+        "objects": objects_chart,
+        "ipo_ownership_chart": ipo_ownership_chart,
         "fundamentals": (
             {
                 "basis": (datasets.get("annuals") or {}).get("basis", ""),
