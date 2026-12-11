@@ -63,10 +63,32 @@ from .validation import (
 ZERO = Decimal("0")
 CENT = Decimal("0.01")
 TRADE_SELECT = """
-SELECT t.*, c.name AS client_name, c.commission_type, c.commission_rate, u.filename AS upload_filename
+SELECT t.*, c.name AS client_name, c.commission_type, c.commission_rate, u.filename AS upload_filename,
+       COALESCE(eh.edit_count, 0) AS edit_count,
+       leh.edited_by_role AS last_edited_by_role,
+       leh.edited_at AS last_edited_at
 FROM trades t JOIN clients c ON c.id=t.client_id
 LEFT JOIN uploads u ON u.id=t.upload_id
+LEFT JOIN (
+    SELECT trade_id, COUNT(*) AS edit_count, MAX(id) AS last_edit_id
+    FROM trade_edit_history
+    GROUP BY trade_id
+) eh ON eh.trade_id=t.id
+LEFT JOIN trade_edit_history leh ON leh.id=eh.last_edit_id
 """
+TRADE_EDIT_FIELD_LABELS = {
+    "client_name": "Client",
+    "stock": "Stock",
+    "quantity": "Quantity",
+    "buy_price": "Buy Price",
+    "sell_price": "Sell Price",
+    "buy_date": "Buy Date",
+    "sell_date": "Sell Date",
+    "commission_override": "Custom Commission",
+    "notes": "Notes",
+    "deduct_from_funds": "Deduct from Funds",
+    "proof_screenshot": "Proof Screenshot",
+}
 EXPORT_COLS = [
     ("Username", "client_name"), ("Stock", "stock"), ("Quantity", "quantity"),
     ("Buy Price", "buy_price"), ("Sell Price", "sell_price"), ("Buy Date", "buy_date"),
@@ -289,6 +311,89 @@ def invalidate_stock_caches():
             g.pop(key, None)
 
 
+def _normalize_audit_value(field_name, value):
+    if field_name in ("quantity", "buy_price", "sell_price", "commission_override"):
+        if value is None or str(value).strip() == "":
+            return None
+        formatted = format(dec(value), "f")
+        if "." in formatted:
+            formatted = formatted.rstrip("0").rstrip(".")
+        return formatted or "0"
+    if field_name == "deduct_from_funds":
+        return "Yes" if value in (1, "1", True, "true", "True", "on", "Yes") else "No"
+    if field_name == "stock":
+        cleaned = (str(value).strip().upper()) if value is not None else ""
+        return cleaned or None
+    if field_name in ("buy_date", "sell_date"):
+        cleaned = str(value).strip()[:10] if value is not None else ""
+        return cleaned or None
+    cleaned = str(value).strip() if value is not None else ""
+    return cleaned or None
+
+
+def record_trade_edits(db, trade_id, client_id, old_values, new_values, *, role, actor_label, fields, reason=None):
+    """Append one immutable audit row per changed trade field."""
+    clean_reason = text(reason, "Edit reason", limit=300) if reason else None
+    recorded = 0
+    for field_name in fields:
+        old_norm = _normalize_audit_value(field_name, old_values.get(field_name))
+        new_norm = _normalize_audit_value(field_name, new_values.get(field_name))
+        if old_norm == new_norm:
+            continue
+        db.execute(
+            """INSERT INTO trade_edit_history (
+                trade_id, client_id, edited_by_role, edited_by_label,
+                field_name, old_value, new_value, reason
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (trade_id, client_id, role, actor_label, field_name, old_norm, new_norm, clean_reason),
+        )
+        recorded += 1
+    return recorded
+
+
+def get_trade_edit_history(db, trade_id):
+    rows = db.execute(
+        """SELECT id, trade_id, client_id, edited_by_role, edited_by_label,
+                  field_name, old_value, new_value, reason, edited_at
+           FROM trade_edit_history
+           WHERE trade_id=?
+           ORDER BY id DESC""",
+        (trade_id,),
+    ).fetchall()
+    history = []
+    for row in rows:
+        item = dict(row)
+        item["field_label"] = TRADE_EDIT_FIELD_LABELS.get(row["field_name"], row["field_name"].replace("_", " ").title())
+        item["edited_at_ist"] = format_ist(row["edited_at"], "date_time")
+        history.append(item)
+    return history
+
+
+def _store_portal_proof_image(db, cid, client_name_val, proof_file, platform_label):
+    content = proof_file.read(MAX_LOCAL_IMAGE + 1)
+    if not 0 < len(content) <= MAX_LOCAL_IMAGE:
+        raise ValidationError("Choose a non-empty screenshot smaller than 4 MB.")
+    mimetype = proof_file.mimetype
+    validate_image(content, mimetype)
+    storage_path = "evidence/" + uuid.uuid4().hex + IMAGE_TYPES[mimetype][1]
+    owner = f"client:{cid}"
+    # A durable, expiring reservation lets cleanup retry after a storage or ledger failure.
+    db.execute(
+        """INSERT INTO upload_assets (path,owner_hash,scope_hash,content_type,byte_size,expires_at)
+           VALUES (?,?,?,?,?,?)""",
+        (storage_path, owner, "client", mimetype, len(content), int(time.time()) + UPLOAD_TTL),
+    )
+    db.commit()
+    get_storage().store(storage_path, content, mimetype)
+    upload_id = db.execute(
+        """INSERT INTO uploads(client_name,client_id,filename,platform,trade_count)
+           VALUES (?,?,?,?,1) RETURNING id""",
+        (client_name_val, cid, storage_path, platform_label),
+    ).fetchone()["id"]
+    db.execute("UPDATE upload_assets SET upload_id=? WHERE path=?", (upload_id, storage_path))
+    return upload_id
+
+
 def get_alias_mapping(db):
     if "stock_aliases" not in g:
         mapping = {}
@@ -314,6 +419,11 @@ _AMBIGUOUS_KNOWN_TICKER_KEYS = frozenset({
 })
 
 
+def _strip_stock_suffixes(name):
+    cleaned = re.sub(r"\.(?:NS|BO)$", "", (name or "").strip().upper())
+    return re.sub(r"\s+(?:LIMITED|LTD)\.?$", "", cleaned).strip()
+
+
 def get_matching_stock_variants(db, raw_stock, include_known_tickers=False):
     """Return (canonical_stock, set_of_upper_trimmed_variants) for a stock symbol."""
     raw_upper = (raw_stock or "").strip().upper()
@@ -327,7 +437,14 @@ def get_matching_stock_variants(db, raw_stock, include_known_tickers=False):
             variants.add(alias_key)
 
     if include_known_tickers and raw_upper not in _AMBIGUOUS_KNOWN_TICKER_KEYS:
-        ticker = KNOWN_TICKERS.get(raw_upper) or KNOWN_TICKERS.get(canonical)
+        raw_base = _strip_stock_suffixes(raw_upper)
+        canon_base = _strip_stock_suffixes(canonical)
+        ticker = (
+            KNOWN_TICKERS.get(raw_upper)
+            or KNOWN_TICKERS.get(canonical)
+            or (KNOWN_TICKERS.get(raw_base) if raw_base not in _AMBIGUOUS_KNOWN_TICKER_KEYS else None)
+            or (KNOWN_TICKERS.get(canon_base) if canon_base not in _AMBIGUOUS_KNOWN_TICKER_KEYS else None)
+        )
         if ticker:
             for k, t in KNOWN_TICKERS.items():
                 if t != ticker or k in _AMBIGUOUS_KNOWN_TICKER_KEYS:
@@ -338,6 +455,18 @@ def get_matching_stock_variants(db, raw_stock, include_known_tickers=False):
             mapped_t = alias_map.get(ticker)
             if mapped_t is None or mapped_t == ticker or mapped_t == canonical:
                 variants.add(ticker)
+        # Also include common exchange/corporate suffix forms of matched variants
+        base_variants = set(variants)
+        for v in base_variants:
+            if v in _AMBIGUOUS_KNOWN_TICKER_KEYS:
+                continue
+            v_base = _strip_stock_suffixes(v)
+            if not v_base or v_base in _AMBIGUOUS_KNOWN_TICKER_KEYS:
+                continue
+            for candidate in (v_base, f"{v_base} LTD", f"{v_base} LIMITED", f"{v_base}.NS", f"{v_base}.BO"):
+                mapped_c = alias_map.get(candidate)
+                if mapped_c is None or mapped_c == candidate or mapped_c == canonical:
+                    variants.add(candidate)
 
     return canonical, variants
 
@@ -1158,16 +1287,17 @@ def apply_sale_fifo(client_id, stock, sell_quantity, sell_price, sell_date=None,
     open_lots = _fetch_open_lots(variants)
     cs_rows = _fetch_cs_rows(variants)
 
-    # Fallback: if no direct/alias match exists, check unambiguous ticker equivalents (e.g. TECHNOCRAFT <-> TECHNOCRAF)
-    if not open_lots and not cs_rows:
-        fallback_canon, fallback_variants = get_matching_stock_variants(db, stock, include_known_tickers=True)
-        if fallback_variants - variants:
-            fb_lots = _fetch_open_lots(fallback_variants)
-            fb_cs = _fetch_cs_rows(fallback_variants)
-            if fb_lots or fb_cs:
-                variants = fallback_variants
-                open_lots = fb_lots
-                cs_rows = fb_cs
+    # Also check unambiguous ticker equivalents (e.g. TECHNOCRAFT <-> TECHNOCRAF, RELIANCE INDUSTRIES LTD <-> RELIANCE)
+    fallback_canon, fallback_variants = get_matching_stock_variants(db, stock, include_known_tickers=True)
+    if fallback_variants - variants:
+        fb_lots = _fetch_open_lots(fallback_variants)
+        fb_cs = _fetch_cs_rows(fallback_variants)
+        if fb_lots or fb_cs:
+            had_direct = bool(open_lots or cs_rows)
+            variants = fallback_variants
+            open_lots = fb_lots
+            cs_rows = fb_cs
+            if not had_direct:
                 # Prefer the canonical stock used by existing open holdings/lots
                 alias_map = get_alias_mapping(db)
                 existing_raw = (
@@ -1766,10 +1896,18 @@ def get_trades_holdings_mismatches(db=None, client_id=None, include_dismissed=Fa
                 is_sell_only = ct_bp is None
                 is_after_open = (not earliest_open_date or not ct_sell_date or ct_sell_date >= earliest_open_date)
                 is_qty_match = ct_qty == eff_open_qty
-                is_bp_close = (ct_bp is not None and abs(ct_bp - avg_open) <= Decimal("0.50") and ct_qty <= eff_open_qty)
+                is_bp_close = (
+                    ct_bp is not None
+                    and ct_qty <= eff_open_qty
+                    and (
+                        abs(ct_bp - avg_open) <= Decimal("0.50")
+                        or any(abs(ct_bp - dec(t["buy_price"] or 0)) <= Decimal("0.50") for t in fam_open)
+                    )
+                )
                 is_direct_holding_sale = (not fam_open and cs_qty > ZERO and ct_qty <= cs_qty)
+                is_client_partial_sale = (ct.get("source") in ("portal", "upload") and ct_qty <= eff_open_qty)
 
-                if is_sell_only or (is_after_open and (is_qty_match or is_bp_close or is_direct_holding_sale)):
+                if is_sell_only or (is_after_open and (is_qty_match or is_bp_close or is_direct_holding_sale or is_client_partial_sale)):
                     disp_stk = (ct["stock"] or "").strip().upper()
                     _add({
                         "key": f"{cid}:unapplied_sale:{ct['id']}",
@@ -2368,12 +2506,44 @@ def create_app(config=None):
             for account_id in sorted({cid, trade["client_id"]} if tid else {cid}):
                 lock_client_ledger(get_db(), account_id)
             if tid:
+                edit_reason = text(request.form.get("edit_reason"), "Edit reason", limit=300) or None
+                old_audit = {
+                    "client_name": trade["client_name"],
+                    "stock": trade["stock"],
+                    "quantity": trade["quantity"],
+                    "buy_price": trade["buy_price"],
+                    "sell_price": trade["sell_price"],
+                    "buy_date": trade["buy_date"],
+                    "sell_date": trade["sell_date"],
+                    "commission_override": trade["commission_override"],
+                    "notes": trade["notes"],
+                    "deduct_from_funds": trade.get("deduct_from_funds", 0),
+                }
+                new_audit = {
+                    "client_name": name,
+                    "stock": values["stock"],
+                    "quantity": values["quantity"],
+                    "buy_price": values["buy_price"],
+                    "sell_price": values["sell_price"],
+                    "buy_date": values["buy_date"],
+                    "sell_date": values["sell_date"],
+                    "commission_override": values["commission_override"],
+                    "notes": values["notes"],
+                    "deduct_from_funds": values.get("deduct_from_funds", 0),
+                }
                 get_db().execute(
                     """UPDATE trades SET client_id=?,stock=?,quantity=?,buy_price=?,sell_price=?,
                     buy_date=?,sell_date=?,commission_override=?,notes=?,deduct_from_funds=? WHERE id=?""",
                     (cid, values["stock"], values["quantity"], values["buy_price"], values["sell_price"],
                      values["buy_date"], values["sell_date"], values["commission_override"], values["notes"],
                      values.get("deduct_from_funds", 0), tid),
+                )
+                record_trade_edits(
+                    get_db(), tid, cid, old_audit, new_audit,
+                    role="admin", actor_label="Admin",
+                    fields=("client_name", "stock", "quantity", "buy_price", "sell_price",
+                            "buy_date", "sell_date", "commission_override", "notes", "deduct_from_funds"),
+                    reason=edit_reason,
                 )
                 if trade["buy_price"] is not None and trade["sell_price"] is None:
                     old_cid = trade["client_id"]
@@ -2441,10 +2611,29 @@ def create_app(config=None):
             c_row = get_db().execute("SELECT id FROM clients WHERE lower(name)=lower(?)", (preset,)).fetchone()
             if c_row:
                 back_url = url_for("client_detail", cid=c_row["id"])
+        edit_history = get_trade_edit_history(get_db(), tid) if tid else []
         return render_template(
             "trade_form.html", trade=trade, clients=clients,
             preset_client=preset,
             back=back_url,
+            edit_history=edit_history,
+        )
+
+    @app.route("/trades/<int:tid>/history")
+    @login_required
+    def trade_history(tid):
+        db = get_db()
+        trade = db.execute(
+            "SELECT t.id, t.stock, c.name AS client_name FROM trades t JOIN clients c ON c.id=t.client_id WHERE t.id=?",
+            (tid,),
+        ).fetchone()
+        if not trade:
+            abort(404)
+        return jsonify(
+            trade_id=tid,
+            stock=trade["stock"],
+            client_name=trade["client_name"],
+            history=get_trade_edit_history(db, tid),
         )
 
     @app.route("/trades/<int:tid>/delete", methods=["POST"])
@@ -2517,6 +2706,11 @@ def create_app(config=None):
 
         stock_name = trade["stock"]
         detach_trade_evidence(db, trade)
+        record_trade_edits(
+            db, tid, trade["client_id"],
+            {"proof_screenshot": "Attached"}, {"proof_screenshot": "Removed"},
+            role="admin", actor_label="Admin", fields=("proof_screenshot",),
+        )
         flash(f"Proof screenshot removed from {stock_name}.", "success")
         return redirect(safe_redirect_target(request.referrer, url_for("trades_list")))
 
@@ -2543,6 +2737,13 @@ def create_app(config=None):
         )
         if changed.rowcount != 1:
             abort(409, description="This position was already closed.")
+        record_trade_edits(
+            get_db(), tid, client_id,
+            {"sell_price": None, "sell_date": None},
+            {"sell_price": values["sell_price"], "sell_date": values["sell_date"]},
+            role="admin", actor_label="Admin", fields=("sell_price", "sell_date"),
+            reason="Closed position",
+        )
         sync_trade_profits_to_funds(get_db(), client_id)
         sync_client_holdings_from_trades(client_id, get_db())
         invalidate_stock_caches()
@@ -4636,16 +4837,17 @@ def create_app(config=None):
                 continue
 
             # Closed row (both buy_price and sell_price present):
-            # Auto-apply FIFO if it matches existing open holdings by full quantity or average buy price.
+            # Apply FIFO against existing open holdings whenever open shares exist and the sale
+            # is not strictly earlier than the open lots' buy date (even for partial sales with a buy price hint).
             _, variants = get_matching_stock_variants(db, row["stock"], include_known_tickers=True)
             in_sql, in_params = _stock_in_clause(variants)
             open_lots = db.execute(
-                f"""SELECT quantity, buy_price FROM trades
+                f"""SELECT quantity, buy_price, COALESCE(buy_date, created_at) AS buy_date FROM trades
                     WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL""",
                 (cid, *in_params)
             ).fetchall()
             cs_rows = db.execute(
-                f"SELECT quantity, buy_price FROM client_shares WHERE client_id=? AND {in_sql} AND quantity > 0",
+                f"SELECT quantity, buy_price, added_on FROM client_shares WHERE client_id=? AND {in_sql} AND quantity > 0",
                 (cid, *in_params)
             ).fetchall()
 
@@ -4654,16 +4856,18 @@ def create_app(config=None):
             eff_open_qty = max(open_qty, cs_qty)
 
             if eff_open_qty > ZERO:
-                if open_lots and open_qty >= cs_qty:
-                    tot_cost = sum((dec(r["quantity"] or 0) * dec(r["buy_price"] or 0) for r in open_lots), ZERO)
-                    avg_bp = (tot_cost / open_qty).quantize(CENT, rounding=ROUND_HALF_UP) if open_qty > ZERO else ZERO
+                if open_lots:
+                    earliest_open_date = min(
+                        (str(r["buy_date"])[:10] for r in open_lots if r.get("buy_date")),
+                        default="",
+                    )
                 else:
-                    tot_cost = sum((dec(r["quantity"] or 0) * dec(r["buy_price"] or 0) for r in cs_rows), ZERO)
-                    avg_bp = (tot_cost / cs_qty).quantize(CENT, rounding=ROUND_HALF_UP) if cs_qty > ZERO else ZERO
-                row_qty = dec(row["quantity"])
-                is_exact_qty = row_qty == eff_open_qty
-                is_bp_match = abs(dec(row["buy_price"]) - avg_bp) <= dec("0.10")
-                if is_exact_qty or (row_qty < eff_open_qty and is_bp_match):
+                    earliest_open_date = min(
+                        (str(r["added_on"])[:10] for r in cs_rows if r.get("added_on")),
+                        default="",
+                    )
+                row_sell_date = str(row.get("sell_date") or "")[:10]
+                if not earliest_open_date or not row_sell_date or row_sell_date >= earliest_open_date:
                     apply_sale_fifo(
                         client_id=cid,
                         stock=row["stock"],
@@ -4989,6 +5193,65 @@ def create_app(config=None):
         flash(f"Holding for {stock} recorded.", "success")
         return redirect(url_for("client_portal"))
 
+    def _reject_portal_commission_fields(form):
+        for forbidden in (
+            "commission", "commission_override", "commission_type",
+            "commission_rate", "commission_type_snapshot", "commission_rate_snapshot",
+        ):
+            if forbidden in form:
+                raise ValidationError("Commission fields cannot be submitted through the client portal.")
+
+    def _parse_portal_trade_form(db, form, existing_trade=None):
+        _reject_portal_commission_fields(form)
+
+        raw_stock = (form.get("stock") or "").strip()
+        stock = resolve_canonical_stock(db, raw_stock) if raw_stock else ""
+        if not stock:
+            raise ValidationError("Stock symbol is required.")
+
+        quantity = number(form.get("quantity"), "Quantity", required=True, positive=True)
+
+        raw_bp = (form.get("buy_price") or "").strip()
+        raw_sp = (form.get("sell_price") or "").strip()
+        buy_price = number(raw_bp, "Buy Price") if raw_bp else None
+        sell_price = number(raw_sp, "Sell Price") if raw_sp else None
+
+        if buy_price is None and sell_price is None:
+            raise ValidationError("Please enter either a Buy Price or a Sell Price. Both cannot be empty.")
+
+        raw_bdate = (form.get("buy_date") or "").strip()
+        if buy_price is not None:
+            buy_date = valid_date(raw_bdate, "Buy Date") if raw_bdate else (
+                (existing_trade.get("buy_date") if existing_trade else None) or date.today().isoformat()
+            )
+        else:
+            buy_date = None
+
+        raw_sdate = (form.get("sell_date") or "").strip()
+        if sell_price is not None:
+            sell_date = valid_date(raw_sdate, "Sell Date") if raw_sdate else (
+                (existing_trade.get("sell_date") if existing_trade else None) or date.today().isoformat()
+            )
+        else:
+            sell_date = None
+
+        if buy_date and sell_date and sell_date < buy_date:
+            raise ValidationError("Sell date cannot be before buy date.")
+
+        raw_deduct = form.get("deduct_from_funds")
+        deduct_from_funds = 1 if raw_deduct in (1, "1", "true", "True", "on", True) else 0
+        user_notes = text(form.get("notes"), "Notes", limit=500) or ""
+        return {
+            "stock": stock,
+            "quantity": quantity,
+            "buy_price": buy_price,
+            "sell_price": sell_price,
+            "buy_date": buy_date,
+            "sell_date": sell_date,
+            "notes": user_notes,
+            "deduct_from_funds": deduct_from_funds,
+        }
+
     @app.route("/portal/trades/new", methods=["POST"])
     @client_login_required
     def portal_trade_add():
@@ -4996,78 +5259,27 @@ def create_app(config=None):
         client = get_client(cid)
         db = get_db()
         lock_client_ledger(db, cid)
-        raw_stock = request.form.get("stock", "").strip()
-        stock = resolve_canonical_stock(db, raw_stock) if raw_stock else ""
-        if not stock:
-            flash("Stock symbol is required.", "error")
-            return redirect(url_for("client_portal"))
-
+        _reject_portal_commission_fields(request.form)
         try:
-            quantity = number(request.form.get("quantity"), "Quantity", required=True, positive=True)
-        except Exception as exc:
-            flash(f"Invalid quantity: {exc}", "error")
+            parsed = _parse_portal_trade_form(db, request.form)
+        except ValidationError as exc:
+            flash(str(exc), "error")
             return redirect(url_for("client_portal"))
 
-        raw_bp = (request.form.get("buy_price") or "").strip()
-        raw_sp = (request.form.get("sell_price") or "").strip()
-
-        buy_price = None
-        if raw_bp:
-            try:
-                buy_price = number(raw_bp, "Buy Price")
-            except Exception as exc:
-                flash(f"Invalid buy price: {exc}", "error")
-                return redirect(url_for("client_portal"))
-
-        sell_price = None
-        if raw_sp:
-            try:
-                sell_price = number(raw_sp, "Sell Price", positive=True)
-            except Exception as exc:
-                flash(f"Invalid sell price: {exc}", "error")
-                return redirect(url_for("client_portal"))
-
-        raw_deduct = request.form.get("deduct_from_funds")
-        deduct_from_funds = 1 if raw_deduct in (1, "1", "true", "True", "on", True) else 0
-
-        # Both buy and sell cannot be empty
-        if buy_price is None and sell_price is None:
-            flash("Please enter either a Buy Price or a Sell Price. Both cannot be empty.", "error")
-            return redirect(url_for("client_portal"))
-
-        raw_bdate = (request.form.get("buy_date") or "").strip()
-        buy_date = valid_date(raw_bdate, "Buy Date") if raw_bdate else (date.today().isoformat() if buy_price is not None else None)
-
-        raw_sdate = (request.form.get("sell_date") or "").strip()
-        sell_date = valid_date(raw_sdate, "Sell Date") if raw_sdate else (date.today().isoformat() if sell_price is not None else None)
-
-        user_notes = text(request.form.get("notes"), "Notes", limit=200) or ""
+        stock = parsed["stock"]
+        quantity = parsed["quantity"]
+        buy_price = parsed["buy_price"]
+        sell_price = parsed["sell_price"]
+        buy_date = parsed["buy_date"]
+        sell_date = parsed["sell_date"]
+        user_notes = parsed["notes"]
+        deduct_from_funds = parsed["deduct_from_funds"]
 
         # Handle optional proof image upload
         proof_file = request.files.get("proof_image")
         upload_id = None
         if proof_file and proof_file.filename:
-            content = proof_file.read(MAX_LOCAL_IMAGE + 1)
-            if not 0 < len(content) <= MAX_LOCAL_IMAGE:
-                raise ValidationError("Choose a non-empty screenshot smaller than 4 MB.")
-            mimetype = proof_file.mimetype
-            validate_image(content, mimetype)
-            storage_path = "evidence/" + uuid.uuid4().hex + IMAGE_TYPES[mimetype][1]
-            owner = f"client:{cid}"
-            # A durable, expiring reservation lets cleanup retry after a storage or ledger failure.
-            db.execute(
-                """INSERT INTO upload_assets (path,owner_hash,scope_hash,content_type,byte_size,expires_at)
-                   VALUES (?,?,?,?,?,?)""",
-                (storage_path, owner, "client", mimetype, len(content), int(time.time()) + UPLOAD_TTL),
-            )
-            db.commit()
-            get_storage().store(storage_path, content, mimetype)
-            upload_id = db.execute(
-                """INSERT INTO uploads(client_name,client_id,filename,platform,trade_count)
-                   VALUES (?,?,?,'Client Portal Add Trade',1) RETURNING id""",
-                (client["name"], cid, storage_path),
-            ).fetchone()["id"]
-            db.execute("UPDATE upload_assets SET upload_id=? WHERE path=?", (upload_id, storage_path))
+            upload_id = _store_portal_proof_image(db, cid, client["name"], proof_file, "Client Portal Add Trade")
 
         if sell_price is not None:
             trade_ids = apply_sale_fifo(
@@ -5129,10 +5341,131 @@ def create_app(config=None):
         db.commit()
         return redirect(url_for("client_portal"))
 
+    @app.route("/portal/trades/<int:trade_id>/edit", methods=["POST"])
+    @client_login_required
+    def portal_trade_edit(trade_id):
+        cid = session["client_id"]
+        client = get_client(cid)
+        db = get_db()
+        trade = db.execute("SELECT * FROM trades WHERE id=? AND client_id=?", (trade_id, cid)).fetchone()
+        if not trade:
+            flash("Trade not found or unauthorized.", "error")
+            return redirect(url_for("client_portal") + "#portal-tab-trades")
+
+        lock_client_ledger(db, cid)
+        _reject_portal_commission_fields(request.form)
+        try:
+            parsed = _parse_portal_trade_form(db, request.form, existing_trade=trade)
+        except ValidationError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("client_portal") + "#portal-tab-trades")
+
+        edit_reason = text(request.form.get("edit_reason"), "Edit reason", limit=300) or None
+
+        old_upload_id = trade["upload_id"]
+        new_upload_id = old_upload_id
+        proof_file = request.files.get("proof_image")
+        proof_changed = False
+        if proof_file and proof_file.filename:
+            new_upload_id = _store_portal_proof_image(db, cid, client["name"], proof_file, "Client Portal Edit Trade")
+            proof_changed = True
+
+        old_audit = {
+            "stock": trade["stock"],
+            "quantity": trade["quantity"],
+            "buy_price": trade["buy_price"],
+            "sell_price": trade["sell_price"],
+            "buy_date": trade["buy_date"],
+            "sell_date": trade["sell_date"],
+            "notes": trade["notes"],
+            "deduct_from_funds": trade.get("deduct_from_funds", 0),
+        }
+        new_audit = {
+            "stock": parsed["stock"],
+            "quantity": parsed["quantity"],
+            "buy_price": parsed["buy_price"],
+            "sell_price": parsed["sell_price"],
+            "buy_date": parsed["buy_date"],
+            "sell_date": parsed["sell_date"],
+            "notes": parsed["notes"] or None,
+            "deduct_from_funds": parsed["deduct_from_funds"],
+        }
+        if proof_changed:
+            old_audit["proof_screenshot"] = "Attached" if old_upload_id else "None"
+            new_audit["proof_screenshot"] = "Replaced" if old_upload_id else "Attached"
+
+        db.execute(
+            """UPDATE trades
+               SET stock=?, quantity=?, buy_price=?, sell_price=?, buy_date=?, sell_date=?,
+                   notes=?, deduct_from_funds=?, upload_id=?
+               WHERE id=? AND client_id=?""",
+            (
+                parsed["stock"],
+                parsed["quantity"],
+                parsed["buy_price"],
+                parsed["sell_price"],
+                parsed["buy_date"],
+                parsed["sell_date"],
+                new_audit["notes"],
+                parsed["deduct_from_funds"],
+                new_upload_id,
+                trade_id,
+                cid,
+            ),
+        )
+
+        fields_to_log = [
+            "stock", "quantity", "buy_price", "sell_price",
+            "buy_date", "sell_date", "notes", "deduct_from_funds",
+        ]
+        if proof_changed:
+            fields_to_log.append("proof_screenshot")
+        changes_count = record_trade_edits(
+            db, trade_id, cid, old_audit, new_audit,
+            role="client", actor_label=client["name"],
+            fields=fields_to_log, reason=edit_reason,
+        )
+
+        if trade["buy_price"] is not None and trade["sell_price"] is None:
+            _, variants = get_matching_stock_variants(db, trade["stock"])
+            in_sql, in_params = _stock_in_clause(variants)
+            if not db.execute(
+                f"SELECT 1 FROM trades WHERE client_id=? AND {in_sql} AND buy_price IS NOT NULL AND sell_price IS NULL LIMIT 1",
+                (cid, *in_params),
+            ).fetchone():
+                db.execute(f"DELETE FROM client_shares WHERE client_id=? AND {in_sql}", (cid, *in_params))
+
+        sync_trade_profits_to_funds(db, cid)
+        sync_client_holdings_from_trades(cid, db)
+        invalidate_prices_cache()
+        invalidate_stock_caches()
+        db.commit()
+
+        if changes_count:
+            flash(f"Updated {parsed['stock']} trade and logged {changes_count} change{'s' if changes_count != 1 else ''} in edit history.", "success")
+        else:
+            flash("No changes were made to this trade.", "info")
+        return redirect(url_for("client_portal") + "#portal-tab-trades")
+
+    @app.route("/portal/trades/<int:trade_id>/history")
+    @client_login_required
+    def portal_trade_history(trade_id):
+        cid = session["client_id"]
+        db = get_db()
+        trade = db.execute("SELECT id, stock FROM trades WHERE id=? AND client_id=?", (trade_id, cid)).fetchone()
+        if not trade:
+            abort(404)
+        return jsonify(
+            trade_id=trade_id,
+            stock=trade["stock"],
+            history=get_trade_edit_history(db, trade_id),
+        )
+
     @app.route("/portal/trades/<int:trade_id>/delete-screenshot", methods=["POST"])
     @client_login_required
     def portal_trade_delete_screenshot(trade_id):
         cid = session["client_id"]
+        client = get_client(cid)
         db = get_db()
         trade = db.execute("SELECT * FROM trades WHERE id=? AND client_id=?", (trade_id, cid)).fetchone()
         if not trade:
@@ -5146,6 +5479,11 @@ def create_app(config=None):
 
         stock_name = trade["stock"]
         detach_trade_evidence(db, trade)
+        record_trade_edits(
+            db, trade_id, cid,
+            {"proof_screenshot": "Attached"}, {"proof_screenshot": "Removed"},
+            role="client", actor_label=client["name"], fields=("proof_screenshot",),
+        )
         flash(f"Proof screenshot removed from {stock_name}.", "success")
         return redirect(url_for("client_portal"))
 

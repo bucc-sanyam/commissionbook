@@ -2,7 +2,7 @@
 {% block title %}{{ 'Edit Stock Analysis' if editing_asset_id else 'Add Stock Analysis' }} · Alder & Vane{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=11) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=12) }}">
 {% endblock %}
 
 {% block content %}
@@ -10,7 +10,7 @@
   <header class="analysis-page-header">
     <div>
       <h1>{{ 'Edit Stock Analysis' if editing_asset_id else 'Add Stock Analysis' }}</h1>
-      <p class="muted">Paste the Markdown report from Gemini Chat (STOCK STORY MARKDOWN v1 or legacy 12-chapter format) and publish directly.</p>
+      <p class="muted">Enter the exact display name (matching <code>asset.name</code>) and paste the v2.1 JSON (or upload a <code>.json</code> file) from Gemini Chat to preview and publish.</p>
     </div>
     <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
   </header>

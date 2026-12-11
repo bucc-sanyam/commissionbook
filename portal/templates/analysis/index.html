@@ -4,7 +4,7 @@
 {% block breadcrumb %}Research stories{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=13) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=15) }}">
 {% endblock %}
 
 {% block content %}
@@ -17,9 +17,18 @@
       {% if is_admin %}
         <a class="btn btn-primary" href="{{ url_for('analysis.import_stock_analysis') }}">Add analysis</a>
         <button type="button" class="btn" id="refresh-market-news">Refresh market &amp; news</button>
+        {% if pending_updates_count %}
+        <a class="btn btn-secondary" href="{{ url_for('analysis.review_pending_updates') }}">Review changes ({{ pending_updates_count }})</a>
+        {% endif %}
       {% endif %}
       <a class="btn" href="{{ url_for('analysis.analysis_glossary') }}">My vocabulary · {{ saved_count }} saved</a>
     </div>
+    {% if is_admin and pending_updates_count %}
+    <div class="review-banner" role="status">
+      <span><strong>{{ pending_updates_count }} pending update{{ 's' if pending_updates_count != 1 }}</strong> waiting for approval. Live stories are unchanged until approved.</span>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('analysis.review_pending_updates') }}">Review diff &amp; sources</a>
+    </div>
+    {% endif %}
     {% if is_admin %}<p class="muted" id="refresh-market-news-status" role="status" aria-live="polite"></p>{% endif %}
   </header>
 
@@ -79,7 +88,7 @@
     {% set snap = snapshots.get(asset.asset_id) %}
     <article class="story-card" data-asset-type="{{ asset.asset_type or 'equity' }}" data-search-text="{{ (asset.name ~ ' ' ~ asset.exchange ~ ' ' ~ (story.hook if story else (item.report.summary if item.report else '')))|lower }}">
       <a class="story-card-link" href="{{ url_for('analysis.analysis_detail', asset_id=asset.asset_id) }}">
-        <p class="story-kicker">{{ story.kicker if story else (asset.asset_type|upper ~ ' STORY · ' ~ asset.exchange) }}</p>
+        <p class="story-kicker">{{ story.kicker if story else (asset.asset_type|upper ~ ' STORY · ' ~ asset.exchange ~ (' · ' ~ asset.industry if asset.industry else '')) }}</p>
         <h2>{{ asset.name }}</h2>
         <p class="story-card-hook">{{ story.hook if story else (item.report.summary if item.report else '') }}</p>
         {% if sparklines.get(asset.asset_id) %}
@@ -97,7 +106,7 @@
         </dl>
         <span class="story-card-cta">Read the story <span aria-hidden="true">→</span></span>
       </a>
-      <p class="story-card-progress" data-progress-for="{{ asset.asset_id }}" data-total="{{ story.chapters|length if story else 0 }}"></p>
+      <p class="story-card-progress" data-progress-for="{{ asset.asset_id }}" data-total="{{ story.chapters|length if story else (asset.chapter_count or 0) }}"></p>
       {% if is_admin and item.report and item.report.publication_state != 'published' %}<span class="badge badge-amber">{{ item.report.publication_state }}</span>{% endif %}
     </article>
     {% else %}
@@ -206,8 +215,8 @@
           else notes.push(`${label}: ${body.error || (r.status === 429 ? "refreshed recently, try again later" : "failed")}`);
         } catch (_) { notes.push(`${label}: network error`); }
       }
-      status.textContent = notes.length ? notes.join(" · ") : "Updated. Reloading…";
-      if (ok) setTimeout(() => location.reload(), notes.length ? 2500 : 400);
+      status.textContent = notes.length ? notes.join(" · ") : "Staged for review. Opening diff…";
+      if (ok) setTimeout(() => { location.href = notes.length ? location.href : "{{ url_for('analysis.review_pending_updates') }}"; }, notes.length ? 2500 : 400);
       btn.disabled = false;
     });
   })();

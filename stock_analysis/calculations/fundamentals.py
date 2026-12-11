@@ -29,12 +29,14 @@ def build_fundamental_story(rows: list[dict[str, Any]], *, subject: str) -> dict
     rows = sorted(rows, key=lambda r: r["year"])
     years = [r["year"] for r in rows]
     sales = [r["sales"] for r in rows]
+    if any(s <= 0 for s in sales):
+        raise ValueError("Sales must be positive for all charted years.")
     op = [r["operating_profit"] for r in rows]
     net = [r["net_profit"] for r in rows]
     ocf = [r["operating_cash_flow"] for r in rows]
-    op_margin = [round(_ratio(o, s) * 100, 1) for o, s in zip(op, sales)]
-    net_margin = [round(_ratio(p, s) * 100, 1) for p, s in zip(net, sales)]
-    growth = [None] + [round((sales[i] / sales[i - 1] - 1) * 100, 1) for i in range(1, len(sales))]
+    op_margin = [round(r * 100, 1) if (r := _ratio(o, s)) is not None else None for o, s in zip(op, sales)]
+    net_margin = [round(r * 100, 1) if (r := _ratio(p, s)) is not None else None for p, s in zip(net, sales)]
+    growth = [None] + [round((sales[i] / sales[i - 1] - 1) * 100, 1) if sales[i - 1] else None for i in range(1, len(sales))]
     sales_cagr = cagr(sales[0], sales[-1], len(sales) - 1)
     profit_multiple = _ratio(net[-1], net[0])
     cum_ocf, cum_net = sum(ocf), sum(net)
@@ -43,19 +45,28 @@ def build_fundamental_story(rows: list[dict[str, Any]], *, subject: str) -> dict
     negative_cash_years = [y for y, c in zip(years, ocf) if c < 0]
     dips = [years[i] for i in range(1, len(sales)) if sales[i] < sales[i - 1]]
 
+    sales_note = (
+        f"Sales grew from ₹{sales[0]:,} cr in {years[0]} to ₹{sales[-1]:,} cr in {years[-1]}"
+        + (f", about {sales_cagr * 100:.0f}% a year on average." if sales_cagr is not None else ".")
+        + (f" Sales dipped in {join_words(dips)}." if dips else "")
+    )
+    margin_note = (
+        (f"Operating margin (operating profit ÷ sales) moved from {op_margin[0]:.1f}% to {op_margin[-1]:.1f}%. "
+         if op_margin[0] is not None and op_margin[-1] is not None else "")
+        + f"Net profit went from ₹{net[0]:,} cr to ₹{net[-1]:,} cr"
+        + (f", about {profit_multiple:.1f}× the starting level." if profit_multiple else ".")
+    )
+    cash_note = (
+        f"Across these {len(years)} years the business generated ₹{cum_ocf:,} cr of operating cash flow against "
+        f"₹{cum_net:,} cr of net profit"
+        + (f" ({conversion_total:.2f}× cash per ₹1 of profit). " if conversion_total is not None else ". ")
+        + (f"Operating cash flow was negative in {join_words(negative_cash_years)}. " if negative_cash_years else "")
+        + (f"In {years[-1]} it was {conversion_latest:.2f}× net profit." if conversion_latest is not None else f"In {years[-1]} net profit was zero.")
+    )
     notes = [
-        {"id": "growth", "title": "Sales", "text":
-            f"Sales grew from ₹{sales[0]:,} cr in {years[0]} to ₹{sales[-1]:,} cr in {years[-1]}, about "
-            f"{sales_cagr * 100:.0f}% a year on average." + (f" Sales dipped in {join_words(dips)}." if dips else "")},
-        {"id": "margin", "title": "Profitability", "text":
-            f"Operating margin (operating profit ÷ sales) moved from {op_margin[0]:.1f}% to {op_margin[-1]:.1f}%. "
-            f"Net profit went from ₹{net[0]:,} cr to ₹{net[-1]:,} cr"
-            + (f", about {profit_multiple:.1f}× the starting level." if profit_multiple else ".")},
-        {"id": "cash", "title": "Cash", "text":
-            f"Across these {len(years)} years the business generated ₹{cum_ocf:,} cr of operating cash flow against "
-            f"₹{cum_net:,} cr of net profit ({conversion_total:.2f}× cash per ₹1 of profit). "
-            + (f"Operating cash flow was negative in {join_words(negative_cash_years)}. " if negative_cash_years else "")
-            + f"In {years[-1]} it was {conversion_latest:.2f}× net profit."},
+        {"id": "growth", "title": "Sales", "text": sales_note},
+        {"id": "margin", "title": "Profitability", "text": margin_note},
+        {"id": "cash", "title": "Cash", "text": cash_note},
     ]
     return {
         "subject": subject, "years": years, "sales": sales, "operating_profit": op, "net_profit": net,
@@ -142,23 +153,42 @@ def build_shareholding_story(quarters: list[dict], *, subject: str) -> dict:
     latest = quarters[-1]
     promoter_change_pp = round(float(latest["promoters_pct"]) - float(first["promoters_pct"]), 2)
     retail_change_pp = round(float(latest["retail_pct"]) - float(first["retail_pct"]), 2)
+    raw_pledge = latest.get("pledged_pct")
+    pledged_pct = float(raw_pledge) if raw_pledge is not None else None
+    pledge_caveat = " Check exchange filings for pledges, fresh issuance, or promoter reclassifications."
 
-    if len(quarters) < 2:
+    if pledged_pct is not None and pledged_pct > 5.0:
+        signal = "caution"
+        signal_label = "Caution — pledged shares"
+        note = (
+            f"Promoters hold {latest['promoters_pct']}% ({promoter_change_pp:+.2f} pp) with "
+            f"{pledged_pct:.2f}% pledged — elevated pledge risk alongside {retail_change_pp:+.2f} pp retail shift."
+        )
+    elif len(quarters) < 2:
         signal = "insufficient_history"
         signal_label = "Insufficient history"
         note = f"{subject} has only one quarter of shareholding data ({latest['quarter']}: Promoters {latest['promoters_pct']}%, Retail {latest['retail_pct']}%)."
     elif promoter_change_pp <= -1.0 and retail_change_pp >= 1.0:
         signal = "caution"
         signal_label = "Caution"
-        note = f"Promoter holding fell {promoter_change_pp:+.2f} pp while retail rose {retail_change_pp:+.2f} pp across {len(quarters)} quarters — watch for distribution."
+        note = (
+            f"Promoter holding fell {promoter_change_pp:+.2f} pp while retail rose {retail_change_pp:+.2f} pp across "
+            f"{len(quarters)} quarters — watch for dilution, reclassification, or distribution.{pledge_caveat}"
+        )
     elif float(latest["promoters_pct"]) >= 50.0 and float(latest["retail_pct"]) <= 30.0 and promoter_change_pp >= -0.5:
         signal = "positive"
-        signal_label = "Positive"
-        note = f"Promoters hold {latest['promoters_pct']}% ({promoter_change_pp:+.2f} pp) with retail at {latest['retail_pct']}% — stable, high insider alignment."
+        signal_label = "High promoter stake"
+        note = (
+            f"Promoters hold {latest['promoters_pct']}% ({promoter_change_pp:+.2f} pp) with retail at "
+            f"{latest['retail_pct']}% across {len(quarters)} quarters.{pledge_caveat}"
+        )
     else:
         signal = "mixed"
         signal_label = "Mixed"
-        note = f"Promoters shifted {promoter_change_pp:+.2f} pp to {latest['promoters_pct']}% and retail shifted {retail_change_pp:+.2f} pp to {latest['retail_pct']}%."
+        note = (
+            f"Promoters shifted {promoter_change_pp:+.2f} pp to {latest['promoters_pct']}% and retail shifted "
+            f"{retail_change_pp:+.2f} pp to {latest['retail_pct']}%.{pledge_caveat}"
+        )
 
     return {
         "subject": subject,

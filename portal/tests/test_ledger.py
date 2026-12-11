@@ -229,3 +229,84 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(self.rows("SELECT target_price FROM stock_price_targets"), [{"target_price": 25}])
         self.assertEqual(self.post(self.admin, f"/charts/targets/{tid}/delete").status_code, 302)
         self.assertEqual(self.rows("SELECT id FROM stock_price_targets"), [])
+
+    def test_client_trade_edit_logs_audit_history_and_blocks_cross_client_or_commission_edits(self):
+        tid = self.trade(stock="EXAMPLE", quantity="100", buy_price="50", buy_date="2025-01-01")
+        other_client = self.login("Second account")
+
+        # Cross-client history read and edit are blocked
+        self.assertEqual(other_client.get(f"/portal/trades/{tid}/history").status_code, 404)
+        self.post(other_client, f"/portal/trades/{tid}/edit", {
+            "stock": "EXAMPLE", "quantity": "1", "buy_price": "1", "buy_date": "2025-01-01",
+        })
+        self.assertEqual(self.rows("SELECT quantity, buy_price FROM trades WHERE id=?", (tid,)),
+                         [{"quantity": 100, "buy_price": 50}])
+        self.assertEqual(self.rows("SELECT id FROM trade_edit_history WHERE trade_id=?", (tid,)), [])
+
+        # Commission override injection via client edit is rejected
+        resp = self.post(self.client, f"/portal/trades/{tid}/edit", {
+            "stock": "EXAMPLE", "quantity": "100", "buy_price": "50",
+            "buy_date": "2025-01-01", "commission_override": "0",
+        })
+        self.assertEqual(resp.status_code, 400)
+
+        # Client edits buy_price, quantity, and adds sell_price with a reason
+        resp = self.post(self.client, f"/portal/trades/{tid}/edit", {
+            "stock": "EXAMPLE", "quantity": "80", "buy_price": "55", "buy_date": "2025-01-01",
+            "sell_price": "70", "sell_date": "2025-01-10", "notes": "Fixed from contract note",
+            "edit_reason": "Broker note had 80 shares @ 55",
+        })
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(self.rows("SELECT quantity, buy_price, sell_price FROM trades WHERE id=?", (tid,)),
+                         [{"quantity": 80, "buy_price": 55, "sell_price": 70}])
+        self.assertEqual(self.rows("SELECT quantity FROM client_shares"), [])
+        self.assertEqual(self.rows("SELECT amount FROM funds WHERE trade_id=?", (tid,)), [{"amount": 1200}])
+
+        history = self.rows(
+            "SELECT edited_by_role, edited_by_label, field_name, old_value, new_value, reason "
+            "FROM trade_edit_history WHERE trade_id=? ORDER BY id ASC",
+            (tid,),
+        )
+        by_field = {h["field_name"]: h for h in history}
+        self.assertEqual(set(by_field), {"quantity", "buy_price", "sell_price", "sell_date", "notes"})
+        self.assertEqual(by_field["buy_price"]["old_value"], "50")
+        self.assertEqual(by_field["buy_price"]["new_value"], "55")
+        self.assertEqual(by_field["buy_price"]["edited_by_role"], "client")
+        self.assertEqual(by_field["buy_price"]["edited_by_label"], "First account")
+        self.assertEqual(by_field["buy_price"]["reason"], "Broker note had 80 shares @ 55")
+
+        # Client history JSON + portal badge render
+        hist_json = self.client.get(f"/portal/trades/{tid}/history").get_json()
+        self.assertEqual(len(hist_json["history"]), 5)
+        portal_html = self.client.get("/portal").text
+        self.assertIn("Edited (5)", portal_html)
+        self.assertIn(f"/portal/trades/{tid}/edit", portal_html)
+
+        # Admin follow-up edit also logs as admin
+        self.assertEqual(self.post(self.admin, f"/trades/{tid}/edit", {
+            "client_name": "First account", "stock": "EXAMPLE", "quantity": "80",
+            "buy_price": "55", "buy_date": "2025-01-01", "sell_price": "72", "sell_date": "2025-01-10",
+            "notes": "Fixed from contract note", "edit_reason": "Verified exit price",
+        }).status_code, 302)
+        admin_hist = self.admin.get(f"/trades/{tid}/history").get_json()["history"]
+        self.assertEqual(admin_hist[0]["edited_by_role"], "admin")
+        self.assertEqual(admin_hist[0]["field_name"], "sell_price")
+        self.assertEqual(admin_hist[0]["old_value"], "70")
+        self.assertEqual(admin_hist[0]["new_value"], "72")
+        self.assertIn("Verified exit price", self.admin.get(f"/trades/{tid}/edit").text)
+
+    def test_portal_partial_sell_with_buy_price_deducts_holdings_via_fifo(self):
+        # Client holds 1500 shares across RELIANCE INDUSTRIES LTD and sells 750 with a buy price hint
+        self.trade(stock="RELIANCE INDUSTRIES LTD", quantity="1500", buy_price="100", buy_date="2025-01-01")
+        resp = self.post(self.client, "/portal/trades/new", {
+            "stock": "RELIANCE",
+            "quantity": "750",
+            "buy_price": "105",
+            "sell_price": "120",
+            "buy_date": "2025-01-01",
+            "sell_date": "2025-01-05",
+        })
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(self.rows("SELECT quantity FROM client_shares"), [{"quantity": 750}])
+        closed = self.rows("SELECT quantity, buy_price, sell_price FROM trades WHERE sell_price IS NOT NULL")
+        self.assertEqual(closed, [{"quantity": 750, "buy_price": 100, "sell_price": 120}])

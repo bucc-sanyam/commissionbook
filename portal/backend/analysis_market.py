@@ -21,6 +21,60 @@ FEED_SYMBOL_RE = re.compile(r"^[A-Z0-9][A-Z0-9&-]{0,31}\.(NS|BO)$")
 _VENUE_SUFFIX = {"NSE": "NS", "BSE": "BO"}
 YAHOO_EOD_SOURCE = "Yahoo Finance chart data (end of day)"
 
+
+def source_url_for_symbol(symbol: Optional[str]) -> Optional[str]:
+    if not symbol:
+        return None
+    from urllib.parse import quote
+    return f"https://finance.yahoo.com/quote/{quote(symbol, safe='')}/history/"
+
+
+def _fmt_snap_close(snap: Optional[dict]) -> Optional[str]:
+    if not snap or not snap.get("last"):
+        return None
+    last = snap["last"]
+    close = last.get("close")
+    day = last.get("date")
+    if close is None:
+        return None
+    return f"₹{close:,.2f}" + (f" ({day})" if day else "")
+
+
+def build_market_diff(old_snap: Optional[dict], new_snap: dict, *, label: str = "") -> list[dict[str, Any]]:
+    """Return git-style field diffs between an existing live snapshot and a staged snapshot."""
+    old_o = build_illustrative_outlook(old_snap) if old_snap else None
+    new_o = build_illustrative_outlook(new_snap)
+    is_index = new_snap.get("kind") == "index"
+    rows = [
+        ("Latest close", _fmt_snap_close(old_snap), _fmt_snap_close(new_snap)),
+        ("Sessions", str(old_snap.get("sessions")) if old_snap and old_snap.get("sessions") is not None else None,
+         str(new_snap.get("sessions")) if new_snap.get("sessions") is not None else None),
+    ]
+    if is_index:
+        old_chg = f"{old_snap['change_pct']:+.2f}%" if old_snap and old_snap.get("change_pct") is not None else None
+        new_chg = f"{new_snap['change_pct']:+.2f}%" if new_snap.get("change_pct") is not None else None
+        old_q = old_snap.get("quote") if old_snap else None
+        new_q = new_snap.get("quote")
+        rows.extend([
+            ("Day change", old_chg, new_chg),
+            ("Intraday quote", f"₹{old_q['price']:,.2f} ({old_q['time_ist']} IST)" if old_q else None,
+             f"₹{new_q['price']:,.2f} ({new_q['time_ist']} IST)" if new_q else None),
+        ])
+    else:
+        rows.extend([
+            ("Trend", old_snap.get("trend") if old_snap else None, new_snap.get("trend")),
+            ("RSI (14)", f"{old_snap['rsi14']:.1f}" if old_snap and old_snap.get("rsi14") is not None else None,
+             f"{new_snap['rsi14']:.1f}" if new_snap.get("rsi14") is not None else None),
+            ("20-day avg", f"₹{old_snap['sma20']:,.2f}" if old_snap and old_snap.get("sma20") is not None else None,
+             f"₹{new_snap['sma20']:,.2f}" if new_snap.get("sma20") is not None else None),
+            ("Outlook leaning", (old_o or {}).get("leaning") if old_o and old_o.get("available") else None,
+             new_o.get("leaning") if new_o.get("available") else None),
+        ])
+    return [
+        {"field": field, "old": old_val, "new": new_val, "changed": old_val != new_val}
+        for field, old_val, new_val in rows
+    ]
+
 INDEX_FEEDS = {
     "idx_nifty50":   {"symbol": "^NSEI",    "label": "Nifty 50",   "subject": "Nifty 50 index",   "unit": "index points"},
     "idx_banknifty": {"symbol": "^NSEBANK", "label": "Bank Nifty", "subject": "Nifty Bank index", "unit": "index points"},
@@ -195,8 +249,27 @@ def refresh_market_snapshot(asset_id: str, *, now: Optional[datetime] = None, st
     return snapshot
 
 
-def refresh_all_market_snapshots(asset_ids, *, deadline: float, now=None) -> dict:
-    """Refresh one asset at a time and stop starting new work after `deadline` (a time.monotonic() value)."""
+def stage_market_snapshot(asset_id: str, *, now: Optional[datetime] = None, story: Optional[dict] = None) -> dict[str, Any]:
+    config = market_config_for(asset_id, story)
+    if not config:
+        raise ValueError(f"No market symbol is configured for {asset_id}.")
+    snapshot = build_feed_snapshot(config, now=now)
+    old_snap = repo.get_market_snapshot(asset_id)
+    diff = build_market_diff(old_snap, snapshot, label=config.get("label") or asset_id)
+    repo.stage_market_snapshot(
+        asset_id,
+        asset_name=config.get("subject") or asset_id,
+        symbol=config["symbol"],
+        source_label=snapshot.get("source") or YAHOO_EOD_SOURCE,
+        source_url=source_url_for_symbol(config["symbol"]),
+        snapshot=snapshot,
+        diff=diff,
+    )
+    return snapshot
+
+
+def _run_market_batch(asset_ids, *, deadline: float, fn) -> dict:
+    """Run fn(asset_id) one asset at a time and stop starting new work after `deadline`."""
     out = {"refreshed": [], "failed": [], "skipped": [], "remaining": []}
     for asset_id in asset_ids:
         if _time.monotonic() >= deadline:
@@ -206,11 +279,21 @@ def refresh_all_market_snapshots(asset_ids, *, deadline: float, now=None) -> dic
             out["skipped"].append(asset_id)
             continue
         try:
-            refresh_market_snapshot(asset_id, now=now)
+            fn(asset_id)
             out["refreshed"].append(asset_id)
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):   # includes odd provider payloads
             out["failed"].append(asset_id)
     return out
+
+
+def refresh_all_market_snapshots(asset_ids, *, deadline: float, now=None) -> dict:
+    """Refresh one asset at a time and stop starting new work after `deadline` (a time.monotonic() value)."""
+    return _run_market_batch(asset_ids, deadline=deadline, fn=lambda aid: refresh_market_snapshot(aid, now=now))
+
+
+def stage_all_market_snapshots(asset_ids, *, deadline: float, now=None) -> dict:
+    """Stage market snapshot updates for admin HITL review."""
+    return _run_market_batch(asset_ids, deadline=deadline, fn=lambda aid: stage_market_snapshot(aid, now=now))
 
 
 def _ist_date(ts: int) -> str:
@@ -273,8 +356,8 @@ def build_index_snapshot(index_id: str, data: dict, *, now: Optional[datetime] =
     }
 
 
-def refresh_index_snapshots(*, now: Optional[datetime] = None) -> dict:
-    """Fetch every allow-listed index and store a snapshot under its idx_ id (table 017)."""
+def refresh_index_snapshots(*, now: Optional[datetime] = None, stage: bool = False) -> dict:
+    """Fetch every allow-listed index and store (or stage) a snapshot under its idx_ id."""
     out = {"refreshed": [], "failed": []}
     for index_id in INDEX_FEEDS:
         try:
@@ -282,11 +365,28 @@ def refresh_index_snapshots(*, now: Optional[datetime] = None) -> dict:
             if data.get("status") != "ok":
                 raise ValueError(f"Index chart unavailable for {INDEX_FEEDS[index_id]['symbol']}.")
             snapshot = build_index_snapshot(index_id, data, now=now)
-            repo.save_market_snapshot(index_id, snapshot)
+            if stage:
+                old_snap = repo.get_market_snapshot(index_id)
+                diff = build_market_diff(old_snap, snapshot, label=INDEX_FEEDS[index_id]["label"])
+                repo.stage_market_snapshot(
+                    index_id,
+                    asset_name=INDEX_FEEDS[index_id]["label"],
+                    symbol=INDEX_FEEDS[index_id]["symbol"],
+                    source_label=snapshot.get("source") or YAHOO_EOD_SOURCE,
+                    source_url=source_url_for_symbol(INDEX_FEEDS[index_id]["symbol"]),
+                    snapshot=snapshot,
+                    diff=diff,
+                )
+            else:
+                repo.save_market_snapshot(index_id, snapshot)
             out["refreshed"].append(index_id)
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):   # includes odd provider payloads
             out["failed"].append(index_id)
     return out
+
+
+def stage_index_snapshots(*, now: Optional[datetime] = None) -> dict:
+    return refresh_index_snapshots(now=now, stage=True)
 
 
 def _previous_weekday(d) -> str:

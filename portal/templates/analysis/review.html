@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Review pending market &amp; news updates{% endblock %}
+{% block breadcrumb %}Review updates{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=15) }}">
+{% endblock %}
+
+{% block content %}
+<div class="story review-page">
+  <header class="library-hero">
+    <nav class="story-crumbs" aria-label="Breadcrumb">
+      <a href="{{ url_for('analysis.analysis_index') }}">Research stories</a>
+      <span aria-hidden="true">/</span>
+      <span>Pending review</span>
+    </nav>
+    <p class="story-kicker">Human-in-the-loop review</p>
+    <h1>Pending market &amp; news changes</h1>
+    <p class="story-hook">Refreshed data is staged here first so live research stories never change without your approval. Check each diff and its tagged source before applying.</p>
+    <div class="library-actions" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+      <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
+      {% if pending_count %}
+      <form method="post" action="{{ url_for('analysis.approve_all_pending_updates_route') }}" style="display:inline;">
+        {{ csrf() }}
+        <button type="submit" class="btn btn-primary">Approve all ({{ pending_count }})</button>
+      </form>
+      <form method="post" action="{{ url_for('analysis.discard_all_pending_updates_route') }}" style="display:inline;" data-confirm="Discard all pending updates? Live stories will remain unchanged.">
+        {{ csrf() }}
+        <button type="submit" class="btn" style="border-color:var(--negative);color:var(--negative);">Discard all</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if not pending_count %}
+    <p class="story-empty">No pending market or news updates. Live research stories are up to date.</p>
+  {% endif %}
+
+  {% if pending.briefing %}
+  <section class="review-card" aria-labelledby="review-briefing-title">
+    <div class="review-card-head">
+      <div>
+        <span class="badge">Daily briefing · {{ slots.get(pending.briefing.slot, pending.briefing.slot) }}</span>
+        <h2 id="review-briefing-title">Daily news &amp; story impact briefing</h2>
+        <p class="muted">Staged {{ human_time(pending.briefing.staged_at) or pending.briefing.staged_at }} IST</p>
+      </div>
+      <div class="review-card-actions">
+        <form method="post" action="{{ url_for('analysis.approve_pending_update_route', kind='briefing', target_id=pending.briefing.briefing_id) }}" style="display:inline;">
+          {{ csrf() }}
+          <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+        </form>
+        <form method="post" action="{{ url_for('analysis.discard_pending_update_route', kind='briefing', target_id=pending.briefing.briefing_id) }}" style="display:inline;">
+          {{ csrf() }}
+          <button type="submit" class="btn btn-sm">Discard</button>
+        </form>
+      </div>
+    </div>
+    {% if pending.briefing.sources %}
+    <div class="review-sources">
+      <span class="review-source-label">Tagged sources:</span>
+      {% for src in pending.briefing.sources %}
+      <a class="review-source-tag" href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ src.source or 'Source' }} · {{ src.title }} ↗</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="diff-block" role="region" aria-label="Briefing diff">
+      {% for row in pending.briefing.diff %}
+      <div class="diff-entry">
+        <div class="diff-field">{{ row.field }}</div>
+        {% if row.changed %}
+          <div class="diff-line is-del"><span aria-hidden="true">−</span><span>{{ row.old or 'None (no prior briefing)' }}</span></div>
+          <div class="diff-line is-add"><span aria-hidden="true">+</span><span>{{ row.new or '—' }}</span></div>
+        {% else %}
+          <div class="diff-line is-same"><span aria-hidden="true">&nbsp;</span><span>{{ row.new or '—' }} (unchanged)</span></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% for item in pending.market %}
+  <section class="review-card" aria-labelledby="review-{{ item.asset_id }}">
+    <div class="review-card-head">
+      <div>
+        <span class="badge">{{ item.symbol }}</span>
+        <h2 id="review-{{ item.asset_id }}">{{ item.asset_name }}</h2>
+        <p class="muted">Staged {{ human_time(item.staged_at) or item.staged_at }} IST</p>
+      </div>
+      <div class="review-card-actions">
+        <form method="post" action="{{ url_for('analysis.approve_pending_update_route', kind='market', target_id=item.asset_id) }}" style="display:inline;">
+          {{ csrf() }}
+          <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+        </form>
+        <form method="post" action="{{ url_for('analysis.discard_pending_update_route', kind='market', target_id=item.asset_id) }}" style="display:inline;">
+          {{ csrf() }}
+          <button type="submit" class="btn btn-sm">Discard</button>
+        </form>
+      </div>
+    </div>
+    <div class="review-sources">
+      <span class="review-source-label">Source:</span>
+      {% if item.source_url %}
+        <a class="review-source-tag" href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ item.source_label }} ({{ item.symbol }}) ↗</a>
+      {% else %}
+        <span class="review-source-tag">{{ item.source_label }} ({{ item.symbol }})</span>
+      {% endif %}
+    </div>
+    <div class="diff-block" role="region" aria-label="Market data diff for {{ item.asset_name }}">
+      {% for row in item.diff %}
+      <div class="diff-entry">
+        <div class="diff-field">{{ row.field }}</div>
+        {% if row.changed %}
+          <div class="diff-line is-del"><span aria-hidden="true">−</span><span>{{ row.old or 'None (no prior snapshot)' }}</span></div>
+          <div class="diff-line is-add"><span aria-hidden="true">+</span><span>{{ row.new or '—' }}</span></div>
+        {% else %}
+          <div class="diff-line is-same"><span aria-hidden="true">&nbsp;</span><span>{{ row.new or '—' }} (unchanged)</span></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

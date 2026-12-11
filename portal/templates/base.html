@@ -232,6 +232,24 @@
     </div>
   </dialog>
   {% endblock %}
+  <dialog class="modal modal-md" id="trade-history-dialog">
+    <div class="modal-inner">
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">AUDIT TRAIL</span>
+          <h2 id="trade-history-title">Trade Edit History</h2>
+          <p class="muted" id="trade-history-subtitle" style="margin: 2px 0 0; font-size: 12px;"></p>
+        </div>
+        <button class="icon-btn" type="button" data-dialog-close aria-label="Close">{{ icon('x') }}</button>
+      </div>
+      <div id="trade-history-body" style="max-height: 60vh; overflow-y: auto; margin-top: 12px; display: flex; flex-direction: column; gap: 10px;">
+        <p class="muted">Loading history...</p>
+      </div>
+      <div class="modal-actions" style="margin-top: 14px;">
+        <button class="btn btn-ghost" type="button" data-dialog-close>Close</button>
+      </div>
+    </div>
+  </dialog>
   <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
   {% block scripts %}{% endblock %}
 </body>

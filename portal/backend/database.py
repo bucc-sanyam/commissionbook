@@ -186,6 +186,20 @@ CREATE TABLE IF NOT EXISTS stock_price_targets (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_spt_stock ON stock_price_targets(stock);
+CREATE TABLE IF NOT EXISTS trade_edit_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    trade_id INTEGER NOT NULL REFERENCES trades(id) ON DELETE CASCADE,
+    client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+    edited_by_role TEXT NOT NULL CHECK(edited_by_role IN ('client', 'admin')),
+    edited_by_label TEXT NOT NULL,
+    field_name TEXT NOT NULL,
+    old_value TEXT,
+    new_value TEXT,
+    reason TEXT,
+    edited_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_trade_edit_history_trade ON trade_edit_history(trade_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_trade_edit_history_client ON trade_edit_history(client_id, id DESC);
 """
 
 

@@ -157,6 +157,8 @@ COLUMNS = {
     "stock_price_targets": ("id", "stock", "label", "target_price", "notes", "created_at"),
     "stock_prices": ("stock", "current_price", "previous_close", "change", "change_pct", "updated_at"),
     "payment_reports": ("id", "client_id", "amount", "reported_at"),
+    "trade_edit_history": ("id", "trade_id", "client_id", "edited_by_role", "edited_by_label",
+                           "field_name", "old_value", "new_value", "reason", "edited_at"),
 }
 
 CLOUD_TABLES = (*COLUMNS, "settings", "upload_assets", "login_attempts", "auth_sessions", "client_push_subscriptions")

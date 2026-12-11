@@ -274,6 +274,142 @@ def delete_market_snapshot(asset_id: str) -> None:
         pass
 
 
+def stage_market_snapshot(
+    asset_id: str,
+    *,
+    asset_name: str,
+    symbol: str,
+    source_label: str,
+    source_url: Optional[str],
+    snapshot: dict[str, Any],
+    diff: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Stage a market snapshot update for admin HITL review without altering live stories."""
+    state = _load_state(for_update=True)
+    pending = state.setdefault("pending_updates", {}).setdefault("market", {})
+    entry = {
+        "asset_id": asset_id,
+        "asset_name": asset_name,
+        "symbol": symbol,
+        "source_label": source_label,
+        "source_url": source_url,
+        "staged_at": utc_now_iso(),
+        "snapshot": snapshot,
+        "diff": diff,
+    }
+    pending[asset_id] = entry
+    _save_state(state)
+    return entry
+
+
+def stage_briefing_review(
+    briefing_id: str,
+    *,
+    slot: str,
+    final_status: str,
+    diff: list[dict[str, Any]],
+    sources: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Record a staged daily briefing for admin HITL review."""
+    state = _load_state(for_update=True)
+    entry = {
+        "briefing_id": briefing_id,
+        "slot": slot,
+        "final_status": final_status,
+        "staged_at": utc_now_iso(),
+        "diff": diff,
+        "sources": sources,
+    }
+    state.setdefault("pending_updates", {})["briefing"] = entry
+    _save_state(state)
+    return entry
+
+
+def list_pending_updates() -> dict[str, Any]:
+    state = _load_state()
+    pending = state.get("pending_updates") or {}
+    market = list((pending.get("market") or {}).values())
+    market.sort(key=lambda x: x.get("staged_at", ""), reverse=True)
+    briefing = pending.get("briefing")
+    return {"market": market, "briefing": briefing}
+
+
+def count_pending_updates() -> int:
+    pending = list_pending_updates()
+    return len(pending["market"]) + (1 if pending["briefing"] else 0)
+
+
+def approve_pending_update(kind: str, target_id: str) -> bool:
+    state = _load_state(for_update=True)
+    pending = state.get("pending_updates") or {}
+    if kind == "market":
+        item = (pending.get("market") or {}).pop(target_id, None)
+        if not item:
+            return False
+        save_market_snapshot(target_id, item["snapshot"])
+        _save_state(state)
+        return True
+    if kind == "briefing":
+        b = pending.get("briefing")
+        if not b or b.get("briefing_id") != target_id:
+            return False
+        final_status = b.get("final_status") or "complete"
+        if final_status not in {"complete", "partial"}:
+            final_status = "complete"
+        get_db().execute(
+            "UPDATE analysis_daily_briefings SET status = ?, updated_at = ? WHERE briefing_id = ?",
+            (final_status, utc_now_iso(), target_id),
+        )
+        pending.pop("briefing", None)
+        _save_state(state)
+        return True
+    return False
+
+
+def discard_pending_update(kind: str, target_id: str) -> bool:
+    state = _load_state(for_update=True)
+    pending = state.get("pending_updates") or {}
+    if kind == "market":
+        removed = (pending.get("market") or {}).pop(target_id, None)
+        if not removed:
+            return False
+        _save_state(state)
+        return True
+    if kind == "briefing":
+        b = pending.get("briefing")
+        if not b or b.get("briefing_id") != target_id:
+            return False
+        get_db().execute("DELETE FROM analysis_daily_briefings WHERE briefing_id = ? AND status = 'staged'", (target_id,))
+        pending.pop("briefing", None)
+        _save_state(state)
+        return True
+    return False
+
+
+def approve_all_pending_updates() -> int:
+    pending = list_pending_updates()
+    count = 0
+    for item in pending["market"]:
+        if approve_pending_update("market", item["asset_id"]):
+            count += 1
+    if pending["briefing"]:
+        if approve_pending_update("briefing", pending["briefing"]["briefing_id"]):
+            count += 1
+    return count
+
+
+def discard_all_pending_updates() -> int:
+    pending = list_pending_updates()
+    count = 0
+    for item in pending["market"]:
+        if discard_pending_update("market", item["asset_id"]):
+            count += 1
+    if pending["briefing"]:
+        if discard_pending_update("briefing", pending["briefing"]["briefing_id"]):
+            count += 1
+    return count
+
+
 def save_daily_briefing(briefing_id: str, slot: str, status: str, payload: dict[str, Any]) -> None:
     now = utc_now_iso()
     get_db().execute(
@@ -559,6 +695,7 @@ def list_imported_stories(include_drafts: bool = False) -> list[dict[str, Any]]:
                     "asset_id": r["asset_id"],
                     "name": r["stock_name"],
                     "asset_type": atype,
+                    "industry": summary.get("industry", ""),
                     "exchange": r["listing"] or "NSE/BSE",
                     "currency": curr,
                     "units": qunit,

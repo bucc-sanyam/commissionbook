@@ -109,7 +109,19 @@
     <tr>
       {% if selectable %}<td class="check-cell"><input type="checkbox" class="rowchk" name="ids" value="{{ t.id }}" form="bulkForm" aria-label="Select {{ t.stock }} trade {{ t.id }}"></td>{% endif %}
       {% if show_client %}<td><a class="client-cell" href="{{ url_for('client_detail', cid=t.client_id) }}">{{ avatar(t.client_name, t.client_id, True) }}<span>{{ t.client_name }}</span></a></td>{% endif %}
-      <td><div class="stock-cell"><span class="stock-symbol">{{ t.stock }}</span>{% if t.notes %}<span class="muted" title="{{ t.notes }}">{{ icon('file', 14) }}</span>{% endif %}</div></td>
+      <td>
+        <div class="stock-cell">
+          <span class="stock-symbol">{{ t.stock }}</span>
+          {% if t.notes %}<span class="muted" title="{{ t.notes }}">{{ icon('file', 14) }}</span>{% endif %}
+          {% if t.edit_count and t.edit_count > 0 %}
+            <button type="button" class="badge" data-trade-history="{{ url_for('trade_history', tid=t.id) }}" data-stock="{{ t.stock }}"
+              title="View {{ t.edit_count }} edit{{ 's' if t.edit_count != 1 }}{{ ' (last by client)' if t.last_edited_by_role == 'client' else '' }}"
+              style="cursor: pointer; border: 1px solid {{ 'var(--dk-warn-line, #fde68a)' if t.last_edited_by_role == 'client' else 'var(--dk-line, #cbd5e1)' }}; background: {{ 'var(--dk-warn-soft, #fef3c7)' if t.last_edited_by_role == 'client' else 'var(--dk-surface-2, #f1f5f9)' }}; color: {{ 'var(--dk-warn, #92400e)' if t.last_edited_by_role == 'client' else 'var(--dk-ink, #334155)' }}; font-size: 10px; padding: 1px 6px;">
+              {{ icon('clock', 10) }} {{ t.edit_count }} edit{{ 's' if t.edit_count != 1 }}
+            </button>
+          {% endif %}
+        </div>
+      </td>
       <td class="r tabular">{{ t.quantity|num }}</td>
       <td class="r tabular">{{ t.buy_price|money }}</td>
       <td class="r tabular">{{ t.sell_price|money }}</td>
@@ -132,6 +144,9 @@
       </td>
       <td class="date-cell">{{ (t.created_at|string)[:16] if t.created_at else '—' }}</td>
       <td><div class="row-actions">
+        {% if t.edit_count and t.edit_count > 0 %}
+        <button class="icon-btn" type="button" data-trade-history="{{ url_for('trade_history', tid=t.id) }}" data-stock="{{ t.stock }}" aria-label="View edit history for {{ t.stock }}" title="Edit history ({{ t.edit_count }})">{{ icon('clock', 15) }}</button>
+        {% endif %}
         <button class="icon-btn" type="button" data-dialog="payment-dialog" data-recipient="{{ t.client_id }}" aria-label="Record payment for this client" title="Record payment">{{ icon('wallet', 15) }}</button>
         <a class="icon-btn" href="{{ url_for('trade_form', tid=t.id, back=request.full_path) }}" aria-label="Edit {{ t.stock }} trade" title="Edit trade">{{ icon('edit', 16) }}</a>
         {% if t.status == 'Open' and t.buy_price is not none %}
@@ -264,6 +279,11 @@
         <button class="btn btn-secondary btn-xs" type="button" data-dialog="payment-dialog" data-recipient="{{ t.client_id }}">
           {{ icon('wallet', 13) }} Payment
         </button>
+        {% if t.edit_count and t.edit_count > 0 %}
+        <button class="btn btn-ghost btn-xs" type="button" data-trade-history="{{ url_for('trade_history', tid=t.id) }}" data-stock="{{ t.stock }}">
+          {{ icon('clock', 13) }} History ({{ t.edit_count }})
+        </button>
+        {% endif %}
         <a class="btn btn-ghost btn-xs" href="{{ url_for('trade_form', tid=t.id, back=request.full_path) }}">
           {{ icon('edit', 13) }} Edit
         </a>

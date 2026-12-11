@@ -256,3 +256,17 @@ class TestStoryV2Import(unittest.TestCase):
         bad["sources"][0]["url"] = "[click](javascript:alert(1))"
         with self.assertRaises(StoryImportError):
             parse_and_validate_v2(bad["asset"]["name"], json.dumps(bad))
+
+    def test_fenced_json_with_preamble_or_tight_closing_fence(self):
+        doc = _make_commodity_v2()
+        payload = f"Here is the JSON:\n```json\n{json.dumps(doc)}```"
+        parsed = parse_and_validate_v2(doc["asset"]["name"], payload)
+        self.assertEqual(parsed["asset"]["name"], doc["asset"]["name"])
+
+    def test_source_date_after_research_as_of_rejected(self):
+        doc = _make_commodity_v2()
+        doc["research_as_of"] = "2026-12-09"
+        doc["sources"][0]["date"] = "2026-12-10"
+        with self.assertRaises(StoryImportError) as ctx:
+            parse_and_validate_v2(doc["asset"]["name"], json.dumps(doc))
+        self.assertIn("research_as_of", str(ctx.exception))

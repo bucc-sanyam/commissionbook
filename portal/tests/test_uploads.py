@@ -107,6 +107,29 @@ class SubmissionTests(unittest.TestCase):
         self.assertEqual(self.query("SELECT quantity FROM client_shares"), [{"quantity": 1}])
         self.assertEqual(self.query("SELECT amount FROM funds"), [{"amount": 2}])
 
+    def test_signed_in_upload_partial_sell_with_different_buy_price_applies_fifo(self):
+        self.assertEqual(self.client.get("/upload").status_code, 200)
+        # Client holds 1500 shares across two lots (avg buy = 110) and uploads a 750-share sell with buy_price=100
+        setup_rows = [
+            {"stock": "EXAMPLE", "quantity": "750", "buy_price": "100", "buy_date": "2025-01-01"},
+            {"stock": "EXAMPLE", "quantity": "750", "buy_price": "120", "buy_date": "2025-01-02"},
+        ]
+        res1 = self.submit(self.client, {**self.payload, "rows": setup_rows})
+        self.assertEqual(res1.status_code, 200)
+        self.assertEqual(self.query("SELECT quantity, buy_price FROM client_shares"), [{"quantity": 1500, "buy_price": 110}])
+
+        sell_rows = [{
+            "stock": "EXAMPLE", "quantity": "750",
+            "buy_price": "100", "sell_price": "130",
+            "buy_date": "2025-01-01", "sell_date": "2025-01-10",
+        }]
+        res2 = self.submit(self.client, {**self.payload, "submission_id": str(uuid.uuid4()), "rows": sell_rows})
+        self.assertEqual(res2.status_code, 200)
+        # Holdings must drop from 1500 to 750 (remaining lot @ 120), NOT stay at 1500
+        self.assertEqual(self.query("SELECT quantity, buy_price FROM client_shares"), [{"quantity": 750, "buy_price": 120}])
+        self.assertEqual(self.query("SELECT quantity, buy_price, sell_price FROM trades WHERE sell_price IS NOT NULL"),
+                         [{"quantity": 750, "buy_price": 100, "sell_price": 130}])
+
     def test_workbook_round_trip_and_atomic_validation(self):
         download = self.admin.get("/export/template.xlsx")
         self.assertEqual(download.status_code, 200)

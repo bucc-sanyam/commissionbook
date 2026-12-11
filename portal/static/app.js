@@ -244,6 +244,104 @@
     });
   });
 
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-trade-history]");
+    if (!button) return;
+    const url = button.dataset.tradeHistory;
+    const dialog = document.getElementById("trade-history-dialog");
+    const titleEl = document.getElementById("trade-history-title");
+    const subEl = document.getElementById("trade-history-subtitle");
+    const bodyEl = document.getElementById("trade-history-body");
+    if (!url || !dialog || !bodyEl) return;
+
+    if (titleEl) titleEl.textContent = "Trade Edit History";
+    if (subEl) subEl.textContent = button.dataset.stock ? `${button.dataset.stock}` : "";
+    bodyEl.innerHTML = "";
+    const loading = document.createElement("p");
+    loading.className = "muted";
+    loading.textContent = "Loading edit history...";
+    bodyEl.appendChild(loading);
+    dialog.showModal();
+
+    try {
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (!res.ok) throw new Error("Could not load edit history.");
+      const data = await res.json();
+      if (subEl) {
+        const parts = [data.stock || ""];
+        if (data.client_name) parts.push(data.client_name);
+        parts.push(`Trade #${data.trade_id}`);
+        subEl.textContent = parts.filter(Boolean).join(" · ");
+      }
+      bodyEl.innerHTML = "";
+      const entries = Array.isArray(data.history) ? data.history : [];
+      if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No edits recorded for this trade.";
+        bodyEl.appendChild(empty);
+        return;
+      }
+      entries.forEach((entry) => {
+        const card = document.createElement("div");
+        card.style.cssText = "border: 1px solid var(--dk-line, #e2e8f0); border-radius: 8px; padding: 10px 12px; background: var(--dk-surface-2, #f8fafc); font-size: 13px;";
+
+        const top = document.createElement("div");
+        top.style.cssText = "display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;";
+
+        const actorWrap = document.createElement("div");
+        actorWrap.style.cssText = "display: inline-flex; align-items: center; gap: 6px;";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        const isClient = entry.edited_by_role === "client";
+        badge.style.cssText = isClient
+          ? "font-size: 10px; font-weight: 700; background: var(--dk-warn-soft, #fef3c7); color: var(--dk-warn, #92400e);"
+          : "font-size: 10px; font-weight: 700; background: var(--dk-info-soft, #e0f2fe); color: var(--dk-info, #075985);";
+        badge.textContent = isClient ? "Client" : "Admin";
+        const actorName = document.createElement("strong");
+        actorName.textContent = entry.edited_by_label || (isClient ? "Client" : "Admin");
+        actorWrap.append(badge, actorName);
+
+        const timeEl = document.createElement("span");
+        timeEl.className = "muted";
+        timeEl.style.fontSize = "11px";
+        timeEl.textContent = (entry.edited_at_ist || entry.edited_at || "") + (entry.edited_at_ist ? " IST" : "");
+        top.append(actorWrap, timeEl);
+
+        const diff = document.createElement("div");
+        diff.style.cssText = "display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; line-height: 1.45;";
+        const fieldStrong = document.createElement("strong");
+        fieldStrong.textContent = (entry.field_label || entry.field_name) + ":";
+        const oldSpan = document.createElement("span");
+        oldSpan.style.cssText = "color: var(--dk-neg, #b91c1c); text-decoration: line-through; opacity: 0.85;";
+        oldSpan.textContent = entry.old_value ?? "—";
+        const arrow = document.createElement("span");
+        arrow.className = "muted";
+        arrow.textContent = "→";
+        const newSpan = document.createElement("span");
+        newSpan.style.cssText = "color: var(--dk-pos, #166534); font-weight: 700;";
+        newSpan.textContent = entry.new_value ?? "—";
+        diff.append(fieldStrong, oldSpan, arrow, newSpan);
+
+        card.append(top, diff);
+        if (entry.reason) {
+          const reasonEl = document.createElement("div");
+          reasonEl.className = "muted";
+          reasonEl.style.cssText = "margin-top: 5px; font-size: 11.5px;";
+          reasonEl.textContent = `Reason: ${entry.reason}`;
+          card.appendChild(reasonEl);
+        }
+        bodyEl.appendChild(card);
+      });
+    } catch (err) {
+      bodyEl.innerHTML = "";
+      const errEl = document.createElement("p");
+      errEl.className = "muted";
+      errEl.textContent = err.message || "Unable to load edit history.";
+      bodyEl.appendChild(errEl);
+    }
+  });
+
   document.querySelectorAll("[data-copy], [data-copy-text]").forEach((button) => {
     button.addEventListener("click", async () => {
       const input = document.getElementById(button.dataset.copy);

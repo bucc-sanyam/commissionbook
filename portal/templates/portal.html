@@ -585,12 +585,26 @@
               <th class="r">Holding Days</th>
               <th class="r">Dates</th>
               <th class="r">Proof</th>
+              <th class="r">Actions</th>
             </tr>
           </thead>
           <tbody>
             {% for t in trades %}
             <tr>
-              <td><strong>{{ t.stock }}</strong></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong>{{ t.stock }}</strong>
+                  {% if t.edit_count and t.edit_count > 0 %}
+                  <button type="button" class="badge"
+                    data-trade-history="{{ url_for('portal_trade_history', trade_id=t.id) }}"
+                    data-stock="{{ t.stock }}"
+                    title="View {{ t.edit_count }} edit{{ 's' if t.edit_count != 1 }}"
+                    style="cursor:pointer; font-size:10px; padding:1px 6px; background:var(--dk-warn-soft, #fef3c7); color:var(--dk-warn, #92400e); border:1px solid var(--dk-warn-line, #fde68a);">
+                    {{ icon('clock', 10) }} Edited ({{ t.edit_count }})
+                  </button>
+                  {% endif %}
+                </div>
+              </td>
               <td class="r tabular">{{ (t.quantity|num) if t.quantity else '—' }}</td>
               <td class="r tabular">{{ t.buy_price|money if t.buy_price else '—' }}</td>
               <td class="r tabular">
@@ -624,6 +638,33 @@
                 <span class="muted" style="font-size: 11px;">—</span>
                 {% endif %}
               </td>
+              <td class="r">
+                <div style="display:inline-flex; align-items:center; gap:4px; justify-content:flex-end;">
+                  {% if t.edit_count and t.edit_count > 0 %}
+                  <button type="button" class="icon-btn"
+                    data-trade-history="{{ url_for('portal_trade_history', trade_id=t.id) }}"
+                    data-stock="{{ t.stock }}"
+                    title="View edit history ({{ t.edit_count }})"
+                    aria-label="View edit history for {{ t.stock }}"
+                    style="display:inline-flex; width:26px; height:26px;">{{ icon('clock', 13) }}</button>
+                  {% endif %}
+                  <button type="button" class="icon-btn"
+                    data-edit-portal-trade
+                    data-edit-url="{{ url_for('portal_trade_edit', trade_id=t.id) }}"
+                    data-trade-id="{{ t.id }}"
+                    data-stock="{{ t.stock }}"
+                    data-quantity="{{ t.quantity }}"
+                    data-buy-price="{{ t.buy_price if t.buy_price is not none else '' }}"
+                    data-sell-price="{{ t.sell_price if t.sell_price is not none else '' }}"
+                    data-buy-date="{{ t.buy_date or '' }}"
+                    data-sell-date="{{ t.sell_date or '' }}"
+                    data-notes="{{ t.notes or '' }}"
+                    data-deduct="{{ 1 if t.deduct_from_funds else 0 }}"
+                    title="Edit {{ t.stock }} trade"
+                    aria-label="Edit {{ t.stock }} trade"
+                    style="display:inline-flex; width:26px; height:26px;">{{ icon('edit', 13) }}</button>
+                </div>
+              </td>
             </tr>
             {% endfor %}
           </tbody>
@@ -641,6 +682,11 @@
                 <span class="mts-badge {{ 'badge-green' if t.status == 'Closed' else 'badge-amber' }}">
                   {{ t.status }}
                 </span>
+                {% if t.edit_count and t.edit_count > 0 %}
+                <span class="mts-badge" style="background: var(--dk-warn-soft, #fef3c7); color: var(--dk-warn, #92400e);">
+                  Edited ({{ t.edit_count }})
+                </span>
+                {% endif %}
               </div>
               <div class="mts-dates">
                 {{ t.buy_date or '—' }} {% if t.sell_date %}→ {{ t.sell_date }}{% endif %}
@@ -721,6 +767,31 @@
               </form>
             </div>
             {% endif %}
+            <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px solid var(--dk-line, #e2e8f0);">
+              {% if t.edit_count and t.edit_count > 0 %}
+              <button type="button" class="btn btn-ghost btn-sm"
+                data-trade-history="{{ url_for('portal_trade_history', trade_id=t.id) }}"
+                data-stock="{{ t.stock }}"
+                style="font-size:12px;">
+                {{ icon('clock', 13) }} Edit History ({{ t.edit_count }})
+              </button>
+              {% endif %}
+              <button type="button" class="btn btn-secondary btn-sm"
+                data-edit-portal-trade
+                data-edit-url="{{ url_for('portal_trade_edit', trade_id=t.id) }}"
+                data-trade-id="{{ t.id }}"
+                data-stock="{{ t.stock }}"
+                data-quantity="{{ t.quantity }}"
+                data-buy-price="{{ t.buy_price if t.buy_price is not none else '' }}"
+                data-sell-price="{{ t.sell_price if t.sell_price is not none else '' }}"
+                data-buy-date="{{ t.buy_date or '' }}"
+                data-sell-date="{{ t.sell_date or '' }}"
+                data-notes="{{ t.notes or '' }}"
+                data-deduct="{{ 1 if t.deduct_from_funds else 0 }}"
+                style="font-size:12px;">
+                {{ icon('edit', 13) }} Edit Trade
+              </button>
+            </div>
           </div>
         </details>
         {% endfor %}
@@ -1438,10 +1509,15 @@
       <button class="icon-btn" type="button" data-dialog-close aria-label="Cancel">{{ icon('x') }}</button>
     </div>
 
-    <div
+    <div id="trade-add-notice"
       style="padding: 10px 12px; background: var(--dk-pos-soft, #f0fdf4); border: 1px solid var(--dk-pos-line, #bbf7d0); border-radius: 8px; font-size: 12px; color: var(--dk-pos, #166534); line-height: 1.45; margin-bottom: 12px;">
       <strong>Buy or Sell (both are optional, at least one required):</strong> Fill Buy details to record a new
       position, Sell details to record an exit, or both for a completed trade. You can add any number of trades freely.
+    </div>
+    <div id="trade-edit-notice"
+      style="display: none; padding: 10px 12px; background: var(--dk-warn-soft, #fffbeb); border: 1px solid var(--dk-warn-line, #fde68a); border-radius: 8px; font-size: 12px; color: var(--dk-warn, #92400e); line-height: 1.45; margin-bottom: 12px;">
+      <strong>Editing this trade entry:</strong> Every change you make is permanently logged in the trade's edit
+      history (visible to both you and your advisor). To sell only part of an open holding, use <em>Add Trade</em> with a Sell Price instead.
     </div>
 
     <div class="form-grid" style="display: flex; flex-direction: column; gap: 10px;">
@@ -1539,6 +1615,12 @@
           </div>
         </label>
       </div>
+
+      <label class="field" id="trade-edit-reason-wrap" for="trade-edit-reason" style="display: none; margin-bottom: 0;">
+        <span class="field-title">Reason for Edit <span class="optional">(Optional · recorded in history)</span></span>
+        <input id="trade-edit-reason" name="edit_reason" maxlength="300"
+          placeholder="e.g. Corrected buy price from broker contract note">
+      </label>
     </div>
 
     <div class="modal-actions" style="margin-top: 14px; padding-top: 12px;">
@@ -2219,6 +2301,10 @@
     button.addEventListener('click', () => selectChartStock(button, button.dataset.stock)));
   document.querySelectorAll('[data-add-portal-trade]').forEach(button =>
     button.addEventListener('click', () => openAddTradeModal()));
+  document.addEventListener('click', event => {
+    const editBtn = event.target.closest('[data-edit-portal-trade]');
+    if (editBtn) openEditTradeModal(editBtn);
+  });
   document.querySelector('[data-choose-proof]')?.addEventListener('click', () => document.getElementById('trade-proof-file').click());
   const proofFile = document.getElementById('trade-proof-file');
   proofFile?.addEventListener('change', () => handleTradeProofSelect(proofFile));
@@ -2345,20 +2431,67 @@
   }
 
   // Open Add Trade Modal for adding a new trade
+  const PORTAL_ADD_TRADE_URL = {{ url_for('portal_trade_add') | tojson }};
   function openAddTradeModal(stock = '') {
     const dialog = document.getElementById('add-trade-dialog');
     if (!dialog) return;
     const form = document.getElementById('add-trade-form');
-    if (form) form.reset();
+    if (form) {
+      form.reset();
+      form.action = PORTAL_ADD_TRADE_URL;
+    }
     const editIdInput = document.getElementById('trade-edit-id');
     if (editIdInput) editIdInput.value = '';
     const titleEl = document.getElementById('trade-modal-title');
     if (titleEl) titleEl.textContent = 'Add Trade';
     const submitBtn = document.getElementById('trade-submit-btn');
     if (submitBtn) submitBtn.innerHTML = `{{ icon('check', 16) }} Add Trade`;
+    const addNotice = document.getElementById('trade-add-notice');
+    const editNotice = document.getElementById('trade-edit-notice');
+    const reasonWrap = document.getElementById('trade-edit-reason-wrap');
+    if (addNotice) addNotice.style.display = '';
+    if (editNotice) editNotice.style.display = 'none';
+    if (reasonWrap) reasonWrap.style.display = 'none';
     if (stock) {
       document.getElementById('trade-stock-input').value = stock;
     }
+    removeTradeProof();
+    dialog.showModal();
+    window.initStockAutocomplete?.();
+  }
+
+  function openEditTradeModal(btn) {
+    const dialog = document.getElementById('add-trade-dialog');
+    if (!dialog || !btn) return;
+    const form = document.getElementById('add-trade-form');
+    if (form) {
+      form.reset();
+      form.action = btn.dataset.editUrl || PORTAL_ADD_TRADE_URL;
+    }
+    const editIdInput = document.getElementById('trade-edit-id');
+    if (editIdInput) editIdInput.value = btn.dataset.tradeId || '';
+    const titleEl = document.getElementById('trade-modal-title');
+    if (titleEl) titleEl.textContent = 'Edit Trade';
+    const submitBtn = document.getElementById('trade-submit-btn');
+    if (submitBtn) submitBtn.innerHTML = `{{ icon('check', 16) }} Save Changes`;
+    const addNotice = document.getElementById('trade-add-notice');
+    const editNotice = document.getElementById('trade-edit-notice');
+    const reasonWrap = document.getElementById('trade-edit-reason-wrap');
+    if (addNotice) addNotice.style.display = 'none';
+    if (editNotice) editNotice.style.display = '';
+    if (reasonWrap) reasonWrap.style.display = '';
+
+    document.getElementById('trade-stock-input').value = btn.dataset.stock || '';
+    document.getElementById('trade-qty-input').value = btn.dataset.quantity || '';
+    document.getElementById('trade-buy-price').value = btn.dataset.buyPrice || '';
+    document.getElementById('trade-sell-price').value = btn.dataset.sellPrice || '';
+    document.getElementById('trade-buy-date').value = btn.dataset.buyDate || '';
+    document.getElementById('trade-sell-date').value = btn.dataset.sellDate || '';
+    document.getElementById('trade-notes').value = btn.dataset.notes || '';
+    const deductEl = document.getElementById('portal-deduct-funds-checkbox');
+    if (deductEl) deductEl.checked = btn.dataset.deduct === '1';
+    const reasonEl = document.getElementById('trade-edit-reason');
+    if (reasonEl) reasonEl.value = '';
     removeTradeProof();
     dialog.showModal();
     window.initStockAutocomplete?.();

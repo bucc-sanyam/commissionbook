@@ -69,6 +69,19 @@ class FundamentalsTests(unittest.TestCase):
         self.assertIsNone(cagr(0, 10, 2))
         self.assertEqual(join_words(["A", "B", "C"]), "A, B and C")
 
+    def test_zero_profit_does_not_crash_and_zero_sales_raises(self):
+        rows = [
+            {"year": "FY2023", "sales": 100, "operating_profit": 10, "net_profit": -5, "operating_cash_flow": 2},
+            {"year": "FY2024", "sales": 110, "operating_profit": 11, "net_profit": 5, "operating_cash_flow": 0},
+            {"year": "FY2025", "sales": 120, "operating_profit": 12, "net_profit": 0, "operating_cash_flow": 4},
+        ]
+        story = build_fundamental_story(rows, subject="Turnaround Co")
+        self.assertIsNone(story["cash_conversion_total"])
+        self.assertIsNone(story["cash_conversion_latest"])
+        rows[1]["sales"] = 0
+        with self.assertRaises(ValueError):
+            build_fundamental_story(rows, subject="Zero Sales Co")
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -98,6 +111,14 @@ class TestNewEquityStoryCalculations(unittest.TestCase):
             {"quarter": "Jun 2026", "promoters_pct": 70.2, "fii_pct": 2.1, "dii_pct": 5.2, "retail_pct": 22.5},
         ], subject="BLS Polymers")
         self.assertEqual(pos["signal"], "positive")
+        self.assertEqual(pos["signal_label"], "High promoter stake")
+
+        pledged = build_shareholding_story([
+            {"quarter": "Mar 2026", "promoters_pct": 70.0, "fii_pct": 2.0, "dii_pct": 5.0, "retail_pct": 23.0, "pledged_pct": 12.5},
+            {"quarter": "Jun 2026", "promoters_pct": 70.2, "fii_pct": 2.1, "dii_pct": 5.2, "retail_pct": 22.5, "pledged_pct": 14.0},
+        ], subject="Pledged Co")
+        self.assertEqual(pledged["signal"], "caution")
+        self.assertIn("pledged", pledged["signal_label"].lower())
 
         caut = build_shareholding_story([
             {"quarter": "Mar 2026", "promoters_pct": 65.0, "fii_pct": 2.0, "dii_pct": 5.0, "retail_pct": 28.0},

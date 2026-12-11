@@ -1,16 +1,16 @@
-# Graph Report - stock_analysis  (2026-12-10)
+# Graph Report - stock_analysis  (2026-12-11)
 
 ## Corpus Check
-- 44 files · ~31,835 words
+- 44 files · ~32,685 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 357 nodes · 539 edges · 26 communities (16 shown, 10 thin omitted)
-- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 88 edges (avg confidence: 0.78)
+- 361 nodes · 547 edges · 24 communities (14 shown, 10 thin omitted)
+- Extraction: 83% EXTRACTED · 17% INFERRED · 0% AMBIGUOUS · INFERRED: 91 edges (avg confidence: 0.78)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5d27197d`
+- Built from commit: `63c99f16`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,12 +21,10 @@
 - README.md
 - Private market analysis and learning portal
 - AnalysisStore
-- contracts.py
 - main
 - metrics.py
 - datetime
 - evaluator.py
-- TestContractsAndFixtures
 - FixtureProvider
 - record_stage_trace
 - config.py
@@ -55,12 +53,12 @@
 10. `run_initial_research()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `run_initial_research()` --calls--> `compute_rsi()`  [INFERRED]
-  stock_analysis/graph.py → stock_analysis/calculations/metrics.py
 - `main()` --calls--> `discover_news()`  [INFERRED]
   stock_analysis/cli.py → stock_analysis/providers/public_data.py
-- `TestContractsAndFixtures` --uses--> `ResearchRun`  [INFERRED]
-  stock_analysis/tests/test_contracts.py → stock_analysis/contracts.py
+- `run_initial_research()` --calls--> `compute_rsi()`  [INFERRED]
+  stock_analysis/graph.py → stock_analysis/calculations/metrics.py
+- `main()` --calls--> `read_mcx_gold_bhavcopy()`  [INFERRED]
+  stock_analysis/cli.py → stock_analysis/providers/public_data.py
 - `run_initial_research()` --calls--> `record_stage_trace()`  [INFERRED]
   stock_analysis/graph.py → stock_analysis/observability.py
 - `main()` --calls--> `utc_now_iso()`  [INFERRED]
@@ -69,19 +67,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (26 total, 10 thin omitted)
+## Communities (24 total, 10 thin omitted)
 
 ### Community 4 - "Private market analysis and learning portal"
 Cohesion: 0.06
 Nodes (35): 10. Admin research and daily updates, 11. LangGraph workflow, 12. Forecast methodology and evaluation, 13. API and user flows, 14. Implementation phases and acceptance, 15. Costs and external dependencies, 16. Context-efficient implementation handoff, 17. Copy-and-paste implementation prompt (+27 more)
 
 ### Community 5 - "AnalysisStore"
-Cohesion: 0.08
-Nodes (25): main(), Admin-operated CLI for initial research, resume, and publication., Typed data contracts and validation shared at the stock_analysis boundary., ResearchRun, utc_now_iso(), Any, Time-bounded incremental update entry point for Vercel., Claim due work for enabled assets within wall-clock budget and return counts. (+17 more)
-
-### Community 6 - "contracts.py"
-Cohesion: 0.11
-Nodes (10): Asset, Evidence, Forecast, Any, Quote, Report, Series, _build_observed_quotes() (+2 more)
+Cohesion: 0.05
+Nodes (30): main(), Admin-operated CLI for initial research, resume, and publication., Asset, Evidence, LearningProgress, Any, Typed data contracts and validation shared at the stock_analysis boundary., Report (+22 more)
 
 ### Community 7 - "main"
 Cohesion: 0.12
@@ -92,16 +86,12 @@ Cohesion: 0.17
 Nodes (13): adjust_for_split(), build_mcx_rolling_series(), compute_pb(), compute_pe(), compute_rsi(), Any, Reproducible financial ratios, technical indicators, corporate actions, and MCX, Adjust pre-ex_date prices by split_ratio (e.g. 2.0 for a 2-for-1 split). (+5 more)
 
 ### Community 9 - "datetime"
-Cohesion: 0.14
-Nodes (12): GlossaryEntry, LearningProgress, evaluate_calculator(), evaluate_concept_check(), get_glossary_entry(), list_glossary_entries(), pick_daily_concept(), Any (+4 more)
+Cohesion: 0.09
+Nodes (17): GlossaryEntry, datetime, evaluate_calculator(), evaluate_concept_check(), get_glossary_entry(), list_glossary_entries(), pick_daily_concept(), Any (+9 more)
 
 ### Community 10 - "evaluator.py"
-Cohesion: 0.25
-Nodes (9): evaluate_forecast_outcome(), historical_return_baseline(), Any, Horizon target-date resolution, baseline quantile model, and outcome evaluation., Resolve 1w as 5 trading sessions (~7 calendar days) and others as calendar offse, Transparent historical-return baseline; exposes insufficient history., Evaluate a preserved forecast against actual observed outcome., resolve_target_date() (+1 more)
-
-### Community 11 - "TestContractsAndFixtures"
-Cohesion: 0.25
-Nodes (3): ResearchRequest, Phase 1 unit tests for contracts and pilot fixtures., TestContractsAndFixtures
+Cohesion: 0.12
+Nodes (14): Forecast, Quote, _build_observed_quotes(), _make_forecasts(), Labeled pilot fixtures for BLS Polymers, Technocraft Ventures, and MCX GOLD.  Al, evaluate_forecast_outcome(), historical_return_baseline(), Any (+6 more)
 
 ### Community 12 - "FixtureProvider"
 Cohesion: 0.29
@@ -124,8 +114,8 @@ Cohesion: 0.20
 Nodes (9): 1. High-Level Architecture, 2. Core Modules & Every Function, A. `stock_analysis/contracts.py`, B. `stock_analysis/persistence.py` — `AnalysisStore`, C. `stock_analysis/graph.py` — `run_initial_research`, D. `stock_analysis/observability.py` — `record_stage_trace`, E. `stock_analysis/daily_updates.py` — `run_bounded_daily_updates`, F. `stock_analysis/cli.py` (+1 more)
 
 ### Community 22 - "collect_news"
-Cohesion: 0.11
-Nodes (19): datetime, canonical_url(), clean_text(), collect_news(), fetch_feed(), parse_feed(), parse_published(), Fetch bounded RSS/Atom headlines; never fetch article bodies. (+11 more)
+Cohesion: 0.12
+Nodes (19): canonical_url(), clean_text(), collect_news(), discover_gdelt(), fetch_feed(), _fetch_google_news_phrase(), parse_feed(), parse_published() (+11 more)
 
 ### Community 23 - "GeminiError"
 Cohesion: 0.15

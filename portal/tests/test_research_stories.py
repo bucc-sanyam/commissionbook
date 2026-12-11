@@ -88,6 +88,16 @@ class ResearchStoryTests(unittest.TestCase):
         with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles()):
             response = self.client.post("/analysis/admin/assets/eq_bls_polymers/refresh-market", data={"csrf_token": token})
         self.assertEqual(response.status_code, 302)
+        self.assertIn("/analysis/admin/review", response.headers["Location"])
+        # Live story is unchanged before approval.
+        pre_page = self.client.get("/analysis/eq_bls_polymers")
+        self.assertNotIn('id="story-tech-chart"', pre_page.text)
+        review = self.client.get("/analysis/admin/review")
+        self.assertEqual(review.status_code, 200)
+        self.assertIn("https://finance.yahoo.com/quote/BLSPOLY.NS/history/", review.text)
+        self.assertIn('class="diff-line is-add"', review.text)
+        self.client.post("/analysis/admin/review/market/eq_bls_polymers/approve",
+                         data={"csrf_token": self._token("/analysis/admin/review")})
         with patch("portal.backend.analysis_market.fetch_stock_candles") as fetch:
             page = self.client.get("/analysis/eq_bls_polymers")
             fetch.assert_not_called()
@@ -148,6 +158,8 @@ class ResearchStoryTests(unittest.TestCase):
         token = self._token("/analysis/cmd_mcx_gold")
         with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles()):
             self.client.post("/analysis/admin/assets/cmd_mcx_gold/refresh-market", data={"csrf_token": token})
+        self.client.post("/analysis/admin/review/market/cmd_mcx_gold/approve",
+                         data={"csrf_token": self._token("/analysis/admin/review")})
         page = self.client.get("/analysis/cmd_mcx_gold")
         self.assertEqual(page.status_code, 200)
         self.assertIn("not MCX GOLD prices per 10 g", page.text)

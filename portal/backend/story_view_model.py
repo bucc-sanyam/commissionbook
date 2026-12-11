@@ -463,6 +463,9 @@ def build_imported_story_view_model(
 
     for ch in chapters:
         cid = ch.get("id")
+        if is_v2 and ch.get("key_figure") and not ch.get("key_number"):
+            ch["key_number"] = {"value": ch["key_figure"]["value"], "label": ch["key_figure"]["note"]}
+            ch["key_figure"] = None
         if known_set is not None and ch.get("terms"):
             unknown_t = [t for t in ch["terms"] if t not in known_set]
             if unknown_t:

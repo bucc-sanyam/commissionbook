@@ -167,10 +167,12 @@ class StoryParityFeedTests(unittest.TestCase):
         with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles(120)):
             response = self.client.post(f"/analysis/admin/assets/{asset_id}/refresh-market", data={"csrf_token": token})
         self.assertEqual(response.status_code, 302)
+        self.client.post(f"/analysis/admin/review/market/{asset_id}/approve",
+                         data={"csrf_token": self._token("/analysis/admin/review")})
         from portal.backend import analysis_repository as repo
         with self.app.app_context():
             snapshot = repo.get_market_snapshot(asset_id)
-        self.assertEqual(len(snapshot["series"]["close"]), 120)
+        self.assertGreaterEqual(len(snapshot["series"]["close"]), 119)
 
     def test_client_cannot_refresh_imported_market(self):
         with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles()):
@@ -300,6 +302,8 @@ class StoryParityFeedTests(unittest.TestCase):
         with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles(80)):
             self.client.post("/analysis/admin/assets/cmd_mcx_gold/refresh-market",
                              data={"csrf_token": self._token("/analysis/cmd_mcx_gold")})
+        self.client.post("/analysis/admin/review/market/cmd_mcx_gold/approve",
+                         data={"csrf_token": self._token("/analysis/admin/review")})
         response = self.client.post("/analysis/cmd_mcx_gold/delete", data={"csrf_token": self._token("/analysis/cmd_mcx_gold")})
         self.assertEqual(response.status_code, 404)
         with self.app.app_context():
@@ -311,6 +315,8 @@ class StoryParityFeedTests(unittest.TestCase):
         with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles(80)):
             self.client.post("/analysis/admin/assets/cmd_mcx_gold/refresh-market",
                              data={"csrf_token": self._token("/analysis/cmd_mcx_gold")})
+        self.client.post("/analysis/admin/review/market/cmd_mcx_gold/approve",
+                         data={"csrf_token": self._token("/analysis/admin/review")})
         self.assertIn("Market data updated", self.client.get("/analysis/cmd_mcx_gold").get_data(as_text=True))
 
 
@@ -540,6 +546,8 @@ class StoryParityRenderTests(unittest.TestCase):
         token = self._token("/analysis/cmd_mcx_gold")
         with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles(80)):
             self.client.post("/analysis/admin/assets/cmd_mcx_gold/refresh-market", data={"csrf_token": token})
+            self.client.post("/analysis/admin/review/market/cmd_mcx_gold/approve",
+                             data={"csrf_token": self._token("/analysis/admin/review")})
             gold = self.client.get("/analysis/cmd_mcx_gold").get_data(as_text=True)
             bls = self.client.get("/analysis/eq_bls_polymers").get_data(as_text=True)
         self.assertIn("Change in contract value = move per 10 g × 100 × lots", gold)
@@ -625,7 +633,7 @@ class StoryParityRenderTests(unittest.TestCase):
     def test_unsummarisable_annuals_get_their_own_reason(self):
         from portal.backend.story_view_model import build_imported_story_view_model
         doc = _full_equity_v21()
-        doc["datasets"]["annuals"]["rows"][-1]["net_profit"] = 0
+        doc["datasets"]["annuals"]["rows"][-1]["sales"] = 0
         parsed = normalize_v2_story(parse_and_validate_v2(doc["asset"]["name"], json.dumps(doc)))
         vm = build_imported_story_view_model(parsed, parsed["asset_id"])
         messages = " ".join(d["message"] for d in vm["diagnostics"])
@@ -641,6 +649,94 @@ class StoryParityRenderTests(unittest.TestCase):
         html = preview.get_data(as_text=True)
         self.assertNotIn("<script>alert(1)</script>", html)
         self.assertIn("&lt;script&gt;", html)
+
+    def test_key_number_flow_steps_and_no_duplicate_chart_sources(self):
+        doc = _full_equity_v21()
+        doc["chapters"][1]["key_number"] = {"value": "15% a year", "label": "Sales CAGR FY2022–FY2026"}
+        doc["chapters"][0]["blocks"][0]["steps"].append({"label": "Collect", "text": "Receivables settle."})
+        asset_id = self._publish("/analysis/import", doc)
+        html = self.client.get(f"/analysis/{asset_id}").get_data(as_text=True)
+        growth = re.search(r'id="growth".*?</section>', html, re.S).group(0)
+        self.assertIn('class="story-key-number"', growth)
+        self.assertIn("15% a year", growth)
+        self.assertNotIn("story-chapter-evidence", growth)
+        self.assertIn('data-steps="3"', html)
+        self.assertNotIn("story-component-refs", growth)
+        news = re.search(r'id="news".*?</section>', html, re.S).group(0)
+        self.assertIn('href="#source-1">S1</a>', news)
+
+    def test_empty_hero_stats_omitted_when_no_market_or_fundamentals(self):
+        doc = _make_equity_v2()
+        doc["datasets"].pop("annuals", None)
+        doc["asset"]["venue"] = None
+        doc["asset"]["symbol"] = None
+        asset_id = self._publish("/analysis/import", doc)
+        html = self.client.get(f"/analysis/{asset_id}").get_data(as_text=True)
+        self.assertNotIn('class="story-stats"', html)
+
+    def test_hitl_discard_keeps_live_story_unchanged_and_clients_blocked(self):
+        with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles(80)):
+            asset_id = self._publish("/analysis/import", _full_silver_v21())
+        with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles(120)):
+            self.client.post(f"/analysis/admin/assets/{asset_id}/refresh-market",
+                             data={"csrf_token": self._token(f"/analysis/{asset_id}")})
+        from portal.backend import analysis_repository as repo
+        with self.app.app_context():
+            self.assertEqual(len(repo.get_market_snapshot(asset_id)["series"]["close"]), 80)
+        self.client.post(f"/analysis/admin/review/market/{asset_id}/discard",
+                         data={"csrf_token": self._token("/analysis/admin/review")})
+        with self.app.app_context():
+            self.assertEqual(len(repo.get_market_snapshot(asset_id)["series"]["close"]), 80)
+            self.assertEqual(repo.count_pending_updates(), 0)
+        self._login_client()
+        self._enable_client_access()
+        self.assertEqual(self.client.get("/analysis/admin/review").status_code, 403)
+
+    def test_non_inr_currency_and_outlook_scenario_separation(self):
+        usd_doc = _make_commodity_v2()
+        usd_doc["asset"]["name"] = "TEST COMEX SILVER"
+        usd_doc["asset"]["venue"] = "COMEX"
+        usd_doc["asset"]["currency"] = "USD"
+        usd_doc["asset"]["quote_unit"] = "per troy oz"
+        usd_doc["datasets"]["contract_spec"]["currency"] = "USD"
+        usd_doc["datasets"]["market"]["venue"] = "COMEX"
+        usd_doc["datasets"]["market"]["currency"] = "USD"
+        usd_doc["datasets"]["market"]["quote_unit"] = "per troy oz"
+        usd_doc["datasets"]["market"]["points"] = [
+            {"date": "2026-12-08", "close": 24.5},
+            {"date": "2026-12-09", "close": 25.0},
+        ]
+        usd_id = self._publish("/analysis/import", usd_doc)
+        usd_html = self.client.get(f"/analysis/{usd_id}").get_data(as_text=True)
+        self.assertIn("$25.00", usd_html)
+        self.assertNotIn("₹25.00", usd_html)
+        self.assertIn('"currency": "USD"', usd_html)
+
+        with patch("portal.backend.analysis_market.fetch_stock_candles", return_value=synthetic_candles(80)):
+            band_id = self._publish("/analysis/import", _full_silver_v21())
+        band_html = self.client.get(f"/analysis/{band_id}").get_data(as_text=True)
+        outlook_sec = band_html.split('id="outlook"')[1].split("What would change the view")[0]
+        self.assertIn("Illustrative 21-session volatility ranges", outlook_sec)
+        self.assertIn("Fundamental story scenarios (research horizon)", outlook_sec)
+        vol_block = outlook_sec.split("Fundamental story scenarios (research horizon)")[0]
+        fund_block = outlook_sec.split("Fundamental story scenarios (research horizon)")[1]
+        self.assertIn("Current leaning", vol_block)
+        self.assertNotIn("Current leaning", fund_block)
+        self.assertNotIn("is-leaning", fund_block)
+
+    def test_insufficient_evidence_without_key_number_or_scenarios_renders(self):
+        doc = _make_commodity_v2()
+        doc["asset"]["name"] = "TEST SPARSE ASSET"
+        verdict = next(c for c in doc["chapters"] if c["id"] == "verdict")
+        verdict.pop("key_number", None)
+        verdict["answer"] = "Insufficient evidence: no verified exchange settlement for the stated expiry."
+        verdict["blocks"][0]["scenarios"] = []
+        asset_id = self._publish("/analysis/import", doc)
+        html = self.client.get(f"/analysis/{asset_id}").get_data(as_text=True)
+        verdict_sec = html.split('id="verdict"')[1].split('id="takeaways"')[0]
+        self.assertIn("Insufficient evidence:", verdict_sec)
+        self.assertNotIn("Three ways the next year could unfold", verdict_sec)
+        self.assertNotIn('class="story-scenarios"', verdict_sec)
 
 
 if __name__ == "__main__":

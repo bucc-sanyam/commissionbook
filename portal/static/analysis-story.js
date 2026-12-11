@@ -38,9 +38,19 @@
     }
     return hex.replace(/rgba?\(([^)]+)\)/, (_, p) => `rgba(${p.split(",").slice(0, 3).join(",")}, ${a})`);
   }
+  const currencyFormat = (currency) => {
+    const code = String(currency || "INR").toUpperCase();
+    return {
+      sym: { INR: "₹", USD: "$", EUR: "€", GBP: "£" }[code] || `${code} `,
+      locale: code === "INR" ? "en-IN" : "en-US",
+    };
+  };
   const fmtCr = (v) => `₹${Number(v).toLocaleString("en-IN")} cr`;
   const fmtPct = (v) => `${Number(v).toFixed(1)}%`;
-  const fmtMoney = (v) => `₹${Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmtMoney = (v, currency = "INR") => {
+    const { sym, locale } = currencyFormat(currency);
+    return `${sym}${Number(v).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
 
   // ---------- SVG charts for reviewed annual figures ----------
   function node(tag, attrs, text) {
@@ -65,11 +75,12 @@
     const y = (v) => bottom - (v - low + padding) / (high - low + 2 * padding) * (bottom - top);
     const c = colors();
     const svg = node("svg", { viewBox: `0 0 ${width} ${height}`, "aria-hidden": "true" });
+    const { sym: curSym, locale: curLocale } = currencyFormat(data.market && data.market.currency);
     for (let i = 0; i <= 4; i++) {
       const value = low + (high - low) * i / 4;
       svg.append(node("line", { x1: left, x2: right, y1: y(value), y2: y(value), class: "grid" }));
       svg.append(node("text", { x: left - 7, y: y(value) + 4, "text-anchor": "end" },
-        `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`));
+        `${curSym}${value.toLocaleString(curLocale, { maximumFractionDigits: 0 })}`));
     }
     for (const band of outlook.bands) {
       const color = { bull: c.pos, base: c.accent, bear: c.neg }[band.case];
@@ -153,24 +164,25 @@
   }
 
 
-  function hbarChart(el, rows) {
+  function hbarChart(el, rows, unit) {
+    const suffix = !unit || unit === "tonnes" ? " t" : ` ${unit}`;
     const width = Math.max(el.clientWidth, 260), rowH = 46, height = rows.length * rowH + 8;
-    const labelW = width < 480 ? 0 : 210, valueW = 64;
+    const labelW = width < 480 ? 0 : 210, valueW = Math.max(64, suffix.length * 7 + 32);
     const max = Math.max(...rows.map((r) => r[1])) || 1;
     const svg = node("svg", { viewBox: `0 0 ${width} ${height}`, "aria-hidden": "true" });
     rows.forEach(([label, value], i) => {
       const y = i * rowH + 4;
       const barY = labelW ? y + 8 : y + 20;
-      const barW = (width - labelW - valueW) * value / max;
+      const barW = Math.max((width - labelW - valueW) * value / max, 2);
       svg.append(node("text", { x: 0, y: labelW ? y + 22 : y + 12 }, label));
-      svg.append(node("rect", { x: labelW, y: barY, width: Math.max(barW, 2), height: labelW ? 22 : 16, rx: 3, class: "hbar" + (i === 0 ? " is-first" : "") }));
-      svg.append(node("text", { x: labelW + barW + 8, y: barY + (labelW ? 16 : 13), class: "value-label" }, `${value} t`));
+      svg.append(node("rect", { x: labelW, y: barY, width: barW, height: labelW ? 22 : 16, rx: 3, class: "hbar" + (i === 0 ? " is-first" : "") }));
+      svg.append(node("text", { x: labelW + barW + 8, y: barY + (labelW ? 16 : 13), class: "value-label" }, `${value}${suffix}`));
     });
     el.replaceChildren(svg);
   }
 
   function drawFundamentals() {
-    if (data.demand) document.querySelectorAll('[data-chart="demand"]').forEach((el) => hbarChart(el, data.demand.rows));
+    if (data.demand) document.querySelectorAll('[data-chart="demand"]').forEach((el) => hbarChart(el, data.demand.rows, data.demand.unit));
     if (data.shareholding && data.shareholding.quarters && data.shareholding.quarters.length) {
       const qs = data.shareholding.quarters;
       document.querySelectorAll('[data-chart="shareholding"]').forEach((el) => {

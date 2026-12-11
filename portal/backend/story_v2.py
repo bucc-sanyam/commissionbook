@@ -71,7 +71,7 @@ CHAPTER_ACT_MAP = {
     },
 }
 
-_JSON_FENCE_RE = re.compile(r"^\s*```(?:json)?\s*\n([\s\S]*?)\n```\s*$", re.IGNORECASE)
+_JSON_FENCE_RE = re.compile(r"```(?:json)?\s*\n?([\s\S]*?)\n?```", re.IGNORECASE)
 _ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _SOURCE_ID_RE = re.compile(r"^S[1-9]\d*$")
 _CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
@@ -118,18 +118,20 @@ _ALLOWED_BLOCK_TYPES = {"paragraph", "bullets", "table", "flow", "drivers", "tim
 
 def looks_like_json_candidate(raw_text: str) -> bool:
     """Return True if raw_text appears to be JSON (so malformed JSON never falls back to Markdown)."""
-    text = (raw_text or "").lstrip("\ufeff").strip()
-    m = _JSON_FENCE_RE.match(text)
-    if m:
-        text = m.group(1).strip()
+    text = _unwrap_json_fence(raw_text)
     return text.startswith("{") or text.startswith("[")
 
 
 def _unwrap_json_fence(raw_text: str) -> str:
     text = (raw_text or "").lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").strip()
-    m = _JSON_FENCE_RE.match(text)
-    if m:
-        return m.group(1).strip()
+    if text.startswith(("{", "[")):
+        return text
+    if not text.startswith("# "):
+        m = _JSON_FENCE_RE.search(text)
+        if m:
+            inner = m.group(1).strip()
+            if inner.startswith(("{", "[")):
+                return inner
     return text
 
 
@@ -315,7 +317,11 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
             raise StoryImportError(f"{p}.url: must be a valid http(s) URL.")
         src["url"] = clean_url
         if src["date"] is not None:
-            _parse_iso_date(src["date"], f"{p}.date")
+            src_dt = _parse_iso_date(src["date"], f"{p}.date")
+            if src_dt > cutoff_date:
+                raise StoryImportError(
+                    f"{p}.date ({src['date']}) cannot be later than research_as_of ({doc['research_as_of']})."
+                )
 
     # KPIs
     kpis = doc["kpis"]

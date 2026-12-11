@@ -155,3 +155,22 @@ class DailyBriefingTests(unittest.TestCase):
             response = self.client.post("/analysis/api/daily-update?part=all", headers=self.bearer)
         self.assertIn("indices_failed", response.json)
         self.assertEqual(response.json["part"], "all")
+
+    def test_admin_briefing_is_staged_until_approved(self):
+        self.login()
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}), \
+             patch("portal.backend.daily_briefing.collect_news", return_value=([self.item], {"rbi": "ok:1"})), \
+             patch("portal.backend.daily_briefing.discover_gdelt", return_value=[]), \
+             patch("stock_analysis.news.briefing.generate_json", side_effect=generate):
+            resp = self.client.post("/analysis/api/daily-briefing?slot=manual",
+                                    headers={"X-CSRF-Token": self.token("/analysis")})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json["status"], "staged")
+        # Not live on story page yet.
+        self.assertNotIn("Today's news impact", self.client.get("/analysis/eq_bls_polymers").text)
+        review = self.client.get("/analysis/admin/review").text
+        self.assertIn("https://example.org/rbi", review)
+        self.assertIn('class="diff-line is-add"', review)
+        self.client.post("/analysis/admin/review/approve-all",
+                         data={"csrf_token": self.token("/analysis/admin/review")})
+        self.assertIn("Today's news impact", self.client.get("/analysis/eq_bls_polymers").text)

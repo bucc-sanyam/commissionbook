@@ -115,6 +115,7 @@ def analysis_index():
         is_admin=is_admin,
         saved_count=sum(1 for p in progress.values() if p.saved_at),
         research_profiles=RESEARCH_PROFILES,
+        pending_updates_count=repo.count_pending_updates() if is_admin else 0,
         active_nav="analysis",
     )
 
@@ -194,6 +195,7 @@ def analysis_detail(asset_id: str):
             terms=terms,
             is_admin=is_admin,
             imported_asset_id=imported["asset_id"],
+            pending_updates_count=repo.count_pending_updates() if is_admin else 0,
             asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
             daily_concept=None,
             active_nav="analysis",
@@ -235,6 +237,7 @@ def analysis_detail(asset_id: str):
             market=market, outlook=build_illustrative_outlook(market),
             todays_news=todays_news, can_refresh_market=True, diagnostics=[], preview_form=None,
             terms=terms, is_admin=is_admin,
+            pending_updates_count=repo.count_pending_updates() if is_admin else 0,
             asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
             daily_concept=daily_concept.to_dict() if daily_concept else None, active_nav="analysis",
         )
@@ -367,12 +370,19 @@ def api_daily_update():
     """Refresh public discovery links, market snapshots, and/or index levels."""
     import time as _time
     import httpx
-    from portal.backend.analysis_market import refresh_all_market_snapshots, refresh_index_snapshots
+    from portal.backend.analysis_market import (
+        refresh_all_market_snapshots,
+        refresh_index_snapshots,
+        stage_all_market_snapshots,
+        stage_index_snapshots,
+    )
     from portal.backend.security import has_cron_credential
     from stock_analysis.providers.public_data import NEWS_QUERIES, discover_news
 
-    if not session.get("admin") and not has_cron_credential():
+    is_cron = has_cron_credential()
+    if not session.get("admin") and not is_cron:
         abort(401, description="Unauthorized daily update invocation.")
+    hitl_stage = bool(session.get("admin") and not is_cron)
 
     raw_part = request.args.get("part")
     part = (raw_part or "").strip().lower()
@@ -400,11 +410,11 @@ def api_daily_update():
     market = {"refreshed": [], "failed": [], "skipped": [], "remaining": []}
     if run_market:
         ids = [item["asset"]["asset_id"] for item in repo.list_assets()]
-        market = refresh_all_market_snapshots(ids, deadline=deadline)
+        market = (stage_all_market_snapshots if hitl_stage else refresh_all_market_snapshots)(ids, deadline=deadline)
 
     idx_res = {"refreshed": [], "failed": []}
     if run_indices:
-        idx_res = refresh_index_snapshots()
+        idx_res = stage_index_snapshots() if hitl_stage else refresh_index_snapshots()
 
     if raw_part is None:
         any_ok = bool(updates or market["refreshed"])
@@ -445,13 +455,14 @@ def api_daily_briefing():
     from portal.backend.daily_briefing import SLOTS, run_daily_briefing
     from portal.backend.security import has_cron_credential
 
-    if not session.get("admin") and not has_cron_credential():
+    is_cron = has_cron_credential()
+    if not session.get("admin") and not is_cron:
         abort(401, description="Unauthorized daily briefing invocation.")
     slot = (request.args.get("slot") or "manual").strip().lower()
     if slot not in SLOTS:
         return jsonify(error=f"Unknown slot {slot!r}."), 400
     resume = (request.args.get("resume") or "0").strip().lower() in {"1", "true", "yes"}
-    body, status = run_daily_briefing(slot, resume=resume)
+    body, status = run_daily_briefing(slot, resume=resume, stage=bool(session.get("admin") and not is_cron))
     return jsonify(body), status
 
 
@@ -460,20 +471,24 @@ def api_daily_briefing():
 def refresh_market(asset_id: str):
     import httpx
     from flask import flash
-    from portal.backend.analysis_market import market_config_for, refresh_index_snapshots, refresh_market_snapshot
+    from portal.backend.analysis_market import (
+        market_config_for,
+        stage_all_market_snapshots,
+        stage_index_snapshots,
+        stage_market_snapshot,
+    )
     if asset_id == "all":
         import time as _time
-        from portal.backend.analysis_market import refresh_all_market_snapshots
         ids = [item["asset"]["asset_id"] for item in repo.list_assets()]
-        mkt_res = refresh_all_market_snapshots(ids, deadline=_time.monotonic() + 45.0)
-        idx_res = refresh_index_snapshots()
-        refreshed = mkt_res["refreshed"] + idx_res["refreshed"]
+        mkt_res = stage_all_market_snapshots(ids, deadline=_time.monotonic() + 45.0)
+        idx_res = stage_index_snapshots()
+        staged = mkt_res["refreshed"] + idx_res["refreshed"]
         failed = mkt_res["failed"] + idx_res["failed"]
-        if refreshed:
-            flash(f"Market data refreshed for {len(refreshed)} symbol(s).", "success")
+        if staged:
+            flash(f"Staged market changes for {len(staged)} symbol(s). Review and approve before stories update.", "info")
         if failed:
-            flash(f"Could not refresh: {', '.join(failed)}", "error")
-        return redirect(url_for("analysis.analysis_index"))
+            flash(f"Could not fetch: {', '.join(failed)}", "error")
+        return redirect(url_for("analysis.review_pending_updates") if staged else url_for("analysis.analysis_index"))
     imported = repo.get_imported_story(asset_id, include_drafts=True)
     if asset_id not in STORIES and not imported:
         abort(404)
@@ -481,12 +496,69 @@ def refresh_market(asset_id: str):
     try:
         if not market_config_for(asset_id, story):
             flash("This story has no price feed. Edit it and add tracking.price_feed to show daily charts.", "info")
-        else:
-            refresh_market_snapshot(asset_id, story=story)
-            flash("Market data refreshed.", "success")
+            return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
+        stage_market_snapshot(asset_id, story=story)
+        flash("Market update staged for review. Live research story is unchanged until approved.", "info")
+        return redirect(url_for("analysis.review_pending_updates"))
     except (httpx.HTTPError, ValueError) as exc:
         flash(f"Market data could not be refreshed: {exc}", "error")
-    return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
+        return redirect(url_for("analysis.analysis_detail", asset_id=asset_id))
+
+
+@analysis_bp.route("/admin/review", methods=["GET"])
+@admin_only_required
+def review_pending_updates():
+    from portal.backend.daily_briefing import SLOTS, _human
+    pending = repo.list_pending_updates()
+    return render_template(
+        "analysis/review.html",
+        pending=pending,
+        pending_count=len(pending["market"]) + (1 if pending["briefing"] else 0),
+        slots=SLOTS,
+        human_time=_human,
+        is_admin=True,
+        active_nav="analysis",
+    )
+
+
+@analysis_bp.route("/admin/review/<kind>/<target_id>/approve", methods=["POST"])
+@admin_only_required
+def approve_pending_update_route(kind: str, target_id: str):
+    from flask import flash
+    if repo.approve_pending_update(kind, target_id):
+        flash("Approved and applied to live research.", "success")
+    else:
+        flash("Pending update was not found.", "error")
+    return redirect(url_for("analysis.review_pending_updates"))
+
+
+@analysis_bp.route("/admin/review/<kind>/<target_id>/discard", methods=["POST"])
+@admin_only_required
+def discard_pending_update_route(kind: str, target_id: str):
+    from flask import flash
+    if repo.discard_pending_update(kind, target_id):
+        flash("Discarded staged update. Live research is unchanged.", "info")
+    else:
+        flash("Pending update was not found.", "error")
+    return redirect(url_for("analysis.review_pending_updates"))
+
+
+@analysis_bp.route("/admin/review/approve-all", methods=["POST"])
+@admin_only_required
+def approve_all_pending_updates_route():
+    from flask import flash
+    count = repo.approve_all_pending_updates()
+    flash(f"Approved {count} staged update(s) and updated live research.", "success")
+    return redirect(url_for("analysis.analysis_index"))
+
+
+@analysis_bp.route("/admin/review/discard-all", methods=["POST"])
+@admin_only_required
+def discard_all_pending_updates_route():
+    from flask import flash
+    count = repo.discard_all_pending_updates()
+    flash(f"Discarded {count} staged update(s). Live research is unchanged.", "info")
+    return redirect(url_for("analysis.analysis_index"))
 
 
 _MAX_IMPORT_BYTES = 5 * 1024 * 1024

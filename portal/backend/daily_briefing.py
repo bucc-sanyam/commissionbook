@@ -80,7 +80,39 @@ def index_contexts():
     return out
 
 
-def run_daily_briefing(slot, *, resume=False, now=None):
+def _briefing_diff_and_sources(old_briefing: Optional[dict], new_briefing: dict) -> tuple[list[dict], list[dict]]:
+    diff: list[dict] = []
+    old_mkt = ((old_briefing or {}).get("market") or {}).get("summary")
+    new_mkt = (new_briefing.get("market") or {}).get("summary")
+    if new_mkt:
+        diff.append({"field": "Market summary", "old": old_mkt, "new": new_mkt, "changed": old_mkt != new_mkt})
+    old_assets = (old_briefing or {}).get("assets") or {}
+    new_assets = new_briefing.get("assets") or {}
+    for aid, assessment in new_assets.items():
+        prev = old_assets.get(aid) or {}
+        old_val = f"{prev.get('label', '')}: {prev.get('summary', '')}".strip(": ") if prev else None
+        new_val = f"{assessment.get('label', '')}: {assessment.get('summary', '')}".strip(": ")
+        diff.append({"field": aid, "old": old_val, "new": new_val, "changed": old_val != new_val})
+    items_map = new_briefing.get("items") or {}
+    cited_ids: list[str] = []
+    for row in (new_briefing.get("market") or {}).get("key_items") or []:
+        if row.get("item_id"):
+            cited_ids.append(row["item_id"])
+    for assessment in new_assets.values():
+        cited_ids.extend(assessment.get("item_ids") or [])
+    seen: set[str] = set()
+    sources: list[dict] = []
+    for iid in cited_ids:
+        if iid in seen or iid not in items_map:
+            continue
+        seen.add(iid)
+        it = items_map[iid]
+        if it.get("url"):
+            sources.append({"title": it.get("title") or it["url"], "source": it.get("source") or "", "url": it["url"]})
+    return diff, sources
+
+
+def run_daily_briefing(slot, *, resume=False, now=None, stage=False):
     config = briefing_config()
     if not config.enabled:
         return {"status": "failed", "error": "gemini_not_configured", "failed": ["gemini_not_configured"], "remaining": []}, 503
@@ -142,13 +174,20 @@ def run_daily_briefing(slot, *, resume=False, now=None):
     except (GeminiError, httpx.HTTPError) as exc:
         code = exc.code if isinstance(exc, GeminiError) else "network_error"
         return {"status": "failed", "error": code, "failed": [code], "remaining": []}, 503
-    repo.save_daily_briefing(briefing_id, slot, result["status"], result)
+    if stage and result["status"] in {"complete", "partial"}:
+        final_status = result["status"]
+        repo.save_daily_briefing(briefing_id, slot, "staged", result)
+        diff, sources = _briefing_diff_and_sources(latest, result)
+        repo.stage_briefing_review(briefing_id, slot=slot, final_status=final_status, diff=diff, sources=sources)
+    else:
+        repo.save_daily_briefing(briefing_id, slot, result["status"], result)
     repo.prune_daily_briefings()
     if result["status"] == "failed":
         # The request hook rolls back non-2xx responses; keep failed progress so resume can retry it.
         from portal.backend.database import get_db
         get_db().commit()
-    return {"status": result["status"], "briefing_id": briefing_id, "assets": len(result["assets"]),
+    return {"status": "staged" if (stage and result["status"] in {"complete", "partial"}) else result["status"],
+            "briefing_id": briefing_id, "assets": len(result["assets"]),
             "remaining": result["remaining"], "failed": result["failed"]}, (503 if result["status"] == "failed" else 200)
 
 
