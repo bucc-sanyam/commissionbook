@@ -512,6 +512,41 @@ def parse_and_validate_v2(stock_name: str, raw_text: str) -> dict[str, Any]:
     return doc
 
 
+def _normalize_verdict_items(
+    raw: Any,
+    valid_source_ids: set[str],
+    field_path: str,
+) -> list[str]:
+    """Accept clean arrays of strings plus safe LLM coercions (null, single str, or {text, refs})."""
+    if raw is None:
+        return []
+    if isinstance(raw, str):
+        cleaned = raw.strip()
+        return [cleaned] if cleaned else []
+    if not isinstance(raw, list):
+        raise StoryImportError(f"{field_path}: must be an array of non-empty strings.")
+
+    out: list[str] = []
+    for idx, item in enumerate(raw):
+        if isinstance(item, str):
+            s = item.strip()
+            if s:
+                out.append(s)
+        elif isinstance(item, dict):
+            if "refs" in item and item["refs"] is not None:
+                _validate_refs(item["refs"], valid_source_ids, f"{field_path}[{idx}].refs", allow_empty=True)
+            txt = next(
+                (item[k].strip() for k in ("text", "point", "summary", "reason", "item", "label") if isinstance(item.get(k), str) and item[k].strip()),
+                None,
+            )
+            if not txt:
+                raise StoryImportError(f"{field_path}: must be an array of non-empty strings.")
+            out.append(txt)
+        else:
+            raise StoryImportError(f"{field_path}: must be an array of non-empty strings.")
+    return out
+
+
 def _validate_block(
     blk: Any,
     valid_source_ids: set[str],
@@ -596,9 +631,9 @@ def _validate_block(
                     )
     elif btype == "verdict":
         for k in ("optimism", "caution", "watch"):
-            arr = blk.get(k)
-            if not isinstance(arr, list) or not all(isinstance(x, str) and x.strip() for x in arr):
-                raise StoryImportError(f"{path}.{k}: must be an array of non-empty strings.")
+            blk[k] = _normalize_verdict_items(blk.get(k), valid_source_ids, f"{path}.{k}")
+        if blk.get("scenarios") is None:
+            blk["scenarios"] = []
         scenarios = blk.get("scenarios")
         if not isinstance(scenarios, list):
             raise StoryImportError(f"{path}.scenarios: must be an array.")

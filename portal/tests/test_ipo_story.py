@@ -378,6 +378,23 @@ class TestIpoStory(unittest.TestCase):
         with self.assertRaises(StoryImportError):
             _validate(bad_feed)
 
+        bad_verdict = _make_ipo_v1()
+        bad_verdict["chapters"][8]["blocks"][0]["optimism"] = [123]
+        with self.assertRaises(StoryImportError):
+            _validate(bad_verdict)
+
+    def test_verdict_coerces_null_string_and_object_bullets(self):
+        doc = _make_ipo_v1()
+        vblk = doc["chapters"][8]["blocks"][0]
+        vblk["optimism"] = [{"text": "Structured bullet with refs", "refs": ["S1"]}, " "]
+        vblk["caution"] = "Single caution summary"
+        vblk["watch"] = None
+        parsed = normalize_v2_story(_validate(doc), doc["asset"]["name"])
+        vm = build_imported_story_view_model(parsed, parsed["asset_id"])
+        self.assertEqual(vm["story"]["optimism"], ["Structured bullet with refs"])
+        self.assertEqual(vm["story"]["caution"], ["Single caution summary"])
+        self.assertEqual(vm["story"]["watch"], [])
+
     def test_listed_ipo_accepts_matching_price_feed(self):
         doc = _make_ipo_v1()
         doc["datasets"]["issue_terms"]["offer_stage"] = "listed"
