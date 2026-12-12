@@ -743,7 +743,7 @@ def save_admin_signals_batch(
     *,
     generated_at: str,
     model: str,
-    max_history: int = 150,
+    max_history: int = 300,
 ) -> dict[str, Any]:
     """Persist new admin-only Gemini predictions in analysis_portal_state."""
     state = _load_state(for_update=True)

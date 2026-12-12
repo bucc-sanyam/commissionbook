@@ -479,7 +479,7 @@ class TestIpoStory(unittest.TestCase):
         self.assertIn("<th>ROCE</th>", story_html)
         self.assertIn("13.8%", story_html)
         self.assertIn("analysis-story.js?v=12", story_html)
-        self.assertIn("analysis-story.css?v=18", story_html)
+        self.assertIn("analysis-story.css?v=19", story_html)
 
         lib = client.get("/analysis")
         self.assertEqual(lib.status_code, 200)

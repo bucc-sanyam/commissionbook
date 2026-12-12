@@ -1,7 +1,7 @@
 """Admin-only Gemini buy/sell/hold prediction generator and accuracy tracker."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import math
 import time
 import uuid
@@ -18,14 +18,17 @@ from portal.backend.story_view_model import _build_market_from_v2, build_ipo_sum
 from stock_analysis.news.config import BriefingConfig
 from stock_analysis.news.gemini_client import GeminiError, generate_json
 
+IST = timezone(timedelta(hours=5, minutes=30))
+
 ADMIN_SIGNAL_SYSTEM_INSTRUCTION = """You are generating INTERNAL ADMIN-ONLY directional calls (BUY, SELL, or HOLD) and numeric price levels for our research desk's prediction-accuracy benchmark across Indian stocks, commodities, and IPOs. Clients will NEVER see these outputs.
 
 Strict rules:
-1. For each asset, output exactly one record with a concrete action ("BUY", "SELL", or "HOLD"), horizon, entry_price, target_price, stop_loss, confidence, price_unit, price_basis, rationale, and invalidation.
-2. Anchor prices strictly to the provided snapshot (latest_price, price_unit, price_symbol) when present. If a commodity uses an ETF proxy (is_proxy = true, e.g. GOLDBEES.NS or SILVERBEES.NS), quote entry_price, target_price, and stop_loss in that exact ETF proxy unit so automated price tracking compares like for like, and state the proxy in price_basis.
-3. If no live feed exists, anchor to the supplied report reference close or IPO upper price band in its exact unit; only set entry_price/target_price/stop_loss to null if zero reference price exists.
-4. For BUY: target_price > entry_price and stop_loss < entry_price. For SELL: target_price < entry_price and stop_loss > entry_price (meaning expect downside / exit / avoid). For HOLD: provide neutral range triggers or null target/stop.
-5. Keep rationale to 2 concise sentences naming the primary drivers/valuation check and risk; keep invalidation to 1 concise sentence. Plain text only; never invent URLs or unseen quotes."""
+1. For each asset, output exactly one record with action ("BUY", "SELL", or "HOLD"), horizon, entry_price, target_price, stop_loss, confidence, price_unit, price_basis, rationale, and invalidation.
+2. FOR IPOs (asset_type = ipo): HOLD is STRICTLY FORBIDDEN. Every IPO requires a decisive binary subscription conviction call based on the research story: output ONLY "BUY" (meaning BUY / SUBSCRIBE to the IPO) or "SELL" (meaning DO NOT BUY / AVOID the IPO). Even when the client-facing story verdict says Watchlist, Insufficient evidence, or pricing is provisional/TBD, weigh business economics, peer valuation, OFS vs. fresh proceeds, promoter/WACA terms, cash conversion, and RHP risks to take a firm BUY or SELL call with clear conviction. Never hedge into HOLD on an IPO.
+3. Anchor prices strictly to the provided snapshot (latest_price, price_unit, price_symbol) when present. If a commodity uses an ETF proxy (is_proxy = true, e.g. GOLDBEES.NS or SILVERBEES.NS), quote entry_price, target_price, and stop_loss in that exact ETF proxy unit so automated price tracking compares like for like, and state the proxy in price_basis.
+4. If no live feed exists (including unlisted IPOs), anchor to the supplied report reference close or IPO upper price band in its exact unit; if zero reference price exists (e.g. pre-pricing DRHP IPO), set entry_price/target_price/stop_loss to null while STILL giving a decisive BUY or SELL IPO action and rationale.
+5. For BUY: target_price > entry_price and stop_loss < entry_price. For SELL: target_price < entry_price and stop_loss > entry_price (meaning expect downside / exit / do not buy). For HOLD (equities/commodities only): provide neutral range triggers or null target/stop.
+6. Keep rationale to 2 concise sentences naming the primary drivers/valuation check and risk; keep invalidation to 1 concise sentence. Plain text only; never invent URLs or unseen quotes."""
 
 SIGNAL_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -161,6 +164,7 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
             if asset.get("asset_type") == "ipo"
             else None
         )
+        ipo_chapters = {ch.get("id"): ch for ch in story.get("chapters", [])} if asset.get("asset_type") == "ipo" else {}
         ctx = {
             "asset_id": aid,
             "name": asset["name"],
@@ -181,6 +185,9 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
             "returns": (snap or {}).get("returns") or {},
             "reference_key_figure": ref_key,
             "ipo_summary": ipo_sum,
+            "ipo_valuation": _clean_text((ipo_chapters.get("valuation") or {}).get("answer"), 220),
+            "ipo_risks": _clean_text((ipo_chapters.get("risks_rhp") or {}).get("answer"), 220),
+            "ipo_ownership": _clean_text((ipo_chapters.get("ownership_lockin") or {}).get("answer"), 220),
             "hook": _clean_text(story.get("hook"), 260),
             "verdict_answer": _clean_text(verdict_ch.get("answer") or profile.get("summary"), 260),
             "optimism": (story.get("optimism") or verdict_blk.get("optimism") or [])[:3],
@@ -223,10 +230,20 @@ def _render_batch_prompt(contexts: list[dict[str, Any]], as_of_iso: str) -> str:
         if ctx.get("ipo_summary"):
             ipo_s = ctx["ipo_summary"]
             lines.append(
+                "REQUIREMENT FOR THIS IPO: Must output BUY (Subscribe) or SELL (Do Not Buy); HOLD is forbidden."
+            )
+            lines.append(
                 f"IPO Offer Terms: Stage={ipo_s['offer_stage_label']} | "
                 f"Price={ipo_s['price_display']} | Lot={ipo_s['lot_display']} | "
                 f"Size={ipo_s['issue_size_display']} | Window={ipo_s['window_display']}"
+                + (" | 100% Pure OFS" if ipo_s.get("is_pure_ofs") else "")
             )
+            if ctx.get("ipo_valuation"):
+                lines.append(f"IPO Valuation Note: {ctx['ipo_valuation']}")
+            if ctx.get("ipo_ownership"):
+                lines.append(f"IPO Ownership/Lock-in: {ctx['ipo_ownership']}")
+            if ctx.get("ipo_risks"):
+                lines.append(f"IPO RHP Risks: {ctx['ipo_risks']}")
         lines.append(f"Thesis Hook: {ctx['hook']}")
         if ctx["verdict_answer"]:
             lines.append(f"Research Verdict: {ctx['verdict_answer']}")
@@ -242,13 +259,58 @@ def _render_batch_prompt(contexts: list[dict[str, Any]], as_of_iso: str) -> str:
     return "\n".join(lines)
 
 
+def _coerce_ipo_binary_action(entry: dict[str, Any], ctx: dict[str, Any]) -> str:
+    """Resolve accidental HOLD/neutral IPO outputs into decisive BUY (Subscribe) or SELL (Do Not Buy)."""
+    hay = " ".join([
+        str(entry.get("rationale") or ""),
+        str(ctx.get("verdict_answer") or ""),
+        str(ctx.get("ipo_valuation") or ""),
+    ]).lower()
+    neg_terms = (
+        "unattractive", "avoid", "do not buy", "don't buy", "overvalued", "expensive",
+        "pass", "skip", "sell", "loss-mak", "cash burn", "weak", "wait", "headwind",
+        "insufficient evidence", "richly priced", "stretched",
+    )
+    pos_terms = (
+        "subscribe", "apply", "attractive", "undervalued", "buy", "strong growth",
+        "discount", "compelling", "upside", "margin expansion",
+    )
+    neg_hits = sum(1 for t in neg_terms if t in hay)
+    pos_hits = sum(1 for t in pos_terms if t in hay)
+    return "BUY" if pos_hits > neg_hits else "SELL"
+
+
+def _fmt_price_display(val: Optional[float], currency: str = "INR") -> str:
+    if val is None:
+        return "—"
+    sym = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£"}.get((currency or "INR").upper(), f"{(currency or 'INR').upper()} ")
+    return f"{sym}{val:,.2f}"
+
+
+def _ist_dt(iso_ts: Any) -> Optional[datetime]:
+    if not iso_ts:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(iso_ts))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(IST)
+    except (TypeError, ValueError):
+        return None
+
+
 def _normalize_signal(entry: dict[str, Any], ctx: dict[str, Any], generated_at: str, model: str) -> Optional[dict[str, Any]]:
     action = str(entry.get("action") or "").upper()
     if action not in {"BUY", "SELL", "HOLD"}:
         return None
+    if ctx.get("asset_type") == "ipo" and action == "HOLD":
+        action = _coerce_ipo_binary_action(entry, ctx)
     entry_price = _finite_pos(entry.get("entry_price"))
     if entry_price is None and ctx.get("latest_price") is not None:
         entry_price = ctx["latest_price"]
+    ipo_ref = (ctx.get("ipo_summary") or {}).get("reference_price")
+    if entry_price is None and ctx.get("asset_type") == "ipo" and ipo_ref is not None:
+        entry_price = _finite_pos(ipo_ref)
     target_price = _finite_pos(entry.get("target_price"))
     stop_loss = _finite_pos(entry.get("stop_loss"))
 
@@ -280,7 +342,7 @@ def _normalize_signal(entry: dict[str, Any], ctx: dict[str, Any], generated_at: 
             or (
                 f"{ctx['price_label'] or ctx['price_symbol']} close {ctx['latest_date']}"
                 if ctx.get("latest_date")
-                else "Research report reference"
+                else ("IPO offer price reference" if ipo_ref is not None else "Research report reference")
             ),
             120,
         ),
@@ -395,6 +457,11 @@ def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[
     target_price = _finite_pos(sig.get("target_price"))
     stop_loss = _finite_pos(sig.get("stop_loss"))
     action = sig.get("action", "HOLD")
+    is_ipo = sig.get("asset_type") == "ipo"
+    if is_ipo:
+        action_label = {"BUY": "BUY IPO", "SELL": "DO NOT BUY"}.get(action, "LEGACY NEUTRAL")
+    else:
+        action_label = action
 
     dir_pct: Optional[float] = None
     raw_pct: Optional[float] = None
@@ -412,6 +479,13 @@ def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[
         status_label, status_tone, is_win = "Marked correct", "pos", True
     elif manual == "wrong":
         status_label, status_tone, is_win = "Marked missed", "neg", False
+    elif is_ipo and action == "HOLD":
+        status_label, status_tone, is_win = "Legacy neutral · Refresh for Buy / Do Not Buy", "neutral", None
+    elif is_ipo and (cur_price is None or entry_price is None):
+        if action == "BUY":
+            status_label, status_tone, is_win = "Conviction · Buy / Subscribe", "pos", None
+        else:
+            status_label, status_tone, is_win = "Conviction · Do Not Buy", "neg", None
     elif action == "HOLD":
         status_label, status_tone, is_win = ("Neutral / Watch", "neutral", None)
     elif cur_price is None or entry_price is None:
@@ -431,7 +505,15 @@ def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[
     else:
         status_label, status_tone, is_win = "Flat (0.0%)", "neutral", None
 
+    curr = sig.get("currency", "INR")
+    dt_ist = _ist_dt(sig.get("created_at"))
+    date_full = f"{dt_ist.day} {dt_ist:%b %Y, %H:%M} IST" if dt_ist else str(sig.get("created_at") or "")[:16]
+    day_key = dt_ist.strftime("%Y-%m-%d") if dt_ist else str(sig.get("created_at") or "")[:10]
+    day_short = f"{dt_ist.day} {dt_ist:%b}" if dt_ist else str(sig.get("created_at") or "")[:10]
+    time_short = dt_ist.strftime("%H:%M") if dt_ist else ""
+
     out.update({
+        "action_label": action_label,
         "current_price": cur_price,
         "current_date": cur_date,
         "raw_move_pct": raw_pct,
@@ -439,8 +521,83 @@ def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[
         "status_label": status_label,
         "status_tone": status_tone,
         "is_win": is_win,
+        "date_full": date_full,
+        "day_key": day_key,
+        "day_short": day_short,
+        "time_short": time_short,
+        "entry_display": _fmt_price_display(entry_price, curr),
+        "current_display": _fmt_price_display(cur_price, curr),
+        "target_display": _fmt_price_display(target_price, curr),
+        "stop_display": _fmt_price_display(stop_loss, curr),
+        "return_display": f"{dir_pct:+.2f}% directional" if dir_pct is not None else "",
     })
     return out
+
+
+def _attach_run_timeline(row: dict[str, Any], asset_history: list[dict[str, Any]]) -> None:
+    """Build chronological clickable BUY/HOLD/SELL timeline points for a tile."""
+    ordered = sorted(
+        asset_history,
+        key=lambda r: (str(r.get("created_at") or ""), str(r.get("signal_id") or "")),
+    )
+    if not ordered or not any(r.get("signal_id") == row.get("signal_id") for r in ordered):
+        ordered.append(row)
+
+    day_counts: dict[str, int] = {}
+    for pt in ordered:
+        dk = pt.get("day_key") or ""
+        day_counts[dk] = day_counts.get(dk, 0) + 1
+
+    n = len(ordered)
+    y_by_action = {"BUY": 16, "HOLD": 46, "SELL": 76}
+    points: list[dict[str, Any]] = []
+    poly_coords: list[str] = []
+
+    if n <= 5:
+        label_indices = set(range(n))
+    else:
+        step = max(1, (n - 1) // 4)
+        label_indices = set(range(0, n, step)) | {0, n - 1}
+
+    for idx, pt in enumerate(ordered):
+        cx = 202.0 if n == 1 else round(64.0 + idx * (340.0 - 64.0) / (n - 1), 1)
+        cy = y_by_action.get(pt.get("action", "HOLD"), 46)
+        dk = pt.get("day_key") or ""
+        tick_label = (
+            f"{pt.get('day_short', '')} {pt.get('time_short', '')}".strip()
+            if day_counts.get(dk, 0) > 1 and pt.get("time_short")
+            else pt.get("day_short", "")
+        )
+        points.append({
+            "idx": idx,
+            "cx": cx,
+            "cy": cy,
+            "tick_label": tick_label,
+            "show_tick": idx in label_indices,
+            "is_latest": idx == n - 1,
+            "signal_id": pt.get("signal_id"),
+            "action": pt.get("action", "HOLD"),
+            "action_label": pt.get("action_label") or pt.get("action", "HOLD"),
+            "confidence": pt.get("confidence", "Medium"),
+            "date_full": pt.get("date_full", ""),
+            "entry_display": pt.get("entry_display", "—"),
+            "price_unit": pt.get("price_unit", ""),
+            "current_display": pt.get("current_display", "—"),
+            "current_date": pt.get("current_date") or "No feed",
+            "target_display": pt.get("target_display", "—"),
+            "horizon": pt.get("horizon", ""),
+            "stop_display": pt.get("stop_display", "—"),
+            "price_basis": pt.get("price_basis", ""),
+            "status_label": pt.get("status_label", ""),
+            "status_tone": pt.get("status_tone", "neutral"),
+            "return_display": pt.get("return_display", ""),
+            "rationale": pt.get("rationale", ""),
+            "invalidation": pt.get("invalidation", ""),
+        })
+        poly_coords.append(f"{cx},{cy}")
+
+    row["run_history"] = points
+    row["run_polyline"] = " ".join(poly_coords)
 
 
 def build_signals_dashboard() -> dict[str, Any]:
@@ -465,6 +622,11 @@ def build_signals_dashboard() -> dict[str, Any]:
     latest_rows.sort(key=lambda r: ({"BUY": 0, "SELL": 1, "HOLD": 2}.get(r.get("action"), 3), r.get("asset_name", "")))
 
     history_rows = [evaluate_signal_row(row, live_snaps) for row in (stored.get("history") or [])]
+    by_asset_history: dict[str, list[dict[str, Any]]] = {}
+    for hr in history_rows:
+        by_asset_history.setdefault(hr["asset_id"], []).append(hr)
+    for row in latest_rows:
+        _attach_run_timeline(row, by_asset_history.get(row["asset_id"], []))
 
     evaluated = [r for r in latest_rows if r.get("action") in {"BUY", "SELL"} and r.get("is_win") is not None]
     wins = sum(1 for r in evaluated if r["is_win"])

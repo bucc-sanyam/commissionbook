@@ -4,7 +4,7 @@
 {% block breadcrumb %}Admin Call Tracker{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=18) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=19) }}">
 {% endblock %}
 
 {% macro fmt_p(val, currency='INR') -%}{%- if val is not none -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or 'INR')|upper, ((currency or 'INR')|upper) ~ ' ') -%}{{ sym }}{{ '{:,.2f}'.format(val) }}{%- else -%}—{%- endif -%}{%- endmacro %}
@@ -80,53 +80,80 @@
   <section class="signals-grid" aria-label="Latest admin calls">
     {% for row in dashboard.latest_rows %}
     <article class="signal-card" data-sig-type="{{ row.asset_type }}" data-sig-action="{{ row.action }}">
+      <script type="application/json" class="sig-runs-data">{{ row.run_history|tojson }}</script>
       <div class="signal-card-head">
         <div>
           <p class="story-kicker" style="margin-bottom:0.2rem;">{{ row.asset_type|upper }} · {{ row.symbol or 'Reference' }}{% if row.is_proxy %} · Proxy{% endif %}</p>
           <h2><a href="{{ url_for('analysis.analysis_detail', asset_id=row.asset_id) }}" style="color:inherit;text-decoration:none;">{{ row.asset_name }}</a></h2>
         </div>
         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
-          <span class="signal-badge is-{{ row.action|lower }}">{{ row.action }}</span>
-          <span class="badge">{{ row.confidence }}</span>
+          <span class="signal-badge is-{{ row.action|lower }}" data-sig-field="action_badge">{{ row.action_label or row.action }}</span>
+          <span class="badge" data-sig-field="confidence">{{ row.confidence }}</span>
         </div>
+      </div>
+
+      <div class="signal-run-chart-box">
+        <div class="signal-run-head">
+          <span class="signal-run-meta" data-sig-field="viewing_date">{{ row.date_full or 'Latest run' }} · Latest</span>
+          <button type="button" class="btn btn-sm signal-run-reset" data-sig-reset hidden>Back to latest</button>
+        </div>
+        <svg class="signal-run-svg" viewBox="0 0 360 96" width="100%" height="96" role="img" aria-label="Call history across runs for {{ row.asset_name }}">
+          <line class="sig-guide-line" x1="54" y1="16" x2="348" y2="16" />
+          <line class="sig-guide-line" x1="54" y1="46" x2="348" y2="46" />
+          <line class="sig-guide-line" x1="54" y1="76" x2="348" y2="76" />
+          <text class="sig-guide-label is-buy" x="2" y="20">BUY</text>
+          <text class="sig-guide-label is-hold" x="2" y="50">HOLD</text>
+          <text class="sig-guide-label is-sell" x="2" y="80">{{ 'NO BUY' if row.asset_type == 'ipo' else 'SELL' }}</text>
+          {% if row.run_history|length >= 2 %}
+          <polyline class="sig-track-line" points="{{ row.run_polyline }}" />
+          {% endif %}
+          {% for pt in row.run_history %}
+          <g class="sig-pt is-{{ pt.action|lower }}{{ ' is-selected' if pt.is_latest }}" data-run-idx="{{ pt.idx }}" role="button" tabindex="0" aria-label="{{ pt.date_full }}: {{ pt.action_label }}">
+            <title>{{ pt.date_full }} · {{ pt.action_label }} ({{ pt.confidence }})</title>
+            <circle class="sig-hit" cx="{{ pt.cx }}" cy="{{ pt.cy }}" r="14" />
+            <circle class="sig-halo" cx="{{ pt.cx }}" cy="{{ pt.cy }}" r="9" />
+            <circle class="sig-dot" cx="{{ pt.cx }}" cy="{{ pt.cy }}" r="4.5" />
+          </g>
+          {% if pt.show_tick %}
+          <text class="sig-x-label" x="{{ pt.cx }}" y="93" text-anchor="middle">{{ pt.tick_label }}</text>
+          {% endif %}
+          {% endfor %}
+        </svg>
+        <p class="signal-run-hint">Click a date point to view that day's call ({{ row.run_history|length }} run{{ '' if row.run_history|length == 1 else 's' }}).</p>
       </div>
 
       <dl class="signal-prices">
         <div>
-          <dt>Entry price</dt>
-          <dd class="tabular">{{ fmt_p(row.entry_price, row.currency) }}</dd>
-          <small>{{ row.price_unit }}</small>
+          <dt>{{ 'Offer / Ref' if row.asset_type == 'ipo' else 'Entry price' }}</dt>
+          <dd class="tabular" data-sig-field="entry_display">{{ fmt_p(row.entry_price, row.currency) }}</dd>
+          <small data-sig-field="price_unit">{{ row.price_unit }}</small>
         </div>
         <div>
           <dt>Current close</dt>
-          <dd class="tabular">{{ fmt_p(row.current_price, row.currency) }}</dd>
-          <small>{{ row.current_date or 'No feed' }}</small>
+          <dd class="tabular" data-sig-field="current_display">{{ fmt_p(row.current_price, row.currency) }}</dd>
+          <small data-sig-field="current_date">{{ row.current_date or 'No feed' }}</small>
         </div>
         <div>
           <dt>Target price</dt>
-          <dd class="tabular pos">{{ fmt_p(row.target_price, row.currency) }}</dd>
-          <small>{{ row.horizon }}</small>
+          <dd class="tabular pos" data-sig-field="target_display">{{ fmt_p(row.target_price, row.currency) }}</dd>
+          <small data-sig-field="horizon">{{ row.horizon }}</small>
         </div>
         <div>
           <dt>Stop loss</dt>
-          <dd class="tabular neg">{{ fmt_p(row.stop_loss, row.currency) }}</dd>
-          <small>{{ row.price_basis }}</small>
+          <dd class="tabular neg" data-sig-field="stop_display">{{ fmt_p(row.stop_loss, row.currency) }}</dd>
+          <small data-sig-field="price_basis">{{ row.price_basis }}</small>
         </div>
       </dl>
 
       <div class="signal-status-row">
-        <span class="story-signal-badge is-{{ 'positive' if row.status_tone == 'pos' else 'caution' if row.status_tone == 'neg' else 'mixed' }}">{{ row.status_label }}</span>
-        {% if row.directional_return_pct is not none %}
-        <span class="tabular {{ 'pos' if row.directional_return_pct > 0 else 'neg' if row.directional_return_pct < 0 }}" style="font-weight:700;">
-          {{ '%+.2f'|format(row.directional_return_pct) }}% directional
+        <span class="story-signal-badge is-{{ 'positive' if row.status_tone == 'pos' else 'caution' if row.status_tone == 'neg' else 'mixed' }}" data-sig-field="status_badge">{{ row.status_label }}</span>
+        <span class="tabular {{ 'pos' if row.directional_return_pct is not none and row.directional_return_pct > 0 else 'neg' if row.directional_return_pct is not none and row.directional_return_pct < 0 else '' }}" style="font-weight:700;" data-sig-field="return_display"{% if row.directional_return_pct is none %} hidden{% endif %}>
+          {{ '%+.2f'|format(row.directional_return_pct) ~ '% directional' if row.directional_return_pct is not none else '' }}
         </span>
-        {% endif %}
       </div>
 
-      <p class="story-text" style="margin:0.65rem 0 0.4rem;">{{ row.rationale }}</p>
-      {% if row.invalidation %}
-      <p class="muted" style="font-size:13px;margin:0;"><strong>Invalidation:</strong> {{ row.invalidation }}</p>
-      {% endif %}
+      <p class="story-text" style="margin:0.65rem 0 0.4rem;" data-sig-field="rationale">{{ row.rationale }}</p>
+      <p class="muted" style="font-size:13px;margin:0;" data-sig-field="invalidation_wrap"{% if not row.invalidation %} hidden{% endif %}><strong>Invalidation:</strong> <span data-sig-field="invalidation">{{ row.invalidation or '' }}</span></p>
     </article>
     {% endfor %}
   </section>
@@ -155,7 +182,7 @@
           <tr>
             <td>{{ human_time(h.created_at) or h.created_at[:16] }}</td>
             <td><strong>{{ h.asset_name }}</strong><br><small class="muted">{{ h.asset_type|upper }} · {{ h.price_unit }}</small></td>
-            <td><span class="signal-badge is-{{ h.action|lower }}">{{ h.action }}</span></td>
+            <td><span class="signal-badge is-{{ h.action|lower }}">{{ h.action_label or h.action }}</span></td>
             <td class="tabular">{{ fmt_p(h.entry_price, h.currency) }}</td>
             <td class="tabular">{{ fmt_p(h.current_price, h.currency) }}</td>
             <td class="tabular">{{ fmt_p(h.target_price, h.currency) }} / {{ fmt_p(h.stop_loss, h.currency) }}</td>
@@ -206,6 +233,79 @@
       actBtns.forEach((b) => { const s = b === btn; b.classList.toggle("is-active", s); b.setAttribute("aria-pressed", s ? "true" : "false"); });
       applyFilters();
     }));
+
+    cards.forEach((card) => {
+      const dataEl = card.querySelector(".sig-runs-data");
+      if (!dataEl) return;
+      let runs = [];
+      try { runs = JSON.parse(dataEl.textContent || "[]"); } catch (_) { runs = []; }
+      if (!runs.length) return;
+
+      const pts = Array.from(card.querySelectorAll(".sig-pt"));
+      const resetBtn = card.querySelector("[data-sig-reset]");
+      const field = (name) => card.querySelector(`[data-sig-field="${name}"]`);
+
+      function selectRun(idx) {
+        const run = runs[idx];
+        if (!run) return;
+        pts.forEach((pt) => pt.classList.toggle("is-selected", Number(pt.dataset.runIdx) === idx));
+
+        const actBadge = field("action_badge");
+        if (actBadge) {
+          actBadge.textContent = run.action_label || run.action;
+          actBadge.className = `signal-badge is-${String(run.action || "hold").toLowerCase()}`;
+        }
+        const conf = field("confidence");
+        if (conf) conf.textContent = run.confidence || "";
+        const vDate = field("viewing_date");
+        if (vDate) {
+          vDate.textContent = `${run.date_full || "Run"} · ${run.is_latest ? "Latest" : "Historical snapshot"}`;
+        }
+        if (resetBtn) resetBtn.hidden = Boolean(run.is_latest);
+
+        for (const key of ["entry_display", "price_unit", "current_display", "current_date", "target_display", "horizon", "stop_display", "price_basis", "rationale"]) {
+          const el = field(key);
+          if (el) el.textContent = run[key] || "";
+        }
+
+        const st = field("status_badge");
+        if (st) {
+          const toneClass = run.status_tone === "pos" ? "positive" : run.status_tone === "neg" ? "caution" : "mixed";
+          st.textContent = run.status_label || "";
+          st.className = `story-signal-badge is-${toneClass}`;
+        }
+
+        const retEl = field("return_display");
+        if (retEl) {
+          const retStr = run.return_display || "";
+          retEl.textContent = retStr;
+          retEl.hidden = !retStr;
+          retEl.classList.toggle("pos", retStr.startsWith("+"));
+          retEl.classList.toggle("neg", retStr.startsWith("-"));
+        }
+
+        const invWrap = field("invalidation_wrap");
+        const invEl = field("invalidation");
+        if (invWrap && invEl) {
+          invEl.textContent = run.invalidation || "";
+          invWrap.hidden = !run.invalidation;
+        }
+      }
+
+      pts.forEach((pt) => {
+        const idx = Number(pt.dataset.runIdx);
+        pt.addEventListener("click", () => selectRun(idx));
+        pt.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            selectRun(idx);
+          }
+        });
+      });
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => selectRun(runs.length - 1));
+      }
+    });
   })();
 </script>
 {% endblock %}

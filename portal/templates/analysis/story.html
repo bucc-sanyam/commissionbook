@@ -4,7 +4,7 @@
 {% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=18) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=19) }}">
 {% endblock %}
 
 {% macro money(value, currency='INR') -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or
@@ -121,8 +121,12 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       <aside class="admin-signal-banner" aria-label="Admin only Gemini prediction">
         <div class="admin-signal-banner-top">
           <span class="badge">Admin only · Gemini call</span>
-          <span class="signal-badge is-{{ admin_signal.action|lower }}">{{ admin_signal.action }}</span>
-          <strong class="tabular">Entry {{ money(admin_signal.entry_price, admin_signal.currency) if admin_signal.entry_price is not none else '—' }}</strong>
+          <span class="signal-badge is-{{ admin_signal.action|lower }}">{{ admin_signal.action_label or admin_signal.action }}</span>
+          {% if admin_signal.asset_type == 'ipo' and admin_signal.entry_price is none %}
+          <strong class="tabular">{{ admin_signal.status_label }}</strong>
+          {% else %}
+          <strong class="tabular">{{ 'Offer ref' if admin_signal.asset_type == 'ipo' else 'Entry' }} {{ money(admin_signal.entry_price, admin_signal.currency) if admin_signal.entry_price is not none else '—' }}</strong>
+          {% endif %}
           {% if admin_signal.target_price is not none %}<span class="tabular pos">Target {{ money(admin_signal.target_price, admin_signal.currency) }}</span>{% endif %}
           {% if admin_signal.stop_loss is not none %}<span class="tabular neg">Stop {{ money(admin_signal.stop_loss, admin_signal.currency) }}</span>{% endif %}
           {% if admin_signal.directional_return_pct is not none %}<span class="tabular {{ 'pos' if admin_signal.directional_return_pct > 0 else 'neg' }}">{{ '%+.2f'|format(admin_signal.directional_return_pct) }}% ({{ admin_signal.status_label }})</span>{% endif %}

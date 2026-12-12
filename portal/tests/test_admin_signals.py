@@ -208,6 +208,104 @@ class AdminSignalsTests(unittest.TestCase):
         self.assertEqual(sell_eval["directional_return_pct"], 10.0)
         self.assertTrue(sell_eval["is_win"])
 
+    def test_ipo_binary_conviction_and_clickable_run_timeline(self):
+        from portal.backend import analysis_repository as repo
+        from portal.backend.database import get_db
+        from test_ipo_story import _make_ipo_v1
+
+        self._login_admin()
+        doc = _make_ipo_v1("OYO ORAREL IPO")
+        doc["datasets"]["issue_terms"].update({
+            "offer_stage": "draft",
+            "pricing_method": None,
+            "price_band_low": None,
+            "price_band_high": None,
+            "lot_size": None,
+            "open_date": None,
+            "close_date": None,
+            "allotment_date": None,
+            "listing_date": None,
+        })
+        pub = self.client.post("/analysis/import", data={
+            "csrf_token": self._token("/analysis/import"),
+            "stock_name": doc["asset"]["name"],
+            "raw_markdown": json.dumps(doc),
+            "action": "publish",
+        }, follow_redirects=True)
+        self.assertEqual(pub.status_code, 200)
+        ipo_asset_id = pub.request.path.rsplit("/", 1)[-1]
+
+        # Even if Gemini attempts HOLD for an IPO, _normalize_signal coerces it to binary BUY or SELL (DO NOT BUY)
+        def _mock_ipo_hold_coercion(**kwargs):
+            prompt = kwargs.get("prompt", "")
+            self.assertIn("HOLD is forbidden", prompt)
+            signals = _mock_gemini_signals(**kwargs)["signals"]
+            if ipo_asset_id in prompt:
+                signals.append({
+                    "asset_id": ipo_asset_id,
+                    "action": "HOLD",
+                    "horizon": "IPO Subscription",
+                    "entry_price": None,
+                    "target_price": None,
+                    "stop_loss": None,
+                    "confidence": "High",
+                    "price_unit": "₹ / share",
+                    "price_basis": "Draft DRHP (price TBD)",
+                    "rationale": "Avoid at this stage: rich implied valuation and cash burn risks remain unresolved.",
+                    "invalidation": "Sharp profitability inflection before RHP pricing.",
+                })
+            return {"signals": signals}
+
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}), \
+             patch("portal.backend.admin_signals.generate_json", side_effect=_mock_ipo_hold_coercion):
+            res = self.client.post(
+                "/analysis/admin/signals/refresh",
+                data={"asset_id": ipo_asset_id, "csrf_token": self._token("/analysis/admin/signals")},
+                follow_redirects=True,
+            )
+        self.assertEqual(res.status_code, 200)
+        html_day1 = res.get_data(as_text=True)
+        self.assertIn("DO NOT BUY", html_day1)
+        self.assertIn("Conviction · Do Not Buy", html_day1)
+        self.assertNotIn("Neutral / Watch", html_day1)
+
+        # Story banner on the IPO page also displays DO NOT BUY instead of Neutral
+        story_banner_html = self.client.get(f"/analysis/{ipo_asset_id}").get_data(as_text=True)
+        self.assertIn("DO NOT BUY", story_banner_html)
+        self.assertIn("Conviction · Do Not Buy", story_banner_html)
+
+        # Simulate a second run on a later date switching DO NOT BUY -> BUY IPO
+        with self.app.app_context():
+            first_sig = dict(repo.get_admin_signals()["latest"][ipo_asset_id])
+            repo.save_admin_signals_batch([{
+                **first_sig,
+                "signal_id": "sig_day2_buy",
+                "action": "BUY",
+                "confidence": "High",
+                "rationale": "Updated RHP valuation reset makes risk-reward attractive for subscription.",
+                "invalidation": "Margin slip below 12%.",
+                "created_at": "2099-01-02T04:00:00+00:00",
+            }], generated_at="2099-01-02T04:00:00+00:00", model="test-model")
+            get_db().commit()
+
+        page = self.client.get("/analysis/admin/signals")
+        self.assertEqual(page.status_code, 200)
+        page_html = page.get_data(as_text=True)
+        self.assertIn("BUY IPO", page_html)
+        self.assertIn('class="signal-run-svg"', page_html)
+        self.assertIn('class="sig-track-line"', page_html)
+        self.assertIn('data-run-idx="0"', page_html)
+        self.assertIn('data-run-idx="1"', page_html)
+        # Embedded JSON timeline holds both Day 1 DO NOT BUY and Day 2 BUY IPO for click switching
+        runs_match = re.search(r'<script type="application/json" class="sig-runs-data">(.*?)</script>', page_html, re.DOTALL)
+        self.assertIsNotNone(runs_match)
+        runs = json.loads(runs_match.group(1))
+        self.assertEqual([r["action_label"] for r in runs], ["DO NOT BUY", "BUY IPO"])
+        self.assertEqual([r["cy"] for r in runs], [76, 16])
+        self.assertFalse(runs[0]["is_latest"])
+        self.assertTrue(runs[1]["is_latest"])
+        self.assertNotRegex(page_html, r"<[^>]*\son[a-z]+\s*=")
+
     def test_missing_gemini_key_returns_503_gracefully(self):
         self._login_admin()
         with patch.dict("os.environ", {"GEMINI_API_KEY": ""}):
