@@ -535,7 +535,7 @@ def _safe_ipo_issue(
             "refs": list(obj_ds.get("refs") or []),
             "rows": rows_out,
         }
-        if bars:
+        if len(bars) >= 2:
             objects_chart = {
                 "title": "Objects of the Fresh Issue",
                 "unit": unit,

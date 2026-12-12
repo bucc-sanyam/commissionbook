@@ -82,6 +82,8 @@
 .story-figure-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .story-figure-pair .story-figure { margin-bottom: 0; }
 .story-svg { width: 100%; min-height: 200px; }
+.story-svg[data-chart="objects"],
+.story-svg[data-chart="demand"] { min-height: 0; }
 .story-svg svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); }
 .story-svg text { fill: var(--muted); font-size: 11px; }
 .story-svg .value-label { fill: var(--ink); font-weight: 650; }

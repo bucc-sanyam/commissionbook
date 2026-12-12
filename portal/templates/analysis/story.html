@@ -4,7 +4,7 @@
 {% block title %}{{ bundle.asset.name }} · Research story{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=17) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=18) }}">
 {% endblock %}
 
 {% macro money(value, currency='INR') -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or
@@ -1011,6 +1011,6 @@ story.market.currency else asset.currency)) | default('INR', true) %}
   'subject': story.market.subject
 }|tojson }}</script>
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
-<script src="{{ url_for('static', filename='analysis-story.js', v=11) }}"></script>
+<script src="{{ url_for('static', filename='analysis-story.js', v=12) }}"></script>
 <script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
 {% endblock %}

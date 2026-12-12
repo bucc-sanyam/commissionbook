@@ -117,7 +117,7 @@
 
   function barChart(el, labels, series, opts) {
     const width = Math.max(el.clientWidth, 260), height = opts.height || 220;
-    const top = 24, bottom = 30, left = 4, right = 4;
+    const top = 24, bottom = opts.wrapLabels ? 42 : 30, left = 4, right = 4;
     const all = series.flatMap((s) => s.values);
     const max = Math.max(0, ...all), min = Math.min(0, ...all);
     const span = (max - min) || 1;
@@ -141,42 +141,83 @@
           svg.append(node("text", { x: x + bw / 2, y: ty, "text-anchor": "middle", class: "value-label" }, opts.format(v)));
         }
       });
-      svg.append(node("text", { x: cx, y: height - 8, "text-anchor": "middle" }, shortYear(label, width)));
+      if (opts.wrapLabels) {
+        const maxCh = Math.max(10, Math.floor((slot - 8) / 6.4));
+        const lines = wrapLines(label, maxCh, 2);
+        const lblNode = node("text", { x: cx, y: height - (lines.length > 1 ? 22 : 10), "text-anchor": "middle" });
+        lines.forEach((ln, li) => lblNode.append(node("tspan", { x: cx, dy: li === 0 ? 0 : 13 }, ln)));
+        svg.append(lblNode);
+      } else {
+        svg.append(node("text", { x: cx, y: height - 8, "text-anchor": "middle" }, shortYear(label, width)));
+      }
     });
     el.replaceChildren(svg);
   }
 
-  function lineChart(el, labels, values, opts) {
-    const width = Math.max(el.clientWidth, 260), height = opts.height || 220;
-    const top = 26, bottom = 30, left = 18, right = 18;
-    const max = Math.max(...values) * 1.15 || 1;
-    const y = (v) => top + (max - v) / max * (height - top - bottom);
-    const x = (i) => left + i / Math.max(1, values.length - 1) * (width - left - right);
-    const svg = node("svg", { viewBox: `0 0 ${width} ${height}`, "aria-hidden": "true" });
-    svg.append(node("line", { x1: 0, x2: width, y1: y(0), y2: y(0), class: "zero" }));
-    svg.append(node("path", { d: values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" "), class: "line" }));
-    values.forEach((v, i) => {
-      svg.append(node("circle", { cx: x(i), cy: y(v), r: 4.5, class: "dot" }));
-      svg.append(node("text", { x: x(i), y: y(v) - 11, "text-anchor": "middle", class: "value-label" }, opts.format(v)));
-      svg.append(node("text", { x: x(i), y: height - 8, "text-anchor": "middle" }, shortYear(labels[i], width)));
-    });
-    el.replaceChildren(svg);
+  function wrapLines(text, maxChars, maxLines) {
+    const words = String(text || "").trim().split(/\s+/);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const cand = cur ? `${cur} ${w}` : w;
+      if (cand.length <= maxChars || !cur) {
+        cur = cand;
+      } else {
+        lines.push(cur);
+        cur = w;
+        if (lines.length >= maxLines - 1) break;
+      }
+    }
+    if (cur && lines.length < maxLines) lines.push(cur);
+    const used = lines.join(" ").length;
+    if (lines.length === maxLines && words.join(" ").length > used + 1) {
+      lines[maxLines - 1] = lines[maxLines - 1].slice(0, Math.max(3, maxChars - 1)) + "…";
+    }
+    return lines;
   }
 
+  function formatHbarValue(value, unit) {
+    const n = Number(value);
+    if (unit === "₹ Cr") return `₹${n.toLocaleString("en-IN")} Cr`;
+    if (unit === "% of net fresh" || unit === "%") return `${n.toFixed(1)}%`;
+    const suffix = !unit || unit === "tonnes" ? " t" : ` ${unit}`;
+    return `${value}${suffix}`;
+  }
 
   function hbarChart(el, rows, unit) {
-    const suffix = !unit || unit === "tonnes" ? " t" : ` ${unit}`;
-    const width = Math.max(el.clientWidth, 260), rowH = 46, height = rows.length * rowH + 8;
-    const labelW = width < 480 ? 0 : 210, valueW = Math.max(64, suffix.length * 7 + 32);
-    const max = Math.max(...rows.map((r) => r[1])) || 1;
-    const svg = node("svg", { viewBox: `0 0 ${width} ${height}`, "aria-hidden": "true" });
-    rows.forEach(([label, value], i) => {
-      const y = i * rowH + 4;
-      const barY = labelW ? y + 8 : y + 20;
-      const barW = Math.max((width - labelW - valueW) * value / max, 2);
-      svg.append(node("text", { x: 0, y: labelW ? y + 22 : y + 12 }, label));
-      svg.append(node("rect", { x: labelW, y: barY, width: barW, height: labelW ? 22 : 16, rx: 3, class: "hbar" + (i === 0 ? " is-first" : "") }));
-      svg.append(node("text", { x: labelW + barW + 8, y: barY + (labelW ? 16 : 13), class: "value-label" }, `${value}${suffix}`));
+    const width = Math.max(el.clientWidth, 260);
+    const stacked = width < 480 || rows.some(([l]) => String(l).length > 26);
+    const formatted = rows.map(([label, value]) => ({
+      label: String(label || ""),
+      valText: formatHbarValue(value, unit),
+      value: Number(value),
+    }));
+    const maxValChars = Math.max(8, ...formatted.map((r) => r.valText.length));
+    const valueW = Math.max(72, Math.ceil(maxValChars * 7.2) + 18);
+    const labelW = stacked ? 0 : 210;
+    const max = Math.max(...formatted.map((r) => r.value)) || 1;
+    const lineChars = Math.max(24, Math.floor((width - 8) / 6.6));
+    let curY = 4;
+    const layout = formatted.map((r) => {
+      const lines = stacked ? wrapLines(r.label, lineChars, 2) : [r.label];
+      const topPad = stacked ? lines.length * 14 + 4 : 8;
+      const barH = stacked ? 18 : 22;
+      const item = { ...r, lines, y: curY, barY: curY + topPad, barH };
+      curY += topPad + barH + (stacked ? 14 : 16);
+      return item;
+    });
+    const svg = node("svg", { viewBox: `0 0 ${width} ${curY + 4}`, "aria-hidden": "true" });
+    layout.forEach((item, i) => {
+      const barW = Math.max((width - labelW - valueW) * item.value / max, 2);
+      if (stacked) {
+        const lbl = node("text", { x: 0, y: item.y + 13 });
+        item.lines.forEach((ln, li) => lbl.append(node("tspan", { x: 0, dy: li === 0 ? 0 : 14 }, ln)));
+        svg.append(lbl);
+      } else {
+        svg.append(node("text", { x: 0, y: item.y + 22 }, item.label));
+      }
+      svg.append(node("rect", { x: labelW, y: item.barY, width: barW, height: item.barH, rx: 3, class: "hbar" + (i === 0 ? " is-first" : "") }));
+      svg.append(node("text", { x: labelW + barW + 8, y: item.barY + (stacked ? 13 : 16), class: "value-label" }, item.valText));
     });
     el.replaceChildren(svg);
   }
@@ -190,7 +231,7 @@
         barChart(el, own.groups, [
           { values: own.series[0].values, className: () => "bar" },
           { values: own.series[1].values, className: () => "bar is-last" },
-        ], { format: (v) => v.toFixed(1) + "%", height: 210 });
+        ], { format: (v) => v.toFixed(1) + "%", height: 224, wrapLabels: true });
       });
     }
     if (data.shareholding && data.shareholding.quarters && data.shareholding.quarters.length) {

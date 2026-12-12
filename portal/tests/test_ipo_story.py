@@ -417,6 +417,17 @@ class TestIpoStory(unittest.TestCase):
         }
         self.assertEqual(ipo_ids, expected)
 
+    def test_single_quantified_object_skips_chart_and_keeps_table(self):
+        doc = _make_ipo_v1("OYO ORAREL TEST")
+        doc["datasets"]["objects_of_issue"]["rows"] = [
+            {"object": "Investment in wholly owned subsidiary Oravel Hotels Limited", "amount_cr": 2512.5, "pct_of_net_fresh": None, "category": "capex"},
+            {"object": "General corporate purposes", "amount_cr": None, "pct_of_net_fresh": None, "category": "gcp"},
+        ]
+        parsed = normalize_v2_story(_validate(doc), doc["asset"]["name"])
+        vm = build_imported_story_view_model(parsed, parsed["asset_id"])
+        self.assertIsNone(vm["story"]["objects"])
+        self.assertEqual(len(vm["story"]["ipo_issue"]["objects"]["rows"]), 2)
+
     def test_portal_preview_publish_library_edit_and_signal_context(self):
         tmpdir = tempfile.TemporaryDirectory()
         self.addCleanup(tmpdir.cleanup)
@@ -467,8 +478,8 @@ class TestIpoStory(unittest.TestCase):
         self.assertIn("Statutory lock-in &amp; share unlock calendar", story_html)
         self.assertIn("<th>ROCE</th>", story_html)
         self.assertIn("13.8%", story_html)
-        self.assertIn("analysis-story.js?v=11", story_html)
-        self.assertIn("analysis-story.css?v=17", story_html)
+        self.assertIn("analysis-story.js?v=12", story_html)
+        self.assertIn("analysis-story.css?v=18", story_html)
 
         lib = client.get("/analysis")
         self.assertEqual(lib.status_code, 200)
