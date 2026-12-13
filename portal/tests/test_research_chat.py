@@ -265,17 +265,21 @@ class ResearchChatTests(unittest.TestCase):
             repo.save_market_snapshot("eq_bls_polymers", snapshot)
             get_db().commit()
 
-        # 1. Signed-in client (even when reader chat flag is on) never gets the admin call or buy answer
+        # 1. Signed-in client (even when reader chat flag is on) never gets the admin call, targets, or buy answer
         self.login_reader()
-        client_reply = self.ask("can this be bought right now?")
-        self.assertEqual(client_reply.status_code, 200)
-        self.assertEqual(client_reply.json["kind"], "advice_redirect")
-        client_text = " ".join(s["text"] for s in client_reply.json["sections"])
-        self.assertNotIn("295.00", client_text)
-        self.assertNotIn("250.00", client_text)
-        self.assertNotIn("Call Tracker", " ".join(c["label"] for s in client_reply.json["sections"] for c in s["citations"]))
+        for blocked_q in (
+            "can this be bought right now?",
+            "if everything goes positive, what are the targets for next 1 week, 1 month and 1 year?",
+        ):
+            client_reply = self.ask(blocked_q)
+            self.assertEqual(client_reply.status_code, 200)
+            self.assertEqual(client_reply.json["kind"], "advice_redirect")
+            client_text = " ".join(s["text"] for s in client_reply.json["sections"])
+            self.assertNotIn("295.00", client_text)
+            self.assertNotIn("250.00", client_text)
+            self.assertNotIn("Call Tracker", " ".join(c["label"] for s in client_reply.json["sections"] for c in s["citations"]))
 
-        # 2. Admin gets the desk call + market setup + research balance
+        # 2. Admin gets the desk call + market setup + multi-horizon targets + research balance
         admin = self.app.test_client()
         nonce = re.search(r'name="csrf-token" content="([^"]+)"', admin.get("/login").text)[1]
         self.assertEqual(admin.post("/login", data={
@@ -300,6 +304,18 @@ class ResearchChatTests(unittest.TestCase):
         self.assertIn("₹295.00", full)
         self.assertIn("₹250.00", full)
         self.assertIn("RSI(14)", full)
+        # Multi-horizon positive targets for admin
+        horizon_reply = admin.post(self.endpoint, headers={"X-CSRF-Token": admin_csrf}, json={
+            "question": "if everything goes positive, what are the targets for next 1 week, 1 month and 1 year?",
+            "context": admin_ctx,
+        })
+        self.assertEqual(horizon_reply.status_code, 200, horizon_reply.text)
+        self.assertEqual(horizon_reply.json["kind"], "answered")
+        horizon_full = " ".join(s["text"] for s in horizon_reply.json["sections"])
+        self.assertIn("1 week", horizon_full)
+        self.assertIn("1 month", horizon_full)
+        self.assertIn("1 year", horizon_full)
+        self.assertIn("₹295.00", horizon_full)
         # Admin also gets published starter answers without "isn't covered"
         track_reply = admin.post(self.endpoint, headers={"X-CSRF-Token": admin_csrf}, json={
             "question": "What factors does the research track?",

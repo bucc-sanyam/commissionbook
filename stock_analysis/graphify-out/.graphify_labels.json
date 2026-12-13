@@ -11,7 +11,6 @@
   "9": "datetime",
   "10": "evaluator.py",
   "11": "main",
-  "12": "FixtureProvider",
   "13": "record_stage_trace",
   "14": "config.py",
   "15": "__init__.py",
@@ -24,9 +23,5 @@
   "22": "collect_news",
   "23": "GeminiError",
   "24": "briefing.py",
-  "25": "BriefingTests",
-  "26": "ResearchRun",
-  "27": "AnalysisStore",
-  "28": "run_initial_research",
-  "29": "TestWorkflowAndUpdates"
+  "25": "BriefingTests"
 }

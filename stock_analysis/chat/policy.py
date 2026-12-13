@@ -36,7 +36,7 @@ ADVICE = re.compile(
     r"|\b(?:worth (?:it|buying|holding|investing|applying|subscribing)|thumbs (?:up|down)|"
     r"(?:buy|subscribe|apply) or (?:sell|hold|avoid|skip|wait)|"
     r"is (?:this|it) (?:a )?(?:good |great |safe |smart )?(?:buy|sell|hold|investment|pick|bet)|"
-    r"entry (?:point|level|price)|stop[- ]?loss|(?:price|trading) target|target (?:price|level)|"
+    r"entry (?:point|level|price)|stop[- ]?loss|(?:price|trading) targets?|targets? (?:price|level|for)?|upside targets?|downside targets?|"
     r"listing gains?|expected returns?|average down|multibagger|sure bet|trade setup|"
     r"position size|lena chahiye|kharidna chahiye|kharidu|bechna chahiye|apply karu|buy karu)\b"
     r"|\b(?:should|shall|would|can|could|recommend|time to|want to|how (?:much|many|soon) (?:to|should))"
@@ -45,7 +45,7 @@ ADVICE = re.compile(
 MARKET = re.compile(
     r"\b(?:share price|stock price|price action|market price|closing price|closing level|"
     r"latest close|current price|last close|live quote|cmp|intraday|price trend|moving average|"
-    r"technical signal|rsi|(?:trading|trades) at|52[- ]week|target price|price target|"
+    r"technical signal|rsi|(?:trading|trades) at|52[- ]week|target prices?|price targets?|"
     r"price momentum|price levels?|technical outlook|technical analysis|settlement price|"
     r"(?:price|stock) (?:rose|fell|rallied|gained|dropped)|(?:p/e|p/b|pe ratio|pb ratio)|"
     r"market cap(?:italisation|italization)?|dividend yield|volatility bands)\b", re.I)
@@ -62,6 +62,15 @@ ACTION = re.compile(
 ADMIN_SIGNAL_QUERY = re.compile(
     r"\b(?:admin (?:call|signal|recommendation)|signal|desk call|call tracker|"
     r"overvalued|undervalued|valuation check|cheap|expensive|technical setup|outlook leaning)\b", re.I)
+ADMIN_FORECAST_QUERY = re.compile(
+    r"\b(?:targets?|forecast(?:s|ed|ing)?|project(?:ion|ed|ing)?|upside|downside|"
+    r"best[- ]case|worst[- ]case|bullish|bearish|positive case|negative case|"
+    r"everything goes (?:positive|well|right|wrong|negative)|things go (?:well|right|wrong)|"
+    r"what if|how high|how low|where (?:can|could|might|will) (?:it|this|the price|the stock) go|"
+    r"support|resistance|key levels?|next\s+(?:\d+\s*(?:days?|weeks?|months?|years?)|week|month|quarter|year)|"
+    r"1\s*[- ]?(?:w|wk|week|m|mo|mth|month|y|yr|year)|3\s*[- ]?(?:m|mo|months?)|6\s*[- ]?(?:m|mo|months?))\b",
+    re.I,
+)
 
 
 def safe_text(text):
@@ -99,7 +108,7 @@ def classify(question, research, *, is_admin=False):
             return None
         if ADVICE.search(question) or ACTION.search(question) or ADMIN_SIGNAL_QUERY.search(question):
             return "admin_decision"
-        if MARKET.search(question) or LIVE_TIMING.search(question):
+        if MARKET.search(question) or LIVE_TIMING.search(question) or ADMIN_FORECAST_QUERY.search(question):
             return "admin_decision"
         return None
     if PERSONAL.search(question):

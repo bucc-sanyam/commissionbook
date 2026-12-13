@@ -319,7 +319,8 @@ def api_research_chat(asset_id):
             reserve_attempt("research-chat:provider", 60, "The chat is busy. Try again shortly.")
         except TooManyRequests:
             raise GeminiError("local_budget") from None
-        return generate_json(api_key=config.api_key, model=chat_model, timeout=8, max_output_tokens=400, **kwargs)
+        max_tokens = kwargs.pop("max_output_tokens", 700)
+        return generate_json(api_key=config.api_key, model=chat_model, timeout=12, max_output_tokens=max_tokens, **kwargs)
 
     started = time.monotonic()
     result = answer(research, question, topic=topic, choose=choose if config.enabled else None, is_admin=is_admin)

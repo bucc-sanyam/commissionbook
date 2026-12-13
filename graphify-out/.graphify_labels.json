@@ -200,5 +200,9 @@
   "198": "format_ist",
   "199": "TestEquityStoryNewSections",
   "200": "renderChartAndTable",
-  "201": "format_ist"
+  "201": "format_ist",
+  "202": "prompts.py",
+  "203": "k",
+  "204": "qt",
+  "205": "delete_imported_story"
 }
