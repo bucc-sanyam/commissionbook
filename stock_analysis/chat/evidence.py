@@ -1,4 +1,16 @@
 from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class AdminContext:
+    signal: dict[str, Any] | None = None
+    market: dict[str, Any] | None = None
+    outlook: dict[str, Any] | None = None
+    news: dict[str, Any] | None = None
+    ipo_summary: dict[str, Any] | None = None
+    valuation_summary: str = ""
+    call_tracker_href: str = ""
 
 
 @dataclass(frozen=True)
@@ -26,3 +38,4 @@ class Research:
     aliases: tuple[str, ...] = ()
     other_assets: tuple[str, ...] = ()
     asset_type: str = "equity"
+    admin: AdminContext | None = None

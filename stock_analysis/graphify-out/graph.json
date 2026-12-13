@@ -484,13 +484,263 @@
       "norm_label": "wilder rsi, matching compute_rsi() in metrics.py for the final value."
     },
     {
+      "label": "__init__.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "chat_init",
+      "community": 6,
+      "norm_label": "__init__.py"
+    },
+    {
+      "label": "Research-only retrieval and answer selection, independent of Flask.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "chat_init_rationale_1",
+      "community": 6,
+      "norm_label": "research-only retrieval and answer selection, independent of flask."
+    },
+    {
+      "label": "evidence.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/evidence.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "chat_evidence",
+      "community": 6,
+      "norm_label": "evidence.py"
+    },
+    {
+      "label": "AdminContext",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/evidence.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "chat_evidence_admincontext",
+      "community": 6,
+      "norm_label": "admincontext"
+    },
+    {
+      "label": "Evidence",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/evidence.py",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "chat_evidence_evidence",
+      "community": 6,
+      "norm_label": "evidence"
+    },
+    {
+      "label": "Research",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/evidence.py",
+      "source_location": "L32",
+      "_origin": "ast",
+      "id": "chat_evidence_research",
+      "community": 6,
+      "norm_label": "research"
+    },
+    {
+      "label": "policy.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "chat_policy",
+      "community": 6,
+      "norm_label": "policy.py"
+    },
+    {
+      "label": "normalize()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "chat_policy_normalize",
+      "community": 6,
+      "norm_label": "normalize()"
+    },
+    {
+      "label": "safe_text()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L67",
+      "_origin": "ast",
+      "id": "chat_policy_safe_text",
+      "community": 6,
+      "norm_label": "safe_text()"
+    },
+    {
+      "label": "safe_story_text()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L72",
+      "_origin": "ast",
+      "id": "chat_policy_safe_story_text",
+      "community": 6,
+      "norm_label": "safe_story_text()"
+    },
+    {
+      "label": "_out_of_scope_shared()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L77",
+      "_origin": "ast",
+      "id": "chat_policy_out_of_scope_shared",
+      "community": 6,
+      "norm_label": "_out_of_scope_shared()"
+    },
+    {
+      "label": "classify()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L92",
+      "_origin": "ast",
+      "id": "chat_policy_classify",
+      "community": 6,
+      "norm_label": "classify()"
+    },
+    {
+      "label": "Guardrails for user requests and evidence rendered verbatim.",
+      "file_type": "rationale",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "chat_policy_rationale_1",
+      "community": 6,
+      "norm_label": "guardrails for user requests and evidence rendered verbatim."
+    },
+    {
+      "label": "retrieval.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "chat_retrieval",
+      "community": 6,
+      "norm_label": "retrieval.py"
+    },
+    {
+      "label": "Section",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L63",
+      "_origin": "ast",
+      "id": "chat_retrieval_section",
+      "community": 6,
+      "norm_label": "section"
+    },
+    {
+      "label": "Result",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L71",
+      "_origin": "ast",
+      "id": "chat_retrieval_result",
+      "community": 6,
+      "norm_label": "result"
+    },
+    {
+      "label": "_metrics_of()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L87",
+      "_origin": "ast",
+      "id": "chat_retrieval_metrics_of",
+      "community": 6,
+      "norm_label": "_metrics_of()"
+    },
+    {
+      "label": "_metric_answer()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L93",
+      "_origin": "ast",
+      "id": "chat_retrieval_metric_answer",
+      "community": 6,
+      "norm_label": "_metric_answer()"
+    },
+    {
+      "label": "_tokens()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L131",
+      "_origin": "ast",
+      "id": "chat_retrieval_tokens",
+      "community": 6,
+      "norm_label": "_tokens()"
+    },
+    {
+      "label": "_expand_terms()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L135",
+      "_origin": "ast",
+      "id": "chat_retrieval_expand_terms",
+      "community": 6,
+      "norm_label": "_expand_terms()"
+    },
+    {
+      "label": "_rank()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L142",
+      "_origin": "ast",
+      "id": "chat_retrieval_rank",
+      "community": 6,
+      "norm_label": "_rank()"
+    },
+    {
+      "label": "_select()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L213",
+      "_origin": "ast",
+      "id": "chat_retrieval_select",
+      "community": 6,
+      "norm_label": "_select()"
+    },
+    {
+      "label": "_fmt_price()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L232",
+      "_origin": "ast",
+      "id": "chat_retrieval_fmt_price",
+      "community": 6,
+      "norm_label": "_fmt_price()"
+    },
+    {
+      "label": "_admin_answer()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L239",
+      "_origin": "ast",
+      "id": "chat_retrieval_admin_answer",
+      "community": 6,
+      "norm_label": "_admin_answer()"
+    },
+    {
+      "label": "answer()",
+      "file_type": "code",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L402",
+      "_origin": "ast",
+      "id": "chat_retrieval_answer",
+      "community": 6,
+      "norm_label": "answer()"
+    },
+    {
       "label": "cli.py",
       "file_type": "code",
       "source_file": "stock_analysis/cli.py",
       "source_location": "L1",
       "_origin": "ast",
       "id": "cli",
-      "community": 5,
+      "community": 11,
       "norm_label": "cli.py"
     },
     {
@@ -500,7 +750,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "cli_main",
-      "community": 5,
+      "community": 11,
       "norm_label": "main()"
     },
     {
@@ -510,7 +760,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "cli_rationale_1",
-      "community": 5,
+      "community": 11,
       "norm_label": "admin-operated cli for initial research, resume, and publication."
     },
     {
@@ -560,7 +810,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "contracts_utc_now_iso",
-      "community": 5,
+      "community": 27,
       "norm_label": "utc_now_iso()"
     },
     {
@@ -670,7 +920,7 @@
       "source_location": "L107",
       "_origin": "ast",
       "id": "contracts_researchrequest",
-      "community": 5,
+      "community": 26,
       "norm_label": "researchrequest"
     },
     {
@@ -680,7 +930,7 @@
       "source_location": "L118",
       "_origin": "ast",
       "id": "contracts_researchrequest_to_dict",
-      "community": 5,
+      "community": 26,
       "norm_label": ".to_dict()"
     },
     {
@@ -690,7 +940,7 @@
       "source_location": "L123",
       "_origin": "ast",
       "id": "contracts_researchrun",
-      "community": 5,
+      "community": 26,
       "norm_label": "researchrun"
     },
     {
@@ -700,7 +950,7 @@
       "source_location": "L141",
       "_origin": "ast",
       "id": "contracts_researchrun_to_dict",
-      "community": 5,
+      "community": 26,
       "norm_label": ".to_dict()"
     },
     {
@@ -770,7 +1020,7 @@
       "source_location": "L215",
       "_origin": "ast",
       "id": "contracts_glossaryentry_to_dict",
-      "community": 9,
+      "community": 5,
       "norm_label": ".to_dict()"
     },
     {
@@ -810,7 +1060,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "daily_updates",
-      "community": 5,
+      "community": 28,
       "norm_label": "daily_updates.py"
     },
     {
@@ -820,7 +1070,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "daily_updates_run_bounded_daily_updates",
-      "community": 5,
+      "community": 28,
       "norm_label": "run_bounded_daily_updates()"
     },
     {
@@ -830,7 +1080,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "daily_updates_py_any",
-      "community": 5,
+      "community": 28,
       "norm_label": "any"
     },
     {
@@ -840,7 +1090,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "daily_updates_rationale_1",
-      "community": 5,
+      "community": 28,
       "norm_label": "time-bounded incremental update entry point for vercel."
     },
     {
@@ -850,7 +1100,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "daily_updates_rationale_20",
-      "community": 5,
+      "community": 28,
       "norm_label": "claim due work for enabled assets within wall-clock budget and return counts."
     },
     {
@@ -1020,7 +1270,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "graph",
-      "community": 5,
+      "community": 28,
       "norm_label": "graph.py"
     },
     {
@@ -1030,7 +1280,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "graph_run_initial_research",
-      "community": 5,
+      "community": 28,
       "norm_label": "run_initial_research()"
     },
     {
@@ -1040,7 +1290,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "graph_rationale_1",
-      "community": 5,
+      "community": 28,
       "norm_label": "staged research workflow with durable checkpoints."
     },
     {
@@ -1050,7 +1300,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "graph_rationale_31",
-      "community": 5,
+      "community": 28,
       "norm_label": "run or resume staged initial research in the admin environment."
     },
     {
@@ -1140,7 +1390,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "datetime",
-      "community": 9,
+      "community": 22,
       "norm_label": "datetime"
     },
     {
@@ -1790,7 +2040,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "persistence",
-      "community": 9,
+      "community": 22,
       "norm_label": "persistence.py"
     },
     {
@@ -1800,7 +2050,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "persistence_analysisstore",
-      "community": 5,
+      "community": 27,
       "norm_label": "analysisstore"
     },
     {
@@ -1810,7 +2060,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "persistence_analysisstore_init",
-      "community": 5,
+      "community": 29,
       "norm_label": ".__init__()"
     },
     {
@@ -1820,7 +2070,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "path",
-      "community": 5,
+      "community": 29,
       "norm_label": "path"
     },
     {
@@ -1830,7 +2080,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "persistence_analysisstore_read",
-      "community": 5,
+      "community": 27,
       "norm_label": "._read()"
     },
     {
@@ -1840,7 +2090,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "persistence_py_any",
-      "community": 5,
+      "community": 27,
       "norm_label": "any"
     },
     {
@@ -1850,7 +2100,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "persistence_analysisstore_write",
-      "community": 5,
+      "community": 27,
       "norm_label": "._write()"
     },
     {
@@ -1860,7 +2110,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "persistence_analysisstore_create_or_get_run",
-      "community": 5,
+      "community": 27,
       "norm_label": ".create_or_get_run()"
     },
     {
@@ -1870,7 +2120,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "persistence_analysisstore_claim_lease",
-      "community": 5,
+      "community": 27,
       "norm_label": ".claim_lease()"
     },
     {
@@ -1880,7 +2130,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "persistence_analysisstore_save_checkpoint",
-      "community": 5,
+      "community": 27,
       "norm_label": ".save_checkpoint()"
     },
     {
@@ -1890,7 +2140,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "persistence_analysisstore_publish_atomically",
-      "community": 5,
+      "community": 27,
       "norm_label": ".publish_atomically()"
     },
     {
@@ -1900,7 +2150,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "persistence_rationale_1",
-      "community": 9,
+      "community": 22,
       "norm_label": "durable job leases, idempotent runs, checkpoints, and atomic publication."
     },
     {
@@ -1910,7 +2160,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "persistence_rationale_13",
-      "community": 5,
+      "community": 27,
       "norm_label": "file-backed transactional store for runs, checkpoints, and published pointers."
     },
     {
@@ -1990,7 +2240,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "providers_base_fixtureprovider",
-      "community": 5,
+      "community": 28,
       "norm_label": "fixtureprovider"
     },
     {
@@ -2020,7 +2270,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "providers_public_data",
-      "community": 9,
+      "community": 11,
       "norm_label": "public_data.py"
     },
     {
@@ -2030,7 +2280,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "providers_public_data_discover_news",
-      "community": 9,
+      "community": 11,
       "norm_label": "discover_news()"
     },
     {
@@ -2040,7 +2290,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "providers_public_data_read_mcx_gold_bhavcopy",
-      "community": 9,
+      "community": 11,
       "norm_label": "read_mcx_gold_bhavcopy()"
     },
     {
@@ -2050,7 +2300,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "providers_public_data_rationale_1",
-      "community": 9,
+      "community": 11,
       "norm_label": "keyless research inputs. news results are discovery links, not forecasts."
     },
     {
@@ -2060,7 +2310,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "providers_public_data_rationale_47",
-      "community": 9,
+      "community": 11,
       "norm_label": "extract dated standard gold futures closes from an official udiff csv."
     },
     {
@@ -2134,13 +2384,153 @@
       "norm_label": "phase 5 unit tests for calculations, corporate actions, and mcx expiry/rollover."
     },
     {
+      "label": "test_chat_policy.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy",
+      "community": 6,
+      "norm_label": "test_chat_policy.py"
+    },
+    {
+      "label": "ChatPolicyTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy_chatpolicytests",
+      "community": 6,
+      "norm_label": "chatpolicytests"
+    },
+    {
+      "label": ".setUp()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy_chatpolicytests_setup",
+      "community": 6,
+      "norm_label": ".setup()"
+    },
+    {
+      "label": ".test_advice_and_personalization_bypass_model()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L52",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy_chatpolicytests_test_advice_and_personalization_bypass_model",
+      "community": 6,
+      "norm_label": ".test_advice_and_personalization_bypass_model()"
+    },
+    {
+      "label": ".test_admin_can_answer_buy_sell_and_live_setup_questions()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L68",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy_chatpolicytests_test_admin_can_answer_buy_sell_and_live_setup_questions",
+      "community": 6,
+      "norm_label": ".test_admin_can_answer_buy_sell_and_live_setup_questions()"
+    },
+    {
+      "label": ".test_scope_and_live_market_data()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L86",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy_chatpolicytests_test_scope_and_live_market_data",
+      "community": 6,
+      "norm_label": ".test_scope_and_live_market_data()"
+    },
+    {
+      "label": ".test_selects_only_ids_and_filters_evidence_before_generation()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L97",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy_chatpolicytests_test_selects_only_ids_and_filters_evidence_before_generation",
+      "community": 6,
+      "norm_label": ".test_selects_only_ids_and_filters_evidence_before_generation()"
+    },
+    {
+      "label": ".test_factual_sale_question_is_answerable()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L109",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy_chatpolicytests_test_factual_sale_question_is_answerable",
+      "community": 6,
+      "norm_label": ".test_factual_sale_question_is_answerable()"
+    },
+    {
+      "label": ".test_watch_factors_question_never_fails_even_on_empty_model_choice()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L114",
+      "_origin": "ast",
+      "id": "tests_test_chat_policy_chatpolicytests_test_watch_factors_question_never_fails_even_on_empty_model_choice",
+      "community": 6,
+      "norm_label": ".test_watch_factors_question_never_fails_even_on_empty_model_choice()"
+    },
+    {
+      "label": "test_chat_retrieval.py",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_chat_retrieval",
+      "community": 6,
+      "norm_label": "test_chat_retrieval.py"
+    },
+    {
+      "label": "RetrievalTests",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "tests_test_chat_retrieval_retrievaltests",
+      "community": 6,
+      "norm_label": "retrievaltests"
+    },
+    {
+      "label": ".setUp()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "tests_test_chat_retrieval_retrievaltests_setup",
+      "community": 6,
+      "norm_label": ".setup()"
+    },
+    {
+      "label": ".test_typed_lookup_and_relative_follow_up()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "tests_test_chat_retrieval_retrievaltests_test_typed_lookup_and_relative_follow_up",
+      "community": 6,
+      "norm_label": ".test_typed_lookup_and_relative_follow_up()"
+    },
+    {
+      "label": ".test_watch_and_published_scenario_questions()",
+      "file_type": "code",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L24",
+      "_origin": "ast",
+      "id": "tests_test_chat_retrieval_retrievaltests_test_watch_and_published_scenario_questions",
+      "community": 6,
+      "norm_label": ".test_watch_and_published_scenario_questions()"
+    },
+    {
       "label": "test_cli_tools.py",
       "file_type": "code",
       "source_file": "stock_analysis/tests/test_cli_tools.py",
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_cli_tools",
-      "community": 5,
+      "community": 11,
       "norm_label": "test_cli_tools.py"
     },
     {
@@ -2150,7 +2540,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_cli_tools_testclitools",
-      "community": 5,
+      "community": 11,
       "norm_label": "testclitools"
     },
     {
@@ -2160,7 +2550,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_cli_tools_testclitools_test_mcx_bhavcopy_cli",
-      "community": 5,
+      "community": 11,
       "norm_label": ".test_mcx_bhavcopy_cli()"
     },
     {
@@ -2170,7 +2560,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "tests_test_cli_tools_testclitools_test_gdelt_news_cli",
-      "community": 5,
+      "community": 11,
       "norm_label": ".test_gdelt_news_cli()"
     },
     {
@@ -2180,7 +2570,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_cli_tools_rationale_1",
-      "community": 5,
+      "community": 11,
       "norm_label": "tests for mcx-bhavcopy and gdelt news cli tools."
     },
     {
@@ -2190,7 +2580,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_contracts",
-      "community": 5,
+      "community": 26,
       "norm_label": "test_contracts.py"
     },
     {
@@ -2200,7 +2590,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "tests_test_contracts_testcontractsandfixtures",
-      "community": 5,
+      "community": 26,
       "norm_label": "testcontractsandfixtures"
     },
     {
@@ -2210,7 +2600,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "tests_test_contracts_testcontractsandfixtures_test_pilot_assets_distinct_identities",
-      "community": 5,
+      "community": 26,
       "norm_label": ".test_pilot_assets_distinct_identities()"
     },
     {
@@ -2220,7 +2610,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "tests_test_contracts_testcontractsandfixtures_test_mcx_gold_has_active_and_rolling_series",
-      "community": 5,
+      "community": 26,
       "norm_label": ".test_mcx_gold_has_active_and_rolling_series()"
     },
     {
@@ -2230,7 +2620,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "tests_test_contracts_testcontractsandfixtures_test_forecasts_have_five_horizons_and_valid_bounds",
-      "community": 5,
+      "community": 26,
       "norm_label": ".test_forecasts_have_five_horizons_and_valid_bounds()"
     },
     {
@@ -2240,7 +2630,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "tests_test_contracts_testcontractsandfixtures_test_client_request_separate_from_research_run",
-      "community": 5,
+      "community": 26,
       "norm_label": ".test_client_request_separate_from_research_run()"
     },
     {
@@ -2250,7 +2640,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_contracts_rationale_1",
-      "community": 5,
+      "community": 26,
       "norm_label": "phase 1 unit tests for contracts and pilot fixtures."
     },
     {
@@ -2520,7 +2910,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_news_feeds",
-      "community": 9,
+      "community": 22,
       "norm_label": "test_news_feeds.py"
     },
     {
@@ -2840,7 +3230,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_workflow_and_updates",
-      "community": 5,
+      "community": 29,
       "norm_label": "test_workflow_and_updates.py"
     },
     {
@@ -2850,7 +3240,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_workflow_and_updates_testworkflowandupdates",
-      "community": 5,
+      "community": 29,
       "norm_label": "testworkflowandupdates"
     },
     {
@@ -2860,7 +3250,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_workflow_and_updates_testworkflowandupdates_test_interrupted_run_resumes_from_checkpoint",
-      "community": 5,
+      "community": 29,
       "norm_label": ".test_interrupted_run_resumes_from_checkpoint()"
     },
     {
@@ -2880,7 +3270,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "tests_test_workflow_and_updates_testworkflowandupdates_test_bounded_daily_updates_idempotent",
-      "community": 5,
+      "community": 29,
       "norm_label": ".test_bounded_daily_updates_idempotent()"
     },
     {
@@ -2890,7 +3280,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_workflow_and_updates_rationale_1",
-      "community": 5,
+      "community": 29,
       "norm_label": "tests for phase 6 (workflow/resume), phase 7 (forecasting), and phase 8 (daily u"
     },
     {
@@ -4575,6 +4965,700 @@
       "weight": 1.0,
       "source": "tests_test_story_calculations_technicalstests_test_uptrend_needs_fifty_sessions",
       "target": "calculations_technicals_build_technical_snapshot"
+    },
+    {
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "chat_init",
+      "target": "chat_evidence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "chat_init",
+      "target": "chat_evidence_admincontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "chat_init",
+      "target": "chat_evidence_evidence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "chat_init",
+      "target": "chat_evidence_research",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "chat_init",
+      "target": "chat_retrieval",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "chat_init",
+      "target": "chat_retrieval_answer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/__init__.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "chat_init_rationale_1",
+      "target": "chat_init",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/evidence.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "chat_evidence",
+      "target": "chat_evidence_admincontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/evidence.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "chat_evidence",
+      "target": "chat_evidence_evidence",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/evidence.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "chat_evidence",
+      "target": "chat_evidence_research",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_setup",
+      "target": "chat_evidence_admincontext"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_setup",
+      "target": "chat_evidence_research"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "tests_test_chat_retrieval_retrievaltests_setup",
+      "target": "chat_evidence_research"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "tests_test_chat_retrieval_retrievaltests_test_watch_and_published_scenario_questions",
+      "target": "chat_evidence_research"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "chat_policy",
+      "target": "chat_policy_classify",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "chat_policy",
+      "target": "chat_policy_normalize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "chat_policy",
+      "target": "chat_policy_out_of_scope_shared",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "chat_policy",
+      "target": "chat_policy_safe_story_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L67",
+      "weight": 1.0,
+      "source": "chat_policy",
+      "target": "chat_policy_safe_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "chat_policy_rationale_1",
+      "target": "chat_policy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_policy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L73",
+      "weight": 1.0,
+      "source": "chat_policy_safe_story_text",
+      "target": "chat_policy_normalize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L68",
+      "weight": 1.0,
+      "source": "chat_policy_safe_text",
+      "target": "chat_policy_normalize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_policy_normalize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L403",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_policy_normalize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L147",
+      "weight": 1.0,
+      "source": "chat_retrieval_rank",
+      "target": "chat_policy_normalize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_policy_safe_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_policy_safe_story_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/policy.py",
+      "source_location": "L93",
+      "weight": 1.0,
+      "source": "chat_policy_classify",
+      "target": "chat_policy_out_of_scope_shared",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_policy_classify",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L408",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_policy_classify",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L239",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_admin_answer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L402",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_answer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L135",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_expand_terms",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L232",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_fmt_price",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L93",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_metric_answer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L87",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_metrics_of",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L142",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_rank",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_section",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L213",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_select",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L131",
+      "weight": 1.0,
+      "source": "chat_retrieval",
+      "target": "chat_retrieval_tokens",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L244",
+      "weight": 1.0,
+      "source": "chat_retrieval_admin_answer",
+      "target": "chat_retrieval_section",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L410",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_retrieval_section",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "chat_retrieval_metric_answer",
+      "target": "chat_retrieval_section",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L246",
+      "weight": 1.0,
+      "source": "chat_retrieval_admin_answer",
+      "target": "chat_retrieval_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L410",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_retrieval_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "chat_retrieval_metric_answer",
+      "target": "chat_retrieval_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L421",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_retrieval_metrics_of",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L432",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_retrieval_metric_answer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L143",
+      "weight": 1.0,
+      "source": "chat_retrieval_rank",
+      "target": "chat_retrieval_tokens",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L145",
+      "weight": 1.0,
+      "source": "chat_retrieval_rank",
+      "target": "chat_retrieval_expand_terms",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L441",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_retrieval_rank",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L371",
+      "weight": 1.0,
+      "source": "chat_retrieval_admin_answer",
+      "target": "chat_retrieval_select",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L442",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_retrieval_select",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L304",
+      "weight": 1.0,
+      "source": "chat_retrieval_admin_answer",
+      "target": "chat_retrieval_fmt_price",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/chat/retrieval.py",
+      "source_location": "L412",
+      "weight": 1.0,
+      "source": "chat_retrieval_answer",
+      "target": "chat_retrieval_admin_answer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_test_admin_can_answer_buy_sell_and_live_setup_questions",
+      "target": "chat_retrieval_answer"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_test_advice_and_personalization_bypass_model",
+      "target": "chat_retrieval_answer"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L110",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_test_factual_sale_question_is_answerable",
+      "target": "chat_retrieval_answer"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_test_scope_and_live_market_data",
+      "target": "chat_retrieval_answer"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L99",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_test_selects_only_ids_and_filters_evidence_before_generation",
+      "target": "chat_retrieval_answer"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_test_watch_factors_question_never_fails_even_on_empty_model_choice",
+      "target": "chat_retrieval_answer"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "tests_test_chat_retrieval_retrievaltests_test_typed_lookup_and_relative_follow_up",
+      "target": "chat_retrieval_answer"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "tests_test_chat_retrieval_retrievaltests_test_watch_and_published_scenario_questions",
+      "target": "chat_retrieval_answer"
     },
     {
       "relation": "contains",
@@ -6801,6 +7885,17 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L106",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests_test_selects_only_ids_and_filters_evidence_before_generation",
+      "target": "news_gemini_client_geminierror"
+    },
+    {
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "stock_analysis/tests/test_gemini_client.py",
@@ -7815,6 +8910,126 @@
       "weight": 1.0,
       "source": "tests_test_calculations_testcalculations",
       "target": "tests_test_calculations_testcalculations_test_stock_split_adjustment",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy",
+      "target": "tests_test_chat_policy_chatpolicytests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests",
+      "target": "tests_test_chat_policy_chatpolicytests_setup",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L68",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests",
+      "target": "tests_test_chat_policy_chatpolicytests_test_admin_can_answer_buy_sell_and_live_setup_questions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests",
+      "target": "tests_test_chat_policy_chatpolicytests_test_advice_and_personalization_bypass_model",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L109",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests",
+      "target": "tests_test_chat_policy_chatpolicytests_test_factual_sale_question_is_answerable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L86",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests",
+      "target": "tests_test_chat_policy_chatpolicytests_test_scope_and_live_market_data",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests",
+      "target": "tests_test_chat_policy_chatpolicytests_test_selects_only_ids_and_filters_evidence_before_generation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_policy.py",
+      "source_location": "L114",
+      "weight": 1.0,
+      "source": "tests_test_chat_policy_chatpolicytests",
+      "target": "tests_test_chat_policy_chatpolicytests_test_watch_factors_question_never_fails_even_on_empty_model_choice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "tests_test_chat_retrieval",
+      "target": "tests_test_chat_retrieval_retrievaltests",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "tests_test_chat_retrieval_retrievaltests",
+      "target": "tests_test_chat_retrieval_retrievaltests_setup",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "tests_test_chat_retrieval_retrievaltests",
+      "target": "tests_test_chat_retrieval_retrievaltests_test_typed_lookup_and_relative_follow_up",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "stock_analysis/tests/test_chat_retrieval.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "tests_test_chat_retrieval_retrievaltests",
+      "target": "tests_test_chat_retrieval_retrievaltests_test_watch_and_published_scenario_questions",
       "confidence_score": 1.0
     },
     {
@@ -9324,5 +10539,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "63c99f1678b9e259d54cd3d00b34180ad117b45c"
+  "built_at_commit": "c66d7ffd5638bdbc6e80dafc87a650f90d0d52b7"
 }

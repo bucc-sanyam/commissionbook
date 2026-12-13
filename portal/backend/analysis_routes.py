@@ -269,7 +269,6 @@ def analysis_detail(asset_id: str):
 @admin_or_client_required
 def api_research_chat(asset_id):
     import os
-    import os
     import time
     from flask import current_app
     from portal.backend.database import get_db
@@ -298,15 +297,15 @@ def api_research_chat(asset_id):
     ):
         abort(400, description="Reload the story to renew the chat session.")
     reserve_attempt(f"research-chat:{ptype}:{principal}", 10, "Wait up to five minutes before asking again.")
-    research = current_research(asset_id)
+    research = current_research(asset_id, is_admin=is_admin)
     if not research:
         abort(404)
-    valid, context_topic = read_context(context, research)
+    valid, context_topic = read_context(context, research, is_admin=is_admin)
     if not valid or context_topic:
         abort(409, description="This story or session has changed. Reload to continue.")
     topic = None
     if topic_token:
-        valid, topic = read_context(topic_token, research)
+        valid, topic = read_context(topic_token, research, is_admin=is_admin)
         if not valid or not topic:
             abort(409, description="Clear this conversation or reload the story.")
 
@@ -323,18 +322,21 @@ def api_research_chat(asset_id):
         return generate_json(api_key=config.api_key, model=chat_model, timeout=8, max_output_tokens=400, **kwargs)
 
     started = time.monotonic()
-    result = answer(research, question, topic=topic, choose=choose if config.enabled else None)
+    result = answer(research, question, topic=topic, choose=choose if config.enabled else None, is_admin=is_admin)
     db = get_db()
     sid = credential_version(current_app.secret_key, session.get("sid", ""))
     alive = db.execute("SELECT 1 FROM auth_sessions WHERE token_hash = ? AND expires_at > ?",
                        (sid, int(time.time()))).fetchone()
     if not alive:
         abort(401)
-    if not is_admin:
+    if is_admin:
+        if not session.get("admin"):
+            abort(403)
+    else:
         access = db.execute("SELECT value FROM settings WHERE key = 'analysis_client_access'").fetchone()
         if not access or access["value"] != "on":
             abort(403)
-    latest = current_research(asset_id)
+    latest = current_research(asset_id, is_admin=is_admin)
     if not latest or latest.revision != research.revision:
         abort(409, description="This research has changed. Reload the story to continue.")
 
@@ -346,7 +348,7 @@ def api_research_chat(asset_id):
     record_stage_trace({"stage": "research_chat", "asset_id": asset_id,
                         "duration_ms": round((time.monotonic() - started) * 1000), "validation_ok": True})
     response = jsonify(kind=result.kind, sections=sections, as_of=research.as_of,
-                       topic=sign_context(research, result.topic) if result.topic else None)
+                       topic=sign_context(research, result.topic, is_admin=is_admin) if result.topic else None)
     response.headers["Cache-Control"] = "private, no-store"
     return response
 

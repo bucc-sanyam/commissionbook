@@ -192,3 +192,130 @@ class ResearchChatTests(unittest.TestCase):
         for year in range(2000, 2010):
             with self.subTest(year=year):
                 self.assertEqual(answer(bls, f"Net profit FY{year}").kind, "insufficient_evidence")
+
+    def test_published_starters_always_answered_across_stories(self):
+        from portal.backend.research_chat import chat_ui, load_research
+        from portal.backend.story_v2 import normalize_v2_story
+        from stock_analysis.chat import answer
+
+        story = normalize_v2_story(_make_ipo_v1())
+        with self.app.app_context():
+            repo.save_imported_story(
+                asset_id="ipo-acme-starters", stock_name=story["stock_name"], normalized_name="acme solar starters",
+                listing=story["listing"], raw_markdown="Raw", story_payload=story,
+                summary_payload={}, identity_key=story["identity_key"], asset_type="ipo",
+            )
+            for asset_id in ("eq_bls_polymers", "eq_technocraft_ventures", "cmd_mcx_gold", "ipo-acme-starters"):
+                with self.subTest(asset_id=asset_id):
+                    research = load_research(asset_id)
+                    self.assertIsNotNone(research)
+                    # "What factors does the research track?" must always answer when watch/drivers exist
+                    track = answer(research, "What factors does the research track?")
+                    self.assertEqual(track.kind, "answered", f"{asset_id}: {track}")
+                    # Every published starter in the UI must be directly answerable
+                    with self.app.test_request_context(f"/analysis/{asset_id}"):
+                        from flask import session
+                        session["admin"] = False
+                        ui = chat_ui(asset_id)
+                        self.assertIsNotNone(ui)
+                        self.assertFalse(ui["is_admin"])
+                        self.assertNotIn("Can this be bought right now?", ui["starters"])
+                        for starter in ui["starters"]:
+                            res = answer(research, starter)
+                            self.assertEqual(res.kind, "answered", f"{asset_id} starter {starter!r}: {res}")
+                        session["admin"] = True
+                        admin_ui = chat_ui(asset_id)
+                        self.assertTrue(admin_ui["is_admin"])
+                        self.assertIn("Can this be bought right now?", admin_ui["starters"])
+
+    def test_can_this_be_bought_right_now_admin_only_and_hidden_from_clients(self):
+        from stock_analysis.calculations.technicals import build_technical_snapshot
+
+        candles = [
+            {"time": 1_796_000_000 + i * 86400, "open": 225.0 + i, "high": 227.0 + i,
+             "low": 224.0 + i, "close": 226.0 + i, "volume": 10000}
+            for i in range(25)
+        ]
+        snapshot = build_technical_snapshot(candles, subject="BLS Polymers", unit="₹ / share")
+        snapshot.update({"symbol": "BLSPOLY.NS", "label": "NSE: BLSPOLY", "currency": "INR",
+                         "source": "Yahoo Finance chart data (end of day)", "source_kind": "feed"})
+        with self.app.app_context():
+            repo.save_admin_signals_batch([{
+                "signal_id": "sig_test_buy",
+                "asset_id": "eq_bls_polymers",
+                "asset_name": "BLS Polymers",
+                "asset_type": "equity",
+                "symbol": "BLSPOLY.NS",
+                "currency": "INR",
+                "price_unit": "₹ / share",
+                "price_basis": "NSE: BLSPOLY close",
+                "is_proxy": False,
+                "action": "BUY",
+                "horizon": "Medium-term (3–12M)",
+                "entry_price": 240.0,
+                "target_price": 295.0,
+                "stop_loss": 215.0,
+                "confidence": "High",
+                "rationale": "Margin expansion from 4.3% to 12.0% with positive operating cash flow.",
+                "invalidation": "Close below ₹215 on rising borrowings.",
+                "created_at": "2026-12-11T10:30:00+00:00",
+                "model": "gemini-3.5-flash-lite",
+                "outcome": None,
+            }], generated_at="2026-12-11T10:30:00+00:00", model="gemini-3.5-flash-lite")
+            repo.save_market_snapshot("eq_bls_polymers", snapshot)
+            get_db().commit()
+
+        # 1. Signed-in client (even when reader chat flag is on) never gets the admin call or buy answer
+        self.login_reader()
+        client_reply = self.ask("can this be bought right now?")
+        self.assertEqual(client_reply.status_code, 200)
+        self.assertEqual(client_reply.json["kind"], "advice_redirect")
+        client_text = " ".join(s["text"] for s in client_reply.json["sections"])
+        self.assertNotIn("295.00", client_text)
+        self.assertNotIn("250.00", client_text)
+        self.assertNotIn("Call Tracker", " ".join(c["label"] for s in client_reply.json["sections"] for c in s["citations"]))
+
+        # 2. Admin gets the desk call + market setup + research balance
+        admin = self.app.test_client()
+        nonce = re.search(r'name="csrf-token" content="([^"]+)"', admin.get("/login").text)[1]
+        self.assertEqual(admin.post("/login", data={
+            "csrf_token": nonce, "login_type": "admin", "password": "admin-test-password",
+        }).status_code, 302)
+        story = admin.get(self.path)
+        self.assertEqual(story.status_code, 200)
+        self.assertIn("Can this be bought right now?", story.text)
+        admin_ctx = unescape(re.search(r'data-context="([^"]+)"', story.text)[1])
+        admin_csrf = re.search(r'name="csrf-token" content="([^"]+)"', story.text)[1]
+        # Client cannot replay admin context token
+        self.assertEqual(self.ask("can this be bought right now?", context=admin_ctx).status_code, 409)
+        admin_reply = admin.post(self.endpoint, headers={"X-CSRF-Token": admin_csrf}, json={
+            "question": "can this be bought right now?",
+            "context": admin_ctx,
+        })
+        self.assertEqual(admin_reply.status_code, 200, admin_reply.text)
+        self.assertEqual(admin_reply.json["kind"], "answered")
+        full = " ".join(s["text"] for s in admin_reply.json["sections"])
+        self.assertIn("BUY", full)
+        self.assertIn("₹240.00", full)
+        self.assertIn("₹295.00", full)
+        self.assertIn("₹250.00", full)
+        self.assertIn("RSI(14)", full)
+        # Admin also gets published starter answers without "isn't covered"
+        track_reply = admin.post(self.endpoint, headers={"X-CSRF-Token": admin_csrf}, json={
+            "question": "What factors does the research track?",
+            "context": admin_ctx,
+        })
+        self.assertEqual(track_reply.status_code, 200)
+        self.assertEqual(track_reply.json["kind"], "answered")
+        self.assertNotIn("isn’t covered", " ".join(s["text"] for s in track_reply.json["sections"]))
+
+        # 3. Admin also gets an answer on assets without a stored admin call yet
+        gold_story = admin.get("/analysis/cmd_mcx_gold")
+        gold_ctx = unescape(re.search(r'data-context="([^"]+)"', gold_story.text)[1])
+        gold_csrf = re.search(r'name="csrf-token" content="([^"]+)"', gold_story.text)[1]
+        gold_reply = admin.post("/analysis/api/stories/cmd_mcx_gold/chat",
+                                headers={"X-CSRF-Token": gold_csrf},
+                                json={"question": "can this be bought right now?", "context": gold_ctx})
+        self.assertEqual(gold_reply.status_code, 200)
+        self.assertEqual(gold_reply.json["kind"], "answered")
+        self.assertIn("No stored admin Gemini call", gold_reply.json["sections"][0]["text"])

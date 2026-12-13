@@ -10,7 +10,11 @@
     <button class="btn btn-sm" type="button" data-chat-close>Close</button>
   </header>
   <div class="story-chat__body">
+    {% if research_chat.is_admin %}
+    <p class="story-chat__intro">Explore the published research, live technical setup, and admin desk calls. For internal admin use.</p>
+    {% else %}
     <p class="story-chat__intro">Explore the published research and its sources. AI may help select passages. For education only.</p>
+    {% endif %}
     <div class="story-chat__starters" data-chat-starters aria-label="Suggested questions">
       {% for starter in research_chat.starters %}
       <button type="button" class="btn btn-sm" data-chat-starter>{{ starter }}</button>

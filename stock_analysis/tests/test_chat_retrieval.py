@@ -20,3 +20,13 @@ class RetrievalTests(unittest.TestCase):
         follow_up = answer(self.research, "And the previous year?", topic=result.topic)
         self.assertIn("₹25 crore", follow_up.sections[0].text)
         self.assertEqual(answer(self.research, "Cash flow for FY2010?").kind, "insufficient_evidence")
+
+    def test_watch_and_published_scenario_questions(self):
+        rich = Research("gold", "v1", "MCX Gold", "2026-12-08", (
+            Evidence("E1", "verdict", "What the research tracks and watches", "watch", "Watch central bank buying and US real yields."),
+            Evidence("E2", "verdict", "Scenarios", "scenario", "Real yields fall case: ETF inflows accelerate."),
+            Evidence("E3", "demand", "Who is buying gold right now?", "passage", "Central banks and ETFs led Q3 demand."),
+        ))
+        self.assertEqual(answer(rich, "What factors does the research track?").kind, "answered")
+        self.assertEqual(answer(rich, "What is the bull case?").kind, "answered")
+        self.assertEqual(answer(rich, "Who is buying gold right now?").kind, "answered")
