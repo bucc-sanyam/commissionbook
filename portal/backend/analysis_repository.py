@@ -628,17 +628,16 @@ def save_imported_story(
     return {"asset_id": target_id, "publication_state": publication_state, "updated_at": now}
 
 
-def get_imported_story(asset_id: str, include_drafts: bool = False) -> Optional[dict[str, Any]]:
+def get_imported_story(asset_id: str, include_drafts: bool = False, *, exact: bool = False) -> Optional[dict[str, Any]]:
     try:
         from flask import has_app_context
         if not has_app_context():
             return None
         from portal.backend.database import get_db
         db = get_db()
-        row = db.execute(
-            "SELECT * FROM imported_stock_stories WHERE asset_id = ? OR normalized_name = ?",
-            (asset_id, asset_id.replace("-", " ")),
-        ).fetchone()
+        where = "asset_id = ?" if exact else "asset_id = ? OR normalized_name = ?"
+        params = (asset_id,) if exact else (asset_id, asset_id.replace("-", " "))
+        row = db.execute(f"SELECT * FROM imported_stock_stories WHERE {where}", params).fetchone()
         if not row:
             return None
         if not include_drafts and row["publication_state"] != "published":

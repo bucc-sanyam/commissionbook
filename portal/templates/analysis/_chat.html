@@ -1,0 +1,36 @@
+<button type="button" class="btn btn-secondary story-chat-trigger" data-chat-open>Ask about this research</button>
+<dialog class="story-chat" aria-labelledby="story-chat-title" data-research-chat
+  data-endpoint="{{ url_for('analysis.api_research_chat', asset_id=research_chat.asset_id) }}"
+  data-context="{{ research_chat.context }}">
+  <header class="story-chat__header">
+    <div>
+      <h2 id="story-chat-title">Ask about {{ research_chat.name }}</h2>
+      {% if research_chat.as_of %}<p>Research dated {{ research_chat.as_of }}</p>{% endif %}
+    </div>
+    <button class="btn btn-sm" type="button" data-chat-close>Close</button>
+  </header>
+  <div class="story-chat__body">
+    <p class="story-chat__intro">Explore the published research and its sources. AI may help select passages. For education only.</p>
+    <div class="story-chat__starters" data-chat-starters aria-label="Suggested questions">
+      {% for starter in research_chat.starters %}
+      <button type="button" class="btn btn-sm" data-chat-starter>{{ starter }}</button>
+      {% endfor %}
+    </div>
+    <div class="story-chat__log" role="log" aria-label="Conversation" aria-live="polite"></div>
+  </div>
+  <div class="story-chat__footer">
+    <p data-chat-status role="status"></p>
+    <form data-chat-form>
+      <label for="story-chat-question">Question</label>
+      <div class="story-chat__input">
+        <input id="story-chat-question" name="question" required maxlength="500" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Ask</button>
+      </div>
+    </form>
+    <div class="story-chat__controls">
+      <button type="button" class="btn btn-sm" data-chat-cancel hidden>Cancel request</button>
+      <button type="button" class="btn btn-sm" data-chat-retry hidden>Retry</button>
+      <button type="button" class="btn btn-sm" data-chat-clear>Clear conversation</button>
+    </div>
+  </div>
+</dialog>

@@ -5,6 +5,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=19) }}">
+{% if research_chat %}<link rel="stylesheet" href="{{ url_for('static', filename='analysis-chat.css', v=1) }}">{% endif %}
 {% endblock %}
 
 {% macro money(value, currency='INR') -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or
@@ -92,6 +93,7 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       {% endif %}
       {% set _meta_date = ('Research as of ' ~ (research.as_of or 'unavailable')) if asset.is_imported else ('Reviewed ' ~ research.reviewed) %}
       <p class="story-meta">{{ _meta_date }} · {{ chapters|length }} chapters · Educational content, not investment advice</p>
+      {% if research_chat and not preview_form %}{% include 'analysis/_chat.html' %}{% endif %}
       {% if is_admin and not preview_form %}
       {% if imported_asset_id %}
       <div class="story-admin-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
@@ -1015,6 +1017,7 @@ story.market.currency else asset.currency)) | default('INR', true) %}
   'subject': story.market.subject
 }|tojson }}</script>
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
-<script src="{{ url_for('static', filename='analysis-story.js', v=12) }}"></script>
+<script src="{{ url_for('static', filename='analysis-story.js', v=13) }}"></script>
 <script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
+{% if research_chat and not preview_form %}<script src="{{ url_for('static', filename='analysis-chat.js', v=1) }}" defer></script>{% endif %}
 {% endblock %}

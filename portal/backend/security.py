@@ -47,6 +47,9 @@ def configure_app(app, overrides=None):
         "PERMANENT_SESSION_LIFETIME": timedelta(days=30),
         "SESSION_REFRESH_EACH_REQUEST": True,
         "CRON_SECRET": os.environ.get("CRON_SECRET", ""),
+        "RESEARCH_CHAT_ENABLED": os.environ.get("RESEARCH_CHAT_ENABLED") == "1",
+        "RESEARCH_CHAT_READERS_ENABLED": os.environ.get("RESEARCH_CHAT_READERS_ENABLED") == "1",
+        "RESEARCH_CHAT_NEWS_ENABLED": os.environ.get("RESEARCH_CHAT_NEWS_ENABLED") == "1",
         "SEND_FILE_MAX_AGE_DEFAULT": 0,
     }
     if overrides:
@@ -228,7 +231,7 @@ def secure_response(response):
     if request.endpoint == "static" and response.status_code in (200, 206, 304):
         response.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800"
     else:
-        response.headers["Cache-Control"] = "no-store"
+        response.headers["Cache-Control"] = "private, no-store" if request.endpoint == "analysis.api_research_chat" else "no-store"
     if current_app.config["PRODUCTION"]:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
     return response

@@ -176,6 +176,30 @@
     return lines;
   }
 
+  function lineChart(el, labels, values, opts) {
+    const points = values.map((value, i) => ({value, label: labels[i]}))
+      .filter(point => Number.isFinite(point.value));
+    if (!points.length) return;
+    const width = Math.max(el.clientWidth, 260);
+    const height = opts.height;
+    const low = Math.min(...points.map(point => point.value));
+    const high = Math.max(...points.map(point => point.value));
+    const span = high - low || 1;
+    const svg = node("svg", {viewBox: `0 0 ${width} ${height}`, "aria-hidden": "true"});
+    points.forEach((point, i) => {
+      point.x = points.length === 1 ? width / 2 : 27 + i * (width - 54) / (points.length - 1);
+      point.y = height - 33 - (point.value - low) * (height - 63) / span;
+    });
+    svg.append(node("polyline", {points: points.map(point => `${point.x},${point.y}`).join(" "),
+      fill: "none", stroke: "var(--s-accent)", "stroke-width": 2}));
+    for (const point of points) {
+      svg.append(node("circle", {cx: point.x, cy: point.y, r: 3, fill: "var(--s-accent)"}));
+      svg.append(node("text", {x: point.x, y: point.y - 8, "text-anchor": "middle", class: "value-label"}, opts.format(point.value)));
+      svg.append(node("text", {x: point.x, y: height - 8, "text-anchor": "middle"}, shortYear(point.label, width)));
+    }
+    el.replaceChildren(svg);
+  }
+
   function formatHbarValue(value, unit) {
     const n = Number(value);
     if (unit === "₹ Cr") return `₹${n.toLocaleString("en-IN")} Cr`;

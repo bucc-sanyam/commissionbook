@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Optional
 from pathlib import Path
 
@@ -155,6 +156,7 @@ def analysis_briefing():
 @admin_or_client_required
 def analysis_detail(asset_id: str):
     from portal.backend.daily_briefing import asset_news
+    from portal.backend.research_chat import chat_ui
 
     ptype, pid = _current_principal()
     is_admin = ptype == "admin"
@@ -202,6 +204,7 @@ def analysis_detail(asset_id: str):
             admin_signal=admin_sig,
             asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
             daily_concept=None,
+            research_chat=chat_ui(imported["asset_id"]),
             active_nav="analysis",
         )
     bundle = repo.get_asset_bundle(asset_id, include_drafts=is_admin)
@@ -247,6 +250,7 @@ def analysis_detail(asset_id: str):
             admin_signal=admin_sig,
             asset_options=[item["asset"] for item in repo.list_assets(include_drafts=is_admin)],
             daily_concept=daily_concept.to_dict() if daily_concept else None, active_nav="analysis",
+            research_chat=chat_ui(asset_id),
         )
     return render_template(
         "analysis/detail.html",
@@ -259,6 +263,92 @@ def analysis_detail(asset_id: str):
         progress={k: v.to_dict() for k, v in progress.items()},
         active_nav="analysis",
     )
+
+
+@analysis_bp.post("/api/stories/<asset_id>/chat")
+@admin_or_client_required
+def api_research_chat(asset_id):
+    import os
+    import os
+    import time
+    from flask import current_app
+    from portal.backend.database import get_db
+    from portal.backend.research_chat import current_research, enabled, read_context, sign_context
+    from portal.backend.security import credential_version
+    from portal.backend.web import reserve_attempt
+    from stock_analysis.chat import answer
+    from stock_analysis.news import BriefingConfig
+    from stock_analysis.news.gemini_client import generate_json
+    from stock_analysis.observability import record_stage_trace
+
+    ptype, principal = _current_principal()
+    is_admin = ptype == "admin"
+    if not enabled(is_admin=is_admin):
+        abort(404)
+    if (request.content_length or 0) > 8192:
+        abort(413)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or set(data) - {"question", "context", "topic"}:
+        abort(400, description="Send only a question and the story context.")
+    question, context, topic_token = data.get("question"), data.get("context"), data.get("topic")
+    if not isinstance(question, str) or not question.strip() or len(question) > 500:
+        abort(400, description="Enter a question of up to 500 characters.")
+    if not isinstance(context, str) or len(context) > 2048 or (
+        topic_token is not None and (not isinstance(topic_token, str) or len(topic_token) > 2048)
+    ):
+        abort(400, description="Reload the story to renew the chat session.")
+    reserve_attempt(f"research-chat:{ptype}:{principal}", 10, "Wait up to five minutes before asking again.")
+    research = current_research(asset_id)
+    if not research:
+        abort(404)
+    valid, context_topic = read_context(context, research)
+    if not valid or context_topic:
+        abort(409, description="This story or session has changed. Reload to continue.")
+    topic = None
+    if topic_token:
+        valid, topic = read_context(topic_token, research)
+        if not valid or not topic:
+            abort(409, description="Clear this conversation or reload the story.")
+
+    config = BriefingConfig.from_env()
+    chat_model = os.environ.get("RESEARCH_CHAT_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+
+    def choose(**kwargs):
+        from stock_analysis.news import GeminiError
+        from werkzeug.exceptions import TooManyRequests
+        try:
+            reserve_attempt("research-chat:provider", 60, "The chat is busy. Try again shortly.")
+        except TooManyRequests:
+            raise GeminiError("local_budget") from None
+        return generate_json(api_key=config.api_key, model=chat_model, timeout=8, max_output_tokens=400, **kwargs)
+
+    started = time.monotonic()
+    result = answer(research, question, topic=topic, choose=choose if config.enabled else None)
+    db = get_db()
+    sid = credential_version(current_app.secret_key, session.get("sid", ""))
+    alive = db.execute("SELECT 1 FROM auth_sessions WHERE token_hash = ? AND expires_at > ?",
+                       (sid, int(time.time()))).fetchone()
+    if not alive:
+        abort(401)
+    if not is_admin:
+        access = db.execute("SELECT value FROM settings WHERE key = 'analysis_client_access'").fetchone()
+        if not access or access["value"] != "on":
+            abort(403)
+    latest = current_research(asset_id)
+    if not latest or latest.revision != research.revision:
+        abort(409, description="This research has changed. Reload the story to continue.")
+
+    story_path = url_for("analysis.analysis_detail", asset_id=research.asset_id)
+    sections = [{"label": section.label, "text": section.text, "citations": [
+        {"label": anchor.replace("-", " ").replace("_", " ").capitalize(), "href": story_path + "#" + anchor}
+        for anchor in dict.fromkeys(section.anchors) if re.fullmatch(r"[a-z][a-z0-9_-]{0,60}", anchor)
+    ] + [{"label": label, "href": href} for label, href in section.links]} for section in result.sections]
+    record_stage_trace({"stage": "research_chat", "asset_id": asset_id,
+                        "duration_ms": round((time.monotonic() - started) * 1000), "validation_ok": True})
+    response = jsonify(kind=result.kind, sections=sections, as_of=research.as_of,
+                       topic=sign_context(research, result.topic) if result.topic else None)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @analysis_bp.route("/glossary", methods=["GET"])

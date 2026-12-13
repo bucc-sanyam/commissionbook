@@ -2283,7 +2283,7 @@ def create_app(config=None):
         }
 
     def error_response(status, title, message):
-        if request.path.startswith("/api/"):
+        if request.path.startswith("/api/") or request.endpoint == "analysis.api_research_chat":
             return jsonify(error=message), status
         g.error_response = True
         return render_template("error.html", status=status, title=title, message=message), status
