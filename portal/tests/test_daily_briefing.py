@@ -244,6 +244,9 @@ class DailyBriefingTests(unittest.TestCase):
         review = self.client.get("/analysis/admin/review").text
         self.assertIn("https://example.org/rbi", review)
         self.assertIn('class="diff-line is-add"', review)
+        self.assertIn("Preview briefing", review)
+        self.assertIn("Unpublished preview", review)
+        self.assertEqual(self.client.get(f"/analysis/briefing?id={resp.json['briefing_id']}").status_code, 404)
         self.client.post("/analysis/admin/review/approve-all",
                          data={"csrf_token": self.token("/analysis/admin/review")})
         self.assertIn("News impact ·", self.client.get("/analysis/eq_bls_polymers").text)
@@ -281,6 +284,14 @@ class DailyBriefingTests(unittest.TestCase):
              patch("stock_analysis.news.briefing.generate_json", side_effect=inspect_prompt):
             candidate = self.client.post(f"/analysis/api/daily-briefing?slot=manual&run_id={run_id}", headers=headers)
         self.assertEqual(candidate.json["publication"], "awaiting_review")
+        page = self.client.get("/analysis/admin/review")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("no-store", page.headers["Cache-Control"])
+        for label in ("Preview briefing", "Index outlook", "What this means for covered stories",
+                      "Staged market prices", "Published close", "Proposed close", "₹105.00", "BLS Polymers"):
+            self.assertIn(label, page.text)
+        self.assertEqual(self.client.get(f"/analysis/briefing?id={run_id}").status_code, 404)
+        self.assertNotEqual(self.app.test_client().get("/analysis/admin/review").status_code, 200)
         with self.app.app_context():
             self.assertEqual(repo.get_market_snapshot(asset)["last"]["close"], 100)
             self.assertIsNone(repo.get_latest_daily_briefing())

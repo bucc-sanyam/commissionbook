@@ -1,5 +1,5 @@
 {% extends "base.html" if is_admin else "analysis/_reader.html" %}
-{% from "analysis/_briefing_snapshot.html" import snapshot %}
+{% from "analysis/_briefing_snapshot.html" import briefing_update, snapshot %}
 {% block title %}Daily market briefing{% endblock %}
 {% block breadcrumb %}Daily market briefing{% endblock %}
 {% block extra_head %}
@@ -106,35 +106,7 @@
   {% if selected %}
     <h2>{{ selected_label }}</h2>
     <p class="briefing-meta">{{ human_time(selected_time.isoformat() if selected_time else selected.generated_at) }} IST{% if selected.status == 'partial' %} · Partial coverage{% endif %}</p>
-    <p>{{ (selected.market or {}).get('summary', '') }}</p>
-    {% if selected_events.markets or selected_events.technology %}
-    <h3>News in this update</h3>
-    {% for key, title in categories %}
-    {% if selected_events[key] %}
-    <h4>{{ title }}</h4>
-    {% for event in selected_events[key] %}
-    <article class="briefing-full-story">
-      <strong>{{ event.title }}</strong>
-      {% for paragraph in event.report or () %}<p>{{ paragraph.text }} <span class="briefing-meta">— {{ paragraph.publisher }}</span></p>{% endfor %}
-      <div class="briefing-links">
-        {% for source in event.sources.values() %}
-        <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">Read original · {{ source.publisher }}</a>
-        {% endfor %}
-      </div>
-    </article>
-    {% endfor %}
-    {% endif %}
-    {% endfor %}
-    {% elif selected_items %}
-    <h3>Headlines in this update</h3>
-    <ul class="briefing-headlines">
-      {% for item in selected_items %}
-      <li><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
-        <span class="briefing-meta"> · {{ item.source }} · {{ item.published_human }} IST</span></li>
-      {% endfor %}
-    </ul>
-    {% endif %}
-    {{ snapshot(selected, assets, 'selected', is_admin) }}
+    {{ briefing_update(selected, selected_events, selected_items, assets, 'selected', categories) }}
   {% else %}
     {% for day in days %}
       {% if day.date == today %}

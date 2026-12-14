@@ -746,13 +746,31 @@ def mark_admin_signal_outcome_route(signal_id: str):
 @analysis_bp.route("/admin/review", methods=["GET"])
 @admin_only_required
 def review_pending_updates():
-    from portal.backend.daily_briefing import SLOTS, _human
+    from portal.backend.briefing_archive import briefing_events
+    from portal.backend.daily_briefing import SLOTS, _human, summary_lead, top_market_items
     from portal.backend.research_refresh import pending_runs
+
+    def preview(briefing):
+        if not briefing:
+            return None
+        return {"briefing": briefing, "events": briefing_events(briefing), "lead": summary_lead(briefing, 1),
+                "items": top_market_items(briefing, 10)}
+
     pending = repo.list_pending_updates()
+    runs = pending_runs() if repo.refresh_ledger_available() else []
+    published_assets = {item["asset"]["asset_id"]: item["asset"] for item in repo.list_assets(include_drafts=False)}
+    legacy = pending["briefing"]
+    legacy_preview = None
+    if legacy:
+        briefing = repo.get_daily_briefing(legacy["briefing_id"], include_unpublished=True)
+        if briefing and briefing["status"] == "staged":
+            legacy_preview = preview({**briefing, "status": legacy["final_status"]})
     return render_template(
         "analysis/review.html",
         pending=pending,
-        refresh_runs=pending_runs() if repo.refresh_ledger_available() else [],
+        refresh_runs=[{**run, "preview": preview(run["briefing"])} for run in runs],
+        legacy_preview=legacy_preview,
+        assets=published_assets,
         pending_count=len(pending["market"]) + (1 if pending["briefing"] else 0),
         slots=SLOTS,
         human_time=_human,

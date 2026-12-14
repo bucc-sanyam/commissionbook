@@ -1,0 +1,114 @@
+{% from "analysis/_briefing_snapshot.html" import briefing_update %}
+
+{% macro staged_briefing(preview, assets, prefix) %}
+  {% if preview %}
+    {% set briefing = preview.briefing %}
+    <div class="review-overview">
+      {% if briefing.status == 'partial' %}<span class="impact-chip impact-mixed">Partial coverage</span>{% endif %}
+      {% if preview.lead %}<p>{{ preview.lead }}</p>{% endif %}
+    </div>
+    <details class="review-panel">
+      <summary>Preview briefing</summary>
+      <div class="review-panel-body review-preview">
+        <p class="review-preview-label">Unpublished preview</p>
+        {% if briefing.status == 'partial' %}<p class="muted">Some sources or stories could not be covered in this refresh.</p>{% endif %}
+        {{ briefing_update(briefing, preview.events, preview.items, assets, prefix,
+                           (('markets', 'Markets'), ('technology', 'Technology')), true) }}
+      </div>
+    </details>
+  {% endif %}
+{% endmacro %}
+
+{% macro values(row) %}
+  {% if row.changed %}
+  <div class="review-compare">
+    <div class="diff-line is-del">
+      <span class="review-column-label">Published</span>
+      <span>{{ row.old if row.old is not none and row.old != '' else '—' }}</span>
+    </div>
+    <div class="diff-line is-add">
+      <span class="review-column-label">Proposed</span>
+      <span>{{ row.new if row.new is not none and row.new != '' else '—' }}</span>
+    </div>
+  </div>
+  {% else %}
+  <div class="diff-line is-same"><span>{{ row.new if row.new is not none and row.new != '' else '—' }}</span></div>
+  {% endif %}
+{% endmacro %}
+
+{% macro change_list(rows, assets) %}
+  {% set changed = rows | selectattr('changed') | list %}
+  {% if changed %}
+  <details class="review-panel">
+    <summary>Briefing changes <span class="review-count">{{ changed | length }}</span></summary>
+    <div class="review-panel-body">
+      {% for row in changed %}
+      <article class="review-change">
+        <h3>{{ assets[row.field].name if row.field in assets else row.field }}</h3>
+        {{ values(row) }}
+      </article>
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
+{% endmacro %}
+
+{% macro sources(entries) %}
+  {% if entries %}
+  <details class="review-panel">
+    <summary>Sources <span class="review-count">{{ entries | length }}</span></summary>
+    <ul class="review-panel-body review-source-list">
+      {% for source in entries if source.url and source.url.startswith(('https://', 'http://')) %}
+      <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+        {% if source.source %}<span class="muted"> · {{ source.source }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+{% endmacro %}
+
+{% macro market_preview(markets, assets, label) %}
+  {% if markets %}
+  <details class="review-panel">
+    <summary>{{ label }} <span class="review-count">{{ markets | length }}</span></summary>
+    <div class="review-panel-body">
+      <div class="review-table-scroll" role="region" aria-label="Staged market prices" tabindex="0">
+        <table class="review-table">
+          <thead><tr><th scope="col">Instrument</th><th scope="col">Published close</th><th scope="col">Proposed close</th></tr></thead>
+          <tbody>
+            {% for item in markets %}
+            {% set close = item.diff | selectattr('field', 'equalto', 'Latest close') | first | default({}) %}
+            <tr>
+              <th scope="row">{{ assets[item.asset_id].name if item.asset_id in assets else (item.asset_name or item.label or item.symbol or item.asset_id) }}
+                {% if item.symbol %}<span class="review-meta">{{ item.symbol }}{% if item.is_proxy %} · Proxy{% endif %}</span>{% endif %}
+              </th>
+              <td>{{ close.old or '—' }}</td>
+              <td class="{{ 'review-proposed' if close.changed else '' }}">{{ close.new or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% for item in markets %}
+      {% set changes = item.diff | selectattr('changed') | list %}
+      {% if changes or item.source_url %}
+      <details class="review-panel review-market-details">
+        <summary>{{ assets[item.asset_id].name if item.asset_id in assets else (item.asset_name or item.label or item.symbol or item.asset_id) }}
+          <span class="review-count">{{ changes | length }}</span>
+        </summary>
+        <div class="review-panel-body">
+          {% for row in changes %}
+          <article class="review-change"><h3>{{ row.field }}</h3>{{ values(row) }}</article>
+          {% endfor %}
+          {% if item.source_url and item.source_url.startswith(('https://', 'http://')) %}
+          <p><a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ item.source_label or 'Market data source' }} ↗</a></p>
+          {% endif %}
+        </div>
+      </details>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
+{% endmacro %}

@@ -321,18 +321,26 @@ def resume(run_id, trigger, part, *, slot=None):
 
 def pending_runs():
     rows = get_db().execute(
-        "SELECT run_id FROM analysis_refresh_runs WHERE publication = 'awaiting_review' ORDER BY created_at DESC LIMIT 14"
+        "SELECT run_id, created_at, payload FROM analysis_refresh_runs "
+        "WHERE trigger = 'admin' AND publication = 'awaiting_review' ORDER BY created_at DESC LIMIT 14"
     ).fetchall()
     result = []
     latest = repo.get_latest_daily_briefing()
     for row in rows:
-        run = _row(row["run_id"])
-        data = run["data"]
-        diff, sources = news._briefing_diff_and_sources(latest, data.get("briefing") or {})
+        data = json.loads(row["payload"])
+        briefing = data.get("briefing") or {}
+        diff, sources = news._briefing_diff_and_sources(latest, briefing)
+        changes = []
         for aid, candidate in data["candidates"].items():
-            diff.extend({**item, "field": f"{candidate.get('label', aid)} · {item['field']}"}
-                        for item in market.build_market_diff(data["base"][aid], candidate))
-        result.append({"run_id": run["run_id"], "created_at": run["created_at"], "diff": diff, "sources": sources})
+            changes.append({
+                "asset_id": aid, "symbol": candidate.get("symbol"), "is_proxy": candidate.get("is_proxy"),
+                "label": candidate.get("label"), "source_label": candidate.get("source"),
+                "source_url": market.source_url_for_symbol(candidate.get("symbol")),
+                "diff": market.build_market_diff(data["base"].get(aid), candidate),
+            })
+        result.append({"run_id": row["run_id"], "created_at": row["created_at"], "diff": diff, "sources": sources,
+                       "briefing": {**briefing, "briefing_id": row["run_id"]} if briefing else None,
+                       "markets": changes})
     return result
 
 

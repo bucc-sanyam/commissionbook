@@ -1105,3 +1105,34 @@ html:has(.story) { scroll-behavior: smooth; }
 @media (max-width: 650px) {
   .briefing-news-columns { grid-template-columns: 1fr; }
 }
+
+.review-overview { margin-block: .9rem; max-width: 72ch; }
+.review-overview p { margin: .4rem 0 0; line-height: 1.55; }
+.review-panel { margin-top: .65rem; border: 1px solid var(--line); border-radius: .6rem; }
+.review-panel > summary { padding: .65rem .8rem; cursor: pointer; font-weight: 600; }
+.review-panel[open] > summary { border-bottom: 1px solid var(--line); }
+.review-panel-body { padding: .85rem; min-width: 0; }
+.review-count, .review-meta, .review-column-label { color: var(--muted); font-size: .82rem; }
+.review-count { margin-inline-start: .4rem; font-variant-numeric: tabular-nums; }
+.review-meta, .review-column-label { display: block; }
+.review-preview { max-width: 960px; margin-inline: auto; }
+.review-preview-label { color: var(--s-accent); font-weight: 700; }
+.review-preview .briefing-impact-grid { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+.review-compare { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
+.review-compare .diff-line { display: block; font-family: inherit; line-height: 1.5; border-radius: .35rem; }
+.review-compare .review-column-label { color: inherit; font-weight: 600; margin-bottom: .2rem; }
+.review-change + .review-change { margin-top: .85rem; }
+.review-change h3 { margin: 0 0 .35rem; font-size: .95rem; }
+.review-source-list { margin: 0; padding-inline-start: 1.8rem; overflow-wrap: anywhere; }
+.review-source-list li + li { margin-top: .4rem; }
+.review-table-scroll { overflow-x: auto; }
+.review-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.review-table :is(th, td) { padding: .55rem .5rem; border-bottom: 1px solid var(--line); text-align: left; }
+.review-table td { white-space: nowrap; }
+.review-proposed { color: var(--s-accent); font-weight: 700; }
+@media (max-width: 620px) {
+  .review-card { padding: .85rem; }
+  .review-compare { grid-template-columns: minmax(0, 1fr); }
+  .review-panel-body { padding: .65rem; }
+  .review-table { min-width: 26rem; }
+}

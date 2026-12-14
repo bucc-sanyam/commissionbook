@@ -1,21 +1,23 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf with context %}
+{% from "analysis/_review_sections.html" import staged_briefing, change_list, sources, market_preview %}
 {% block title %}Review pending market &amp; news updates{% endblock %}
 {% block breadcrumb %}Review updates{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=19) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=21) }}">
 {% endblock %}
 
 {% block content %}
 <div class="story review-page">
+  {% set queue_count = pending_count + (refresh_runs | length) %}
   <nav class="admin-research-tabs" aria-label="Admin research views">
     <a class="admin-tab" href="{{ url_for('analysis.analysis_index') }}">Research stories</a>
     <a class="admin-tab" href="{{ url_for('analysis.admin_signals_view') }}">
       Admin Call Tracker <span class="badge">Admin only</span>
     </a>
     <a class="admin-tab is-active" href="{{ url_for('analysis.review_pending_updates') }}" aria-current="page">
-      Pending review{% if pending_count %} <span class="badge badge-amber">{{ pending_count }}</span>{% endif %}
+      Pending review{% if queue_count %} <span class="badge badge-amber">{{ queue_count }}</span>{% endif %}
     </a>
   </nav>
   <header class="library-hero">
@@ -24,19 +26,18 @@
       <span aria-hidden="true">/</span>
       <span>Pending review</span>
     </nav>
-    <p class="story-kicker">Human-in-the-loop review</p>
     <h1>Pending market &amp; news changes</h1>
-    <p class="story-hook">Manual refreshes wait here for approval. Scheduled refreshes publish validated results automatically.</p>
+    <p class="story-hook">Preview staged updates and compare them with published research before approving.</p>
     <div class="library-actions" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
       <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
       {% if pending_count %}
       <form method="post" action="{{ url_for('analysis.approve_all_pending_updates_route') }}" style="display:inline;">
         {{ csrf() }}
-        <button type="submit" class="btn btn-primary">Approve all ({{ pending_count }})</button>
+        <button type="submit" class="btn btn-primary">Approve {{ pending_count }} separate update{{ "s" if pending_count != 1 }}</button>
       </form>
-      <form method="post" action="{{ url_for('analysis.discard_all_pending_updates_route') }}" style="display:inline;" data-confirm="Discard all pending updates? Live stories will remain unchanged.">
+      <form method="post" action="{{ url_for('analysis.discard_all_pending_updates_route') }}" style="display:inline;" data-confirm="Discard the separate market and briefing updates?">
         {{ csrf() }}
-        <button type="submit" class="btn" style="border-color:var(--negative);color:var(--negative);">Discard all</button>
+        <button type="submit" class="btn" style="border-color:var(--negative);color:var(--negative);">Discard separate updates</button>
       </form>
       {% endif %}
     </div>
@@ -47,10 +48,10 @@
   {% endif %}
 
   {% for run in refresh_runs|default([]) %}
-  <section class="review-card">
+  <section class="review-card" aria-labelledby="review-run-{{ run.run_id }}">
     <div class="review-card-head">
       <div>
-        <h2>Combined market and news refresh</h2>
+        <h2 id="review-run-{{ run.run_id }}">Combined market and news refresh</h2>
         <p class="muted">Started {{ human_time(run.created_at) }} IST</p>
       </div>
       <div class="review-card-actions">
@@ -64,14 +65,10 @@
         </form>
       </div>
     </div>
-    <ul>
-      {% for row in run.diff if row.changed %}
-      <li><strong>{{ row.field }}</strong> · {{ row.old or '—' }} → {{ row.new or '—' }}</li>
-      {% endfor %}
-    </ul>
-    {% for source in run.sources %}
-    <a class="review-source-tag" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
-    {% endfor %}
+    {{ staged_briefing(run.preview, assets, 'preview-' ~ run.run_id) }}
+    {{ market_preview(run.markets, assets, 'Staged market prices') }}
+    {{ change_list(run.diff, assets) }}
+    {{ sources(run.sources) }}
   </section>
   {% endfor %}
 
@@ -94,27 +91,9 @@
         </form>
       </div>
     </div>
-    {% if pending.briefing.sources %}
-    <div class="review-sources">
-      <span class="review-source-label">Tagged sources:</span>
-      {% for src in pending.briefing.sources %}
-      <a class="review-source-tag" href="{{ src.url }}" target="_blank" rel="noopener noreferrer">{{ src.source or 'Source' }} · {{ src.title }} ↗</a>
-      {% endfor %}
-    </div>
-    {% endif %}
-    <div class="diff-block" role="region" aria-label="Briefing diff">
-      {% for row in pending.briefing.diff %}
-      <div class="diff-entry">
-        <div class="diff-field">{{ row.field }}</div>
-        {% if row.changed %}
-          <div class="diff-line is-del"><span aria-hidden="true">−</span><span>{{ row.old or 'None (no prior briefing)' }}</span></div>
-          <div class="diff-line is-add"><span aria-hidden="true">+</span><span>{{ row.new or '—' }}</span></div>
-        {% else %}
-          <div class="diff-line is-same"><span aria-hidden="true">&nbsp;</span><span>{{ row.new or '—' }} (unchanged)</span></div>
-        {% endif %}
-      </div>
-      {% endfor %}
-    </div>
+    {{ staged_briefing(legacy_preview, assets, 'preview-' ~ pending.briefing.briefing_id) }}
+    {{ change_list(pending.briefing.diff, assets) }}
+    {{ sources(pending.briefing.sources) }}
   </section>
   {% endif %}
 
@@ -137,27 +116,7 @@
         </form>
       </div>
     </div>
-    <div class="review-sources">
-      <span class="review-source-label">Source:</span>
-      {% if item.source_url %}
-        <a class="review-source-tag" href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ item.source_label }} ({{ item.symbol }}) ↗</a>
-      {% else %}
-        <span class="review-source-tag">{{ item.source_label }} ({{ item.symbol }})</span>
-      {% endif %}
-    </div>
-    <div class="diff-block" role="region" aria-label="Market data diff for {{ item.asset_name }}">
-      {% for row in item.diff %}
-      <div class="diff-entry">
-        <div class="diff-field">{{ row.field }}</div>
-        {% if row.changed %}
-          <div class="diff-line is-del"><span aria-hidden="true">−</span><span>{{ row.old or 'None (no prior snapshot)' }}</span></div>
-          <div class="diff-line is-add"><span aria-hidden="true">+</span><span>{{ row.new or '—' }}</span></div>
-        {% else %}
-          <div class="diff-line is-same"><span aria-hidden="true">&nbsp;</span><span>{{ row.new or '—' }} (unchanged)</span></div>
-        {% endif %}
-      </div>
-      {% endfor %}
-    </div>
+    {{ market_preview([item], assets, 'Preview staged price') }}
   </section>
   {% endfor %}
 </div>
