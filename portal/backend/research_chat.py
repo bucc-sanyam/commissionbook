@@ -326,31 +326,45 @@ def _other_asset_names(asset_id, name, aliases):
     return tuple(other_assets)
 
 
-def _build_admin_context(asset_id, story, datasets, asset_type, curated, news_update):
+def _build_admin_context(asset_id, story, datasets, curated, news_update):
+    from datetime import date, datetime
     from portal.backend.admin_signals import evaluate_single_admin_signal
-    from portal.backend.analysis_market import build_illustrative_outlook
-    from portal.backend.story_view_model import _build_market_from_v2, build_ipo_summary
+    from portal.backend.analysis_market import IST, market_config_for
+    from portal.backend.story_view_model import _build_market_from_v2
 
     admin_sig = evaluate_single_admin_signal(asset_id)
-    sig_stamp = [(admin_sig or {}).get("signal_id"), (admin_sig or {}).get("created_at")]
     mkt = repo.get_market_snapshot(asset_id)
+    feed = market_config_for(asset_id, story)
+    if mkt and (not feed or mkt.get("symbol") != feed["symbol"]
+                or bool(mkt.get("is_proxy")) != bool(feed.get("is_proxy"))):
+        mkt = None
     if mkt is None and story.get("format") == "v2" and datasets.get("market"):
         mkt = _build_market_from_v2(datasets["market"])
-    outlook = build_illustrative_outlook(mkt) if mkt else None
-    ipo_sum = (
-        build_ipo_summary(datasets, board=story.get("board"), icdr_route=story.get("icdr_route"))
-        if asset_type == "ipo" and story.get("format") == "v2"
-        else None
-    )
-    val_summary = _curated_valuation_text(story.get("valuation_peers")) if curated else _v2_valuation_text(
-        datasets.get("peers"), sector=story.get("industry", "")
-    )
+    if mkt:
+        try:
+            observed = date.fromisoformat((mkt.get("last") or {}).get("date") or "")
+            if observed > datetime.now(IST).date():
+                mkt = None
+        except (TypeError, ValueError):
+            mkt = None
+    peers = (story.get("valuation_peers") if curated else datasets.get("peers")) or {}
+    source_rows = ([{**(peers.get("company") or {}), "role": "subject"}, *(peers.get("peers") or ())]
+                   if curated else peers.get("rows") or [])
+    values = []
+    for row in sorted(source_rows, key=lambda row: row.get("role") != "subject")[:5]:
+        if row.get("name"):
+            vals = tuple(f"{number}{unit}" if (number := _number(row.get(key))) else "—"
+                         for key, unit in (("pe", "×"), ("pb", "×"), ("op_margin_pct", "%")))
+            if any(value != "—" for value in vals):
+                values.append((row.get("role") or "peer", row["name"], *vals))
     tracker_href = url_for("analysis.admin_signals_view") if has_request_context() else ""
     ctx = AdminContext(
-        signal=admin_sig, market=mkt, outlook=outlook, news=news_update,
-        ipo_summary=ipo_sum, valuation_summary=val_summary, call_tracker_href=tracker_href,
+        signal=admin_sig, market=mkt, news=news_update, call_tracker_href=tracker_href,
+        valuation_rows=tuple(values), valuation_date=str(peers.get("as_of") or peers.get("date") or ""),
+        source_anchors=tuple(chapter["id"] for chapter in story.get("chapters", ())
+                             if chapter["id"] in {"chart", "outlook", "verdict", "valuation", "news"}),
     )
-    return ctx, sig_stamp
+    return ctx, [admin_sig, mkt, (news_update or {}).get("briefing_id")]
 
 
 def load_research(asset_id, *, include_news=False, include_admin=False):
@@ -435,7 +449,7 @@ def load_research(asset_id, *, include_news=False, include_admin=False):
         return None
     aliases = (name, story.get("listing") or story.get("kicker") or "")
     other_assets = _other_asset_names(asset_id, name, aliases)
-    admin_ctx, sig_stamp = _build_admin_context(asset_id, story, datasets, asset_type, curated, news_update) if include_admin else (None, None)
+    admin_ctx, sig_stamp = _build_admin_context(asset_id, story, datasets, curated, news_update) if include_admin else (None, None)
     revision = sha256(
         json.dumps([story, research, [vars(item) for item in evidence], sig_stamp], ensure_ascii=False, sort_keys=True).encode()
     ).hexdigest()

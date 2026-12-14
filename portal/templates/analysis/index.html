@@ -64,7 +64,7 @@
     </div>
     {% endfor %}
     <div class="pulse-section pulse-news">
-      <span class="pulse-label">Today's market news</span>
+      <span class="pulse-label">{{ 'Today’s market news' if briefing_is_today else 'Latest market briefing' }}</span>
       {% if briefing and briefing.market %}
         <p class="pulse-note"><strong>{{ briefing_slots.get(briefing.slot, 'Briefing') }}</strong> · {{ human_time(briefing.generated_at) }} IST</p>
         <p style="margin:0.35rem 0;">{{ briefing_summary }}</p>
@@ -75,10 +75,10 @@
           {% endfor %}
         </ul>
         {% endif %}
-        <a class="story-card-cta" href="{{ url_for('analysis.analysis_briefing') }}">Read today's briefing <span aria-hidden="true">→</span></a>
       {% else %}
         <p class="muted" style="margin:0.25rem 0 0;">The first briefing appears after the next scheduled update.</p>
       {% endif %}
+      <a class="story-card-cta" href="{{ url_for('analysis.analysis_briefing') }}">Open today’s briefing and archive <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
@@ -225,25 +225,70 @@
         ["Index levels", "/analysis/api/daily-update?part=indices"],
         ["Story prices", "/analysis/api/daily-update?part=market"],
         ["News briefing", "/analysis/api/daily-briefing?slot=manual"],
-        ["Admin Gemini calls", "/analysis/admin/signals/refresh"],
       ];
-      btn.disabled = true; let ok = 0; const notes = [];
-      for (const [label, url] of steps) {
-        status.textContent = `${label}…`;
-        try {
-          const r = await fetch(url, {
-            method: "POST",
-            credentials: "same-origin",
-            headers: {"X-CSRF-Token": token, "Accept": "application/json"},
-          });
-          const body = await r.json().catch(() => ({}));
-          if (r.ok) ok += 1;
-          else notes.push(`${label}: ${body.error || (r.status === 429 ? "refreshed recently, try again later" : "failed")}`);
-        } catch (_) { notes.push(`${label}: network error`); }
+      const post = async (url, payload) => {
+        const response = await fetch(url, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {"X-CSRF-Token": token, "Accept": "application/json", "Content-Type": "application/json"},
+          body: JSON.stringify(payload || {}),
+        });
+        return [response, await response.json().catch(() => ({}))];
+      };
+      const notes = [];
+      btn.disabled = true;
+      status.textContent = "Starting refresh…";
+      try {
+        const [response, start] = await post("{{ url_for('analysis.api_refresh_run') }}", {slot: "manual"});
+        if (start.error === "refresh_migration_required") {
+          let staged = false;
+          for (const [label, url] of steps) {
+            status.textContent = `${label}…`;
+            const [result, body] = await post(url);
+            staged ||= result.ok;
+            if (!result.ok || body.failed?.length) notes.push(`${label} incomplete`);
+          }
+          status.textContent = [...notes, staged ? "Open review to check staged updates." : "No updates staged."].join(" · ");
+          if (staged) {
+            const link = document.createElement("a");
+            link.href = "{{ url_for('analysis.review_pending_updates') }}";
+            link.textContent = "Review updates";
+            status.append(" ", link);
+          }
+          return;
+        }
+        if (!response.ok || !start.run_id) {
+          status.textContent = response.status === 429 ? "Refreshed recently. Try again shortly." : "Could not start the refresh.";
+          return;
+        }
+        let publication = start.publication;
+        for (const [label, url] of steps) {
+          if (publication !== "working") break;
+          status.textContent = `${label}…`;
+          let unfinished = true;
+          for (let attempt = 0; attempt < 3 && unfinished; attempt++) {
+            const [response, body] = await post(`${url}&run_id=${encodeURIComponent(start.run_id)}`);
+            publication = body.publication || publication;
+            unfinished = !response.ok || Boolean(body.failed?.length || body.remaining?.length ||
+              body.market_remaining?.length || body.indices_remaining?.length);
+            if (body.error === "gemini_not_configured" || publication !== "working" || response.status === 409) break;
+          }
+          if (unfinished) notes.push(`${label} incomplete`);
+        }
+        status.textContent = publication === "awaiting_review"
+          ? [...notes, "Refresh ready for review."].join(" · ")
+          : [...notes, "No combined update ready to review."].join(" · ");
+        if (publication === "awaiting_review") {
+          const link = document.createElement("a");
+          link.href = "{{ url_for('analysis.review_pending_updates') }}";
+          link.textContent = "Review refresh";
+          status.append(" ", link);
+        }
+      } catch (_) {
+        status.textContent = "The refresh request was interrupted. Try again to resume.";
+      } finally {
+        btn.disabled = false;
       }
-      status.textContent = notes.length ? notes.join(" · ") : "Staged for review. Opening diff…";
-      if (ok) setTimeout(() => { location.href = notes.length ? location.href : "{{ url_for('analysis.review_pending_updates') }}"; }, notes.length ? 2500 : 400);
-      btn.disabled = false;
     });
   })();
 </script>

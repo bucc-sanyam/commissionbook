@@ -161,7 +161,8 @@ def has_cron_credential():
 def require_csrf():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return
-    if request.endpoint in {"admin_update_prices", "analysis.api_daily_update", "analysis.api_daily_briefing"} and has_cron_credential():
+    if request.endpoint in {"admin_update_prices", "analysis.api_daily_update", "analysis.api_daily_briefing",
+                            "analysis.api_refresh_run"} and has_cron_credential():
         return
     provided = request.headers.get("X-CSRF-Token") or request.headers.get("X-CSRFToken")
     if not provided and request.mimetype in ("application/x-www-form-urlencoded", "multipart/form-data"):
@@ -231,7 +232,7 @@ def secure_response(response):
     if request.endpoint == "static" and response.status_code in (200, 206, 304):
         response.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800"
     else:
-        response.headers["Cache-Control"] = "private, no-store" if request.endpoint == "analysis.api_research_chat" else "no-store"
+        response.headers["Cache-Control"] = "private, no-store" if request.path.startswith("/analysis/api/") else "no-store"
     if current_app.config["PRODUCTION"]:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
     return response

@@ -107,6 +107,30 @@ class AdminSignalsTests(unittest.TestCase):
         })
         self.assertEqual(resp.status_code, 302)
 
+    def test_call_tracker_recovers_from_a_transient_gemini_error(self):
+        from stock_analysis.news import GeminiError
+
+        self._login_admin()
+        token = self._token("/analysis")
+        attempts = []
+
+        def provider(**kwargs):
+            attempts.append(kwargs)
+            if len(attempts) == 1:
+                raise GeminiError("server")
+            return _mock_gemini_signals(**kwargs)
+
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}), \
+             patch("portal.backend.admin_signals.generate_json", side_effect=provider), \
+             patch("portal.backend.admin_signals.time.sleep"):
+            response = self.client.post("/analysis/admin/signals/refresh",
+                data={"asset_id": "eq_bls_polymers"},
+                headers={"X-CSRF-Token": token, "Accept": "application/json"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["asset_ids"], ["eq_bls_polymers"])
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(response.json["remaining"], [])
+
     def test_client_is_blocked_and_never_sees_admin_calls(self):
         self._login_admin()
         with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}), \

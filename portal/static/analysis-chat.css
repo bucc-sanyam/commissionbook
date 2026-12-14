@@ -53,3 +53,17 @@
   }
   .story-chat__footer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 }
+
+.story-chat__log { grid-template-columns: minmax(0, 1fr); }
+.story-chat__turn, .story-chat__section { min-width: 0; }
+.story-chat__section + .story-chat__section { margin-top: .65rem; }
+.story-chat__table { overflow-x: auto; }
+.story-chat__table table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+.story-chat__table caption { text-align: left; font-weight: 650; margin-bottom: .4rem; }
+.story-chat__table :is(th, td) { text-align: right; padding: .4rem .25rem; border-bottom: 1px solid var(--line); }
+.story-chat__table th:first-child { text-align: left; }
+.story-chat__table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.story-chat__section details { margin-top: .35rem; font-size: .85rem; }
+.story-chat__section summary { cursor: pointer; }
+.story-chat__sources { display: flex; flex-wrap: wrap; gap: .25rem .6rem; margin-top: .5rem; }
+.story-chat__sources .story-chat__source { margin: 0; }

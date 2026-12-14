@@ -6,11 +6,11 @@ from typing import Any
 class AdminContext:
     signal: dict[str, Any] | None = None
     market: dict[str, Any] | None = None
-    outlook: dict[str, Any] | None = None
     news: dict[str, Any] | None = None
-    ipo_summary: dict[str, Any] | None = None
-    valuation_summary: str = ""
     call_tracker_href: str = ""
+    valuation_rows: tuple[tuple[str, str, str, str, str], ...] = ()
+    valuation_date: str = ""
+    source_anchors: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -23,35 +23,75 @@ jobs:
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       SLOT: ${{ github.event_name == 'workflow_dispatch' && inputs.slot || (github.event.schedule == '0 2 * * *' && 'pre_open' || 'post_close') }}
     steps:
-      - name: Check secret
-        run: test -n "$CRON_SECRET"
-      - name: Refresh index levels
+      - name: Refresh research
+        env:
+          EVENT_KIND: ${{ github.event_name }}
+          RUN_KEY: ${{ github.run_id }}
         run: |
-          curl --proto "=https" --max-time 60 --fail-with-body --silent --show-error --request POST \
-            --header "Authorization: Bearer ${CRON_SECRET}" \
-            "${UPDATER_ORIGIN%/}/analysis/api/daily-update?part=indices" | jq -e '.failed | length == 0'
-      - name: Refresh story prices
-        if: env.SLOT != 'pre_open'
-        run: |
-          curl --proto "=https" --max-time 60 --fail-with-body --silent --show-error --request POST \
-            --header "Authorization: Bearer ${CRON_SECRET}" \
-            "${UPDATER_ORIGIN%/}/analysis/api/daily-update?part=market" | jq -e '.failed | length == 0'
-      - name: Refresh discovery links
-        if: env.SLOT != 'pre_open'
-        continue-on-error: true
-        run: |
-          curl --proto "=https" --max-time 60 --fail-with-body --silent --show-error --request POST \
-            --header "Authorization: Bearer ${CRON_SECRET}" \
-            "${UPDATER_ORIGIN%/}/analysis/api/daily-update?part=links" | jq '{completed, failed}'
-      - name: Build news briefing
-        run: |
-          resume=0
-          for attempt in 1 2 3; do
-            body=$(curl --proto "=https" --max-time 60 --silent --show-error --request POST \
-              --header "Authorization: Bearer ${CRON_SECRET}" \
-              "${UPDATER_ORIGIN%/}/analysis/api/daily-briefing?slot=${SLOT}&resume=${resume}")
-            echo "$body" | jq '{status, briefing_id, remaining: (.remaining | length), failed}'
-            [ "$(echo "$body" | jq '.remaining | length')" = "0" ] && break
-            resume=1
+          test -n "$CRON_SECRET"
+          post() {
+            local payload='{}'
+            if [ "$#" -gt 1 ]; then payload="$2"; fi
+            curl --proto "=https" --max-time 60 --silent --show-error --request POST \
+              --header "Authorization: Bearer ${CRON_SECRET}" --header "Content-Type: application/json" \
+              --data "$payload" "${UPDATER_ORIGIN%/}$1"
+          }
+          intended=$(python3 - <<'PY'
+          import os
+          from datetime import datetime, timedelta, timezone
+          slot = os.environ["SLOT"]
+          if os.environ["EVENT_KIND"] == "schedule":
+              current = datetime.now(timezone.utc)
+              tick = current.replace(hour=2 if slot == "pre_open" else 11, minute=0, second=0, microsecond=0)
+              if tick > current:
+                  tick -= timedelta(days=1)
+              while slot == "post_close" and tick.weekday() >= 5:
+                  tick -= timedelta(days=1)
+              print(tick.isoformat())
+          PY
+          )
+          payload=$(jq -n --arg slot "$SLOT" --arg key "$RUN_KEY" --arg intended "$intended" \
+            '{slot:$slot,request_key:$key} + (if $intended == "" then {} else {intended_at:$intended} end)')
+          start=$(post "/analysis/api/refresh-run" "$payload")
+          if jq -e '.error == "refresh_migration_required"' <<< "$start" >/dev/null; then
+            echo "::notice::Using the existing refresh endpoints until migration 022 is available"
+            post "/analysis/api/daily-update?part=indices" | jq -e 'has("failed") and (.failed | length == 0)'
+            if [ "$SLOT" != pre_open ]; then
+              post "/analysis/api/daily-update?part=market" | jq -e 'has("failed") and (.failed | length == 0)'
+              post "/analysis/api/daily-update?part=links" | jq '{completed, failed}' || true
+            fi
+            resume=0
+            for attempt in 1 2 3; do
+              body=$(post "/analysis/api/daily-briefing?slot=$SLOT&resume=$resume")
+              if jq -e '.status == "complete"' <<< "$body" >/dev/null; then break; fi
+              resume=1
+            done
+            jq -e '.status == "complete" or .status == "partial"' <<< "$body"
+            exit
+          fi
+          id=$(jq -er '.run_id | select(test("^[0-9a-f]{32}$"))' <<< "$start")
+          degraded=0
+          for part in indices market links; do
+            finished=0
+            for attempt in 1 2 3; do
+              if body=$(post "/analysis/api/daily-update?part=$part&run_id=$id") && \
+                  jq -e --arg part "$part" '.stages[$part] | (.failed + .remaining | length) == 0' <<< "$body" >/dev/null; then
+                finished=1
+                break
+              fi
+            done
+            if [ "$finished" -eq 0 ]; then
+              echo "::warning::Research $part coverage incomplete"
+              degraded=1
+            fi
           done
-          echo "$body" | jq -e '.status == "complete" or .status == "partial"'
+          for attempt in 1 2 3; do
+            if body=$(post "/analysis/api/daily-briefing?slot=$SLOT&run_id=$id"); then
+              jq '{status, publication, processing, intended_at, started_at, finished_at, remaining, failed, error}' <<< "$body"
+              if jq -e '.publication != null and .publication != "working"' <<< "$body" >/dev/null; then
+                break
+              fi
+            fi
+          done
+          jq -e '.publication == "published" and .status == "complete" and .processing == "complete"' <<< "${body:-}"
+          test "$degraded" -eq 0

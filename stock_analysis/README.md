@@ -10,3 +10,5 @@ Query the analysis graph from the repository root.
 graphify query "stock analysis" --graph stock_analysis/graphify-out/graph.json
 graphify update stock_analysis
 ```
+
+The portal integrates `stock_analysis/news/` for dated briefings and `stock_analysis/chat/` for questions on a published research story. The chat package takes an explicit evidence collection from its caller. Exact financial metrics come from typed data and deterministic calculations. A model may select evidence IDs for broader questions. The package renders only the approved evidence and carries its citation references through to the caller.

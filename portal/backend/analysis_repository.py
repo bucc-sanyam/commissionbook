@@ -259,7 +259,13 @@ def get_market_snapshot(asset_id: str) -> Optional[dict[str, Any]]:
     return snapshot
 
 
+def lock_research_publication() -> None:
+    """Serialize publication changes without holding a lock during fetches."""
+    _load_state(for_update=True)
+
+
 def save_market_snapshot(asset_id: str, snapshot: dict[str, Any]) -> None:
+    lock_research_publication()
     get_db().execute(
         "INSERT INTO analysis_market_snapshots (asset_id, payload, updated_at) VALUES (?, ?, ?) "
         "ON CONFLICT (asset_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at",
@@ -269,6 +275,7 @@ def save_market_snapshot(asset_id: str, snapshot: dict[str, Any]) -> None:
 
 def delete_market_snapshot(asset_id: str) -> None:
     try:
+        lock_research_publication()
         get_db().execute("DELETE FROM analysis_market_snapshots WHERE asset_id = ?", (asset_id,))
     except Exception:
         pass
@@ -287,6 +294,7 @@ def stage_market_snapshot(
     """Stage a market snapshot update for admin HITL review without altering live stories."""
     state = _load_state(for_update=True)
     pending = state.setdefault("pending_updates", {}).setdefault("market", {})
+    previous = get_market_snapshot(asset_id)
     entry = {
         "asset_id": asset_id,
         "asset_name": asset_name,
@@ -295,6 +303,7 @@ def stage_market_snapshot(
         "source_url": source_url,
         "staged_at": utc_now_iso(),
         "snapshot": snapshot,
+        "base_updated_at": (previous or {}).get("updated_at"),
         "diff": diff,
     }
     pending[asset_id] = entry
@@ -336,16 +345,38 @@ def list_pending_updates() -> dict[str, Any]:
 
 def count_pending_updates() -> int:
     pending = list_pending_updates()
-    return len(pending["market"]) + (1 if pending["briefing"] else 0)
+    runs = 0
+    if refresh_ledger_available():
+        runs = get_db().execute(
+            "SELECT COUNT(*) AS count FROM analysis_refresh_runs WHERE publication = 'awaiting_review'"
+        ).fetchone()["count"]
+    return len(pending["market"]) + bool(pending["briefing"]) + runs
+
+
+def _has_table(name: str) -> bool:
+    db = get_db()
+    if db.postgres:
+        row = db.execute("SELECT to_regclass(?) IS NOT NULL AS present", (f"public.{name}",)).fetchone()
+        return bool(row["present"])
+    return bool(db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,)).fetchone())
+
+
+def refresh_ledger_available() -> bool:
+    return _has_table("analysis_refresh_runs")
 
 
 def approve_pending_update(kind: str, target_id: str) -> bool:
     state = _load_state(for_update=True)
     pending = state.get("pending_updates") or {}
     if kind == "market":
-        item = (pending.get("market") or {}).pop(target_id, None)
+        items = pending.get("market") or {}
+        item = items.get(target_id)
         if not item:
             return False
+        current = get_market_snapshot(target_id)
+        if "base_updated_at" in item and item["base_updated_at"] != (current or {}).get("updated_at"):
+            return False
+        items.pop(target_id)
         save_market_snapshot(target_id, item["snapshot"])
         _save_state(state)
         return True
@@ -356,10 +387,14 @@ def approve_pending_update(kind: str, target_id: str) -> bool:
         final_status = b.get("final_status") or "complete"
         if final_status not in {"complete", "partial"}:
             final_status = "complete"
-        get_db().execute(
-            "UPDATE analysis_daily_briefings SET status = ?, updated_at = ? WHERE briefing_id = ?",
-            (final_status, utc_now_iso(), target_id),
-        )
+        row = get_db().execute("SELECT payload FROM analysis_daily_briefings WHERE briefing_id = ? AND status = 'staged'",
+                               (target_id,)).fetchone()
+        if not row:
+            return False
+        stamp = utc_now_iso()
+        payload = {**json.loads(row["payload"]), "published_at": stamp}
+        get_db().execute("UPDATE analysis_daily_briefings SET status = ?, updated_at = ?, payload = ? WHERE briefing_id = ?",
+                         (final_status, stamp, json.dumps(payload), target_id))
         pending.pop("briefing", None)
         _save_state(state)
         return True
@@ -411,6 +446,7 @@ def discard_all_pending_updates() -> int:
 
 
 def save_daily_briefing(briefing_id: str, slot: str, status: str, payload: dict[str, Any]) -> None:
+    lock_research_publication()
     now = utc_now_iso()
     get_db().execute(
         "INSERT INTO analysis_daily_briefings (briefing_id, slot, status, payload, created_at, updated_at) "
@@ -421,11 +457,15 @@ def save_daily_briefing(briefing_id: str, slot: str, status: str, payload: dict[
     )
 
 
-def get_daily_briefing(briefing_id: str) -> Optional[dict[str, Any]]:
+_PUBLISHED_BRIEFING = "status IN ('complete', 'partial')"
+
+
+def get_daily_briefing(briefing_id: str, *, include_unpublished: bool = False) -> Optional[dict[str, Any]]:
+    visibility = "" if include_unpublished else f" AND {_PUBLISHED_BRIEFING}"
     try:
         row = get_db().execute(
             "SELECT briefing_id, slot, status, payload, created_at, updated_at "
-            "FROM analysis_daily_briefings WHERE briefing_id = ?",
+            f"FROM analysis_daily_briefings WHERE briefing_id = ?{visibility}",
             (briefing_id,),
         ).fetchone()
     except Exception:
@@ -447,7 +487,7 @@ def get_latest_daily_briefing() -> Optional[dict[str, Any]]:
     try:
         row = get_db().execute(
             "SELECT briefing_id, slot, status, payload, created_at, updated_at "
-            "FROM analysis_daily_briefings WHERE status IN ('complete', 'partial') "
+            f"FROM analysis_daily_briefings WHERE {_PUBLISHED_BRIEFING} "
             "ORDER BY created_at DESC LIMIT 1"
         ).fetchone()
     except Exception:
@@ -465,11 +505,12 @@ def get_latest_daily_briefing() -> Optional[dict[str, Any]]:
     }
 
 
-def list_daily_briefings(limit: int = 14) -> list[dict[str, Any]]:
+def list_daily_briefings(limit: int = 14, *, include_unpublished: bool = False) -> list[dict[str, Any]]:
+    visibility = "" if include_unpublished else f" WHERE {_PUBLISHED_BRIEFING}"
     try:
         rows = get_db().execute(
             "SELECT briefing_id, slot, status, created_at "
-            "FROM analysis_daily_briefings ORDER BY created_at DESC LIMIT ?",
+            f"FROM analysis_daily_briefings{visibility} ORDER BY created_at DESC LIMIT ?",
             (limit,),
         ).fetchall()
     except Exception:
@@ -485,11 +526,43 @@ def list_daily_briefings(limit: int = 14) -> list[dict[str, Any]]:
     ]
 
 
+def published_briefings_between(start: str, end: str) -> list[dict[str, Any]]:
+    if not _has_table("analysis_daily_briefings"):
+        return []
+    db = get_db()
+    # Collection windows also find older headlines from briefings approved much later.
+    if db.postgres:
+        window_start, window_end = ("(payload::jsonb #>> '{window,from}')", "(payload::jsonb #>> '{window,to}')")
+    else:
+        window_start, window_end = ("json_extract(payload, '$.window.from')", "json_extract(payload, '$.window.to')")
+    rows = db.execute(
+        "SELECT briefing_id, slot, status, created_at, updated_at, payload "
+        f"FROM analysis_daily_briefings WHERE {_PUBLISHED_BRIEFING} AND "
+        f"((updated_at >= ? AND updated_at < ?) OR (created_at >= ? AND created_at < ?) "
+        f"OR ({window_start} < ? AND {window_end} >= ?)) "
+        "ORDER BY updated_at DESC, briefing_id DESC", (start, end, start, end, end, start),
+    ).fetchall()
+    return [{**json.loads(row["payload"]), **{key: str(row[key]) for key in (
+        "briefing_id", "slot", "status", "created_at", "updated_at")}} for row in rows]
+
+
+def has_published_briefings_before(timestamp: str) -> bool:
+    if not _has_table("analysis_daily_briefings"):
+        return False
+    db = get_db()
+    window_start = "(payload::jsonb #>> '{window,from}')" if db.postgres else "json_extract(payload, '$.window.from')"
+    return bool(db.execute(
+        f"SELECT 1 FROM analysis_daily_briefings WHERE {_PUBLISHED_BRIEFING} AND "
+        f"(created_at < ? OR NULLIF({window_start}, '') < ?) LIMIT 1",
+        (timestamp, timestamp),
+    ).fetchone())
+
+
 def prune_daily_briefings(keep_days: int = 30) -> None:
     from datetime import datetime, timedelta, timezone
     cutoff = (datetime.now(timezone.utc) - timedelta(days=keep_days)).isoformat()
     try:
-        get_db().execute("DELETE FROM analysis_daily_briefings WHERE created_at < ?", (cutoff,))
+        get_db().execute(f"DELETE FROM analysis_daily_briefings WHERE NOT ({_PUBLISHED_BRIEFING}) AND created_at < ?", (cutoff,))
     except Exception:
         pass
 
@@ -557,6 +630,7 @@ def save_imported_story(
 
     db = get_db()
     ensure_imported_stories_schema(db)
+    lock_research_publication()
     now = utc_now_iso()
     pub_at = now if publication_state == "published" else None
     ikey = identity_key or f"{asset_type}:{instrument}:{normalized_name}:{listing}"
@@ -663,6 +737,7 @@ def delete_imported_story(asset_id: str) -> bool:
     """Delete an imported story by asset_id."""
     db = get_db()
     ensure_imported_stories_schema(db)
+    lock_research_publication()
     cur = db.execute("DELETE FROM imported_stock_stories WHERE asset_id = ?", (asset_id,))
     db.commit()
     return cur.rowcount > 0

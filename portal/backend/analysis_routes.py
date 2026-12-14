@@ -82,6 +82,9 @@ def analysis_index():
     from portal.backend.analysis_market import load_index_pulse
     from portal.backend.daily_briefing import SLOTS, _human, index_impacts, latest_briefing, summary_lead, top_market_items
     from portal.backend.story_view_model import _build_market_from_v2
+    from portal.backend.briefing_archive import publication_time
+    from portal.backend.daily_briefing import IST
+    from datetime import datetime
 
     ptype, pid = _current_principal()
     is_admin = ptype == "admin"
@@ -99,13 +102,15 @@ def analysis_index():
                 if mkt:
                     snapshots[aid] = mkt
     briefing = latest_briefing()
+    briefing_at = publication_time(briefing) if briefing else None
     return render_template(
         "analysis/index.html",
         stories=STORIES,
         snapshots=snapshots,
         index_pulse=load_index_pulse(),
         briefing=briefing,
-        briefing_summary=summary_lead(briefing, 2),
+        briefing_is_today=bool(briefing_at and briefing_at.date() == datetime.now(IST).date()),
+        briefing_summary=summary_lead(briefing, 1),
         briefing_slots=SLOTS,
         human_time=_human,
         index_news=index_impacts(briefing),
@@ -125,30 +130,34 @@ def analysis_index():
 @analysis_bp.route("/briefing", methods=["GET"])
 @admin_or_client_required
 def analysis_briefing():
-    from portal.backend.daily_briefing import SLOTS, _human, latest_briefing, top_market_items
+    from datetime import date, datetime, timedelta
+    from portal.backend.briefing_archive import archive_page, briefing_events, publication_time
+    from portal.backend.daily_briefing import IST, _human, briefing_label, top_market_items
 
     ptype, _ = _current_principal()
-    is_admin = ptype == "admin"
-    history = repo.list_daily_briefings(14)
-    req_id = (request.args.get("id") or "").strip()
-    valid_ids = {h["briefing_id"] for h in history}
-    if req_id:
-        if req_id not in valid_ids:
-            abort(404, description="Briefing not found.")
-        briefing = repo.get_daily_briefing(req_id)
-    else:
-        briefing = latest_briefing()
-    assets = {item["asset"]["asset_id"]: item["asset"] for item in repo.list_assets(include_drafts=is_admin)}
+    today = datetime.now(IST).date()
+    before = None
+    if request.args.get("before"):
+        try:
+            before = date.fromisoformat(request.args["before"])
+            if before > today:
+                abort(400)
+        except ValueError:
+            abort(400, description="Use an ISO date for the archive page.")
+    assets = {item["asset"]["asset_id"]: item["asset"] for item in repo.list_assets(include_drafts=False)}
+    req_id = request.args.get("id")
+    selected = repo.get_daily_briefing(req_id) if req_id else None
+    if req_id and selected is None:
+        abort(404, description="Briefing not found.")
+    days, next_before = archive_page(today=today, before=before) if not selected else ([], None)
     return render_template(
-        "analysis/briefing.html",
-        briefing=briefing,
-        history=history,
-        slots=SLOTS,
-        human_time=_human,
-        market_items=top_market_items(briefing, 10),
-        assets=assets,
-        is_admin=is_admin,
+        "analysis/briefing.html", days=days, today=today, yesterday=today - timedelta(days=1),
+        next_before=next_before, before=before, assets=assets, is_admin=ptype == "admin",
+        selected=selected, selected_label=briefing_label(selected) if selected else "",
+        selected_time=publication_time(selected) if selected else None, human_time=_human,
+        selected_events=briefing_events(selected) if selected else {}, selected_items=top_market_items(selected, 10),
         active_nav="analysis",
+        categories=(("markets", "Markets"), ("technology", "Technology")),
     )
 
 
@@ -342,7 +351,10 @@ def api_research_chat(asset_id):
         abort(409, description="This research has changed. Reload the story to continue.")
 
     story_path = url_for("analysis.analysis_detail", asset_id=research.asset_id)
-    sections = [{"label": section.label, "text": section.text, "citations": [
+    from dataclasses import asdict
+
+    sections = [{"label": section.label, "text": section.text, "note": section.note, "details": section.details,
+                 "table": asdict(section.table) if section.table else None, "citations": [
         {"label": anchor.replace("-", " ").replace("_", " ").capitalize(), "href": story_path + "#" + anchor}
         for anchor in dict.fromkeys(section.anchors) if re.fullmatch(r"[a-z][a-z0-9_-]{0,60}", anchor)
     ] + [{"label": label, "href": href} for label, href in section.links]} for section in result.sections]
@@ -488,6 +500,13 @@ def api_daily_update():
     part = (raw_part or "").strip().lower()
     if raw_part is not None and part not in {"links", "market", "indices", "all"}:
         return jsonify(error=f"Unknown part {raw_part!r}."), 400
+    run_id = request.args.get("run_id")
+    if run_id and part:
+        if not repo.refresh_ledger_available():
+            return jsonify(error="refresh_migration_required"), 503
+        from portal.backend.research_refresh import resume
+        body, status = resume(run_id, "cron" if is_cron else "admin", part)
+        return jsonify(body), status
 
     deadline = _time.monotonic() + 50.0
     run_links = part in {"", "links", "all"}
@@ -561,9 +580,52 @@ def api_daily_briefing():
     slot = (request.args.get("slot") or "manual").strip().lower()
     if slot not in SLOTS:
         return jsonify(error=f"Unknown slot {slot!r}."), 400
+    run_id = request.args.get("run_id")
+    if run_id:
+        if not repo.refresh_ledger_available():
+            return jsonify(error="refresh_migration_required"), 503
+        from portal.backend.research_refresh import resume as resume_run
+        body, status = resume_run(run_id, "cron" if is_cron else "admin", "briefing", slot=slot)
+        return jsonify(body), status
     resume = (request.args.get("resume") or "0").strip().lower() in {"1", "true", "yes"}
     body, status = run_daily_briefing(slot, resume=resume, stage=bool(session.get("admin") and not is_cron))
     return jsonify(body), status
+
+
+@analysis_bp.post("/api/refresh-run")
+def api_refresh_run():
+    from portal.backend.daily_briefing import SLOTS
+    from portal.backend.research_refresh import start
+    from portal.backend.security import has_cron_credential
+
+    is_cron = has_cron_credential()
+    if not is_cron and not session.get("admin"):
+        abort(401)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("slot"), str) or data["slot"] not in SLOTS:
+        return jsonify(error="invalid_slot"), 400
+    if not is_cron and data["slot"] != "manual":
+        return jsonify(error="invalid_slot"), 400
+    if not repo.refresh_ledger_available():
+        return jsonify(error="refresh_migration_required"), 503
+    key, intended = data.get("request_key"), data.get("intended_at")
+    if any(value is not None and (not isinstance(value, str) or len(value) > 100) for value in (key, intended)):
+        return jsonify(error="invalid_run_input"), 400
+    body, status = start(data["slot"], "cron" if is_cron else "admin", key=key, intended_at=intended if is_cron else None)
+    return jsonify(body), status
+
+
+@analysis_bp.get("/api/refresh-health")
+def api_refresh_health():
+    from portal.backend.research_refresh import scheduled_health
+    from portal.backend.security import has_cron_credential
+
+    if not session.get("admin") and not has_cron_credential():
+        abort(401)
+    if not repo.refresh_ledger_available():
+        return jsonify(error="refresh_migration_required"), 503
+    slots = scheduled_health()
+    return jsonify(slots=slots), 503 if any(row["status"] not in {"on_time", "due", "working"} for row in slots) else 200
 
 
 def _refresh_admin_signals_quietly(asset_ids: Optional[list[str]] = None) -> int:
@@ -657,8 +719,12 @@ def refresh_admin_signals_route():
     body, status = run_admin_signals(asset_ids=[asset_id] if asset_id else None)
     if wants_json:
         return jsonify(body), status
-    if status == 200:
+    if body.get("status") == "partial":
+        flash(f"Updated {body['generated']} call(s). Kept existing calls for {len(body['remaining'])} stories where Gemini could not return a new result.", "warning")
+    elif status == 200:
         flash(f"Generated {body.get('generated', 0)} admin Gemini call(s).", "success")
+    elif body.get("error") in {"server", "timeout", "rate_limited", "network_error", "deadline", "incomplete"}:
+        flash("Gemini did not return fresh calls after retrying. Existing calls are still saved. Try again shortly or refresh a single story.", "error")
     else:
         flash(f"Admin Gemini calls could not be updated ({body.get('error', 'error')}).", "error")
     return redirect(url_for("analysis.admin_signals_view"))
@@ -681,16 +747,38 @@ def mark_admin_signal_outcome_route(signal_id: str):
 @admin_only_required
 def review_pending_updates():
     from portal.backend.daily_briefing import SLOTS, _human
+    from portal.backend.research_refresh import pending_runs
     pending = repo.list_pending_updates()
     return render_template(
         "analysis/review.html",
         pending=pending,
+        refresh_runs=pending_runs() if repo.refresh_ledger_available() else [],
         pending_count=len(pending["market"]) + (1 if pending["briefing"] else 0),
         slots=SLOTS,
         human_time=_human,
         is_admin=True,
         active_nav="analysis",
     )
+
+
+@analysis_bp.post("/admin/review/run/<run_id>/<decision>")
+@admin_only_required
+def review_refresh_run(run_id, decision):
+    from flask import flash
+    from portal.backend.research_refresh import review
+
+    if decision not in {"approve", "discard"}:
+        abort(404)
+    if not repo.refresh_ledger_available():
+        abort(404)
+    body, status = review(run_id, approve=decision == "approve")
+    if request.is_json:
+        return jsonify(body), status
+    if status == 200:
+        flash("Refresh published." if decision == "approve" else "Refresh discarded.", "success")
+    else:
+        flash("This refresh is no longer current. Discard it and start a new refresh.", "error")
+    return redirect(url_for("analysis.review_pending_updates"))
 
 
 @analysis_bp.route("/admin/review/<kind>/<target_id>/approve", methods=["POST"])

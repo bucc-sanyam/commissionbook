@@ -14,6 +14,21 @@ ATOM = b'''<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Another news<
 
 
 class NewsFeedTests(unittest.TestCase):
+    def test_discovery_retries_only_unsearched_phrases_across_large_batches(self):
+        from stock_analysis.news.feeds import discover_gdelt
+        phrases = [f"Company {number}" for number in range(25)]
+        first, second = {}, {}
+        with patch("stock_analysis.news.feeds._fetch_google_news_phrase",
+                   side_effect=lambda phrase, **kwargs: None if phrase == "Company 24" else []) as search:
+            discover_gdelt(phrases, now=NOW, report=first)
+            self.assertEqual(search.call_count, 25)
+        with patch("stock_analysis.news.feeds._fetch_google_news_phrase", return_value=[]) as search:
+            discover_gdelt(phrases, now=NOW, report=second, completed=first["completed"])
+            self.assertEqual(search.call_count, 1)
+            self.assertEqual(search.call_args.args[0], "Company 24")
+        self.assertEqual(second["previously_searched"], 24)
+        self.assertEqual(len(second["completed"]), 25)
+
     def test_formats(self):
         for value, expected, zone in [("Wed, 09 Dec 2026 18:30:00 GMT", "2026-12-09T18:30:00+00:00", "IST"),
              ("Wed, 09 Dec 2026 18:30:00", "2026-12-09T18:30:00+00:00", "UTC"),

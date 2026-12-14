@@ -5,7 +5,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=19) }}">
-{% if research_chat %}<link rel="stylesheet" href="{{ url_for('static', filename='analysis-chat.css', v=1) }}">{% endif %}
+{% if research_chat %}<link rel="stylesheet" href="{{ url_for('static', filename='analysis-chat.css', v=2) }}">{% endif %}
 {% endblock %}
 
 {% macro money(value, currency='INR') -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or
@@ -113,7 +113,7 @@ story.market.currency else asset.currency)) | default('INR', true) %}
         {{ csrf() }}
         {% set _mkt_status = ('updated ' ~ (market.updated_at|ist('full'))) if market and market.updated_at else 'not loaded yet' %}
         <span>Market data {{ _mkt_status }}</span>
-        <button class="btn btn-sm" type="submit">Refresh market data</button>
+        <button class="btn btn-sm" type="submit">Refresh price only</button>
         {% if pending_updates_count %}
         <a class="btn btn-secondary btn-sm" href="{{ url_for('analysis.review_pending_updates') }}">Review pending ({{ pending_updates_count }})</a>
         {% endif %}
@@ -983,6 +983,9 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       </section>
       {% endfor %}
 
+      {% if todays_news and 'news' not in (chapters|map(attribute='id')|list) %}
+      <section class="story-chapter" id="news">{% include "analysis/_news_impact.html" %}</section>
+      {% endif %}
       <section class="story-sources" aria-labelledby="sources-title">
         <h2 id="sources-title">Sources and method</h2>
         <p>{% if research.method_note %}{{ research.method_note }}{% else %}This story is an editorial snapshot reviewed
@@ -1019,5 +1022,5 @@ story.market.currency else asset.currency)) | default('INR', true) %}
 <script src="{{ url_for('static', filename='lightweight-charts.js') }}"></script>
 <script src="{{ url_for('static', filename='analysis-story.js', v=13) }}"></script>
 <script src="{{ url_for('static', filename='analysis-glossary.js', v=3) }}"></script>
-{% if research_chat and not preview_form %}<script src="{{ url_for('static', filename='analysis-chat.js', v=1) }}" defer></script>{% endif %}
+{% if research_chat and not preview_form %}<script src="{{ url_for('static', filename='analysis-chat.js', v=2) }}" defer></script>{% endif %}
 {% endblock %}

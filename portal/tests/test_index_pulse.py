@@ -32,13 +32,12 @@ def yahoo_result(candles, price=24100.0, ts=None):
     }
 
 
-def index_chart_data(candles=None, quote=True):
+def index_chart_data(candles=None, quote=True, *, stamp=NOW_UTC):
     """What fetch_index_chart returns after _chart_result is patched."""
     data = {"status": "ok", "symbol": "^NSEI", "candles": candles if candles is not None else index_candles(),
             "quote": None, "source": "Yahoo Finance chart data"}
     if quote:
-        # Today (Wed) 09:45 IST, mid-session: the snapshot's retrieved_at is also fresh.
-        data["quote"] = {"price": 24100.0, "time": int(datetime(2026, 12, 9, 4, 15, tzinfo=timezone.utc).timestamp())}
+        data["quote"] = {"price": 24100.0, "time": int(stamp.timestamp())}
     return data
 
 
@@ -118,6 +117,19 @@ class IntradayQuoteTests(unittest.TestCase):
 
 
 class BuildIndexSnapshotTests(unittest.TestCase):
+    def test_last_expected_session_respects_holiday_and_cutoff(self):
+        from portal.backend.analysis_market import expected_completed_session
+        with patch.dict("os.environ", {"RESEARCH_EXCHANGE_HOLIDAYS": "2026-12-09",
+                                       "RESEARCH_SPECIAL_SESSIONS": "2026-12-12"}):
+            cases = [
+                (datetime(2026, 12, 9, 17, tzinfo=IST), "2026-12-08"),
+                (datetime(2026, 12, 10, 15, 44, tzinfo=IST), "2026-12-08"),
+                (datetime(2026, 12, 10, 15, 45, tzinfo=IST), "2026-12-10"),
+                (datetime(2026, 12, 13, 18, tzinfo=IST), "2026-12-12"),
+            ]
+            for seen, day in cases:
+                self.assertEqual(expected_completed_session(seen).isoformat(), day)
+
     def test_partial_today_bar_is_not_used_as_the_close(self):
         from portal.backend.analysis_market import build_index_snapshot
         candles = index_candles(30)                                # ends Tuesday (yesterday)
@@ -256,21 +268,22 @@ class IndexPulseRouteTests(unittest.TestCase):
         load = am.load_index_pulse
         with patch.object(am, "load_index_pulse", side_effect=lambda: load(now=NOW_UTC)):
             html = self.client.get("/analysis").get_data(as_text=True)
-        for needle in ("Intraday 24,100.00 at 09:45 IST", "may be delayed"):
+        for needle in ("Intraday 24,100.00 at 11:42 IST", "may be delayed"):
             self.assertIn(needle, html)
 
     def test_intraday_quote_is_hidden_once_the_session_ends(self):
         import portal.backend.analysis_market as am
         refreshed = datetime(2026, 12, 9, 15, 20, tzinfo=IST)
         refresh, load = am.refresh_index_snapshots, am.load_index_pulse
-        with patch.object(am, "fetch_index_chart", return_value=index_chart_data()), \
+        with patch.object(am, "fetch_index_chart", return_value=index_chart_data(stamp=refreshed)), \
                 patch.object(am, "refresh_index_snapshots", side_effect=lambda: refresh(now=refreshed)):
             self.client.post("/analysis/api/daily-update?part=indices",
                              headers={"Authorization": "Bearer pulse-cron-secret"})
         self._login_admin()
         with patch.object(am, "load_index_pulse", side_effect=lambda: load(now=refreshed + timedelta(minutes=5))):
             self.assertIn("may be delayed", self.client.get("/analysis").get_data(as_text=True))
-        # 15:40 IST: the quote is only 20 minutes old, but the session has closed.
+        with patch.object(am, "load_index_pulse", side_effect=lambda: load(now=refreshed - timedelta(hours=2))):
+            self.assertNotIn("may be delayed", self.client.get("/analysis").get_data(as_text=True))
         with patch.object(am, "load_index_pulse", side_effect=lambda: load(now=refreshed + timedelta(minutes=20))):
             self.assertNotIn("may be delayed", self.client.get("/analysis").get_data(as_text=True))
 

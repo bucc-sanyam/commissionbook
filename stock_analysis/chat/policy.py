@@ -61,7 +61,7 @@ ACTION = re.compile(
     r"favourable risk.reward|favorable risk.reward|invest(?:ment)? rating|strong upside|high conviction)\b", re.I)
 ADMIN_SIGNAL_QUERY = re.compile(
     r"\b(?:admin (?:call|signal|recommendation)|signal|desk call|call tracker|"
-    r"overvalued|undervalued|valuation check|cheap|expensive|technical setup|outlook leaning)\b", re.I)
+    r"overvalued|undervalued|valuation|peers?|cheap|expensive|technical setup|outlook leaning)\b", re.I)
 ADMIN_FORECAST_QUERY = re.compile(
     r"\b(?:targets?|forecast(?:s|ed|ing)?|project(?:ion|ed|ing)?|upside|downside|"
     r"best[- ]case|worst[- ]case|bullish|bearish|positive case|negative case|"

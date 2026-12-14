@@ -12,12 +12,11 @@ from werkzeug.security import generate_password_hash
 from portal.backend.web import create_app
 
 DAY = 86400
-START = 1_790_000_000
-
-
 def synthetic_candles(count=80):
+    end = int(datetime(2026, 12, 7, 4, tzinfo=timezone.utc).timestamp())
+    start = end - (count - 1) * DAY
     return {"status": "ok", "ticker": "EXAMPLE", "exchange": "NSE", "candles": [
-        {"time": START + i * DAY, "open": 100 + i, "high": 102 + i, "low": 99 + i, "close": 101 + i, "volume": 1000 + i}
+        {"time": start + i * DAY, "open": 100 + i, "high": 102 + i, "low": 99 + i, "close": 101 + i, "volume": 1000 + i}
         for i in range(count)]}
 
 
@@ -167,7 +166,8 @@ class ResearchStoryTests(unittest.TestCase):
     def test_incomplete_session_is_dropped_during_market_hours(self):
         from portal.backend.analysis_market import _complete_sessions
         today_open = int(datetime(2026, 12, 8, 3, 45, tzinfo=timezone.utc).timestamp())
-        rows = [{"time": today_open - DAY}, {"time": today_open}]
+        rows = [{"time": today_open - DAY, "close": 101}, {"time": today_open, "close": 102},
+                {"time": today_open + DAY, "close": 103}]
         during = datetime(2026, 12, 8, 6, 30, tzinfo=timezone.utc)   # 12:00 IST
         after = datetime(2026, 12, 8, 11, 0, tzinfo=timezone.utc)    # 16:30 IST
         self.assertEqual(len(_complete_sessions(rows, during)), 1)

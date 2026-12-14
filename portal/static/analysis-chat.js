@@ -23,36 +23,84 @@
     return turn;
   }
 
+  function textElement(tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    return element;
+  }
+
+  function renderTable(data) {
+    const container = document.createElement("div");
+    container.className = "story-chat__table";
+    container.tabIndex = 0;
+    container.setAttribute("aria-label", data.caption);
+    const table = document.createElement("table");
+    table.append(textElement("caption", data.caption));
+    const header = table.createTHead().insertRow();
+    for (const label of data.headers) {
+      const cell = textElement("th", label);
+      cell.scope = "col";
+      header.append(cell);
+    }
+    const rows = table.createTBody();
+    for (const row of data.rows) {
+      const line = rows.insertRow();
+      row.forEach((value, index) => {
+        const cell = textElement(index === 0 ? "th" : "td", value);
+        if (index === 0) cell.scope = "row";
+        line.append(cell);
+      });
+    }
+    container.append(table);
+    return container;
+  }
+
   function showAnswer(result) {
     const turn = appendTurn(false);
+    const links = new Map();
     for (const section of result.sections) {
-      if (section.label) {
-        const label = document.createElement("strong");
-        label.textContent = section.label;
-        turn.append(label);
+      const block = document.createElement("div");
+      block.className = "story-chat__section";
+      if (section.table) {
+        block.append(renderTable(section.table));
+      } else {
+        if (section.label) block.append(textElement("strong", section.label));
+        if (section.text) block.append(textElement("p", section.text));
       }
-      const paragraph = document.createElement("p");
-      paragraph.textContent = section.text;
-      turn.append(paragraph);
+      if (section.note) block.append(textElement("p", section.note));
+      if (section.details) {
+        const details = document.createElement("details");
+        details.append(textElement("summary", section.table ? "Details and method" : "Read more"),
+                       textElement("p", section.details));
+        block.append(details);
+      }
       for (const citation of section.citations) {
-        const url = new URL(citation.href, location.href);
+        let url;
+        try { url = new URL(citation.href, location.href); } catch { continue; }
         const inside = url.origin === location.origin;
         if (inside && !url.pathname.startsWith("/analysis/")) continue;
         if (!inside && url.protocol !== "https:") continue;
-        const link = document.createElement("a");
+        if (links.has(url.href)) continue;
+        const link = textElement("a", citation.label);
         link.className = "story-chat__source";
         link.href = url.href;
-        link.textContent = citation.label;
         if (!inside) {
           link.target = "_blank";
           link.rel = "noopener noreferrer";
         } else {
           link.addEventListener("click", () => dialog.close());
         }
-        turn.append(link);
+        links.set(url.href, link);
       }
+      turn.append(block);
     }
-    body.scrollTop = body.scrollHeight;
+    if (links.size) {
+      const sources = document.createElement("div");
+      sources.className = "story-chat__sources";
+      sources.append(...links.values());
+      turn.append(sources);
+    }
+    body.scrollTop += turn.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
   }
 
   function setBusy(busy) {
@@ -109,7 +157,7 @@
       if (currentRequest === controller) {
         currentRequest = null;
         setBusy(false);
-        field.focus();
+        field.focus({ preventScroll: true });
       }
     }
   }

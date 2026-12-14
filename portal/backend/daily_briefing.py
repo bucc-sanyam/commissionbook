@@ -1,5 +1,8 @@
 """Portal persistence and explicit input adapter for the independent news engine."""
+from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
+from typing import Optional
+from uuid import uuid4
 import re
 import time
 
@@ -9,7 +12,7 @@ from portal.backend import analysis_repository as repo
 from portal.backend.analysis_market import INDEX_FEEDS, IST, market_config_for
 from portal.backend.research_profiles import RESEARCH_PROFILES
 from portal.backend.research_stories import STORIES
-from stock_analysis.news import AssetContext, BriefingConfig, GeminiError, IndexContext, build_daily_briefing, collect_news
+from stock_analysis.news import AssetContext, BriefingConfig, GeminiError, IndexContext, NewsItem, build_daily_briefing, collect_news
 from stock_analysis.news.feeds import discover_gdelt
 from stock_analysis.news.sources import FEEDS
 
@@ -23,8 +26,8 @@ def briefing_config():
     return BriefingConfig.from_env()
 
 
-def _price(asset_id, story=None):
-    snap = repo.get_market_snapshot(asset_id)
+def _price(asset_id, story=None, *, snapshots=None):
+    snap = repo.get_market_snapshot(asset_id) if snapshots is None else snapshots.get(asset_id)
     if not snap:
         return None, None
     if story is not None:
@@ -40,13 +43,13 @@ def _price(asset_id, story=None):
     return note, f"{change:+.1f}% over one month" if isinstance(change, (int, float)) else None
 
 
-def asset_contexts():
+def asset_contexts(*, snapshots=None):
     contexts = []
     for item in repo.list_assets():
         asset = item["asset"]
         asset_id = asset["asset_id"]
         curated = STORIES.get(asset_id)
-        imported = None if curated else repo.get_imported_story(asset_id)
+        imported = None if curated else repo.get_imported_story(asset_id, exact=True)
         story = curated or (imported or {}).get("story") or {}
         if not story:
             continue
@@ -65,17 +68,17 @@ def asset_contexts():
         watch = [profile["watch"]] if profile.get("watch") else verdict.get("watch", [])
         listing = story.get("listing", "")
         keywords = story.get("news_keywords") or (story.get("tracking") or {}).get("news_keywords") or [asset["name"], listing.partition(":")[2].strip()]
-        price, move = _price(asset_id, None if curated else story)
+        price, move = _price(asset_id, None if curated else story, snapshots=snapshots)
         contexts.append(AssetContext(asset_id, asset["name"], asset.get("asset_type", "equity"),
                                      story.get("industry", ""), tuple(k for k in keywords if k),
                                      " ".join(story.get("hook", "").split()[:60]), tuple(drivers[:5]), tuple(watch[:5]), price, move))
     return contexts
 
 
-def index_contexts():
+def index_contexts(*, snapshots=None):
     out = []
     for index_id, config in INDEX_FEEDS.items():
-        price, move = _price(index_id)
+        price, move = _price(index_id, snapshots=snapshots)
         out.append(IndexContext(index_id, config["label"], price, move))
     return out
 
@@ -95,6 +98,12 @@ def _briefing_diff_and_sources(old_briefing: Optional[dict], new_briefing: dict)
         diff.append({"field": aid, "old": old_val, "new": new_val, "changed": old_val != new_val})
     items_map = new_briefing.get("items") or {}
     cited_ids: list[str] = []
+    old_events = {event["key"]: event for event in ((old_briefing or {}).get("important_news") or {}).get("events", ())}
+    for event in (new_briefing.get("important_news") or {}).get("events", ()):
+        previous = old_events.get(event["key"])
+        diff.append({"field": event["category"].title() + " headline",
+                     "old": (previous or {}).get("title"), "new": event["title"], "changed": previous != event})
+        cited_ids.extend(event["item_ids"])
     for row in (new_briefing.get("market") or {}).get("key_items") or []:
         if row.get("item_id"):
             cited_ids.append(row["item_id"])
@@ -120,15 +129,24 @@ def run_daily_briefing(slot, *, resume=False, now=None, stage=False):
     started = time.monotonic()
     local = now.astimezone(IST)
     briefing_id = f"{local:%Y-%m-%d}-{slot}" + (f"-{local:%H%M}" if slot == "manual" else "")
+    if stage:
+        briefing_id += "-review"
     latest = repo.get_latest_daily_briefing()
     existing = None
     if resume:
         if slot == "manual":
-            history = repo.list_daily_briefings()
-            candidate = next((r for r in history if r["slot"] == slot and r["briefing_id"].startswith(f"{local:%Y-%m-%d}-manual-")), None)
+            history = repo.list_daily_briefings(include_unpublished=True)
+            candidate = next((r for r in history if r["slot"] == slot
+                              and r["briefing_id"].startswith(f"{local:%Y-%m-%d}-manual-")
+                              and r["briefing_id"].endswith("-review") == stage), None)
             if candidate:
                 briefing_id = candidate["briefing_id"]
-        existing = repo.get_daily_briefing(briefing_id)
+        existing = repo.get_daily_briefing(briefing_id, include_unpublished=True)
+        if existing and existing["status"] == "complete":
+            return {"status": "complete", "briefing_id": briefing_id, "assets": len(existing["assets"]),
+                    "failed": [], "remaining": []}, 200
+        if existing and existing["status"] == "partial":
+            briefing_id += f"-{uuid4().hex[:8]}"
     if not resume and latest:
         try:
             age = (now - datetime.fromisoformat(latest["created_at"])).total_seconds()
@@ -137,6 +155,9 @@ def run_daily_briefing(slot, *, resume=False, now=None, stage=False):
                         "failed": ["cooldown"], "remaining": []}, 429
         except (ValueError, TypeError):
             pass
+    if not resume and repo.get_daily_briefing(briefing_id, include_unpublished=True):
+        suffix = f"-{uuid4().hex[:8]}"
+        briefing_id = briefing_id.removesuffix("-review") + suffix + ("-review" if stage else "")
     since = now - timedelta(hours=config.window_hours)
     previous = (existing or {}).get("window", {}).get("from") if existing else (latest or {}).get("window", {}).get("to")
     if previous:
@@ -147,30 +168,9 @@ def run_daily_briefing(slot, *, resume=False, now=None, stage=False):
                 since = min(parsed, now - timedelta(hours=24))
         except (ValueError, TypeError):
             pass
-    assets = asset_contexts()
-    extra, disc_status = [], "ok:0"
     try:
-        keywords = ["Nifty 50", "Bank Nifty", "Indian stock market"] + [k for a in assets for k in a.keywords[:2]]
-        extra = discover_gdelt(keywords, now=now)
-        disc_status = f"ok:{len(extra)}"
-    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
-        disc_status = "unavailable"
-    try:
-        items, status = collect_news(
-            FEEDS,
-            now=now,
-            since=since,
-            extra=extra,
-            deadline=started + COLLECT_SECONDS,
-            discovery_since=now - timedelta(days=14),
-        )
-    except TypeError:
-        items, status = collect_news(FEEDS, now=now, since=since, extra=extra, deadline=started + COLLECT_SECONDS)
-    status["gdelt"] = disc_status
-    try:
-        result = build_daily_briefing(slot=slot, now=now, since=since, items=items, source_status=status,
-                                      assets=assets, indices=index_contexts(), config=config,
-                                      deadline=started + BUDGET_SECONDS, existing=existing)
+        result = generate_briefing(slot, now=now, since=since, started=started,
+                                  config=config, assets=asset_contexts(), indices=index_contexts(), existing=existing)
     except (GeminiError, httpx.HTTPError) as exc:
         code = exc.code if isinstance(exc, GeminiError) else "network_error"
         return {"status": "failed", "error": code, "failed": [code], "remaining": []}, 503
@@ -189,6 +189,49 @@ def run_daily_briefing(slot, *, resume=False, now=None, stage=False):
     return {"status": "staged" if (stage and result["status"] in {"complete", "partial"}) else result["status"],
             "briefing_id": briefing_id, "assets": len(result["assets"]),
             "remaining": result["remaining"], "failed": result["failed"]}, (503 if result["status"] == "failed" else 200)
+
+
+def collect_briefing_inputs(assets, *, now, since, started, previous=None):
+    from concurrent.futures import ThreadPoolExecutor
+    diagnostics = {}
+    items, status = [], {}
+    keywords = ["Nifty 50", "Bank Nifty", "Indian stock market"] + [k for a in assets for k in a.keywords[:2]]
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            discovery = pool.submit(discover_gdelt, keywords, now=now, timeout=12,
+                                    deadline=started + COLLECT_SECONDS, report=diagnostics,
+                                    rotate=now.astimezone(IST).toordinal(),
+                                    completed=((previous or {}).get("discovery") or {}).get("completed", ()))
+            items, status = collect_news(FEEDS, now=now, since=since, deadline=started + COLLECT_SECONDS)
+            extra = discovery.result()
+        discovered, _ = collect_news([], now=now, since=since, extra=extra)
+        status["google_news"] = "incomplete" if diagnostics.get("deferred") or diagnostics.get("unavailable") else f"ok:{len(discovered)}"
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+        discovered = []
+        status["google_news"] = "unavailable"
+    accumulated = list((previous or {}).get("items", ()))
+    known = {item["fingerprint"] for item in accumulated}
+    titles = {"".join(c for c in item["title"].casefold() if c.isalnum()) for item in accumulated}
+    for item in [*items, *discovered]:
+        title = "".join(c for c in item.title.casefold() if c.isalnum())
+        if item.fingerprint not in known and title not in titles:
+            accumulated.append({**asdict(item), "item_id": f"N{len(accumulated)+1}"})
+            titles.add(title)
+            known.add(item.fingerprint)
+    accumulated.sort(key=lambda item: item["published_at"], reverse=True)
+    return {"items": accumulated, "status": status, "discovery": diagnostics}
+
+
+def generate_briefing(slot, *, now, since, started, config, assets, indices, existing=None, collected=None):
+    if collected is None:
+        collected = collect_briefing_inputs(assets, now=now, since=since, started=started)
+    result = build_daily_briefing(
+        slot=slot, now=now, since=since, items=[NewsItem(**item) for item in collected["items"]],
+        source_status=collected["status"], assets=assets, indices=indices, config=config,
+        deadline=started + BUDGET_SECONDS, existing=existing,
+    )
+    result["discovery"] = collected.get("discovery", {})
+    return result
 
 
 def latest_briefing():
@@ -218,11 +261,42 @@ def asset_news(asset_id, briefing=None):
     if not briefing:
         return None
     assessment = (briefing.get("assets") or {}).get(asset_id)
+    carried = False
+    if not assessment and briefing.get("status") == "partial":
+        for row in repo.list_daily_briefings():
+            if row["briefing_id"] == briefing.get("briefing_id") or row["created_at"] >= briefing["created_at"]:
+                continue
+            candidate = repo.get_daily_briefing(row["briefing_id"])
+            old = ((candidate or {}).get("assets") or {}).get(asset_id)
+            if old and old.get("evidence_format") == "attributed_headlines_v1":
+                briefing, assessment, carried = candidate, old, True
+                break
     if not assessment:
-        return None
+        if briefing.get("status") != "partial":
+            return None
+        assessment = {"impact": "unclear", "label": "Coverage incomplete",
+                      "summary": "A verified update is unavailable for this story."}
     return {**assessment, "items": [x for i in assessment.get("item_ids", []) if (x := _item(briefing, i))],
-            "slot_label": SLOTS.get(briefing.get("slot"), "Briefing"), "generated_human": _human(briefing.get("generated_at")),
+            "slot_label": briefing_label(briefing), "generated_human": _human(briefing.get("generated_at")),
+            "briefing_id": briefing.get("briefing_id"), "carried": carried,
             "disclaimer": briefing.get("disclaimer", "")}
+
+
+def briefing_label(briefing):
+    from portal.backend.analysis_market import equity_session
+
+    slot = briefing.get("slot")
+    label = SLOTS.get(slot, "Briefing")
+    if slot == "manual" or not briefing.get("refresh"):
+        return label
+    try:
+        intended = datetime.fromisoformat(briefing["refresh"]["intended_at"]).astimezone(IST)
+        published = datetime.fromisoformat(briefing["refresh"]["published_at"]).astimezone(IST)
+    except (KeyError, ValueError, TypeError):
+        return label
+    if not equity_session(intended.date()):
+        return "Daily briefing"
+    return "Delayed daily briefing" if published - intended > timedelta(minutes=15) else label
 
 
 def index_impacts(briefing=None):

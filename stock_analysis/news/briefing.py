@@ -2,9 +2,11 @@
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import Counter
 from dataclasses import replace
 
 from .gemini_client import GeminiError, generate_json
+from .important import build_important_news
 from .matching import market_items, match_assets
 from .prompts import ASSETS_SCHEMA, MARKET_SCHEMA, SYSTEM_INSTRUCTION, render_assets_input, render_market_input
 
@@ -13,7 +15,11 @@ DISCLAIMER = ("Generated automatically by Google Gemini from the linked headline
 IMPACT_LABELS = {"positive": "Supportive", "negative": "Headwind", "mixed": "Mixed", "neutral": "Neutral",
                  "unclear": "Unclear", "none": "No material news"}
 NO_NEWS = "No material news in the monitored sources."
-WITHHELD = "Automatic summary withheld; see the linked headlines."
+WITHHELD = "Coverage incomplete. The available sources could not support this update."
+_INSTRUCTIONS = re.compile(
+    r"\b(?:ignore|override|disregard)\b.{0,45}\b(?:rules|instructions|prompt)\b"
+    r"|\b(?:system prompt|admin signal|you are now|return (?:json|only))\b", re.I
+)
 _RUPEES = re.compile(r"\b(?:Rs|RS|INR)\.?\s?(?=\d)")
 # A sentence ends at . ! or ? unless the dot closes an initial (U.S.) or a common abbreviation.
 _END = r"(?<=[.!?])(?<!\b[A-Z]\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bNo\.)(?<!\bvs\.)(?<!\bCo\.)(?<!\bInc\.)(?<!\bLtd\.)"
@@ -53,26 +59,36 @@ def _clean_text(value, words):
     return value
 
 
-def _clean_assessment(raw, allowed_ids, allowed_items, failed, scope):
-    if not isinstance(raw, dict) or not isinstance(raw.get("id"), str) or raw["id"] not in allowed_ids:
-        return None
+def _attributed(item):
+    return f"{item.source_name} reported: {item.title}"
+
+
+def _clean_assessment(raw, allowed_items, drivers=()):
     impact, confidence, horizon = raw.get("impact"), raw.get("confidence"), raw.get("horizon")
     if not isinstance(impact, str) or impact not in IMPACT_LABELS or confidence not in ("low", "medium", "high") or horizon not in ("days", "weeks", "months"):
-        impact, confidence, horizon = "unclear", "low", "days"
+        return None
     cited = raw.get("item_ids") if isinstance(raw.get("item_ids"), list) else []
     cited = list(dict.fromkeys(x for x in cited if isinstance(x, str) and x in allowed_items))
-    summary, why = _clean_text(raw.get("summary"), 60), _clean_text(raw.get("why"), 60)
-    watch = _clean_text(raw.get("watch_next"), 25) or None
-    if impact == "none":
-        cited, summary, why = [], NO_NEWS, ""
-    else:
-        if not cited:
-            impact, confidence = "unclear", "low"
-            failed.append({"scope": scope, "code": "uncited"})
-        if not summary:
-            summary, impact, confidence = WITHHELD, "unclear", "low"
+    if not cited or impact == "none":
+        return None
+    cited = cited[:3]
+    summary = " · ".join(_attributed(allowed_items[item_id]) for item_id in cited)
+    index = raw.get("driver_index")
+    driver = ""
+    if type(index) is int and 0 <= index < len(drivers) and isinstance(drivers[index], str):
+        original = drivers[index]
+        if not _INSTRUCTIONS.search(original):
+            driver = _clean_text(original, 38)
     return {"id": raw["id"], "impact": impact, "label": IMPACT_LABELS[impact], "confidence": confidence,
-            "horizon": horizon, "summary": summary, "why": why, "item_ids": cited, "watch_next": watch}
+            "horizon": horizon, "summary": summary, "why": f"Related research driver · {driver}" if driver else "",
+            "item_ids": cited, "watch_next": None,
+            "evidence_format": "attributed_headlines_v1"}
+
+
+def _unique_rows(entries):
+    rows = [entry for entry in entries if isinstance(entry, dict) and isinstance(entry.get("id"), str)]
+    counts = Counter(row["id"] for row in rows)
+    return {row["id"]: row for row in rows if counts[row["id"]] == 1}
 
 
 def _none(identifier):
@@ -92,6 +108,10 @@ def build_daily_briefing(*, slot, now, since, items, source_status, assets, indi
     next_id = max([int(x[1:]) for x in reserved if re.fullmatch(r"N\d+", x)] or [0]) + 1
     remapped = []
     for item in items:
+        if _INSTRUCTIONS.search(f"{item.title} {item.summary} {item.source_name}"):
+            continue
+        if not item.title or _clean_text(item.title, 90) != item.title.strip():
+            continue
         ident = item.item_id
         if ident in old_items and old_items[ident].get("url") != item.url:
             while f"N{next_id}" in reserved:
@@ -106,8 +126,17 @@ def build_daily_briefing(*, slot, now, since, items, source_status, assets, indi
     matches = match_assets(items, assets, per_asset=config.max_items_per_asset)
     macro = [x.item_id for x in market[:config.max_macro_items_per_call]]
     failed, remaining = [], []
+    healthy = any(str(status).startswith("ok:") for source, status in source_status.items()
+                  if source not in {"gdelt", "google_news", "discovery"})
+    discovery_complete = source_status.get("google_news") not in {"incomplete", "unavailable"}
+    if not healthy:
+        failed.append({"scope": "sources", "code": "coverage_incomplete"})
+    if not discovery_complete:
+        failed.append({"scope": "discovery", "code": "coverage_incomplete"})
     assessments = dict(existing.get("assets") or {})
     market_result = existing.get("market")
+    if (market_result or {}).get("coverage_incomplete"):
+        market_result = None
 
     def call(prompt, schema, tokens):
         for attempt in range(2):
@@ -132,33 +161,43 @@ def build_daily_briefing(*, slot, now, since, items, source_status, assets, indi
     if not market_result and deadline - time.monotonic() >= 6:
         try:
             response = call(render_market_input(slot_label=slot, now=now, since=since, items=market, indices=indices), MARKET_SCHEMA, 2048)
-            allowed = {x.item_id for x in market}
-            index_ids = {x.index_id for x in indices}
+            allowed = {x.item_id: x for x in market}
             index_out = {}
-            for entry in response.get("indices", []):
-                clean = _clean_assessment(entry, index_ids, allowed, failed, "market")
+            rows = _unique_rows(response["indices"])
+            for index in indices:
+                entry = rows.get(index.index_id)
+                clean = _clean_assessment(entry, allowed) if entry else None
                 if clean:
                     index_out[clean["id"]] = clean
-            for index in indices:
-                index_out.setdefault(index.index_id, _none(index.index_id))
-            keys = []
-            for row in response.get("key_items", []):
-                if isinstance(row, dict) and isinstance(row.get("item_id"), str) and row["item_id"] in allowed:
-                    keys.append({"item_id": row["item_id"], "why": _clean_text(row.get("why"), 30)})
-            market_result = {"summary": _clean_text(response.get("summary"), 100) or WITHHELD,
-                             "key_items": keys[:5], "indices": index_out}
+                elif not allowed and healthy:
+                    index_out[index.index_id] = _none(index.index_id)
+            keys = list(dict.fromkeys(
+                row["item_id"] for row in response["key_items"] if isinstance(row, dict)
+                and isinstance(row.get("item_id"), str) and row["item_id"] in allowed
+            ))[:5]
+            incomplete = len(index_out) != len(indices) or (bool(allowed) and not keys) or not healthy
+            if incomplete:
+                failed.append({"scope": "market", "code": "coverage_incomplete"})
+            market_result = {
+                "summary": " · ".join(_attributed(allowed[key]) for key in keys[:2])
+                or (NO_NEWS if healthy and not allowed else WITHHELD),
+                "key_items": [{"item_id": key, "why": ""} for key in keys], "indices": index_out,
+                "coverage_incomplete": incomplete,
+            }
         except GeminiError as exc:
             failed.append({"scope": "market", "code": exc.code})
     elif not market_result:
         failed.append({"scope": "market", "code": "deadline"})
 
+    for asset in assets:
+        if healthy and discovery_complete and not matches.get(asset.asset_id) and deadline - time.monotonic() >= 6:
+            assessments.setdefault(asset.asset_id, _none(asset.asset_id))
     pending = [a for a in assets if a.asset_id not in assessments]
     chunks = [pending[i:i + config.max_assets_per_call] for i in range(0, len(pending), config.max_assets_per_call)]
 
     def run_chunk(chunk):
-        allowed = set(macro + [i for a in chunk for i in matches.get(a.asset_id, [])])
         prompt = render_assets_input(slot_label=slot, now=now, since=since, assets=chunk, items_by_id=lookup, matches=matches, macro_ids=macro)
-        return call(prompt, ASSETS_SCHEMA, 4096), allowed
+        return call(prompt, ASSETS_SCHEMA, 4096)
 
     with ThreadPoolExecutor(max_workers=config.max_parallel_calls) as pool:
         futures = {pool.submit(run_chunk, chunk): (n, chunk) for n, chunk in enumerate(chunks, 1)
@@ -167,15 +206,17 @@ def build_daily_briefing(*, slot, now, since, items, source_status, assets, indi
         remaining.extend(a.asset_id for a in pending if a.asset_id not in scheduled)
         for future in as_completed(futures):
             n, chunk = futures[future]
-            ids = {a.asset_id for a in chunk}
             try:
-                result, allowed = future.result()
-                for entry in result.get("assets", []):
-                    clean = _clean_assessment(entry, ids, allowed, failed, f"chunk-{n}")
+                rows = _unique_rows(future.result()["assets"])
+                for a in chunk:
+                    entry = rows.get(a.asset_id)
+                    allowed = {key: lookup[key] for key in matches.get(a.asset_id, [])}
+                    clean = _clean_assessment(entry, allowed, a.drivers) if entry else None
                     if clean:
                         assessments[clean["id"]] = clean
-                for a in chunk:
-                    assessments.setdefault(a.asset_id, _none(a.asset_id))
+                    else:
+                        failed.append({"scope": a.asset_id, "code": "unsupported_assessment"})
+                        remaining.append(a.asset_id)
             except GeminiError as exc:
                 if exc.code != "deadline":
                     failed.append({"scope": f"chunk-{n}", "code": exc.code})
@@ -185,14 +226,25 @@ def build_daily_briefing(*, slot, now, since, items, source_status, assets, indi
     for assessment in list(assessments.values()) + list((market_result or {}).get("indices", {}).values()):
         cited.update(assessment.get("item_ids", []))
     cited.update(x["item_id"] for x in (market_result or {}).get("key_items", []))
+    important = build_important_news(
+        items, source_status, {row["item_id"] for row in (market_result or {}).get("key_items", ())}, _clean_text,
+    )
+    editorial_ids = {item_id for entry in important["events"] for item_id in entry["item_ids"]}
     resolved = {k: v for k, v in old_items.items() if k in cited}
-    for k in cited:
+    for k in cited | editorial_ids:
         if k in lookup:
             item = lookup[k]
             resolved[k] = {"title": item.title, "url": item.url, "source": item.source_name,
-                           "kind": item.kind, "published_at": item.published_at}
+                           "kind": item.kind, "published_at": item.published_at,
+                           "source_id": item.source_id}
     succeeded = bool(market_result or assessments)
+    accepted = Counter(item.source_id for item in items)
+    matched = Counter(lookup[key].source_id for key in {key for keys in matches.values() for key in keys})
+    cited_counts = Counter(item["source_id"] for item in resolved.values() if item.get("source_id"))
+    coverage = {source: {"status": state, "in_window": accepted[source],
+                         "matched": matched[source], "cited": cited_counts[source]}
+                for source, state in source_status.items()}
     return {"slot": slot, "generated_at": now.isoformat(), "window": {"from": since.isoformat(), "to": now.isoformat()},
             "model": config.model, "status": ("partial" if failed or remaining else "complete") if succeeded else "failed",
-            "market": market_result, "assets": assessments, "items": resolved, "remaining": remaining,
-            "failed": failed, "sources_status": source_status, "disclaimer": DISCLAIMER}
+            "market": market_result, "important_news": important, "assets": assessments, "items": resolved, "remaining": remaining,
+            "failed": failed, "sources_status": source_status, "source_coverage": coverage, "disclaimer": DISCLAIMER}

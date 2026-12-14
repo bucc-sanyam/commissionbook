@@ -232,7 +232,7 @@ class ResearchChatTests(unittest.TestCase):
         from stock_analysis.calculations.technicals import build_technical_snapshot
 
         candles = [
-            {"time": 1_796_000_000 + i * 86400, "open": 225.0 + i, "high": 227.0 + i,
+            {"time": 1_794_600_000 + i * 86400, "open": 225.0 + i, "high": 227.0 + i,
              "low": 224.0 + i, "close": 226.0 + i, "volume": 10000}
             for i in range(25)
         ]
@@ -279,7 +279,7 @@ class ResearchChatTests(unittest.TestCase):
             self.assertNotIn("250.00", client_text)
             self.assertNotIn("Call Tracker", " ".join(c["label"] for s in client_reply.json["sections"] for c in s["citations"]))
 
-        # 2. Admin gets the desk call + market setup + multi-horizon targets + research balance
+        # 2. Admin gets the requested desk call or calculated scenarios
         admin = self.app.test_client()
         nonce = re.search(r'name="csrf-token" content="([^"]+)"', admin.get("/login").text)[1]
         self.assertEqual(admin.post("/login", data={
@@ -298,12 +298,12 @@ class ResearchChatTests(unittest.TestCase):
         })
         self.assertEqual(admin_reply.status_code, 200, admin_reply.text)
         self.assertEqual(admin_reply.json["kind"], "answered")
-        full = " ".join(s["text"] for s in admin_reply.json["sections"])
+        full = str(admin_reply.json["sections"])
         self.assertIn("BUY", full)
         self.assertIn("₹240.00", full)
         self.assertIn("₹295.00", full)
-        self.assertIn("₹250.00", full)
-        self.assertIn("RSI(14)", full)
+        self.assertNotIn("₹250.00", full)
+        self.assertNotIn("RSI(14)", full)
         # Multi-horizon positive targets for admin
         horizon_reply = admin.post(self.endpoint, headers={"X-CSRF-Token": admin_csrf}, json={
             "question": "if everything goes positive, what are the targets for next 1 week, 1 month and 1 year?",
@@ -315,7 +315,8 @@ class ResearchChatTests(unittest.TestCase):
         self.assertIn("1 week", horizon_full)
         self.assertIn("1 month", horizon_full)
         self.assertIn("1 year", horizon_full)
-        self.assertIn("₹295.00", horizon_full)
+        self.assertNotIn("₹295.00", str(horizon_reply.json["sections"]))
+        self.assertEqual(len(horizon_reply.json["sections"][0]["table"]["rows"]), 3)
         # Admin also gets published starter answers without "isn't covered"
         track_reply = admin.post(self.endpoint, headers={"X-CSRF-Token": admin_csrf}, json={
             "question": "What factors does the research track?",

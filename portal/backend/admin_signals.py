@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import logging
 import math
+import random
 import time
 import uuid
 from typing import Any, Optional
@@ -19,6 +21,8 @@ from stock_analysis.news.config import BriefingConfig
 from stock_analysis.news.gemini_client import GeminiError, generate_json
 
 IST = timezone(timedelta(hours=5, minutes=30))
+logger = logging.getLogger(__name__)
+RETRYABLE_GEMINI_ERRORS = {"server", "timeout", "rate_limited", "network_error", "incomplete"}
 
 ADMIN_SIGNAL_SYSTEM_INSTRUCTION = """You are generating INTERNAL ADMIN-ONLY directional calls (BUY, SELL, or HOLD) and numeric price levels for our research desk's prediction-accuracy benchmark across Indian stocks, commodities, and IPOs. Clients will NEVER see these outputs.
 
@@ -377,57 +381,70 @@ def run_admin_signals(
         return {"status": "ok", "generated": 0, "signals": []}, 200
 
     now_iso = datetime.now(timezone.utc).isoformat()
-    deadline = deadline or (time.monotonic() + 35.0)
-    by_id = {c["asset_id"]: c for c in contexts}
-    produced: list[dict[str, Any]] = []
-    batch_size = min(config.max_assets_per_call, 6)
-
-    for i in range(0, len(contexts), batch_size):
-        remaining_time = deadline - time.monotonic()
-        if remaining_time < 5.0:
-            if not produced:
-                return {"status": "failed", "error": "deadline", "generated": 0}, 503
+    deadline = deadline or (time.monotonic() + 50.0)
+    produced: dict[str, dict[str, Any]] = {}
+    pending = [contexts[i:i + min(config.max_assets_per_call, 4)]
+               for i in range(0, len(contexts), min(config.max_assets_per_call, 4))]
+    error = None
+    for chunk in pending:
+        requested = {ctx["asset_id"]: ctx for ctx in chunk}
+        for attempt in range(3):
+            remaining_time = deadline - time.monotonic()
+            if remaining_time < 5:
+                error = "deadline"
+                break
+            # Keep time for a recovery attempt and for writing the validated rows.
+            timeout = min(config.timeout_seconds, remaining_time - 2, 14 if attempt < 2 else 18)
+            try:
+                result = generate_json(
+                    api_key=config.api_key,
+                    model=config.model,
+                    system_instruction=ADMIN_SIGNAL_SYSTEM_INSTRUCTION,
+                    prompt=_render_batch_prompt(list(requested.values()), now_iso),
+                    schema=SIGNAL_SCHEMA,
+                    timeout=timeout,
+                    max_output_tokens=3072,
+                    thinking_level="low",
+                )
+            except (GeminiError, httpx.HTTPError) as exc:
+                error = exc.code if isinstance(exc, GeminiError) else "network_error"
+                logger.warning("Admin signal provider failure (%s), attempt %s, batch size %s",
+                               error, attempt + 1, len(requested))
+                if error not in RETRYABLE_GEMINI_ERRORS:
+                    break
+            else:
+                rows = result.get("signals") if isinstance(result, dict) else None
+                for entry in rows if isinstance(rows, list) else ():
+                    aid = entry.get("asset_id") if isinstance(entry, dict) else None
+                    if not isinstance(aid, str) or aid not in requested:
+                        continue
+                    if clean := _normalize_signal(entry, requested[aid], now_iso, config.model):
+                        produced[aid] = clean
+                        del requested[aid]
+                if not requested:
+                    break
+                error = "incomplete"
+            if attempt < 2 and deadline - time.monotonic() > 7:
+                time.sleep((.5 * 2**attempt) + random.uniform(0, .25))
+            else:
+                break
+        if error in {"auth", "bad_request", "not_configured", "deadline"}:
             break
-        chunk = contexts[i : i + batch_size]
-        prompt = _render_batch_prompt(chunk, now_iso)
-        try:
-            res = generate_json(
-                api_key=config.api_key,
-                model=config.model,
-                system_instruction=ADMIN_SIGNAL_SYSTEM_INSTRUCTION,
-                prompt=prompt,
-                schema=SIGNAL_SCHEMA,
-                timeout=min(config.timeout_seconds, remaining_time - 1.0),
-                max_output_tokens=2048,
-                thinking_level="low",
-            )
-        except (GeminiError, httpx.HTTPError) as exc:
-            code = exc.code if isinstance(exc, GeminiError) else "network_error"
-            if not produced:
-                return {"status": "failed", "error": code, "generated": 0}, 503
-            break
-        for entry in (res or {}).get("signals") or []:
-            if not isinstance(entry, dict):
-                continue
-            aid = entry.get("asset_id")
-            ctx = by_id.get(aid)
-            if not ctx:
-                continue
-            clean = _normalize_signal(entry, ctx, now_iso, config.model)
-            if clean:
-                produced.append(clean)
 
     if produced:
-        repo.save_admin_signals_batch(produced, generated_at=now_iso, model=config.model)
+        repo.save_admin_signals_batch(list(produced.values()), generated_at=now_iso, model=config.model)
         from portal.backend.database import get_db
         get_db().commit()
+    missing = [ctx["asset_id"] for ctx in contexts if ctx["asset_id"] not in produced]
     return {
-        "status": "ok",
+        "status": "ok" if not missing else "partial" if produced else "failed",
         "generated": len(produced),
         "generated_at": now_iso,
         "model": config.model,
-        "asset_ids": [p["asset_id"] for p in produced],
-    }, 200
+        "asset_ids": list(produced),
+        "remaining": missing,
+        **({"error": error or "incomplete"} if missing else {}),
+    }, 200 if produced else 503
 
 
 def evaluate_single_admin_signal(asset_id: str) -> Optional[dict[str, Any]]:

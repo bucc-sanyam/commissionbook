@@ -436,6 +436,8 @@ def _candles_from_result(result) -> list[dict]:
 def _provider_candles(ticker, range_str, interval, minute):
     # The minute is part of the cache key. Only provider data enters this shared cache.
     result = _chart_result(ticker, range_str, interval)
+    if result and ((result.get("meta") or {}).get("symbol") or ticker).upper() != ticker.upper():
+        return []
     return _candles_from_result(result) if result else []
 
 
@@ -447,6 +449,8 @@ def fetch_index_chart(symbol: str, range_str: str = "1y", interval: str = "1d") 
     if symbol not in INDEX_SYMBOLS or range_str not in RANGES or interval not in INTERVALS:
         return {"status": "unavailable", "symbol": symbol, "candles": [], "quote": None}
     result = _chart_result(symbol, range_str, interval)
+    if result and ((result.get("meta") or {}).get("symbol") or symbol).upper() != symbol.upper():
+        result = None
     candles = _candles_from_result(result) if result else []
     meta = (result or {}).get("meta") or {}
     price, ts = meta.get("regularMarketPrice"), meta.get("regularMarketTime")

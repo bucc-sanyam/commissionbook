@@ -1,9 +1,10 @@
 """Refresh stored price snapshots for research stories. Called by the scheduler or an admin, never by page views."""
 from __future__ import annotations
 
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 import httpx
 import math
+import os
 import re
 import time as _time
 from statistics import pstdev
@@ -81,6 +82,12 @@ INDEX_FEEDS = {
 }
 MARKET_OPEN, MARKET_CLOSE = time(9, 15), time(15, 30)
 _QUOTE_FRESH_SECONDS = 30 * 60
+
+
+def equity_session(day: date) -> bool:
+    holidays = {key.strip() for key in os.environ.get("RESEARCH_EXCHANGE_HOLIDAYS", "").split(",")}
+    special = {key.strip() for key in os.environ.get("RESEARCH_SPECIAL_SESSIONS", "").split(",")}
+    return day.isoformat() in special or (day.weekday() < 5 and day.isoformat() not in holidays)
 
 
 def derive_feed_symbol(listing: Optional[str]) -> Optional[str]:
@@ -234,10 +241,17 @@ def _complete_sessions(candles: list[dict[str, Any]], now: Optional[datetime] = 
     now = (now or datetime.now(timezone.utc)).astimezone(IST)
     by_day: dict = {}
     for candle in candles:
-        by_day[datetime.fromtimestamp(candle["time"], timezone.utc).astimezone(IST).date()] = candle
-    if now.time() < SESSION_CLOSE:
+        stamp, close = candle.get("time"), candle.get("close")
+        if type(stamp) is not int or type(close) not in (int, float) or not math.isfinite(close) or close <= 0:
+            continue
+        if not 0 < stamp <= now.timestamp():
+            continue
+        day = datetime.fromtimestamp(stamp, timezone.utc).astimezone(IST).date()
+        if day not in by_day or stamp >= by_day[day]["time"]:
+            by_day[day] = candle
+    if now.time() < SESSION_CLOSE or not equity_session(now.date()):
         by_day.pop(now.date(), None)
-    return list(by_day.values())
+    return [by_day[day] for day in sorted(by_day)]
 
 
 def refresh_market_snapshot(asset_id: str, *, now: Optional[datetime] = None, story: Optional[dict] = None) -> dict[str, Any]:
@@ -322,6 +336,8 @@ def _intraday_quote(quote: Optional[dict], last_complete: dict, now: datetime) -
         return None                       # outside 09:15–15:30 IST
     if quote_dt > now_ist:
         return None                       # a future timestamp is unusable
+    if (now_ist - quote_dt).total_seconds() >= _QUOTE_FRESH_SECONDS:
+        return None
     if last_date >= now_ist.date():
         return None                       # today already has a complete close; the quote would duplicate it
     change_pct = (price / float(last_complete["close"]) - 1) * 100 if last_complete.get("close") else None
@@ -329,6 +345,7 @@ def _intraday_quote(quote: Optional[dict], last_complete: dict, now: datetime) -
         "price": round(price, 2),
         "time_ist": quote_dt.strftime("%H:%M"),
         "date": quote_dt.date().isoformat(),
+        "observed_at": quote_dt.isoformat(),
         "change_pct_vs_close": round(change_pct, 2) if change_pct is not None else None,
     }
 
@@ -389,12 +406,11 @@ def stage_index_snapshots(*, now: Optional[datetime] = None) -> dict:
     return refresh_index_snapshots(now=now, stage=True)
 
 
-def _previous_weekday(d) -> str:
-    """The most recent weekday strictly before `d`, as an ISO date."""
-    day = d - timedelta(days=1)
-    while day.weekday() >= 5:
+def expected_completed_session(now):
+    day = now.date() - timedelta(days=int(now.time() < SESSION_CLOSE))
+    while not equity_session(day):
         day -= timedelta(days=1)
-    return day.isoformat()
+    return day
 
 
 def load_index_pulse(*, now: Optional[datetime] = None, sparkline_fn=None) -> list[dict]:
@@ -427,20 +443,20 @@ def load_index_pulse(*, now: Optional[datetime] = None, sparkline_fn=None) -> li
             try:
                 close_day = datetime.fromisoformat(last["date"]).date()
                 card["close_date_human"] = f"{close_day.day} {close_day.strftime('%b')} {close_day.year}"
-                if close_day < now_ist.date():
-                    if close_day < datetime.fromisoformat(_previous_weekday(now_ist.date())).date():
-                        card["status"] = "stale"
+                if close_day != expected_completed_session(now_ist):
+                    card["status"] = "stale"
             except ValueError:
                 pass
         retrieved = snapshot.get("retrieved_at") or ""
         quote = snapshot.get("quote")
-        in_session = now_ist.weekday() < 5 and MARKET_OPEN <= now_ist.time() < MARKET_CLOSE
+        in_session = equity_session(now_ist.date()) and MARKET_OPEN <= now_ist.time() < MARKET_CLOSE
         if quote and retrieved and in_session:
             try:
-                age = now_ist - datetime.fromisoformat(retrieved)
+                stamp = quote.get("observed_at") or f"{quote['date']}T{quote['time_ist']}:00+05:30"
+                age = now_ist - datetime.fromisoformat(stamp)
                 if 0 <= age.total_seconds() < _QUOTE_FRESH_SECONDS and quote.get("date") == now_ist.date().isoformat():
                     card["quote"] = quote
-            except (TypeError, ValueError):
+            except (KeyError, TypeError, ValueError):
                 pass
         cards.append(card)
     return cards

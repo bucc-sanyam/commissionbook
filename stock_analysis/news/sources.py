@@ -23,6 +23,11 @@ FEEDS = (
     Feed("bbc_business", "BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "publisher", "UTC"),
     Feed("bbc_world", "BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "publisher", "UTC"),
     Feed("cnbc_world", "CNBC World", "https://www.cnbc.com/id/100727362/device/rss/rss.html", "publisher", "UTC"),
+    Feed("bbc_technology", "BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "publisher", "UTC"),
+    Feed("techcrunch", "TechCrunch", "https://techcrunch.com/feed/", "publisher", "UTC"),
 )
+TECH_SOURCE_IDS = frozenset({"bbc_technology", "techcrunch"})
+MARKET_SOURCE_IDS = frozenset({"fed", "rbi", "sebi", "et_markets", "et_banking", "mint_markets",
+                               "hbl_markets", "gn_in_biz", "bbc_business", "cnbc_world"})
 GOOGLE_NEWS_SEARCH_RSS = "https://news.google.com/rss/search"
 GDELT_DOC_API = "https://api.gdeltproject.org/api/v2/doc/doc"

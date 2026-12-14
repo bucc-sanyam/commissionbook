@@ -26,7 +26,7 @@
     </nav>
     <p class="story-kicker">Human-in-the-loop review</p>
     <h1>Pending market &amp; news changes</h1>
-    <p class="story-hook">Refreshed data is staged here first so live research stories never change without your approval. Check each diff and its tagged source before applying.</p>
+    <p class="story-hook">Manual refreshes wait here for approval. Scheduled refreshes publish validated results automatically.</p>
     <div class="library-actions" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
       <a class="btn btn-secondary" href="{{ url_for('analysis.analysis_index') }}">Back to Analysis</a>
       {% if pending_count %}
@@ -42,9 +42,38 @@
     </div>
   </header>
 
-  {% if not pending_count %}
-    <p class="story-empty">No pending market or news updates. Live research stories are up to date.</p>
+  {% if not pending_count and not refresh_runs %}
+    <p class="story-empty">No market or news updates are waiting for review.</p>
   {% endif %}
+
+  {% for run in refresh_runs|default([]) %}
+  <section class="review-card">
+    <div class="review-card-head">
+      <div>
+        <h2>Combined market and news refresh</h2>
+        <p class="muted">Started {{ human_time(run.created_at) }} IST</p>
+      </div>
+      <div class="review-card-actions">
+        <form method="post" action="{{ url_for('analysis.review_refresh_run', run_id=run.run_id, decision='approve') }}">
+          {{ csrf() }}
+          <button type="submit" class="btn btn-primary btn-sm">Publish this refresh</button>
+        </form>
+        <form method="post" action="{{ url_for('analysis.review_refresh_run', run_id=run.run_id, decision='discard') }}">
+          {{ csrf() }}
+          <button type="submit" class="btn btn-sm">Discard this refresh</button>
+        </form>
+      </div>
+    </div>
+    <ul>
+      {% for row in run.diff if row.changed %}
+      <li><strong>{{ row.field }}</strong> · {{ row.old or '—' }} → {{ row.new or '—' }}</li>
+      {% endfor %}
+    </ul>
+    {% for source in run.sources %}
+    <a class="review-source-tag" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+    {% endfor %}
+  </section>
+  {% endfor %}
 
   {% if pending.briefing %}
   <section class="review-card" aria-labelledby="review-briefing-title">

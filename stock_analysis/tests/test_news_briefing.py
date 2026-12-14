@@ -16,8 +16,24 @@ def assessment(ident, **kw):
 
 
 class BriefingTests(unittest.TestCase):
+    def test_asset_citations_cannot_cross_within_a_batch(self):
+        other = AssetContext("other", "Other", "equity", "", ("Other",), "")
+        other_item = NewsItem("N2", "https://example.org/other", "Other wins an order", "", "pub",
+                              "Publisher", "publisher", NOW.isoformat(), "other")
+
+        def generate(**kwargs):
+            if "indices" in kwargs["schema"]["properties"]:
+                return {"summary": "", "key_items": [], "indices": [assessment("idx_nifty50")]}
+            return {"assets": [assessment("asset", item_ids=["N2"], summary="It won an order worth ₹500 crore."),
+                               assessment("other", item_ids=["N2"], summary="Other wins an order")]}
+
+        result = self.build(generate, items=[ITEM, other_item], assets=[ASSET, other],
+                            source_status={"rbi": "ok:1", "pub": "ok:1"})
+        self.assertIn("asset", result["remaining"])
+        self.assertNotIn("asset", result["assets"])
+        self.assertEqual(result["assets"]["other"]["item_ids"], ["N2"])
     def build(self, generate, **overrides):
-        args = dict(slot="manual", now=NOW, since=NOW-timedelta(days=1), items=[ITEM], source_status={},
+        args = dict(slot="manual", now=NOW, since=NOW-timedelta(days=1), items=[ITEM], source_status={"rbi": "ok:1"},
                     assets=[ASSET], indices=[INDEX], config=BriefingConfig(api_key="test"),
                     deadline=time.monotonic()+60, generate=generate)
         args.update(overrides)
@@ -45,7 +61,8 @@ class BriefingTests(unittest.TestCase):
                 return {"summary": "Policy.", "key_items": [], "indices": []}
             return {"assets": [assessment("asset", item_ids=["N999"])]}
         result = self.build(generate, assets=[ASSET, other])
-        self.assertEqual(result["assets"]["asset"]["impact"], "unclear")
+        self.assertNotIn("asset", result["assets"])
+        self.assertIn("asset", result["remaining"])
         self.assertEqual(result["assets"]["other"]["impact"], "none")
         self.assertEqual(result["status"], "partial")
 
@@ -57,14 +74,14 @@ class BriefingTests(unittest.TestCase):
             return {"assets": [{"id": {}}, {"id": "asset", "impact": {}, "confidence": [], "horizon": {}}]}
         result = self.build(generate)
         self.assertEqual(result["market"]["key_items"], [])
-        self.assertEqual(result["market"]["indices"]["idx_nifty50"]["impact"], "unclear")
-        self.assertEqual(result["assets"]["asset"]["impact"], "unclear")
+        self.assertNotIn("idx_nifty50", result["market"]["indices"])
+        self.assertNotIn("asset", result["assets"])
 
     def test_deadline_and_resume(self):
         calls = []
         def generate(**kw):
             calls.append(kw)
-            return ({"summary": "Policy.", "key_items": [], "indices": []}
+            return ({"summary": "Policy.", "key_items": [{"item_id": "N1"}], "indices": [assessment("idx_nifty50")]}
                     if kw["schema"].get("properties", {}).get("indices") else {"assets": [assessment("asset")]})
         first = self.build(generate, deadline=time.monotonic())
         self.assertFalse(calls)
@@ -91,7 +108,7 @@ class BriefingTests(unittest.TestCase):
     def test_failed_chunk_is_retryable(self):
         def generate(**kw):
             if kw["schema"].get("properties", {}).get("indices"):
-                return {"summary": "Policy.", "key_items": [], "indices": []}
+                return {"summary": "Policy.", "key_items": [{"item_id": "N1"}], "indices": [assessment("idx_nifty50")]}
             raise GeminiError("timeout")
         result = self.build(generate)
         self.assertEqual(result["status"], "partial")
@@ -106,7 +123,8 @@ class BriefingTests(unittest.TestCase):
         first = self.build(first_call)
         self.assertEqual(first["remaining"], [])
         self.assertEqual(first["failed"], [{"scope": "market", "code": "timeout"}])
-        resumed = self.build(lambda **kw: {"summary": "Policy.", "key_items": [], "indices": []}, existing=first)
+        resumed = self.build(lambda **kw: {"summary": "Policy.", "key_items": [{"item_id": "N1"}],
+                                           "indices": [assessment("idx_nifty50")]}, existing=first)
         self.assertEqual(resumed["status"], "complete")
         self.assertIn("asset", resumed["assets"])
 

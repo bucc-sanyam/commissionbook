@@ -32,6 +32,12 @@ CREATE TABLE IF NOT EXISTS analysis_daily_briefings (
     briefing_id TEXT PRIMARY KEY, slot TEXT NOT NULL, status TEXT NOT NULL,
     payload TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS analysis_refresh_runs (
+    run_id TEXT PRIMARY KEY, trigger TEXT NOT NULL, slot TEXT NOT NULL,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, publication TEXT NOT NULL,
+    lease_until INTEGER NOT NULL DEFAULT 0, claim TEXT, payload TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS analysis_refresh_runs_created_idx ON analysis_refresh_runs (created_at);
 CREATE TABLE IF NOT EXISTS imported_stock_stories (
     asset_id TEXT PRIMARY KEY,
     stock_name TEXT NOT NULL,
