@@ -350,6 +350,28 @@ def _intraday_quote(quote: Optional[dict], last_complete: dict, now: datetime) -
     }
 
 
+def tracked_stock_observation(data: dict, now: datetime) -> Optional[dict]:
+    """Pick the latest valid trade or completed session for the Call Tracker."""
+    now = now.astimezone(IST)
+    closes = _complete_sessions(data.get("candles") or (), now)
+    last = closes[-1] if closes else {}
+    close_date = _ist_date(last["time"]) if last else ""
+    today = now.date().isoformat()
+    quote = data.get("quote") or {}
+    price, stamp = quote.get("price"), quote.get("time")
+    if type(price) in (int, float) and 0 < price < 1e7 and type(stamp) is int and 0 < stamp <= now.timestamp():
+        traded = datetime.fromtimestamp(stamp, IST)
+        if equity_session(traded.date()) and MARKET_OPEN <= traded.time() <= SESSION_CLOSE:
+            trade_date = traded.date().isoformat()
+            if close_date < trade_date:
+                return {"price": round(price, 2), "date": trade_date, "time": traded.strftime("%H:%M IST"),
+                        "label": "Intraday price" if trade_date == today and now.time() < MARKET_CLOSE
+                        and (now - traded).total_seconds() < _QUOTE_FRESH_SECONDS else "Last reported trade"}
+    if last:
+        return {"price": last["close"], "date": close_date, "label": "Latest close"}
+    return None
+
+
 def build_index_snapshot(index_id: str, data: dict, *, now: Optional[datetime] = None) -> dict:
     """Build the compact index card payload from one fetch_index_chart result."""
     candles = _complete_sessions(data.get("candles") or [], now)

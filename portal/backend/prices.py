@@ -444,6 +444,31 @@ def _provider_candles(ticker, range_str, interval, minute):
 INDEX_SYMBOLS = {"^NSEI": "Nifty 50", "^NSEBANK": "Bank Nifty"}
 
 
+@lru_cache(maxsize=160)
+def _tracked_stock_market(symbol: str, minute: int) -> dict:
+    result = _chart_result(symbol, "5d", "1d")
+    if not result:
+        return {}
+    meta = result["meta"]
+    if (meta.get("symbol") or "").upper() != symbol:
+        return {}
+    return {
+        "candles": _candles_from_result(result),
+        "quote": {"price": meta.get("regularMarketPrice"), "time": meta.get("regularMarketTime")},
+    }
+
+
+def fetch_tracked_stock_markets(symbols) -> dict:
+    """Load recent trades and closes for exact NSE/BSE instruments."""
+    symbols = sorted({s for s in symbols if s and TICKER.fullmatch(s) and s.endswith((".NS", ".BO"))})
+    if not symbols:
+        return {}
+    minute = int(time.monotonic() // 60)
+    with ThreadPoolExecutor(max_workers=min(len(symbols), 8)) as pool:
+        results = pool.map(lambda symbol: _tracked_stock_market(symbol, minute), symbols)
+        return {symbol: data for symbol, data in zip(symbols, results) if data}
+
+
 def fetch_index_chart(symbol: str, range_str: str = "1y", interval: str = "1d") -> dict:
     """Fetch one allow-listed index. Never accepts a user-supplied symbol."""
     if symbol not in INDEX_SYMBOLS or range_str not in RANGES or interval not in INTERVALS:

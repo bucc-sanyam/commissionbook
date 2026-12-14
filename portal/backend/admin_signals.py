@@ -12,8 +12,9 @@ from typing import Any, Optional
 import httpx
 
 from portal.backend import analysis_repository as repo
-from portal.backend.analysis_market import market_config_for
+from portal.backend.analysis_market import market_config_for, tracked_stock_observation
 from portal.backend.daily_briefing import asset_news
+from portal.backend.prices import fetch_tracked_stock_markets
 from portal.backend.research_profiles import RESEARCH_PROFILES
 from portal.backend.research_stories import STORIES
 from portal.backend.story_view_model import _build_market_from_v2, build_ipo_summary
@@ -135,6 +136,20 @@ def _best_snapshot(asset_id: str, story: dict[str, Any], *, staged_market: dict[
     return None
 
 
+def _tracker_observations(symbols) -> dict:
+    data = fetch_tracked_stock_markets(symbols)
+    now = datetime.now(timezone.utc)
+    return {symbol: observation for symbol, market in data.items()
+            if (observation := tracked_stock_observation(market, now))}
+
+
+def _prefer_observation(observation: Optional[dict], close_date: Optional[str]) -> Optional[dict]:
+    if observation and (observation["date"] > (close_date or "")
+                        or observation["date"] == close_date and observation["label"] == "Latest close"):
+        return observation
+    return None
+
+
 def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[str, Any]]:
     """Collect grounded market + research contexts for published assets."""
     pending = repo.list_pending_updates()
@@ -155,6 +170,7 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
 
         is_curated = curated is not None
         snap = _best_snapshot(aid, story, staged_market=staged_market, is_curated=is_curated)
+        feed = market_config_for(aid, story)
         blocks = [b for ch in story.get("chapters", []) for b in (ch.get("blocks") or [])]
         verdict_ch = next((ch for ch in story.get("chapters", []) if ch.get("id") == "verdict"), {})
         verdict_blk = next((b for b in blocks if b.get("type") == "verdict"), {})
@@ -179,10 +195,10 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
             "quote_unit": asset.get("units", "₹ / share"),
             "latest_price": _finite_pos(last.get("close")),
             "latest_date": last.get("date"),
-            "price_symbol": (snap or {}).get("symbol"),
-            "price_label": (snap or {}).get("label"),
-            "price_unit": (snap or {}).get("unit") or asset.get("units", "₹ / share"),
-            "is_proxy": bool((snap or {}).get("is_proxy")),
+            "price_symbol": (snap or {}).get("symbol") or (feed or {}).get("symbol"),
+            "price_label": (snap or {}).get("label") or (feed or {}).get("label"),
+            "price_unit": (snap or {}).get("unit") or (feed or {}).get("unit") or asset.get("units", "₹ / share"),
+            "is_proxy": bool((snap or feed or {}).get("is_proxy")),
             "sma20": _finite_pos((snap or {}).get("sma20")),
             "sma50": _finite_pos((snap or {}).get("sma50")),
             "rsi14": (snap or {}).get("rsi14"),
@@ -222,7 +238,7 @@ def _render_batch_prompt(contexts: list[dict[str, Any]], as_of_iso: str) -> str:
             proxy_flag = " [PROXY FEED]" if ctx["is_proxy"] else ""
             lines.append(
                 f"Tracked Feed{proxy_flag}: {ctx['price_label'] or ctx['price_symbol']} ({ctx['price_symbol']}) | "
-                f"Latest Close: {ctx['latest_price']} {ctx['price_unit']} on {ctx['latest_date']}"
+                f"{ctx.get('latest_label') or 'Stored close'}: {ctx['latest_price']} {ctx['price_unit']} on {ctx['latest_date']}"
             )
             lines.append(
                 f"Technicals: SMA20={ctx['sma20']}, SMA50={ctx['sma50']}, RSI14={ctx['rsi14']}, Returns={ctx['returns']}"
@@ -309,7 +325,7 @@ def _normalize_signal(entry: dict[str, Any], ctx: dict[str, Any], generated_at: 
         return None
     if ctx.get("asset_type") == "ipo" and action == "HOLD":
         action = _coerce_ipo_binary_action(entry, ctx)
-    entry_price = _finite_pos(entry.get("entry_price"))
+    entry_price = _finite_pos(ctx["latest_price"]) if ctx.get("fresh_observation") else _finite_pos(entry.get("entry_price"))
     if entry_price is None and ctx.get("latest_price") is not None:
         entry_price = ctx["latest_price"]
     ipo_ref = (ctx.get("ipo_summary") or {}).get("reference_price")
@@ -342,11 +358,10 @@ def _normalize_signal(entry: dict[str, Any], ctx: dict[str, Any], generated_at: 
         "currency": ctx.get("currency", "INR"),
         "price_unit": _clean_text(entry.get("price_unit") or ctx.get("price_unit"), 60),
         "price_basis": _clean_text(
-            entry.get("price_basis")
-            or (
-                f"{ctx['price_label'] or ctx['price_symbol']} close {ctx['latest_date']}"
+            (
+                f"{ctx['price_label'] or ctx['price_symbol']} · {ctx.get('latest_label') or 'Stored close'} · {ctx['latest_date']}"
                 if ctx.get("latest_date")
-                else ("IPO offer price reference" if ipo_ref is not None else "Research report reference")
+                else entry.get("price_basis") or ("IPO offer price reference" if ipo_ref is not None else "Research report reference")
             ),
             120,
         ),
@@ -382,6 +397,11 @@ def run_admin_signals(
 
     now_iso = datetime.now(timezone.utc).isoformat()
     deadline = deadline or (time.monotonic() + 50.0)
+    observations = _tracker_observations(ctx.get("price_symbol") for ctx in contexts)
+    for ctx in contexts:
+        if obs := _prefer_observation(observations.get(ctx.get("price_symbol")), ctx.get("latest_date")):
+            ctx.update(latest_price=obs["price"], latest_date=" ".join(filter(None, (obs["date"], obs.get("time")))),
+                       latest_label=obs["label"], fresh_observation=True)
     produced: dict[str, dict[str, Any]] = {}
     pending = [contexts[i:i + min(config.max_assets_per_call, 4)]
                for i in range(0, len(contexts), min(config.max_assets_per_call, 4))]
@@ -459,7 +479,8 @@ def evaluate_single_admin_signal(asset_id: str) -> Optional[dict[str, Any]]:
     return evaluate_signal_row(row, {asset_id: snap})
 
 
-def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[dict[str, Any]]]) -> dict[str, Any]:
+def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[dict[str, Any]]],
+                        observations: Optional[dict] = None) -> dict[str, Any]:
     """Attach live price comparison, return %, and outcome status for admin audit."""
     out = dict(sig)
     snap = live_snapshots.get(sig["asset_id"])
@@ -470,6 +491,12 @@ def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[
 
     cur_price = _finite_pos(last.get("close")) if symbol_matches else None
     cur_date = last.get("date") if symbol_matches else None
+    current_label = "Last stored close" if cur_price is not None else "Current price"
+    current_time = ""
+    observation = (observations or {}).get(sig_sym)
+    if obs := _prefer_observation(observation, cur_date):
+        cur_price, cur_date = obs["price"], obs["date"]
+        current_label, current_time = obs["label"], obs.get("time", "")
     entry_price = _finite_pos(sig.get("entry_price"))
     target_price = _finite_pos(sig.get("target_price"))
     stop_loss = _finite_pos(sig.get("stop_loss"))
@@ -487,7 +514,7 @@ def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[
         if action == "BUY":
             dir_pct = raw_pct
         elif action == "SELL":
-            dir_pct = round(-raw_pct, 2)
+            dir_pct = round(-raw_pct, 2) or 0.0
         else:
             dir_pct = raw_pct
 
@@ -533,6 +560,8 @@ def evaluate_signal_row(sig: dict[str, Any], live_snapshots: dict[str, Optional[
         "action_label": action_label,
         "current_price": cur_price,
         "current_date": cur_date,
+        "current_label": current_label,
+        "current_timestamp": " · ".join(filter(None, (cur_date, current_time))) if cur_price is not None else "No feed",
         "raw_move_pct": raw_pct,
         "directional_return_pct": dir_pct,
         "status_label": status_label,
@@ -601,6 +630,8 @@ def _attach_run_timeline(row: dict[str, Any], asset_history: list[dict[str, Any]
             "price_unit": pt.get("price_unit", ""),
             "current_display": pt.get("current_display", "—"),
             "current_date": pt.get("current_date") or "No feed",
+            "current_label": pt.get("current_label") or "Current price",
+            "current_timestamp": pt.get("current_timestamp") or "No feed",
             "target_display": pt.get("target_display", "—"),
             "horizon": pt.get("horizon", ""),
             "stop_display": pt.get("stop_display", "—"),
@@ -624,10 +655,8 @@ def build_signals_dashboard() -> dict[str, Any]:
     staged_entries = {r["asset_id"]: r for r in (pending.get("market") or [])}
 
     live_snaps: dict[str, Optional[dict[str, Any]]] = {}
-    asset_meta: dict[str, dict[str, Any]] = {}
     for item in repo.list_assets(include_drafts=False):
         aid = item["asset"]["asset_id"]
-        asset_meta[aid] = item["asset"]
         live_snaps[aid] = _prefer_newer_snapshot(
             staged_entries.get(aid),
             repo.get_market_snapshot(aid),
@@ -635,10 +664,12 @@ def build_signals_dashboard() -> dict[str, Any]:
         )
 
     latest_raw = list((stored.get("latest") or {}).values())
-    latest_rows = [evaluate_signal_row(row, live_snaps) for row in latest_raw]
+    observations = _tracker_observations(row.get("symbol") for row in latest_raw
+                                         if row["asset_id"] in live_snaps)
+    latest_rows = [evaluate_signal_row(row, live_snaps, observations) for row in latest_raw]
     latest_rows.sort(key=lambda r: ({"BUY": 0, "SELL": 1, "HOLD": 2}.get(r.get("action"), 3), r.get("asset_name", "")))
 
-    history_rows = [evaluate_signal_row(row, live_snaps) for row in (stored.get("history") or [])]
+    history_rows = [evaluate_signal_row(row, live_snaps, observations) for row in (stored.get("history") or [])]
     by_asset_history: dict[str, list[dict[str, Any]]] = {}
     for hr in history_rows:
         by_asset_history.setdefault(hr["asset_id"], []).append(hr)

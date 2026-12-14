@@ -75,6 +75,9 @@ class AdminSignalsTests(unittest.TestCase):
             "ADMIN_PASSWORD_HASH": "",
         })
         self.client = self.app.test_client()
+        market_fetch = patch("portal.backend.admin_signals.fetch_tracked_stock_markets", return_value={})
+        self.fetch_tracked_stock_markets = market_fetch.start()
+        self.addCleanup(market_fetch.stop)
 
     def _token(self, path="/login"):
         html = self.client.get(path, follow_redirects=True).get_data(as_text=True)
@@ -130,6 +133,50 @@ class AdminSignalsTests(unittest.TestCase):
         self.assertEqual(response.json["asset_ids"], ["eq_bls_polymers"])
         self.assertEqual(len(attempts), 2)
         self.assertEqual(response.json["remaining"], [])
+
+    def test_tracker_separates_live_trade_from_saved_entry_and_completed_close(self):
+        from datetime import datetime
+        from portal.backend.admin_signals import evaluate_signal_row
+        from portal.backend.analysis_market import IST, tracked_stock_observation
+
+        def ts(day, hour, minute):
+            return int(datetime(2026, 12, day, hour, minute, tzinfo=IST).timestamp())
+
+        data = {"candles": [{"time": ts(11, 9, 15), "close": 75.45}, {"time": ts(14, 9, 15), "close": 81.72}],
+                "quote": {"time": ts(14, 15, 5), "price": 81.25}}
+        sig = {"asset_id": "sbc", "action": "SELL", "entry_price": 74.56, "stop_loss": 85, "symbol": "SBC.NS"}
+        stored = {"sbc": {"symbol": "SBC.NS", "last": {"close": 74.56, "date": "2026-12-10"}}}
+        during = tracked_stock_observation(data, datetime(2026, 12, 14, 15, 6, tzinfo=IST))
+        row = evaluate_signal_row(sig, stored, {"SBC.NS": during})
+        self.assertEqual(row["entry_price"], 74.56)
+        self.assertEqual(row["current_display"], "₹81.25")
+        self.assertEqual(row["current_label"], "Intraday price")
+        self.assertEqual(row["current_timestamp"], "2026-12-14 · 15:05 IST")
+        self.assertEqual(row["status_label"], "Against call (-)")
+        self.assertEqual(evaluate_signal_row(sig, stored, {"SBC.BO": during})["current_label"], "Last stored close")
+        after = tracked_stock_observation(data, datetime(2026, 12, 14, 15, 45, tzinfo=IST))
+        self.assertEqual(after, {"price": 81.72, "date": "2026-12-14", "label": "Latest close"})
+
+    def test_freshly_generated_call_uses_observed_price_and_timestamp(self):
+        from portal.backend import analysis_repository as repo
+
+        self._login_admin()
+        quote = {"price": 190.25, "date": "2026-12-14", "time": "15:05 IST", "label": "Intraday price"}
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}), \
+             patch("portal.backend.admin_signals._tracker_observations", return_value={"BLSPOLY.NS": quote}), \
+             patch("portal.backend.admin_signals.generate_json", side_effect=_mock_gemini_signals) as provider:
+            response = self.client.post("/analysis/admin/signals/refresh",
+                    data={"asset_id": "eq_bls_polymers"},
+                    headers={"X-CSRF-Token": self._token("/analysis"), "Accept": "application/json"})
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("Intraday price: 190.25", provider.call_args.kwargs["prompt"])
+            page = self.client.get("/analysis/admin/signals")
+            self.assertIn("data-sig-field=\"current_label\">Intraday price", page.text)
+            self.assertIn("2026-12-14 · 15:05 IST", page.text)
+        with self.app.app_context():
+            saved = repo.get_admin_signals()["latest"]["eq_bls_polymers"]
+        self.assertEqual(saved["entry_price"], 190.25)
+        self.assertIn("15:05 IST", saved["price_basis"])
 
     def test_client_is_blocked_and_never_sees_admin_calls(self):
         self._login_admin()

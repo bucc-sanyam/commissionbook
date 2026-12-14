@@ -129,9 +129,9 @@
           <small data-sig-field="price_unit">{{ row.price_unit }}</small>
         </div>
         <div>
-          <dt>Current close</dt>
+          <dt data-sig-field="current_label">{{ row.current_label }}</dt>
           <dd class="tabular" data-sig-field="current_display">{{ fmt_p(row.current_price, row.currency) }}</dd>
-          <small data-sig-field="current_date">{{ row.current_date or 'No feed' }}</small>
+          <small data-sig-field="current_timestamp">{{ row.current_timestamp }}</small>
         </div>
         <div>
           <dt>Target price</dt>
@@ -259,11 +259,11 @@
         if (conf) conf.textContent = run.confidence || "";
         const vDate = field("viewing_date");
         if (vDate) {
-          vDate.textContent = `${run.date_full || "Run"} · ${run.is_latest ? "Latest" : "Historical snapshot"}`;
+          vDate.textContent = `${run.date_full || "Run"} · ${run.is_latest ? "Latest" : "Historical call"}`;
         }
         if (resetBtn) resetBtn.hidden = Boolean(run.is_latest);
 
-        for (const key of ["entry_display", "price_unit", "current_display", "current_date", "target_display", "horizon", "stop_display", "price_basis", "rationale"]) {
+        for (const key of ["entry_display", "price_unit", "current_display", "current_label", "current_timestamp", "target_display", "horizon", "stop_display", "price_basis", "rationale"]) {
           const el = field(key);
           if (el) el.textContent = run[key] || "";
         }
