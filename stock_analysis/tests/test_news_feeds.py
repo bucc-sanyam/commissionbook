@@ -6,7 +6,7 @@ from unittest.mock import patch
 import httpx
 
 from stock_analysis.news.feeds import collect_news, google_topic_title, parse_feed, parse_published
-from stock_analysis.news.sources import Feed
+from stock_analysis.news.sources import FEEDS, INDIA_SOURCE_IDS, MARKET_SOURCE_IDS, TECH_SOURCE_IDS, WORLD_SOURCE_IDS, Feed
 
 NOW = datetime(2026, 12, 10, 7, tzinfo=timezone.utc)
 RSS = b'''<rss><channel><item><title>Bank news</title><link>https://example.org/a?utm_source=x</link><description>Short &amp; useful</description><pubDate>Wed, 09 Dec 2026 18:30:00 GMT</pubDate></item></channel></rss>'''
@@ -14,6 +14,27 @@ ATOM = b'''<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Another news<
 
 
 class NewsFeedTests(unittest.TestCase):
+    def test_registry_has_distinct_sources_for_each_news_section(self):
+        feeds = {feed.source_id: feed for feed in FEEDS}
+        self.assertEqual(len(feeds), len(FEEDS))
+        self.assertEqual(len({feed.url for feed in FEEDS}), len(FEEDS))
+        sections = (INDIA_SOURCE_IDS, WORLD_SOURCE_IDS, TECH_SOURCE_IDS, MARKET_SOURCE_IDS)
+        self.assertEqual(set().union(*sections), set(feeds))
+        self.assertEqual(sum(map(len, sections)), len(feeds))
+        for group in sections:
+            self.assertGreaterEqual(len({feeds[key].name for key in group}), 2)
+            self.assertTrue(all(feeds[key].url.startswith("https://") for key in group))
+        self.assertIn("mint_technology", TECH_SOURCE_IDS)
+        self.assertIn("mint_markets", MARKET_SOURCE_IDS)
+        self.assertIn("bbc_world", WORLD_SOURCE_IDS)
+        self.assertIn("the_hindu_india", INDIA_SOURCE_IDS)
+        self.assertIn("et_commodities", MARKET_SOURCE_IDS)
+        self.assertIn("cnbc_world", MARKET_SOURCE_IDS)
+
+    def test_clean_text_strips_zero_width_chars(self):
+        from stock_analysis.news.feeds import clean_text
+        self.assertEqual(clean_text("Spot gold \u200bwas flat \u2060today.", 100), "Spot gold was flat today.")
+
     def test_google_topic_uses_publisher_and_ignores_aggregated_description(self):
         topic = Feed("gn_in_biz", "Google News India Business", "https://news.google.com/rss", "publisher")
         title = "Asia stocks rise as chipmakers rebound; AI concerns remain"

@@ -128,13 +128,6 @@
   <section class="research-section">
     <div class="research-heading"><div><span class="research-kicker">Context, not a live feed</span><h2>Recent developments</h2></div><p>Selected dated developments reviewed {{ research.reviewed }}. These do not update automatically.</p></div>
     <div class="research-news">{% for title, body in research.news %}<article><h3>{{ title }}</h3><p>{{ body }}</p></article>{% endfor %}</div>
-    {% if bundle.public_news %}
-      <h3>Discovery links</h3>
-      <p class="muted">Automatically discovered by GDELT; last checked {{ bundle.public_news.checked_at|ist('full') }}. Links are unverified and may not be relevant or current.</p>
-      <ul class="research-links">{% for article in bundle.public_news.articles %}<li><a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a>{% if article.seen_at %} <span class="muted">· Seen {{ article.seen_at }}</span>{% endif %}</li>{% else %}<li>No matching links found in the last search.</li>{% endfor %}</ul>
-    {% else %}
-      <p class="analysis-empty-banner">No recent news feed has been checked yet. Refer to the dated sources below for updates.</p>
-    {% endif %}
   </section>
   <section class="research-section">
     <div class="research-heading"><div><span class="research-kicker">Learn the language</span><h2>How to read the signals</h2></div><p>Use measures together; none works as a standalone forecast.</p></div>
@@ -175,20 +168,6 @@
       {% endfor %}
     </ul>
   </section>
-
-  {% if bundle.public_news %}
-  <section class="card">
-    <h2>Recent news links</h2>
-    <p class="muted">GDELT discovery · Last checked {{ bundle.public_news.checked_at[:10] }} UTC</p>
-    {% for article in bundle.public_news.articles %}
-      {% if loop.first %}<ul>{% endif %}
-      <li><a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a></li>
-      {% if loop.last %}</ul>{% endif %}
-    {% else %}
-      <p>No matching articles in the search window.</p>
-    {% endfor %}
-  </section>
-  {% endif %}
 
   {% if asset.asset_type == 'equity' and report.sections.fundamentals %}
   <section class="card">

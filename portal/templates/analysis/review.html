@@ -5,7 +5,7 @@
 {% block breadcrumb %}Review updates{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=21) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=22) }}">
 {% endblock %}
 
 {% block content %}
@@ -65,7 +65,7 @@
         </form>
       </div>
     </div>
-    {{ staged_briefing(run.preview, assets, 'preview-' ~ run.run_id) }}
+    {{ staged_briefing(run.preview, assets, 'preview-' ~ run.run_id, categories) }}
     {{ market_preview(run.markets, assets, 'Staged market prices') }}
     {{ change_list(run.diff, assets) }}
     {{ sources(run.sources) }}
@@ -91,7 +91,7 @@
         </form>
       </div>
     </div>
-    {{ staged_briefing(legacy_preview, assets, 'preview-' ~ pending.briefing.briefing_id) }}
+    {{ staged_briefing(legacy_preview, assets, 'preview-' ~ pending.briefing.briefing_id, categories) }}
     {{ change_list(pending.briefing.diff, assets) }}
     {{ sources(pending.briefing.sources) }}
   </section>

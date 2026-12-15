@@ -13,7 +13,6 @@ import httpx
 
 from portal.backend import analysis_repository as repo
 from portal.backend.analysis_market import market_config_for, tracked_stock_observation
-from portal.backend.daily_briefing import asset_news
 from portal.backend.prices import fetch_tracked_stock_markets
 from portal.backend.research_profiles import RESEARCH_PROFILES
 from portal.backend.research_stories import STORIES
@@ -171,11 +170,9 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
         is_curated = curated is not None
         snap = _best_snapshot(aid, story, staged_market=staged_market, is_curated=is_curated)
         feed = market_config_for(aid, story)
-        blocks = [b for ch in story.get("chapters", []) for b in (ch.get("blocks") or [])]
         verdict_ch = next((ch for ch in story.get("chapters", []) if ch.get("id") == "verdict"), {})
-        verdict_blk = next((b for b in blocks if b.get("type") == "verdict"), {})
+        verdict_blk = next((b for b in verdict_ch.get("blocks") or () if b.get("type") == "verdict"), {})
         profile = RESEARCH_PROFILES.get(aid) or {}
-        news_ctx = asset_news(aid)
 
         last = (snap or {}).get("last") or {}
         ref_key = verdict_ch.get("key_figure") or verdict_ch.get("key_number")
@@ -217,7 +214,6 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
                 if profile.get("watch")
                 else (story.get("watch") or verdict_blk.get("watch") or [])[:3]
             ),
-            "news_summary": _clean_text((news_ctx or {}).get("context") or (news_ctx or {}).get("summary"), 220),
         }
         contexts.append(ctx)
     return contexts
@@ -273,8 +269,6 @@ def _render_batch_prompt(contexts: list[dict[str, Any]], as_of_iso: str) -> str:
             lines.append("Risk points: " + " | ".join(_clean_text(x, 140) for x in ctx["caution"]))
         if ctx["watch"]:
             lines.append("Watch items: " + " | ".join(_clean_text(x, 120) for x in ctx["watch"]))
-        if ctx["news_summary"]:
-            lines.append(f"Latest briefing news: {ctx['news_summary']}")
         lines.append("")
     return "\n".join(lines)
 

@@ -4,7 +4,7 @@
 {% block breadcrumb %}Research stories{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=19) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=22) }}">
 {% endblock %}
 
 {% block content %}
@@ -64,19 +64,22 @@
     </div>
     {% endfor %}
     <div class="pulse-section pulse-news">
-      <span class="pulse-label">{{ 'Today’s market news' if briefing_is_today else 'Latest market briefing' }}</span>
-      {% if briefing and briefing.market %}
+      <span class="pulse-label">{{ 'Today’s news briefing' if briefing_is_today else 'Latest news briefing' }}</span>
+      {% if briefing and (briefing.market or briefing_highlights) %}
         <p class="pulse-note"><strong>{{ briefing_slots.get(briefing.slot, 'Briefing') }}</strong> · {{ human_time(briefing.generated_at) }} IST</p>
         {% if briefing_summary %}
         <p style="margin:0.35rem 0;">{{ briefing_summary }}
-          {% set source = (briefing.get('items') or {}).get(briefing.market.summary_item_id) %}
+          {% set source = (briefing.get('items') or {}).get((briefing.market or {}).get('summary_item_id')) %}
           {% if source and source.url.startswith('https://') %}<a class="muted" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.source }} ↗</a>{% endif %}
         </p>
         {% endif %}
-        {% if market_news %}
+        {% if briefing_highlights or market_news %}
         <ul class="story-news-items">
+          {% for it in briefing_highlights %}
+          <li><span class="pulse-section-tag">{{ it.section_label }}</span> <a href="{{ it.url }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a> <span class="muted">· {{ it.source }}</span></li>
+          {% endfor %}
           {% for it in market_news %}
-          <li><a href="{{ it.url }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a> <span class="muted">· {{ it.source }}</span></li>
+          <li><span class="pulse-section-tag">Markets</span> <a href="{{ it.url }}" target="_blank" rel="noopener noreferrer">{{ it.title }}</a> <span class="muted">· {{ it.source }}</span></li>
           {% endfor %}
         </ul>
         {% endif %}

@@ -144,13 +144,17 @@ class DailyBriefingTests(unittest.TestCase):
             repo.save_daily_briefing("asia", "manual", "complete", payload)
             get_db().commit()
         self.login()
-        for url in ("/analysis", "/analysis/briefing?id=asia", "/analysis/briefing", "/analysis/eq_bls_polymers"):
+        for url in ("/analysis", "/analysis/briefing?id=asia", "/analysis/briefing"):
             html = self.client.get(url).text
             self.assertEqual(html.count(title), 1, url)
             self.assertIn("Investing.com", html)
             self.assertNotIn("euro stays", html)
             self.assertNotIn(raw, html)
             self.assertNotIn("reported:", html)
+            self.assertNotIn("What this means for covered stories", html)
+        stock_html = self.client.get("/analysis/eq_bls_polymers").text
+        self.assertNotIn(title, stock_html)
+        self.assertNotIn("News impact ·", stock_html)
         diff, sources = _briefing_diff_and_sources(None, payload)
         self.assertNotIn("reported:", str(diff))
         self.assertNotIn("euro stays", str(diff))
@@ -158,8 +162,7 @@ class DailyBriefingTests(unittest.TestCase):
         self.assertEqual(asset_news(note["id"], payload)["context"], title + " — Investing.com")
         with self.app.test_request_context("/analysis"):
             research = load_research(note["id"], include_news=True)
-            evidence = next(e for e in research.evidence if e.kind == "news")
-            self.assertIn(title + " — Investing.com", evidence.text)
+            self.assertFalse(any(e.kind == "news" for e in research.evidence))
         self.assertEqual(source["title"], raw)
 
     def test_review_and_archive_render_legacy_news_once_with_extra_context(self):
@@ -266,11 +269,13 @@ class DailyBriefingTests(unittest.TestCase):
         self.assertNotIn("evil.example", library)
         self.assertNotIn("N999", library)
         story = self.client.get("/analysis/eq_bls_polymers").text
-        self.assertIn("News impact ·", story)
+        self.assertNotIn("News impact ·", story)
+        self.assertIn("Where could the price go from here?", story)
         page = self.client.get("/analysis/briefing")
         self.assertEqual(page.status_code, 200)
         self.assertIn("Daily market briefing", page.text)
         self.assertIn("https://example.org/rbi", page.text)
+        self.assertNotIn("What this means for covered stories", page.text)
         for html in (library, story, page.text):
             self.assertNotRegex(html, r"<[^>]*\son[a-z]+\s*=")
         self.assertEqual(self.client.get("/analysis/briefing?id=not-real").status_code, 404)
@@ -290,7 +295,7 @@ class DailyBriefingTests(unittest.TestCase):
         with patch("portal.backend.daily_briefing.BUDGET_SECONDS", 0):
             first = self.run_briefing()
         self.assertEqual(first.status_code, 503)
-        self.assertTrue(first.json["remaining"])
+        self.assertTrue(first.json["failed"])
         with self.app.app_context():
             self.assertIsNotNone(repo.get_daily_briefing(first.json["briefing_id"], include_unpublished=True))
         resumed = self.run_briefing("?slot=manual&resume=1")
@@ -335,17 +340,18 @@ class DailyBriefingTests(unittest.TestCase):
                                     headers={"X-CSRF-Token": self.token("/analysis")})
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json["status"], "staged")
-        # Not live on story page yet.
+        # Not live yet.
+        self.assertNotIn("RBI policy update", self.client.get("/analysis").text)
         self.assertNotIn("News impact ·", self.client.get("/analysis/eq_bls_polymers").text)
         review = self.client.get("/analysis/admin/review").text
         self.assertIn("https://example.org/rbi", review)
-        self.assertIn('class="diff-line is-add"', review)
         self.assertIn("Preview briefing", review)
         self.assertIn("Unpublished preview", review)
         self.assertEqual(self.client.get(f"/analysis/briefing?id={resp.json['briefing_id']}").status_code, 404)
         self.client.post("/analysis/admin/review/approve-all",
                          data={"csrf_token": self.token("/analysis/admin/review")})
-        self.assertIn("News impact ·", self.client.get("/analysis/eq_bls_polymers").text)
+        self.assertIn("RBI policy update", self.client.get("/analysis").text)
+        self.assertNotIn("News impact ·", self.client.get("/analysis/eq_bls_polymers").text)
 
     def test_combined_refresh_uses_staged_price_and_publishes_together(self):
         from portal.backend import analysis_repository as repo
@@ -383,9 +389,10 @@ class DailyBriefingTests(unittest.TestCase):
         page = self.client.get("/analysis/admin/review")
         self.assertEqual(page.status_code, 200)
         self.assertIn("no-store", page.headers["Cache-Control"])
-        for label in ("Preview briefing", "Index outlook", "What this means for covered stories",
+        for label in ("Preview briefing", "Index outlook",
                       "Staged market prices", "Published close", "Proposed close", "₹105.00", "BLS Polymers"):
             self.assertIn(label, page.text)
+        self.assertNotIn("What this means for covered stories", page.text)
         self.assertEqual(self.client.get(f"/analysis/briefing?id={run_id}").status_code, 404)
         self.assertNotEqual(self.app.test_client().get("/analysis/admin/review").status_code, 200)
         with self.app.app_context():
@@ -427,3 +434,58 @@ class DailyBriefingTests(unittest.TestCase):
             self.assertEqual(review(run["run_id"], approve=False)[0]["publication"], "discarded")
             get_db().commit()
             self.assertIsNone(repo.get_latest_daily_briefing())
+
+    def test_four_sections_up_to_eight_stories_and_no_stock_news_in_indices(self):
+        from portal.backend import analysis_repository as repo
+        from portal.backend.database import get_db
+
+        now = datetime.now(timezone.utc).isoformat()
+        events = []
+        items = {}
+        for sec, label in (("india", "India"), ("world", "World"), ("markets", "Markets"), ("technology", "Technology")):
+            for n in range(1, 9):
+                iid = f"{sec}_{n}"
+                title = f"{label} briefing story {n}"
+                items[iid] = {"title": title, "url": f"https://example.org/{iid}", "source": "Publisher", "published_at": now}
+                events.append({"key": iid, "category": sec, "title": title, "published_at": now,
+                               "summary": f"Concrete detail {n} for {label}.", "item_ids": [iid], "priority": 20 - n})
+        items["stock_bad"] = {"title": "HDFC Bank shares fall 2%", "url": "https://example.org/hdfc",
+                              "source": "Example", "published_at": now}
+        items["mcx_good"] = {"title": "MCX silver hits a record high", "url": "https://example.org/silver",
+                             "source": "ET Commodities", "published_at": now}
+        payload = {
+            "status": "complete",
+            "generated_at": now,
+            "items": items,
+            "market": {
+                "summary": "",
+                "key_items": [{"item_id": "mcx_good"}, {"item_id": "stock_bad"}],
+                "indices": {
+                    "idx_nifty50": {"id": "idx_nifty50", "impact": "positive", "label": "Supportive",
+                                    "summary": "Bullion rally lifts sentiment.", "item_ids": ["mcx_good"]},
+                    "idx_banknifty": {"id": "idx_banknifty", "impact": "negative", "label": "Headwind",
+                                      "summary": "Lender drop.", "item_ids": ["stock_bad"]},
+                },
+            },
+            "important_news": {"events": events, "coverage": {
+                "india": "complete", "world": "complete", "markets": "complete", "technology": "complete",
+            }},
+            "assets": {},
+        }
+        with self.app.app_context():
+            repo.save_daily_briefing("four-sec", "manual", "complete", payload)
+            get_db().commit()
+        self.login_reader()
+        index_html = self.client.get("/analysis").text
+        for sec_label in ("India", "World", "Markets", "Technology"):
+            self.assertIn(sec_label, index_html)
+        self.assertIn("MCX silver hits a record high", index_html)
+        self.assertNotIn("HDFC Bank shares fall 2%", index_html)
+
+        briefing_html = self.client.get("/analysis/briefing").text
+        for sec, label in (("india", "India"), ("world", "World"), ("markets", "Markets"), ("technology", "Technology")):
+            for n in range(1, 9):
+                self.assertIn(f"{label} briefing story {n}", briefing_html)
+        self.assertIn("MCX silver hits a record high", briefing_html)
+        self.assertNotIn("HDFC Bank shares fall 2%", briefing_html)
+        self.assertNotIn("What this means for covered stories", briefing_html)

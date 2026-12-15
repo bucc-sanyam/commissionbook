@@ -82,8 +82,9 @@ def analysis_index():
     from portal.backend.analysis_market import load_index_pulse
     from portal.backend.daily_briefing import SLOTS, _human, index_impacts, latest_briefing, summary_lead, top_market_items
     from portal.backend.story_view_model import _build_market_from_v2
-    from portal.backend.briefing_archive import publication_time
+    from portal.backend.briefing_archive import library_highlights, publication_time
     from portal.backend.daily_briefing import IST
+    from stock_analysis.news.editorial import same_event
     from datetime import datetime
 
     ptype, pid = _current_principal()
@@ -103,6 +104,16 @@ def analysis_index():
                     snapshots[aid] = mkt
     briefing = latest_briefing()
     briefing_at = publication_time(briefing) if briefing else None
+    briefing_highlights = library_highlights(briefing, per_section=2) if briefing else []
+    highlight_titles = [item["title"] for item in briefing_highlights]
+    market_news = [
+        item for item in top_market_items(briefing, 5)
+        if not any(same_event(item["title"], title) for title in highlight_titles)
+    ][:3]
+    briefing_summary = summary_lead(briefing, 1)
+    if briefing_summary and any(same_event(briefing_summary, item["title"]) or same_event(briefing_summary, item["summary"])
+                                for item in briefing_highlights if item.get("summary")):
+        briefing_summary = ""
     return render_template(
         "analysis/index.html",
         stories=STORIES,
@@ -110,11 +121,12 @@ def analysis_index():
         index_pulse=load_index_pulse(),
         briefing=briefing,
         briefing_is_today=bool(briefing_at and briefing_at.date() == datetime.now(IST).date()),
-        briefing_summary=summary_lead(briefing, 1),
+        briefing_summary=briefing_summary,
         briefing_slots=SLOTS,
         human_time=_human,
         index_news=index_impacts(briefing),
-        market_news=top_market_items(briefing, 3),
+        briefing_highlights=briefing_highlights,
+        market_news=market_news,
         sparklines={asset_id: sparkline_points((snap or {}).get("hero_series") or snap, samples=240) for asset_id, snap in snapshots.items()},
         items=items,
         requests_list=requests_list,
@@ -133,6 +145,7 @@ def analysis_briefing():
     from datetime import date, datetime, timedelta
     from portal.backend.briefing_archive import archive_page, briefing_events, briefing_view, publication_time
     from portal.backend.daily_briefing import IST, _human, briefing_label, top_market_items
+    from stock_analysis.news.sections import SECTIONS
 
     ptype, _ = _current_principal()
     today = datetime.now(IST).date()
@@ -158,19 +171,18 @@ def analysis_briefing():
         selected_time=publication_time(selected) if selected else None, human_time=_human,
         selected_events=events, selected_items=top_market_items(selected, 10),
         active_nav="analysis",
-        categories=(("markets", "Markets"), ("technology", "Technology")),
+        categories=SECTIONS,
     )
 
 
 @analysis_bp.route("/<asset_id>", methods=["GET"])
 @admin_or_client_required
 def analysis_detail(asset_id: str):
-    from portal.backend.daily_briefing import asset_news
     from portal.backend.research_chat import chat_ui
 
     ptype, pid = _current_principal()
     is_admin = ptype == "admin"
-    todays_news = asset_news(asset_id)
+    todays_news = None
     imported = repo.get_imported_story(asset_id, include_drafts=is_admin)
     if imported:
         from portal.backend.analysis_market import market_config_for
@@ -750,6 +762,7 @@ def review_pending_updates():
     from portal.backend.briefing_archive import briefing_events, briefing_view
     from portal.backend.daily_briefing import SLOTS, _briefing_diff_and_sources, _human, top_market_items
     from portal.backend.research_refresh import pending_runs
+    from stock_analysis.news.sections import SECTIONS
 
     def preview(briefing):
         if not briefing:
@@ -777,6 +790,7 @@ def review_pending_updates():
         assets=published_assets,
         pending_count=len(pending["market"]) + (1 if pending["briefing"] else 0),
         slots=SLOTS,
+        categories=SECTIONS,
         human_time=_human,
         is_admin=True,
         active_nav="analysis",
@@ -895,7 +909,6 @@ def _refresh_feed_quietly(asset_id: str, story: dict) -> None:
 def _render_v2_preview(parsed: dict, asset_id: str, stock_name: str, raw_markdown: str, expected_updated_at: Optional[str]):
     import httpx
     from portal.backend.analysis_market import build_feed_snapshot, market_config_for
-    from portal.backend.daily_briefing import asset_news
     from portal.backend.story_view_model import build_imported_story_view_model
 
     terms = {e.term_id: e.to_dict() for e in list_glossary_entries()}
@@ -910,7 +923,7 @@ def _render_v2_preview(parsed: dict, asset_id: str, stock_name: str, raw_markdow
         feed_snapshot=feed,
         market_config=config,
         known_terms=terms,
-        todays_news=asset_news(asset_id),
+        todays_news=None,
     )
     return render_template(
         "analysis/story.html",

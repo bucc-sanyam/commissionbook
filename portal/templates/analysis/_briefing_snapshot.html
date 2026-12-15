@@ -44,49 +44,16 @@
       </div>
     </section>
 
-    <section class="story-chapter" id="{{ prefix }}-impacts">
-      <h3>What this means for covered stories</h3>
-      {% for impact in ['negative', 'positive', 'mixed', 'unclear', 'neutral'] %}
-        {% set visible = (briefing.assets or {}).values() | selectattr('impact', 'equalto', impact) | selectattr('id', 'in', assets) | list %}
-        {% if visible %}
-        <div class="briefing-impact-group">
-          <h4 class="story-subhead"><span class="impact-chip impact-{{ impact }}">{{ visible[0].label }}</span></h4>
-          <div class="briefing-impact-grid">
-            {% for a in visible %}
-            <article class="story-news-impact impact-{{ impact }}">
-              <div class="briefing-card-head">
-                <strong>{% if preview %}{{ assets[a.id].name }}{% else %}<a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">{{ assets[a.id].name }}</a>{% endif %}</strong>
-                {% if a.confidence %}<span class="muted" style="font-size:0.8rem;">{{ a.confidence }} confidence</span>{% endif %}
-              </div>
-              {{ impact_note(a) }}
-              {% if a.why %}<p class="story-text">{{ a.why }}</p>{% endif %}
-              {% if not preview %}<p class="story-source"><a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">Read story impact →</a></p>{% endif %}
-            </article>
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
-      {% endfor %}
-
-      {% set none_list = (briefing.assets or {}).values() | selectattr('impact', 'equalto', 'none') | selectattr('id', 'in', assets) | list %}
-      {% if none_list %}
-      <details class="story-more">
-        <summary>No material news · {{ none_list | length }} {{ 'story' if none_list|length == 1 else 'stories' }}</summary>
-        <ul>
-          {% for a in none_list %}
-          <li>{% if preview %}{{ assets[a.id].name }}{% else %}<a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">{{ assets[a.id].name }}</a>{% endif %}</li>
-          {% endfor %}
-        </ul>
-      </details>
-      {% endif %}
-    </section>
-
     {% if briefing.disclaimer %}<p class="story-source">{{ briefing.disclaimer }}</p>{% endif %}
 {% endmacro %}
 
 {% macro briefing_update(briefing, events, items, assets, prefix, categories, preview=false) %}
     {% if briefing.lead %}<p>{{ briefing.lead }}</p>{% endif %}
-    {% if events.markets or events.technology %}
+    {% set ns = namespace(has_events=false) %}
+    {% for key, _ in categories %}
+      {% if events[key] %}{% set ns.has_events = true %}{% endif %}
+    {% endfor %}
+    {% if ns.has_events %}
     <h3>News in this update</h3>
     {% for key, title in categories %}
     {% if events[key] %}

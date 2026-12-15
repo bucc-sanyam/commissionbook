@@ -43,7 +43,8 @@ class ImportantNewsTests(unittest.TestCase):
         self.assertEqual(set(event["item_ids"]), {"N1", "N2"})
         self.assertEqual(event["published_at"], items[0].published_at)
         self.assertEqual(len(event["report"]), 2)
-        self.assertEqual(result["coverage"], {"technology": "complete", "markets": "unavailable"})
+        self.assertEqual(result["coverage"], {"india": "unavailable", "world": "unavailable",
+                                             "markets": "unavailable", "technology": "complete"})
 
     def test_repeated_coverage_is_distinguished_from_a_new_fact(self):
         from dataclasses import replace
@@ -87,3 +88,40 @@ class ImportantNewsTests(unittest.TestCase):
                         "Demand for AI chips supported growth.", "et_markets", "ET", "publisher",
                         "2026-12-14T05:30:00+00:00", "a")
         self.assertEqual(build_important_news([item], {}, set(), _clean_text)["events"][0]["category"], "markets")
+
+    def test_periodless_summaries_quotes_months_boilerplate_and_tech_funding(self):
+        from stock_analysis.news.editorial import distinct_facts, same_event, select_stories
+        from stock_analysis.news.matching import important_candidates
+
+        title = "India and US conclude first phase of bilateral trade agreement"
+        periodless = "India and the U.S. announced a substantial conclusion of negotiations for the bilateral trade pact aimed at doubling trade by 2030"
+        quoted = '"The tariff framework gives exporters clarity through Dec. 31."'
+        wire = "G20-SUMMIT/TRADE (PIX):" + title
+        live = "This live blog is now closed."
+        facts = distinct_facts(title, [
+            {"publisher": "The Hindu", "text": f"{wire}. {periodless}"},
+            {"publisher": "Mint", "text": f"{live} {quoted}"},
+        ])
+        self.assertEqual([row["text"] for row in facts], [periodless + ".", quoted])
+        self.assertTrue(same_event(
+            "Israel's new cabinet approves inquiry into 7 October 2023 attack",
+            "Israel’s new government approves inquiry into 7 October 2023 attacks",
+        ))
+        events = [{"item_ids": ["N1"], "category": "india", "report": facts + [{"text": "Third concrete detail."}], "priority": 1}]
+        select_stories(events, [{"id": "N1", "facts": [0, 1, 2]}])
+        self.assertEqual(len(events[0]["report"]), 3)
+
+        items = [
+            NewsItem("T1", "https://example.org/t1", "OpenAI raises $10B to expand compute", "Funding builds new AI clusters.",
+                     "techcrunch", "TechCrunch", "publisher", "2026-12-14T06:00:00+00:00", "t1"),
+            NewsItem("T2", "https://example.org/t2", "TCS shares rise 3% ahead of Q3 results", "Stock climbs on buying.",
+                     "et_tech", "ET Tech", "publisher", "2026-12-14T06:00:00+00:00", "t2"),
+            NewsItem("I1", "https://example.org/i1", "Parliament passes national infrastructure bill", "The bill accelerates highway funding.",
+                     "the_hindu_india", "The Hindu", "publisher", "2026-12-14T06:00:00+00:00", "i1"),
+            NewsItem("W1", "https://example.org/w1", "European leaders debate security guarantees at summit", "Talks focused on energy and defence.",
+                     "france24_world", "France 24", "publisher", "2026-12-14T06:00:00+00:00", "w1"),
+        ]
+        cands = important_candidates(items, set())
+        self.assertEqual([i.item_id for _, i in cands["technology"]], ["T1"])
+        self.assertEqual([i.item_id for _, i in cands["india"]], ["I1"])
+        self.assertEqual([i.item_id for _, i in cands["world"]], ["W1"])

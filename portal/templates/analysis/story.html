@@ -46,7 +46,10 @@
 
 {% block content %}
 {% set asset = bundle.asset %}
-{% set chapters = story.chapters %}
+{# Markdown imports use numbered IDs for the same news chapter as JSON stories. #}
+{% set hidden_chapters = ('news', {'equity': 'ch_9', 'commodity': 'ch_6'}.get(asset.asset_type)) %}
+{% set chapters = story.chapters|rejectattr('id', 'in', hidden_chapters)|list %}
+{% set diagnostics = (diagnostics or [])|rejectattr('chapter', 'in', hidden_chapters)|list %}
 {% set roman = {1: 'I', 2: 'II', 3: 'III', 4: 'IV'} %}
 {% set hero_mkt = (market.hero_series if market and market.hero_series else market) %}
 {% set mkt_currency = (market.currency if market and market.currency else (story.market.currency if story.market and
@@ -237,8 +240,9 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       <p class="story-toc-act">{{ roman[act_no] }} · {{ act_name }}</p>
       <ol>
         {% for ch in act_chapters %}
-        <li><a href="#{{ ch.id }}" data-toc-link="{{ ch.id }}"><span class="story-toc-num">{{
-              (chapters|map(attribute='id')|list).index(ch.id) + 1 }}</span>{{ ch.short }}</a></li>
+        {% set position = (chapters|map(attribute='id')|list).index(ch.id) + 1 %}
+        <li><a href="#{{ ch.id }}" data-toc-link="{{ ch.id }}"><span class="story-toc-num">{{ position }}</span>{{
+              'Chapter ' ~ position if ch.id.startswith('ch_') else ch.short }}</a></li>
         {% endfor %}
       </ol>
       {% endif %}
@@ -264,7 +268,6 @@ story.market.currency else asset.currency)) | default('INR', true) %}
         <p class="story-chapter-kicker">Chapter {{ loop.index }}</p>
         <h3 id="{{ ch.id }}-title">{{ ch.question }}</h3>
         <p class="story-answer">{{ ch.answer }}</p>
-        {% if ch.id == 'news' %}{% include "analysis/_news_impact.html" %}{% endif %}
         {% if ch.key_number %}
         <div class="story-key-number"><strong class="tabular">{{ ch.key_number.value }}</strong><span>{{
             ch.key_number.label }}</span></div>
@@ -717,15 +720,6 @@ story.market.currency else asset.currency)) | default('INR', true) %}
             </li>
             {% endfor %}
         </ol>
-        {% if bundle.public_news and bundle.public_news.articles %}
-        <details class="story-more">
-          <summary>Automatically discovered links ({{ bundle.public_news.articles|length }})</summary>
-          <p class="story-source">Found by GDELT, last checked {{ bundle.public_news.checked_at|ist('full') }}.
-            Unverified and possibly irrelevant.</p>
-          <ul>{% for a in bundle.public_news.articles %}<li><a href="{{ a.url }}" target="_blank"
-                rel="noopener noreferrer">{{ a.title }}</a></li>{% endfor %}</ul>
-        </details>
-        {% endif %}
 
         {% elif ch.kind == 'verdict' %}
         <div class="story-sides">
@@ -983,9 +977,6 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       </section>
       {% endfor %}
 
-      {% if todays_news and 'news' not in (chapters|map(attribute='id')|list) %}
-      <section class="story-chapter" id="news">{% include "analysis/_news_impact.html" %}</section>
-      {% endif %}
       <section class="story-sources" aria-labelledby="sources-title">
         <h2 id="sources-title">Sources and method</h2>
         <p>{% if research.method_note %}{{ research.method_note }}{% else %}This story is an editorial snapshot reviewed
@@ -1015,7 +1006,7 @@ story.market.currency else asset.currency)) | default('INR', true) %}
   'outlook': outlook,
   'market': {'series': hero_mkt.series, 'first': hero_mkt.first, 'unit': story.market.unit, 'currency': mkt_currency} if hero_mkt else None,
   'tech_market': {'series': market.series, 'first': market.first, 'unit': story.market.unit, 'currency': mkt_currency} if market else None,
-  'events': story.get('events', []), 'demand': story.get('demand'),
+  'demand': story.get('demand'),
   'objects': story.get('objects'), 'ipo_ownership': story.get('ipo_ownership_chart'),
   'subject': story.market.subject
 }|tojson }}</script>

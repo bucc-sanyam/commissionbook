@@ -15,6 +15,7 @@ from portal.backend.research_stories import STORIES
 from stock_analysis.news import AssetContext, BriefingConfig, GeminiError, IndexContext, NewsItem, build_daily_briefing, collect_news
 from stock_analysis.news.editorial import distinct_facts, headline, same_event, title_and_source
 from stock_analysis.news.feeds import discover_gdelt
+from stock_analysis.news.matching import index_eligible
 from stock_analysis.news.sources import FEEDS
 
 SLOTS = {"pre_open": "Pre-open briefing", "post_close": "Post-close briefing", "manual": "Manual update"}
@@ -183,7 +184,7 @@ def run_daily_briefing(slot, *, resume=False, now=None, stage=False):
             pass
     try:
         result = generate_briefing(slot, now=now, since=since, started=started,
-                                  config=config, assets=asset_contexts(), indices=index_contexts(), existing=existing)
+                                   config=config, assets=(), indices=index_contexts(), existing=existing)
     except (GeminiError, httpx.HTTPError) as exc:
         code = exc.code if isinstance(exc, GeminiError) else "network_error"
         return {"status": "failed", "error": code, "failed": [code], "remaining": []}, 503
@@ -208,7 +209,7 @@ def collect_briefing_inputs(assets, *, now, since, started, previous=None):
     from concurrent.futures import ThreadPoolExecutor
     diagnostics = {}
     items, status = [], {}
-    keywords = ["Nifty 50", "Bank Nifty", "Indian stock market"] + [k for a in assets for k in a.keywords[:2]]
+    keywords = ["Nifty 50", "Bank Nifty", "Indian stock market", "MCX gold", "MCX silver", "RBI monetary policy"]
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:
             discovery = pool.submit(discover_gdelt, keywords, now=now, timeout=12,
@@ -374,12 +375,17 @@ def briefing_label(briefing):
 
 def index_impacts(briefing=None):
     market = (briefing or {}).get("market") or {}
-    seen = [item["title"] for item in top_market_items(briefing, 3)]
+    seen = [item["title"] for item in top_market_items(briefing, 5)]
     notes = {}
     for key, note in (market.get("indices") or {}).items():
         note = assessment_view(briefing, note)
         if note["items"]:
             title = note["items"][0]["title"]
+            if not index_eligible(title, key):
+                notes[key] = {"id": key, "impact": "none", "label": "No material news",
+                              "confidence": "low", "horizon": "days", "summary": "",
+                              "why": "", "items": [], "item_ids": [], "context": ""}
+                continue
             duplicate = any(same_event(title, previous) for previous in seen)
             note["summary"] = "" if duplicate or note["item_ids"][0] == market.get("summary_item_id") else note["context"]
             seen.append(title)
@@ -395,6 +401,6 @@ def top_market_items(briefing, limit=3):
         if len(rows) >= limit:
             break
         item = _item(briefing, row.get("item_id"))
-        if item and not any(same_event(item["title"], prior["title"]) for prior in rows):
+        if item and index_eligible(item["title"]) and not any(same_event(item["title"], prior["title"]) for prior in rows):
             rows.append({**item, "why": row.get("why", "")})
     return rows

@@ -219,7 +219,6 @@ def _build_news(run, started):
     snapshots = {**data["base"], **data["candidates"]}
     data["price_inputs"] = {aid: ("refreshed" if aid in data["candidates"] else
                                    "stored" if snap else "unavailable") for aid, snap in snapshots.items()}
-    assets = news.asset_contexts(snapshots=snapshots)
     indices = news.index_contexts(snapshots=snapshots)
     now, since = (datetime.fromisoformat(data["window"][bound]) for bound in ("to", "from"))
     data["attempts"]["briefing"] = data["attempts"].get("briefing", 0) + 1
@@ -228,10 +227,10 @@ def _build_news(run, started):
         retry_collection = collection_status.get("google_news") in {"incomplete", "unavailable"}
         if "collected" not in data or retry_collection:
             data["collected"] = news.collect_briefing_inputs(
-                assets, now=now, since=since, started=started, previous=data.get("collected"),
+                (), now=now, since=since, started=started, previous=data.get("collected"),
             )
         data["briefing"] = news.generate_briefing(
-            run["slot"], now=now, since=since, started=started, config=config, assets=assets, indices=indices,
+            run["slot"], now=now, since=since, started=started, config=config, assets=(), indices=indices,
             existing=data.get("briefing"), collected=data["collected"],
         )
     except (GeminiError, httpx.HTTPError) as exc:

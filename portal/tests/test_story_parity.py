@@ -469,10 +469,12 @@ class StoryParityRenderTests(unittest.TestCase):
         html = self.client.get(f"/analysis/{asset_id}").get_data(as_text=True)
         for needle in ('class="story-flow"', 'data-chart="sales"', 'data-chart="margin"', 'data-chart="cash"',
                        'story-compare-table', 'data-chart="shareholding"', 'data-chart="divergence"',
-                       'id="story-tech-chart"', 'id="story-rsi-chart"', 'class="story-timeline"',
+                       'id="story-tech-chart"', 'id="story-rsi-chart"',
                        'class="story-sides"', 'class="story-takeaways"', 'story-lesson-card',
                        'id="story-outlook-chart"', "Current leaning"):
             self.assertIn(needle, html)
+        self.assertNotIn('class="story-timeline"', html)
+        self.assertNotIn('id="news"', html)
         self.assertIn('href="#source-1">S1</a>', html)
         self.assertIn('id="source-1"', html)
         # Imported divergence table drops the curated Delta/Reading columns.
@@ -484,9 +486,11 @@ class StoryParityRenderTests(unittest.TestCase):
         html = self.client.get(f"/analysis/{asset_id}").get_data(as_text=True)
         for needle in ('class="story-flow"', 'data-chart="demand"', 'class="story-drivers"',
                        'class="story-driver-reading"', 'data-lot-quantity="30"', "per 1 kg",
-                       'id="story-tech-chart"', 'class="story-timeline"', 'class="story-sides"',
+                       'id="story-tech-chart"', 'class="story-sides"',
                        'id="story-outlook-chart"', "NSE: SILVERBEES (proxy)"):
             self.assertIn(needle, html)
+        self.assertNotIn('class="story-timeline"', html)
+        self.assertNotIn('id="news"', html)
         # Gold-specific wording and the curated demand unit must not leak into Silver.
         self.assertNotIn("Gold proxy only", html)
         self.assertNotIn("tonnes", html)
@@ -505,10 +509,11 @@ class StoryParityRenderTests(unittest.TestCase):
         doc = _make_commodity_v2()
         asset_id = self._publish("/analysis/import", doc)
         admin_html = self.client.get(f"/analysis/{asset_id}").get_data(as_text=True)
-        for needle in ('class="story-flow"', 'class="story-timeline"', 'class="story-sides"',
+        for needle in ('class="story-flow"', 'class="story-sides"',
                        'class="story-takeaways"', "A daily price chart appears once this story has a price feed.",
                        "Rendering checks"):
             self.assertIn(needle, admin_html)
+        self.assertNotIn('class="story-timeline"', admin_html)
 
         self._login_client()
         self._enable_client_access()
@@ -662,8 +667,8 @@ class StoryParityRenderTests(unittest.TestCase):
         self.assertNotIn("story-chapter-evidence", growth)
         self.assertIn('data-steps="3"', html)
         self.assertNotIn("story-component-refs", growth)
-        news = re.search(r'id="news".*?</section>', html, re.S).group(0)
-        self.assertIn('href="#source-1">S1</a>', news)
+        self.assertIsNone(re.search(r'id="news".*?</section>', html, re.S))
+        self.assertIn('href="#source-1">S1</a>', html)
 
     def test_empty_hero_stats_omitted_when_no_market_or_fundamentals(self):
         doc = _make_equity_v2()

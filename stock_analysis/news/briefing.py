@@ -8,7 +8,7 @@ from dataclasses import replace
 from .editorial import _END, item_facts, same_event, select_stories, title_and_source
 from .gemini_client import GeminiError, generate_json
 from .important import build_important_news
-from .matching import market_items, match_assets
+from .matching import index_eligible, is_stock_specific, market_items, match_assets
 from .prompts import ASSETS_SCHEMA, MARKET_SCHEMA, SYSTEM_INSTRUCTION, render_assets_input, render_market_input
 
 DISCLAIMER = ("Generated automatically by Google Gemini from the linked headlines. It can be wrong or incomplete "
@@ -121,7 +121,7 @@ def build_daily_briefing(*, slot, now, since, items, source_status, assets, indi
             continue
         title, source = title_and_source(item.title, item.source_name, item.source_id)
         item = replace(item, title=title, source_name=source,
-                       summary="" if item.source_id == "gn_in_biz" else _clean_text(item.summary, 90))
+                       summary="" if item.source_id == "gn_in_biz" else _clean_text(item.summary, 150))
         if (not item.title or _clean_text(item.title, 90) != item.title.strip()
                 or re.search(r"\b(?:recruitment|walk[- ]in interview|job vacancies)\b", item.title, re.I)):
             continue
@@ -176,17 +176,20 @@ def build_daily_briefing(*, slot, now, since, items, source_status, assets, indi
     if not market_result and deadline - time.monotonic() >= 6:
         try:
             response = call(render_market_input(slot_label=slot, now=now, since=since, items=market,
-                                                indices=indices, events=events), MARKET_SCHEMA, 2048)
+                                                indices=indices, events=events), MARKET_SCHEMA, 4096)
             select_stories(events, response.get("stories"))
             allowed = {x.item_id: x for x in market}
             index_out = {}
             rows = _unique_rows(response["indices"])
             for index in indices:
                 entry = rows.get(index.index_id)
-                clean = _clean_assessment(entry, allowed) if entry else None
+                eligible = {key: item for key, item in allowed.items() if index_eligible(item.title, index.index_id)}
+                clean = _clean_assessment(entry, eligible) if entry else None
                 if clean:
+                    if is_stock_specific(clean["summary"]):
+                        clean.update(summary="", summary_item_id=None)
                     index_out[clean["id"]] = clean
-                elif not allowed and healthy:
+                elif healthy and (not eligible or (entry and entry.get("impact") == "none" and not entry.get("item_ids"))):
                     index_out[index.index_id] = _none(index.index_id)
             keys = list(dict.fromkeys(
                 row["item_id"] for row in response["key_items"] if isinstance(row, dict)

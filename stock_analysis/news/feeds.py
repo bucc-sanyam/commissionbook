@@ -36,7 +36,8 @@ def canonical_url(value):
 
 
 def clean_text(value, limit):
-    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(value or ""))).strip()
+    text = re.sub(r"[\u200b-\u200d\u2060\ufeff]", "", html.unescape(value or ""))
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
     if len(text) > limit:
         text = text[:limit].rsplit(" ", 1)[0] or text[:limit]
     return text
@@ -149,7 +150,7 @@ def collect_news(feeds, *, now, since, client=None, timeout=6.0, extra=(), deadl
         return rows, f"ok:{len(rows)}"
 
     try:
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=10) as pool:
             collected = list(pool.map(collect, feeds))
     finally:
         if owned:
@@ -169,7 +170,7 @@ def collect_news(feeds, *, now, since, client=None, timeout=6.0, extra=(), deadl
         if not url or not title or not published or not since <= published <= now:
             continue
         # The Google topic description is a list of other headlines, not an article abstract.
-        summary = "" if row.get("source_id") == "gn_in_biz" else clean_text(row.get("summary"), 600)
+        summary = "" if row.get("source_id") == "gn_in_biz" else clean_text(row.get("summary"), 900)
         candidates.append((published, url, title, summary, row))
     # First choose official sources, then direct feeds before syndication and the earliest item for each duplicate.
     candidates.sort(key=lambda c: (c[4].get("kind") != "official", c[4].get("source_id") == "gn_in_biz", c[0]))

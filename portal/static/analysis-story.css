@@ -438,10 +438,20 @@ html:has(.story) { scroll-behavior: smooth; }
 
 .market-pulse-strip.pulse-unified {
   display: grid;
-  grid-template-columns: minmax(170px, 1fr) minmax(170px, 1fr) minmax(260px, 1.45fr);
+  grid-template-columns: minmax(170px, 1fr) minmax(170px, 1fr) minmax(280px, 1.85fr);
   gap: 0;
   padding: 0;
   overflow: hidden;
+}
+
+.pulse-section-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--s-accent);
+  margin-right: 0.25rem;
 }
 
 .pulse-section {

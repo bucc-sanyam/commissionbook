@@ -4,7 +4,7 @@
 {% block breadcrumb %}Daily market briefing{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=20) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=22) }}">
 {% endblock %}
 
 {% macro day_content(day) %}
@@ -89,12 +89,14 @@
         {{ day_content(day) }}
       </section>
       {% else %}
+      {% set ns = namespace(events=[]) %}
+      {% for key, _ in categories %}{% set ns.events = ns.events + (day.groups[key] or []) %}{% endfor %}
       <details class="briefing-day briefing-day--archive" id="briefing-{{ day.date }}">
         <summary>
           <strong>{{ day.date.strftime('%d %b %Y') }}{% if day.date == yesterday %} · Yesterday{% endif %}</strong>
-          <span class="briefing-meta">{{ (day.groups.markets | length) + (day.groups.technology | length) }} headlines · {{ day.updates | length }} updates</span>
-          {% if day.groups.markets or day.groups.technology %}
-          <span class="briefing-date-preview">{{ (day.groups.markets + day.groups.technology)[0].title }}</span>
+          <span class="briefing-meta">{{ ns.events | length }} headlines · {{ day.updates | length }} updates</span>
+          {% if ns.events %}
+          <span class="briefing-date-preview">{{ ns.events[0].title }}</span>
           {% endif %}
         </summary>
         <div class="briefing-archive-body">{{ day_content(day) }}</div>

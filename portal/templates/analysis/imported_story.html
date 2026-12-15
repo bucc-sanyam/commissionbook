@@ -38,9 +38,10 @@
   </section>
   {% endif %}
 
-  {% for ch in story.chapters %}
+  {% set hidden_chapters = ('news', {'equity': 'ch_9', 'commodity': 'ch_6'}.get(story.asset_type)) %}
+  {% for ch in story.chapters if ch.id not in hidden_chapters %}
     <section class="card" id="{{ ch.id }}">
-      <span class="badge">Act {{ ch.act }} · Chapter {{ ch.number }}</span>
+      <span class="badge">Act {{ ch.act }} · Chapter {{ loop.index }}</span>
       <h2>{{ ch.question }}</h2>
       {% if ch.key_figure %}
         <div class="story-signal-row">

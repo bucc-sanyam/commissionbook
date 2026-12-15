@@ -6,8 +6,10 @@ from portal.backend import analysis_repository as repo
 from portal.backend.daily_briefing import IST, _item, assessment_view, briefing_label, event_content, summary_lead
 from stock_analysis.news.editorial import distinct_facts, same_event
 from stock_analysis.news.feeds import canonical_url
+from stock_analysis.news.matching import index_eligible
+from stock_analysis.news.sections import PER_SECTION, SECTIONS
 
-CATEGORIES = ("markets", "technology")
+CATEGORIES = tuple(key for key, _ in SECTIONS)
 PAGE_DAYS = 7
 WINDOW_DAYS = 14
 # Fetched news may predate the run window cutoff. Include later runs when paging back.
@@ -93,17 +95,48 @@ def _merge_events(rows):
             # Keep the outlet behind the selected detail first, even with several sources.
             publisher = event["report"][0].get("publisher")
             event["sources"] = dict(sorted(event["sources"].items(), key=lambda pair: pair[1]["publisher"] != publisher))
-    return {category: [row for row in merged if row["category"] == category][:3] for category in CATEGORIES}
+    return {category: [row for row in merged if row["category"] == category][:PER_SECTION] for category in CATEGORIES}
 
 
 def briefing_events(briefing):
     return _merge_events(list(_run_events(briefing)))
 
 
+def library_highlights(briefing, *, per_section=2, exclude=()):
+    """Return compact per-section story highlights for the library landing pulse card."""
+    if not briefing:
+        return []
+    groups = briefing_events(briefing)
+    seen = list(exclude)
+    out = []
+    for key, label in SECTIONS:
+        taken = 0
+        for event in groups.get(key, ()):
+            if taken >= per_section:
+                break
+            if any(same_event(event["title"], prior) for prior in seen):
+                continue
+            first_src = next(iter(event["sources"].values()), None)
+            if not first_src:
+                continue
+            seen.append(event["title"])
+            out.append({
+                "category": key,
+                "section_label": label,
+                "title": event["title"],
+                "summary": event.get("summary") or "",
+                "url": first_src["url"],
+                "source": first_src["publisher"],
+                "anchor": event["anchor"],
+            })
+            taken += 1
+    return out
+
+
 def briefing_view(briefing, groups):
     """Keep duplicate headlines out of the lead and impact cards, including older saved runs."""
     market = briefing.get("market") or {}
-    events = groups["markets"] + groups["technology"]
+    events = [event for category in CATEGORIES for event in groups.get(category, ())]
     lead = summary_lead(briefing)
     if lead and any(same_event(lead, event["title"]) or any(same_event(lead, part["text"])
                     for part in event["report"]) for event in events):
@@ -111,15 +144,19 @@ def briefing_view(briefing, groups):
     shown = {url: event["anchor"] for event in events for url in event["sources"]}
     mentioned = set()
 
-    def compact(assessment):
+    def compact(assessment, *, index_id=None):
         assessment = assessment_view(briefing, assessment)
         citations = assessment["items"]
         if not citations:
             return assessment
         # One directly relevant headline per card. When covered above, link back to it.
         source = citations[0]
-        url = canonical_url(source.get("url") or "")
         title = source["title"]
+        if index_id is not None and not index_eligible(title, index_id):
+            return {"id": index_id, "impact": "none", "label": "No material news",
+                    "confidence": "low", "horizon": "days", "summary": "",
+                    "why": "", "items": [], "item_ids": [], "context": "", "headline": ""}
+        url = canonical_url(source.get("url") or "")
         anchor = shown.get(url) or next((event["anchor"] for event in events
                                          if same_event(event["title"], title)), None)
         repeated = anchor or title in mentioned
@@ -129,7 +166,7 @@ def briefing_view(briefing, groups):
                 "source": source.get("source"), "href": "#" + anchor if anchor else url}
 
     return {**briefing, "lead": lead,
-            "market": {**market, "indices": {k: compact(v) for k, v in (market.get("indices") or {}).items()}},
+            "market": {**market, "indices": {k: compact(v, index_id=k) for k, v in (market.get("indices") or {}).items()}},
             "assets": {k: compact(v) for k, v in (briefing.get("assets") or {}).items()}}
 
 

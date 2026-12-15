@@ -65,6 +65,37 @@ class ResearchChatTests(unittest.TestCase):
             self.assertIn("₹25 crore", follow_up.json["sections"][0]["text"])
             generate.assert_not_called()
 
+    def test_company_news_is_absent_from_chat_and_tracker_even_with_legacy_flag(self):
+        from portal.backend.admin_signals import build_signal_contexts, _render_batch_prompt
+        from portal.backend.research_chat import current_research, load_research
+        from stock_analysis.chat import answer
+
+        self.app.config["RESEARCH_CHAT_NEWS_ENABLED"] = True
+        asset_id = "eq_bls_polymers"
+        imported = {"stock_name": "Sample Firm", "story": {"chapters": [
+            {"id": "news", "answer": "Hidden news chapter."},
+            {"id": "business", "answer": "Sample makes cables.", "blocks": [
+                {"type": "timeline", "events": [{"title": "Hidden timeline", "text": "Hidden event."}]},
+            ]},
+        ]}}
+        with self.app.test_request_context(self.path), \
+             patch.object(repo, "get_latest_daily_briefing", side_effect=AssertionError("Unexpected briefing lookup")):
+            reader = current_research(asset_id, is_admin=False)
+            admin = load_research(asset_id, include_admin=True, include_news=True)
+            contexts = build_signal_contexts([asset_id])
+            with patch.object(repo, "get_imported_story", return_value=imported):
+                sample = load_research("sample-firm", include_news=True)
+        for research in (reader, admin, sample):
+            self.assertFalse(any(e.kind == "news" or e.anchor == "news" for e in research.evidence))
+        self.assertIn("Sample makes cables.", repr(sample.evidence))
+        self.assertNotIn("Hidden", repr(sample.evidence))
+        self.assertIsNone(admin.admin.news)
+        self.assertNotIn("news", admin.admin.source_anchors)
+        self.assertIn("outlook", admin.admin.source_anchors)
+        self.assertIn("₹27 crore", answer(reader, "Net profit FY2026").sections[0].text)
+        self.assertNotIn("news_summary", contexts[0])
+        self.assertNotIn("Latest briefing news", _render_batch_prompt(contexts, "2026-12-15"))
+
     def test_admin_pilot_hides_chat_and_denies_api_for_signed_in_readers(self):
         self.app.config["RESEARCH_CHAT_READERS_ENABLED"] = False
         self.login_reader(expect_chat=False)

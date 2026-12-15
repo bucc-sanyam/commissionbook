@@ -15,7 +15,7 @@ from portal.backend.research_stories import STORIES
 from portal.backend.security import credential_version
 from stock_analysis.calculations.fundamentals import build_fundamental_story
 from stock_analysis.chat import AdminContext, Evidence, Research, answer
-from stock_analysis.chat.policy import normalize, safe_story_text, safe_text
+from stock_analysis.chat.policy import normalize, safe_story_text
 from stock_analysis.learning import get_glossary_entry
 
 CITE = re.compile(r"\[([A-Za-z0-9_-]+)\]")
@@ -114,23 +114,6 @@ def _v2_valuation_text(peers_ds, sector=""):
     return (f"{sector}: " if sector and parts else "") + "; ".join(parts)
 
 
-def _news_payload(asset_id):
-    from portal.backend.daily_briefing import asset_news
-    from stock_analysis.news.feeds import canonical_url
-
-    update = asset_news(asset_id)
-    if not update or update.get("evidence_format") != "attributed_headlines_v1":
-        return None
-    links = []
-    if has_request_context():
-        links.append(("Published briefing", url_for("analysis.analysis_briefing", id=update["briefing_id"])))
-    for item in (update.get("items") or ())[:3]:
-        url = canonical_url(item.get("url", ""))
-        if url and url.startswith("https://"):
-            links.append((item.get("source") or "Original report", url))
-    return {**update, "summary": update.get("context") or update.get("summary"), "links": tuple(links)}
-
-
 def _add_chapter_evidence(add, chapters):
     for anchor, chapter in chapters.items():
         refs = chapter.get("refs") or ()
@@ -165,6 +148,8 @@ def _add_chapter_evidence(add, chapters):
 def _add_block_evidence(add, anchor, label, kind, refs, blocks):
     for block in blocks:
         btype = block.get("type")
+        if btype == "timeline":
+            continue
         brefs = block.get("refs") or refs
         for field, role in (("optimism", "strength"), ("caution", "risk"), ("watch", "watch")):
             b_label = "What the research tracks and watches" if role == "watch" else label
@@ -192,11 +177,6 @@ def _add_block_evidence(add, anchor, label, kind, refs, blocks):
                     reading = f" ({row['reading']})" if row.get("reading") else ""
                     effect = f" — {row['effect']}" if row.get("effect") else ""
                     add(anchor, row["driver"], "driver", text=f"{row['driver']}{reading}: {row['mechanism']}{effect}", refs=brefs)
-        elif btype == "timeline":
-            for ev in block.get("events") or ():
-                if isinstance(ev, dict) and ev.get("title") and ev.get("text"):
-                    when = f"{ev['when']} · " if ev.get("when") else ""
-                    add(anchor, ev["title"], kind, text=f"{when}{ev['title']}: {ev['text']}", refs=ev.get("refs") or brefs)
         elif btype == "table":
             cols, rows = block.get("columns") or (), block.get("rows") or ()
             if cols and rows:
@@ -209,10 +189,6 @@ def _add_block_evidence(add, anchor, label, kind, refs, blocks):
 
 
 def _add_curated_evidence(add, story, research, chapters, first_anchor, name):
-    for ev in story.get("events") or ():
-        if isinstance(ev, dict) and ev.get("title") and ev.get("text"):
-            when = ev.get("date") or ev.get("when") or ""
-            add("news", ev["title"], "passage", text=f"{when} · {ev['title']}: {ev['text']}".strip(" ·"))
     demand_blk = story.get("demand") or {}
     for row in demand_blk.get("rows") or ():
         if isinstance(row, (list, tuple)) and len(row) >= 2:
@@ -242,8 +218,6 @@ def _add_curated_evidence(add, story, research, chapters, first_anchor, name):
     if research.get("history_reading"):
         hist_anchor = "growth" if "growth" in chapters else ("demand" if "demand" in chapters else first_anchor)
         add(hist_anchor, "Performance summary", "passage", text=research["history_reading"])
-    for date_label, passage in research.get("news") or ():
-        add("news", date_label, "passage", text=passage)
 
 
 def _add_v2_supplemental_evidence(add, story, datasets, chapters, first_anchor):
@@ -326,7 +300,7 @@ def _other_asset_names(asset_id, name, aliases):
     return tuple(other_assets)
 
 
-def _build_admin_context(asset_id, story, datasets, curated, news_update):
+def _build_admin_context(asset_id, story, datasets, curated):
     from datetime import date, datetime
     from portal.backend.admin_signals import evaluate_single_admin_signal
     from portal.backend.analysis_market import IST, market_config_for
@@ -359,15 +333,16 @@ def _build_admin_context(asset_id, story, datasets, curated, news_update):
                 values.append((row.get("role") or "peer", row["name"], *vals))
     tracker_href = url_for("analysis.admin_signals_view") if has_request_context() else ""
     ctx = AdminContext(
-        signal=admin_sig, market=mkt, news=news_update, call_tracker_href=tracker_href,
+        signal=admin_sig, market=mkt, call_tracker_href=tracker_href,
         valuation_rows=tuple(values), valuation_date=str(peers.get("as_of") or peers.get("date") or ""),
         source_anchors=tuple(chapter["id"] for chapter in story.get("chapters", ())
-                             if chapter["id"] in {"chart", "outlook", "verdict", "valuation", "news"}),
+                             if chapter["id"] in {"chart", "outlook", "verdict", "valuation"}),
     )
-    return ctx, [admin_sig, mkt, (news_update or {}).get("briefing_id")]
+    return ctx, [admin_sig, mkt]
 
 
 def load_research(asset_id, *, include_news=False, include_admin=False):
+    """Build research-only evidence. The legacy include_news argument has no effect."""
     imported = None if asset_id in STORIES else repo.get_imported_story(asset_id, exact=True)
     curated = None if imported else STORIES.get(asset_id)
     if imported:
@@ -387,22 +362,22 @@ def load_research(asset_id, *, include_news=False, include_admin=False):
         return None
 
     evidence = []
-    chapters = {chapter["id"]: chapter for chapter in story.get("chapters", ())}
+    chapters = {chapter["id"]: chapter for chapter in story.get("chapters", ())
+                if chapter["id"] not in {"news", "timeline"}}
     first_anchor = next(iter(chapters), "business")
     currency = story.get("currency", "INR")
     datasets = story.get("datasets") or {}
 
-    def add(anchor, label, kind, *, text="", refs=(), links=(), **typed):
-        if anchor not in chapters and anchor != "news":
+    def add(anchor, label, kind, *, text="", refs=(), **typed):
+        if anchor not in chapters:
             return
         if not isinstance(text, str) or len(text) > 2400:
             return
         anchors = tuple(dict.fromkeys(sources[str(ref)] for ref in [*refs, *CITE.findall(text)] if str(ref) in sources))
         clean = normalize(CITE.sub("", text))
-        checker = safe_text if kind == "news" else safe_story_text
-        if not checker(" ".join([label, clean, *typed.values()])):
+        if not safe_story_text(" ".join([label, clean, *typed.values()])):
             return
-        evidence.append(Evidence(f"E{len(evidence)+1}", anchor, label, kind, clean, anchors, links=links, **typed))
+        evidence.append(Evidence(f"E{len(evidence)+1}", anchor, label, kind, clean, anchors, **typed))
 
     if story.get("hook"):
         add(first_anchor, f"About {name}", "passage", text=story["hook"])
@@ -431,25 +406,11 @@ def load_research(asset_id, *, include_news=False, include_admin=False):
         _add_v2_supplemental_evidence(add, story, datasets, chapters, first_anchor)
     _add_metric_evidence(add, story, datasets, currency, as_of, name)
 
-    news_update = _news_payload(asset_id) if (include_news or include_admin) else None
-    if include_news and news_update:
-        from stock_analysis.news.feeds import canonical_url
-        for item in news_update["items"]:
-            url = canonical_url(item.get("url", ""))
-            if not url or not url.startswith("https://"):
-                continue
-            links = tuple(x for x in (
-                ("Published briefing", news_update["links"][0][1]) if news_update.get("links") and news_update["links"][0][0] == "Published briefing" else None,
-                ("Original report", url),
-            ) if x)
-            add("news", "Published news", "news",
-                text=f"{item['title']} — {item['source']} · {item['published_human']} IST", links=links)
-
     if not evidence:
         return None
     aliases = (name, story.get("listing") or story.get("kicker") or "")
     other_assets = _other_asset_names(asset_id, name, aliases)
-    admin_ctx, sig_stamp = _build_admin_context(asset_id, story, datasets, curated, news_update) if include_admin else (None, None)
+    admin_ctx, sig_stamp = _build_admin_context(asset_id, story, datasets, curated) if include_admin else (None, None)
     revision = sha256(
         json.dumps([story, research, [vars(item) for item in evidence], sig_stamp], ensure_ascii=False, sort_keys=True).encode()
     ).hexdigest()
@@ -466,11 +427,7 @@ def current_research(asset_id, *, is_admin=None):
     admin = bool(session.get("admin")) if is_admin is None else bool(is_admin)
     if not enabled(is_admin=admin):
         return None
-    return load_research(
-        asset_id,
-        include_news=current_app.config["RESEARCH_CHAT_NEWS_ENABLED"],
-        include_admin=admin,
-    )
+    return load_research(asset_id, include_admin=admin)
 
 
 def _serializer():

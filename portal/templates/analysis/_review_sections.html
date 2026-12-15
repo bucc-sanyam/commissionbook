@@ -1,14 +1,19 @@
 {% from "analysis/_briefing_snapshot.html" import briefing_update %}
 
-{% macro staged_briefing(preview, assets, prefix) %}
+{% macro staged_briefing(preview, assets, prefix, categories=(('india', 'India'), ('world', 'World'), ('markets', 'Markets'), ('technology', 'Technology'))) %}
   {% if preview %}
     {% set briefing = preview.briefing %}
+    {% set ns = namespace(stories=[], parts=[]) %}
+    {% for key, title in categories %}
+      {% set rows = preview.events.get(key, []) %}
+      {% set ns.stories = ns.stories + rows %}
+      {% if rows %}{% set ns.parts = ns.parts + [rows | length ~ ' ' ~ title | lower] %}{% endif %}
+    {% endfor %}
     <div class="review-overview">
       {% if briefing.status == 'partial' %}<span class="impact-chip impact-mixed">Partial coverage</span>{% endif %}
-      {% set stories = preview.events.markets + preview.events.technology %}
-      {% if stories %}
-      <p>{{ preview.events.markets | length }} market · {{ preview.events.technology | length }} technology
-        {% set seen = stories | selectattr("already_covered") | list | length %}
+      {% if ns.stories %}
+      <p>{{ ns.parts | join(' · ') }}
+        {% set seen = ns.stories | selectattr("already_covered") | list | length %}
         {% if seen %} · {{ seen }} previously covered{% endif %}
       </p>
       {% endif %}
@@ -18,8 +23,7 @@
       <div class="review-panel-body review-preview">
         <p class="review-preview-label">Unpublished preview</p>
         {% if briefing.status == 'partial' %}<p class="muted">Some sources or stories could not be covered in this refresh.</p>{% endif %}
-        {{ briefing_update(briefing, preview.events, preview.items, assets, prefix,
-                           (('markets', 'Markets'), ('technology', 'Technology')), true) }}
+        {{ briefing_update(briefing, preview.events, preview.items, assets, prefix, categories, true) }}
       </div>
     </details>
   {% endif %}
