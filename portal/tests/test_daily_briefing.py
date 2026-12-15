@@ -483,9 +483,16 @@ class DailyBriefingTests(unittest.TestCase):
         self.assertNotIn("HDFC Bank shares fall 2%", index_html)
 
         briefing_html = self.client.get("/analysis/briefing").text
+        self.assertIn("analysis-story.css?v=23", briefing_html)
+        self.assertIn('class="briefing-section-group"', briefing_html)
+        self.assertIn('class="briefing-section-head"', briefing_html)
+        self.assertIn("8 stories", briefing_html)
         for sec, label in (("india", "India"), ("world", "World"), ("markets", "Markets"), ("technology", "Technology")):
             for n in range(1, 9):
                 self.assertIn(f"{label} briefing story {n}", briefing_html)
+        selected_html = self.client.get("/analysis/briefing?id=four-sec").text
+        self.assertIn('class="briefing-section-group"', selected_html)
+        self.assertIn("8 stories", selected_html)
         self.assertIn("MCX silver hits a record high", briefing_html)
         self.assertNotIn("HDFC Bank shares fall 2%", briefing_html)
         self.assertNotIn("What this means for covered stories", briefing_html)

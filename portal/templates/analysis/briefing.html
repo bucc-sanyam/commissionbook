@@ -4,7 +4,7 @@
 {% block breadcrumb %}Daily market briefing{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=22) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=23) }}">
 {% endblock %}
 
 {% macro day_content(day) %}
@@ -12,8 +12,13 @@
     <h3>{{ "Today’s important news" if day.date == today else "Important news" }}</h3>
     <div class="briefing-news-columns">
       {% for key, title in categories %}
-      <div>
-        <h4>{{ title }}</h4>
+      <section class="briefing-section-group" aria-labelledby="section-{{ day.date }}-{{ key }}">
+        <div class="briefing-section-head">
+          <h4 id="section-{{ day.date }}-{{ key }}">{{ title }}</h4>
+          {% if day.groups[key] %}
+          <span class="briefing-section-count">{{ day.groups[key] | length }} {{ 'story' if day.groups[key] | length == 1 else 'stories' }}</span>
+          {% endif %}
+        </div>
         {% if day.groups[key] and day.coverage.get(key) in ['partial', 'unavailable'] %}
         <p class="briefing-meta">Coverage incomplete</p>
         {% endif %}
@@ -26,7 +31,7 @@
             {% else %}No {{ title | lower }} headlines in the available briefing.{% endif %}
           </p>
         {% endfor %}
-      </div>
+      </section>
       {% endfor %}
     </div>
   </section>

@@ -57,17 +57,22 @@
     <h3>News in this update</h3>
     {% for key, title in categories %}
     {% if events[key] %}
-    <h4>{{ title }}</h4>
-    {% for event in events[key] if not event.already_covered %}
-    {{ news_story(event, true) }}
-    {% endfor %}
-    {% set repeats = events[key] | selectattr("already_covered") | list %}
-    {% if repeats %}
-    <details class="story-more">
-      <summary>Previously covered · {{ repeats | length }}</summary>
-      {% for event in repeats %}{{ news_story(event, true) }}{% endfor %}
-    </details>
-    {% endif %}
+    <section class="briefing-section-group" aria-labelledby="{{ prefix }}-section-{{ key }}">
+      <div class="briefing-section-head">
+        <h4 id="{{ prefix }}-section-{{ key }}">{{ title }}</h4>
+        <span class="briefing-section-count">{{ events[key] | length }} {{ 'story' if events[key] | length == 1 else 'stories' }}</span>
+      </div>
+      {% for event in events[key] if not event.already_covered %}
+      {{ news_story(event, true) }}
+      {% endfor %}
+      {% set repeats = events[key] | selectattr("already_covered") | list %}
+      {% if repeats %}
+      <details class="story-more">
+        <summary>Previously covered · {{ repeats | length }}</summary>
+        {% for event in repeats %}{{ news_story(event, true) }}{% endfor %}
+      </details>
+      {% endif %}
+    </section>
     {% endif %}
     {% endfor %}
     {% elif items and not briefing.important_news %}
