@@ -21,20 +21,15 @@ Research an Indian equity or commodity in Gemini Chat. Copy the complete v2 JSON
 - `portal/backend/analysis_repository.py`, `portal/backend/database.py` and portal migrations 018 and 019 cover persistence. Preserve published URLs and access when changing storage.
 - `portal/backend/story_view_model.py` adapts imported content for `portal/templates/analysis/story.html`. `portal/static/analysis-story.css` and `analysis-story.js` handle reader styling and charts. Curated examples live in `portal/backend/research_stories.py`. Gold's GOLDBEES chart is an ETF proxy and uses different units from MCX futures.
 - `portal/backend/analysis_market.py` computes volatility illustrations. Chart observations, reported KPIs and qualitative scenarios have different roles. A narrative quote cannot supply missing history.
-- `portal/tests/test_story_import.py`, `test_story_v2_import.py` and `test_research_stories.py` are the first regression checks. Silver fixtures are test data. Compare fixture content with the actual stored report before drawing conclusions about a particular upload.
+- `portal/tests/test_story_import.py`, `test_story_v2_import.py`, `test_story_v21.py`, `test_ipo_story.py` and `test_research_stories.py` are the first regression checks. Silver fixtures are test data. Compare fixture content with the actual stored report before drawing conclusions about a particular upload.
 
 ## Prompt inventory
 
 | File | Use |
 | --- | --- |
-| [08 Gemini research system prompt](08-gemini-research-system-prompt.txt) | Use until phase 01 of the story parity plan is deployed. Includes the original v2 response schema. |
-| [Reference JSON schema](story-v2.schema.json) | Shared format for the system prompt and implementation. Compare structural rules with the runtime schema and semantic validator whenever the contract changes. |
-| [06 JSON implementation prompt](06-implement-story-json.txt) and [07 Gemini JSON prompt](07-gemini-story-json.txt) | Design history for the switch to JSON. |
-| [01 stock importer](01-implement-admin-import.txt), [02 stock Markdown](02-gemini-stock-research.txt), [03 commodity importer](03-extend-admin-import-to-commodities.txt), [04 commodity Markdown](04-gemini-commodity-addendum.txt), [05 research methodology](05-gemini-investment-research.txt) | Earlier Markdown workflow and investment research guidance that informed the current system prompt. |
-| [09 local model handoff](09-local-model-handoff.txt) | Start here when delegating investigation or a follow-up change to a local coding model. |
-| [10 Gemini research system prompt v2.1](10-gemini-research-system-prompt-v2.1.txt) | Current prompt after phase 01 of the [story parity and daily briefing plan](../story-parity-and-daily-briefing/README.md) is deployed. Until that deployment, keep using 08: the live validator rejects `tracking` and scenario `name`. |
-| [Reference JSON schema v2.1](story-v2.1.schema.json) | Additive revision of v2 (`schema_version` stays 2). It also accepts fiscal labels such as `FY2025` in `business_vs_price`. |
-| [11 local model handoff v2](11-local-model-handoff-v2.txt) | Kickoff for implementing the story parity and daily briefing plan one phase at a time. |
+| [10 Gemini research system prompt v2.1](10-gemini-research-system-prompt-v2.1.txt) | Active system prompt for equities and commodities (`v2.1` schema with `tracking` and named outlook scenarios). |
+| [12 Gemini IPO research system prompt](12-gemini-ipo-research-system-prompt.txt) | Active system prompt for Indian IPO research (`ipo_profile` section, subscription table by category, GMP context and `asset_type: "ipo"`). |
+| [Reference JSON schema v2.1](story-v2.1.schema.json) | Additive revision of v2 (`schema_version` stays 2). Matches `portal/backend/story-v2.1.schema.json`. |
 
 ## Verification
 

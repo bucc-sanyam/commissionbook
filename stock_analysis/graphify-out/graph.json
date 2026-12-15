@@ -340,7 +340,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "calculations_technicals",
-      "community": 19,
+      "community": 7,
       "norm_label": "technicals.py"
     },
     {
@@ -350,7 +350,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "calculations_technicals_sma",
-      "community": 19,
+      "community": 7,
       "norm_label": "sma()"
     },
     {
@@ -360,7 +360,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "calculations_technicals_rsi_series",
-      "community": 19,
+      "community": 7,
       "norm_label": "rsi_series()"
     },
     {
@@ -370,7 +370,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "calculations_technicals_atr_series",
-      "community": 19,
+      "community": 7,
       "norm_label": "atr_series()"
     },
     {
@@ -380,7 +380,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "calculations_technicals_py_any",
-      "community": 19,
+      "community": 7,
       "norm_label": "any"
     },
     {
@@ -390,7 +390,7 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "calculations_technicals_max_drawdown",
-      "community": 19,
+      "community": 7,
       "norm_label": "max_drawdown()"
     },
     {
@@ -400,7 +400,7 @@
       "source_location": "L76",
       "_origin": "ast",
       "id": "calculations_technicals_date",
-      "community": 19,
+      "community": 7,
       "norm_label": "_date()"
     },
     {
@@ -410,7 +410,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "calculations_technicals_human",
-      "community": 19,
+      "community": 7,
       "norm_label": "_human()"
     },
     {
@@ -420,7 +420,7 @@
       "source_location": "L85",
       "_origin": "ast",
       "id": "calculations_technicals_pct",
-      "community": 19,
+      "community": 7,
       "norm_label": "_pct()"
     },
     {
@@ -430,7 +430,7 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "calculations_technicals_money",
-      "community": 19,
+      "community": 7,
       "norm_label": "_money()"
     },
     {
@@ -440,7 +440,7 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "calculations_technicals_signed",
-      "community": 19,
+      "community": 7,
       "norm_label": "_signed()"
     },
     {
@@ -450,7 +450,7 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "calculations_technicals_rsi_zone",
-      "community": 19,
+      "community": 7,
       "norm_label": "rsi_zone()"
     },
     {
@@ -460,7 +460,7 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "calculations_technicals_build_technical_snapshot",
-      "community": 19,
+      "community": 7,
       "norm_label": "build_technical_snapshot()"
     },
     {
@@ -470,7 +470,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "calculations_technicals_rationale_1",
-      "community": 19,
+      "community": 7,
       "norm_label": "deterministic technical indicators and plain-language descriptions.  pure functi"
     },
     {
@@ -480,7 +480,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "calculations_technicals_rationale_30",
-      "community": 19,
+      "community": 7,
       "norm_label": "wilder rsi, matching compute_rsi() in metrics.py for the final value."
     },
     {
@@ -1050,7 +1050,7 @@
       "source_location": "L118",
       "_origin": "ast",
       "id": "contracts_researchrequest_to_dict",
-      "community": 5,
+      "community": 26,
       "norm_label": ".to_dict()"
     },
     {
@@ -1560,7 +1560,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_init",
-      "community": 23,
+      "community": 28,
       "norm_label": "__init__.py"
     },
     {
@@ -1570,7 +1570,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_init_rationale_1",
-      "community": 23,
+      "community": 28,
       "norm_label": "public api for fetched-headline news briefings."
     },
     {
@@ -1580,7 +1580,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_briefing",
-      "community": 24,
+      "community": 27,
       "norm_label": "briefing.py"
     },
     {
@@ -1590,7 +1590,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "news_briefing_clean_text",
-      "community": 24,
+      "community": 27,
       "norm_label": "_clean_text()"
     },
     {
@@ -1600,7 +1600,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "news_briefing_distinct_ids",
-      "community": 24,
+      "community": 27,
       "norm_label": "_distinct_ids()"
     },
     {
@@ -1610,7 +1610,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "news_briefing_clean_assessment",
-      "community": 24,
+      "community": 27,
       "norm_label": "_clean_assessment()"
     },
     {
@@ -1620,7 +1620,7 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "news_briefing_unique_rows",
-      "community": 24,
+      "community": 27,
       "norm_label": "_unique_rows()"
     },
     {
@@ -1630,7 +1630,7 @@
       "source_location": "L103",
       "_origin": "ast",
       "id": "news_briefing_none",
-      "community": 24,
+      "community": 27,
       "norm_label": "_none()"
     },
     {
@@ -1640,7 +1640,7 @@
       "source_location": "L108",
       "_origin": "ast",
       "id": "news_briefing_build_daily_briefing",
-      "community": 24,
+      "community": 27,
       "norm_label": "build_daily_briefing()"
     },
     {
@@ -1650,7 +1650,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_briefing_rationale_1",
-      "community": 24,
+      "community": 27,
       "norm_label": "assemble, validate and resume a news-impact briefing."
     },
     {
@@ -1760,7 +1760,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "news_editorial_title_and_source",
-      "community": 24,
+      "community": 27,
       "norm_label": "title_and_source()"
     },
     {
@@ -1840,7 +1840,7 @@
       "source_location": "L148",
       "_origin": "ast",
       "id": "news_editorial_item_facts",
-      "community": 24,
+      "community": 29,
       "norm_label": "item_facts()"
     },
     {
@@ -1890,7 +1890,7 @@
       "source_location": "L149",
       "_origin": "ast",
       "id": "news_editorial_rationale_149",
-      "community": 24,
+      "community": 29,
       "norm_label": "only these sentences may be selected for an index or a covered asset."
     },
     {
@@ -2050,7 +2050,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_gemini_client",
-      "community": 23,
+      "community": 19,
       "norm_label": "gemini_client.py"
     },
     {
@@ -2060,7 +2060,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "news_gemini_client_geminierror",
-      "community": 23,
+      "community": 19,
       "norm_label": "geminierror"
     },
     {
@@ -2070,7 +2070,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "exception",
-      "community": 23,
+      "community": 19,
       "norm_label": "exception"
     },
     {
@@ -2080,7 +2080,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "news_gemini_client_geminierror_init",
-      "community": 23,
+      "community": 19,
       "norm_label": ".__init__()"
     },
     {
@@ -2090,7 +2090,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "news_gemini_client_generate_json",
-      "community": 23,
+      "community": 19,
       "norm_label": "generate_json()"
     },
     {
@@ -2100,7 +2100,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_gemini_client_rationale_1",
-      "community": 23,
+      "community": 19,
       "norm_label": "minimal gemini interactions transport; never send tools or log credentials."
     },
     {
@@ -2110,7 +2110,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_important",
-      "community": 24,
+      "community": 3,
       "norm_label": "important.py"
     },
     {
@@ -2120,7 +2120,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "news_important_build_important_news",
-      "community": 24,
+      "community": 3,
       "norm_label": "build_important_news()"
     },
     {
@@ -2130,7 +2130,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_important_rationale_1",
-      "community": 24,
+      "community": 3,
       "norm_label": "build dated editorial briefs from eligible feed records."
     },
     {
@@ -2140,7 +2140,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_matching",
-      "community": 24,
+      "community": 3,
       "norm_label": "matching.py"
     },
     {
@@ -2150,7 +2150,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "news_matching_keyword_pattern",
-      "community": 24,
+      "community": 3,
       "norm_label": "keyword_pattern()"
     },
     {
@@ -2160,7 +2160,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "news_matching_match_assets",
-      "community": 24,
+      "community": 3,
       "norm_label": "match_assets()"
     },
     {
@@ -2170,7 +2170,7 @@
       "source_location": "L83",
       "_origin": "ast",
       "id": "news_matching_is_stock_specific",
-      "community": 24,
+      "community": 3,
       "norm_label": "is_stock_specific()"
     },
     {
@@ -2180,7 +2180,7 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "news_matching_is_equity_ticker_story",
-      "community": 24,
+      "community": 3,
       "norm_label": "_is_equity_ticker_story()"
     },
     {
@@ -2190,7 +2190,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "news_matching_subject",
-      "community": 24,
+      "community": 3,
       "norm_label": "_subject()"
     },
     {
@@ -2200,7 +2200,7 @@
       "source_location": "L106",
       "_origin": "ast",
       "id": "news_matching_index_eligible",
-      "community": 24,
+      "community": 30,
       "norm_label": "index_eligible()"
     },
     {
@@ -2210,7 +2210,7 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "news_matching_market_items",
-      "community": 24,
+      "community": 27,
       "norm_label": "market_items()"
     },
     {
@@ -2220,7 +2220,7 @@
       "source_location": "L165",
       "_origin": "ast",
       "id": "news_matching_important_candidates",
-      "community": 24,
+      "community": 3,
       "norm_label": "important_candidates()"
     },
     {
@@ -2230,7 +2230,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_matching_rationale_1",
-      "community": 24,
+      "community": 3,
       "norm_label": "bounded keyword matching for supplied headlines."
     },
     {
@@ -2240,7 +2240,7 @@
       "source_location": "L84",
       "_origin": "ast",
       "id": "news_matching_rationale_84",
-      "community": 24,
+      "community": 3,
       "norm_label": "company news is still matched separately by match_assets."
     },
     {
@@ -2250,7 +2250,7 @@
       "source_location": "L107",
       "_origin": "ast",
       "id": "news_matching_rationale_107",
-      "community": 24,
+      "community": 30,
       "norm_label": "return whether a title can support this index, or either index if unspecified."
     },
     {
@@ -2260,7 +2260,7 @@
       "source_location": "L166",
       "_origin": "ast",
       "id": "news_matching_rationale_166",
-      "community": 24,
+      "community": 3,
       "norm_label": "give each item a single section before shortlisting and cross-source deduplicati"
     },
     {
@@ -2270,7 +2270,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_models",
-      "community": 23,
+      "community": 28,
       "norm_label": "models.py"
     },
     {
@@ -2280,7 +2280,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "news_models_newsitem",
-      "community": 24,
+      "community": 28,
       "norm_label": "newsitem"
     },
     {
@@ -2300,7 +2300,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "news_models_indexcontext",
-      "community": 23,
+      "community": 28,
       "norm_label": "indexcontext"
     },
     {
@@ -2310,7 +2310,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_models_rationale_1",
-      "community": 23,
+      "community": 28,
       "norm_label": "inputs and fetched headlines, with no persistence or web dependencies."
     },
     {
@@ -2320,7 +2320,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_prompts",
-      "community": 24,
+      "community": 29,
       "norm_label": "prompts.py"
     },
     {
@@ -2330,7 +2330,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "news_prompts_ist",
-      "community": 24,
+      "community": 29,
       "norm_label": "_ist()"
     },
     {
@@ -2340,7 +2340,7 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "news_prompts_item",
-      "community": 24,
+      "community": 29,
       "norm_label": "_item()"
     },
     {
@@ -2350,7 +2350,7 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "news_prompts_header",
-      "community": 24,
+      "community": 29,
       "norm_label": "_header()"
     },
     {
@@ -2360,7 +2360,7 @@
       "source_location": "L85",
       "_origin": "ast",
       "id": "news_prompts_render_market_input",
-      "community": 24,
+      "community": 29,
       "norm_label": "render_market_input()"
     },
     {
@@ -2370,7 +2370,7 @@
       "source_location": "L138",
       "_origin": "ast",
       "id": "news_prompts_render_assets_input",
-      "community": 24,
+      "community": 29,
       "norm_label": "render_assets_input()"
     },
     {
@@ -2380,7 +2380,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_prompts_rationale_1",
-      "community": 24,
+      "community": 29,
       "norm_label": "inline prompts and response schemas are included in serverless bundles."
     },
     {
@@ -2390,7 +2390,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "news_prompts_rationale_64",
-      "community": 24,
+      "community": 29,
       "norm_label": "render a utc timestamp in ist so the model states indian dates correctly."
     },
     {
@@ -2400,7 +2400,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_sections",
-      "community": 24,
+      "community": 3,
       "norm_label": "sections.py"
     },
     {
@@ -2410,7 +2410,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_sections_rationale_1",
-      "community": 24,
+      "community": 3,
       "norm_label": "shared sections and editorial limits for a dated briefing and its preview."
     },
     {
@@ -2420,7 +2420,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_sources",
-      "community": 24,
+      "community": 3,
       "norm_label": "sources.py"
     },
     {
@@ -2440,7 +2440,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "news_sources_rationale_1",
-      "community": 24,
+      "community": 3,
       "norm_label": "feed registry; discovery is optional and not a source of article bodies."
     },
     {
@@ -2730,7 +2730,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "providers_public_data",
-      "community": 9,
+      "community": 11,
       "norm_label": "public_data.py"
     },
     {
@@ -2740,7 +2740,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "providers_public_data_discover_news",
-      "community": 9,
+      "community": 11,
       "norm_label": "discover_news()"
     },
     {
@@ -2750,7 +2750,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "providers_public_data_read_mcx_gold_bhavcopy",
-      "community": 9,
+      "community": 11,
       "norm_label": "read_mcx_gold_bhavcopy()"
     },
     {
@@ -2760,7 +2760,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "providers_public_data_rationale_1",
-      "community": 9,
+      "community": 11,
       "norm_label": "keyless research inputs. news results are discovery links, not forecasts."
     },
     {
@@ -2770,7 +2770,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "providers_public_data_rationale_47",
-      "community": 9,
+      "community": 11,
       "norm_label": "extract dated standard gold futures closes from an official udiff csv."
     },
     {
@@ -3160,7 +3160,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_gemini_client",
-      "community": 23,
+      "community": 19,
       "norm_label": "test_gemini_client.py"
     },
     {
@@ -3170,7 +3170,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "tests_test_gemini_client_geminiclienttests",
-      "community": 23,
+      "community": 19,
       "norm_label": "geminiclienttests"
     },
     {
@@ -3180,7 +3180,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "tests_test_gemini_client_geminiclienttests_call",
-      "community": 23,
+      "community": 19,
       "norm_label": ".call()"
     },
     {
@@ -3190,7 +3190,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "tests_test_gemini_client_geminiclienttests_test_request_and_response",
-      "community": 23,
+      "community": 19,
       "norm_label": ".test_request_and_response()"
     },
     {
@@ -3200,7 +3200,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "tests_test_gemini_client_geminiclienttests_test_errors_hide_key",
-      "community": 23,
+      "community": 19,
       "norm_label": ".test_errors_hide_key()"
     },
     {
@@ -3210,7 +3210,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "tests_test_gemini_client_geminiclienttests_test_key_is_trimmed_and_schema_is_sent",
-      "community": 23,
+      "community": 19,
       "norm_label": ".test_key_is_trimmed_and_schema_is_sent()"
     },
     {
@@ -3220,7 +3220,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "tests_test_gemini_client_geminiclienttests_test_unusable_keys_are_not_configured",
-      "community": 23,
+      "community": 19,
       "norm_label": ".test_unusable_keys_are_not_configured()"
     },
     {
@@ -3230,7 +3230,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "tests_test_gemini_client_geminiclienttests_test_transport_errors_carry_no_exception_chain",
-      "community": 23,
+      "community": 19,
       "norm_label": ".test_transport_errors_carry_no_exception_chain()"
     },
     {
@@ -3250,7 +3250,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_important_news",
-      "community": 24,
+      "community": 28,
       "norm_label": "test_important_news.py"
     },
     {
@@ -3260,7 +3260,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "tests_test_important_news_importantnewstests",
-      "community": 24,
+      "community": 28,
       "norm_label": "importantnewstests"
     },
     {
@@ -3290,7 +3290,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "tests_test_important_news_importantnewstests_test_deduplicates_article_sources_and_keeps_technology_without_a_ticker",
-      "community": 24,
+      "community": 28,
       "norm_label": ".test_deduplicates_article_sources_and_keeps_technology_without_a_ticker()"
     },
     {
@@ -3300,7 +3300,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "tests_test_important_news_importantnewstests_test_repeated_coverage_is_distinguished_from_a_new_fact",
-      "community": 24,
+      "community": 28,
       "norm_label": ".test_repeated_coverage_is_distinguished_from_a_new_fact()"
     },
     {
@@ -3320,7 +3320,7 @@
       "source_location": "L86",
       "_origin": "ast",
       "id": "tests_test_important_news_importantnewstests_test_passing_tech_mentions_do_not_recategorize_markets",
-      "community": 24,
+      "community": 28,
       "norm_label": ".test_passing_tech_mentions_do_not_recategorize_markets()"
     },
     {
@@ -3330,7 +3330,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "tests_test_important_news_importantnewstests_test_periodless_summaries_quotes_months_boilerplate_and_tech_funding",
-      "community": 24,
+      "community": 28,
       "norm_label": ".test_periodless_summaries_quotes_months_boilerplate_and_tech_funding()"
     },
     {
@@ -3340,7 +3340,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_index_news_scope",
-      "community": 24,
+      "community": 30,
       "norm_label": "test_index_news_scope.py"
     },
     {
@@ -3350,7 +3350,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "tests_test_index_news_scope_item",
-      "community": 24,
+      "community": 30,
       "norm_label": "item()"
     },
     {
@@ -3360,7 +3360,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_index_news_scope_indexscopetests",
-      "community": 24,
+      "community": 30,
       "norm_label": "indexscopetests"
     },
     {
@@ -3370,7 +3370,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_index_news_scope_indexscopetests_test_one_issuer_does_not_qualify_even_when_a_benchmark_or_metal_is_named",
-      "community": 24,
+      "community": 30,
       "norm_label": ".test_one_issuer_does_not_qualify_even_when_a_benchmark_or_metal_is_named()"
     },
     {
@@ -3380,7 +3380,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "tests_test_index_news_scope_indexscopetests_test_market_scope_is_distinct_from_the_banking_index",
-      "community": 24,
+      "community": 30,
       "norm_label": ".test_market_scope_is_distinct_from_the_banking_index()"
     },
     {
@@ -3390,7 +3390,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "tests_test_index_news_scope_indexscopetests_test_no_index_predictions_or_company_fundraising",
-      "community": 24,
+      "community": 30,
       "norm_label": ".test_no_index_predictions_or_company_fundraising()"
     },
     {
@@ -3400,7 +3400,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "tests_test_index_news_scope_indexscopetests_test_policy_and_bullion_can_inform_either_index",
-      "community": 24,
+      "community": 30,
       "norm_label": ".test_policy_and_bullion_can_inform_either_index()"
     },
     {
@@ -3410,7 +3410,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "tests_test_index_news_scope_indexscopetests_test_single_company_stays_available_to_asset_matching",
-      "community": 24,
+      "community": 30,
       "norm_label": ".test_single_company_stays_available_to_asset_matching()"
     },
     {
@@ -3420,7 +3420,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_index_news_scope_rationale_1",
-      "community": 24,
+      "community": 30,
       "norm_label": "index scope is checked on the title before model selection and on saved citation"
     },
     {
@@ -3550,7 +3550,7 @@
       "source_location": "L140",
       "_origin": "ast",
       "id": "tests_test_news_briefing_briefingtests_test_prompts_use_ist_times",
-      "community": 24,
+      "community": 29,
       "norm_label": ".test_prompts_use_ist_times()"
     },
     {
@@ -3590,7 +3590,7 @@
       "source_location": "L181",
       "_origin": "ast",
       "id": "tests_test_news_briefing_advicefiltertests",
-      "community": 24,
+      "community": 27,
       "norm_label": "advicefiltertests"
     },
     {
@@ -3600,7 +3600,7 @@
       "source_location": "L203",
       "_origin": "ast",
       "id": "tests_test_news_briefing_advicefiltertests_test_advice_sentences_are_removed_and_news_is_kept",
-      "community": 24,
+      "community": 27,
       "norm_label": ".test_advice_sentences_are_removed_and_news_is_kept()"
     },
     {
@@ -3610,7 +3610,7 @@
       "source_location": "L212",
       "_origin": "ast",
       "id": "tests_test_news_briefing_advicefiltertests_test_abbreviations_and_length_caps",
-      "community": 24,
+      "community": 27,
       "norm_label": ".test_abbreviations_and_length_caps()"
     },
     {
@@ -3620,7 +3620,7 @@
       "source_location": "L220",
       "_origin": "ast",
       "id": "tests_test_news_briefing_advicefiltertests_test_market_items_prioritizes_index_and_publisher_headlines",
-      "community": 24,
+      "community": 27,
       "norm_label": ".test_market_items_prioritizes_index_and_publisher_headlines()"
     },
     {
@@ -3790,7 +3790,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_story_calculations",
-      "community": 19,
+      "community": 7,
       "norm_label": "test_story_calculations.py"
     },
     {
@@ -3800,7 +3800,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "tests_test_story_calculations_candles",
-      "community": 19,
+      "community": 7,
       "norm_label": "candles()"
     },
     {
@@ -3810,7 +3810,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "tests_test_story_calculations_technicalstests",
-      "community": 19,
+      "community": 7,
       "norm_label": "technicalstests"
     },
     {
@@ -3820,7 +3820,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "tests_test_story_calculations_technicalstests_test_sma_and_rsi_match_reference",
-      "community": 19,
+      "community": 7,
       "norm_label": ".test_sma_and_rsi_match_reference()"
     },
     {
@@ -3830,7 +3830,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "tests_test_story_calculations_technicalstests_test_drawdown",
-      "community": 19,
+      "community": 7,
       "norm_label": ".test_drawdown()"
     },
     {
@@ -3840,7 +3840,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "tests_test_story_calculations_technicalstests_test_uptrend_needs_fifty_sessions",
-      "community": 19,
+      "community": 7,
       "norm_label": ".test_uptrend_needs_fifty_sessions()"
     },
     {
@@ -3850,7 +3850,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "tests_test_story_calculations_technicalstests_test_short_history_is_limited_and_explained",
-      "community": 19,
+      "community": 7,
       "norm_label": ".test_short_history_is_limited_and_explained()"
     },
     {
@@ -3860,7 +3860,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "tests_test_story_calculations_technicalstests_test_missing_volume_skips_activity_sentence",
-      "community": 19,
+      "community": 7,
       "norm_label": ".test_missing_volume_skips_activity_sentence()"
     },
     {
@@ -3870,7 +3870,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "tests_test_story_calculations_technicalstests_test_unavailable_without_history",
-      "community": 19,
+      "community": 7,
       "norm_label": ".test_unavailable_without_history()"
     },
     {
@@ -4762,26 +4762,6 @@
       "id": "bharat_rasayan_sources_audit_trail_all_retrieved_december_9_2026",
       "community": 20,
       "norm_label": "sources & audit trail *(all retrieved december 9, 2026)*"
-    },
-    {
-      "label": "README.md",
-      "file_type": "document",
-      "source_file": "stock_analysis/designs/README.md",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "designs_readme",
-      "community": 3,
-      "norm_label": "readme.md"
-    },
-    {
-      "label": "Analysis learning concepts",
-      "file_type": "document",
-      "source_file": "stock_analysis/designs/README.md",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "designs_readme_analysis_learning_concepts",
-      "community": 3,
-      "norm_label": "analysis learning concepts"
     }
   ],
   "links": [
@@ -13782,18 +13762,8 @@
       "source": "bharat_rasayan_act_iv_the_verdict",
       "target": "bharat_rasayan_sources_audit_trail_all_retrieved_december_9_2026",
       "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "stock_analysis/designs/README.md",
-      "source_location": "L1",
-      "weight": 1.0,
-      "source": "designs_readme",
-      "target": "designs_readme_analysis_learning_concepts",
-      "confidence_score": 1.0
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "57d11dca4fc4f93bf13a36661912b4c734b2065a"
+  "built_at_commit": "b96966bc815b3e47a2f5423dce45f788d3f3bcd4"
 }

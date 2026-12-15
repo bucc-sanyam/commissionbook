@@ -25,5 +25,9 @@
   "23": "GeminiError",
   "24": "briefing.py",
   "25": "evaluate_calculator",
-  "26": "TestContractsAndFixtures"
+  "26": "TestContractsAndFixtures",
+  "27": "briefing.py",
+  "28": "__init__.py",
+  "29": "prompts.py",
+  "30": "index_eligible"
 }

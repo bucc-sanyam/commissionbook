@@ -37,7 +37,7 @@ From the repository root
 
 File inventory
 
-Graphify caches and dated snapshots are grouped because they are generated.
+Graphify caches are grouped because they are generated; dated backup folders are git-ignored.
 
 Commission/
 ├── .agents/
@@ -50,6 +50,7 @@ Commission/
 │   └── post-commit
 ├── .github/
 │   └── workflows/
+│       ├── analysis-news.yml
 │       ├── market-hours-sync.yml
 │       └── sync-and-deploy.yml
 ├── .gitignore
@@ -63,16 +64,6 @@ Commission/
 ├── graphify-out/
 │   ├── .graphify_labels.json
 │   ├── .graphify_root
-│   ├── 2026-11-20/
-│   │   └── (generated files)
-│   ├── 2026-11-24/
-│   │   └── (generated files)
-│   ├── 2026-11-25/
-│   │   └── (generated files)
-│   ├── 2026-11-26/
-│   │   └── (generated files)
-│   ├── 2026-12-04/
-│   │   └── (generated files)
 │   ├── cache/
 │   │   └── (generated files)
 │   ├── graph.html
@@ -84,52 +75,52 @@ Commission/
 │   ├── AGENTS.md
 │   ├── backend/
 │   │   ├── __init__.py
+│   │   ├── admin_signals.py
 │   │   ├── analysis_market.py
 │   │   ├── analysis_repository.py
 │   │   ├── analysis_routes.py
+│   │   ├── briefing_archive.py
 │   │   ├── daily_briefing.py
 │   │   ├── database.py
 │   │   ├── prices.py
 │   │   ├── push.py
+│   │   ├── research_chat.py
 │   │   ├── research_profiles.py
+│   │   ├── research_refresh.py
 │   │   ├── research_stories.py
 │   │   ├── security.py
 │   │   ├── storage.py
+│   │   ├── story-v2.1.schema.json
+│   │   ├── story_importer.py
+│   │   ├── story_v2.py
+│   │   ├── story_view_model.py
 │   │   ├── transfer.py
 │   │   ├── validation.py
 │   │   └── web.py
 │   ├── plans/
-│   │   └── dark-theme-and-research-stories/
-│   │       ├── APPENDIX_A_DARK_THEME.md
-│   │       ├── APPENDIX_B_RESEARCH_STORIES.md
-│   │       ├── APPENDIX_C_QA.md
-│   │       └── PLAN.md
+│   │   └── stock-story-import/
+│   │       ├── 10-gemini-research-system-prompt-v2.1.txt
+│   │       ├── 12-gemini-ipo-research-system-prompt.txt
+│   │       ├── README.md
+│   │       └── story-v2.1.schema.json
 │   ├── PROJECT_SUMMARY.md
-│   ├── REDESIGN_ROADMAP.md
 │   ├── requirements-dev.txt
 │   ├── requirements.txt
 │   ├── static/
 │   │   ├── alder-tree-mark.png
 │   │   ├── alder-tree.webp
 │   │   ├── alder-vane-preview.png
-│   │   ├── aldervain-apple-180.png
-│   │   ├── aldervain-favicon-32.png
-│   │   ├── aldervain-icon-192.png
-│   │   ├── aldervain-icon-512.png
-│   │   ├── aldervain-mark.png
-│   │   ├── aldervain-maskable-192.png
-│   │   ├── aldervain-maskable-512.png
-│   │   ├── aldervain-preview.png
-│   │   ├── app.js
-│   │   ├── apple-touch-icon.png
-│   │   ├── dashboard.js
-│   │   ├── favicon-32.png
-│   │   ├── favicon.svg
+│   │   ├── analysis-chat.css
+│   │   ├── analysis-chat.js
 │   │   ├── analysis-forecast.js
 │   │   ├── analysis-glossary.js
 │   │   ├── analysis-story.css
 │   │   ├── analysis-story.js
 │   │   ├── analysis.css
+│   │   ├── app.js
+│   │   ├── apple-touch-icon.png
+│   │   ├── dashboard.js
+│   │   ├── favicon-32.png
 │   │   ├── fonts/
 │   │   │   ├── dm-sans-latin.woff2
 │   │   │   ├── DM-Sans-LICENSE.txt
@@ -177,15 +168,29 @@ Commission/
 │   │       ├── 014_trade_funds.sql
 │   │       ├── 015_restore_row_security.sql
 │   │       ├── 016_analysis_portal_state.sql
-│   │       └── 017_analysis_market_snapshots.sql
+│   │       ├── 017_analysis_market_snapshots.sql
+│   │       ├── 018_imported_stock_stories.sql
+│   │       ├── 019_imported_story_types.sql
+│   │       ├── 020_analysis_daily_briefings.sql
+│   │       ├── 021_trade_edit_history.sql
+│   │       └── 022_analysis_refresh_runs.sql
 │   ├── templates/
 │   │   ├── _theme_toggle.html
 │   │   ├── _flashes.html
 │   │   ├── _macros.html
 │   │   ├── alerts.html
 │   │   ├── analysis/
+│   │   │   ├── _briefing_snapshot.html
+│   │   │   ├── _chat.html
 │   │   │   ├── _reader.html
+│   │   │   ├── _review_sections.html
+│   │   │   ├── admin_signals.html
+│   │   │   ├── briefing.html
+│   │   │   ├── detail.html
+│   │   │   ├── glossary.html
+│   │   │   ├── import.html
 │   │   │   ├── index.html
+│   │   │   ├── review.html
 │   │   │   └── story.html
 │   │   ├── base.html
 │   │   ├── charts.html
@@ -206,10 +211,19 @@ Commission/
 │   │   └── uploads.html
 │   ├── tests/
 │   │   ├── test_access.py
+│   │   ├── test_admin_signals.py
 │   │   ├── test_analysis.py
+│   │   ├── test_daily_briefing.py
+│   │   ├── test_index_pulse.py
+│   │   ├── test_ipo_story.py
 │   │   ├── test_ledger.py
 │   │   ├── test_market.py
+│   │   ├── test_research_chat.py
 │   │   ├── test_research_stories.py
+│   │   ├── test_story_import.py
+│   │   ├── test_story_parity.py
+│   │   ├── test_story_v21.py
+│   │   ├── test_story_v2_import.py
 │   │   ├── test_theme.py
 │   │   ├── test_transfer.py
 │   │   └── test_uploads.py
@@ -222,26 +236,73 @@ Commission/
 ├── stock_analysis/
 │   ├── __init__.py
 │   ├── AGENTS.md
-│   ├── designs/
-│   │   ├── market-learning.html
-│   │   └── README.md
+│   ├── bharat rasayan.md
 │   ├── calculations/
+│   │   ├── __init__.py
 │   │   ├── fundamentals.py
+│   │   ├── metrics.py
 │   │   └── technicals.py
+│   ├── chat/
+│   │   ├── __init__.py
+│   │   ├── evidence.py
+│   │   ├── policy.py
+│   │   └── retrieval.py
+│   ├── cli.py
+│   ├── config.py
+│   ├── contracts.py
+│   ├── daily_updates.py
+│   ├── fixtures.py
+│   ├── forecasting/
+│   │   ├── __init__.py
+│   │   └── evaluator.py
+│   ├── graph.py
 │   ├── graphify-out/
 │   │   ├── .graphify_labels.json
 │   │   ├── .graphify_root
-│   │   ├── 2026-12-08/
-│   │   │   └── (generated files)
 │   │   ├── cache/
 │   │   │   └── (generated files)
 │   │   ├── graph.html
 │   │   ├── graph.json
 │   │   └── GRAPH_REPORT.md
-│   ├── tests/
-│   │   ├── test_story_calculations.py
-│   │   └── test_story_glossary.py
-│   └── README.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   ├── LANGGRAPH_GUIDE.md
+│   ├── learning/
+│   │   ├── __init__.py
+│   │   └── glossary.py
+│   ├── news/
+│   │   ├── __init__.py
+│   │   ├── briefing.py
+│   │   ├── config.py
+│   │   ├── editorial.py
+│   │   ├── feeds.py
+│   │   ├── gemini_client.py
+│   │   ├── important.py
+│   │   ├── matching.py
+│   │   ├── models.py
+│   │   ├── prompts.py
+│   │   ├── sections.py
+│   │   └── sources.py
+│   ├── observability.py
+│   ├── persistence.py
+│   ├── providers/
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   └── public_data.py
+│   ├── README.md
+│   └── tests/
+│       ├── test_calculations.py
+│       ├── test_chat_policy.py
+│       ├── test_chat_retrieval.py
+│       ├── test_cli_tools.py
+│       ├── test_contracts.py
+│       ├── test_gemini_client.py
+│       ├── test_important_news.py
+│       ├── test_index_news_scope.py
+│       ├── test_news_briefing.py
+│       ├── test_news_feeds.py
+│       ├── test_story_calculations.py
+│       ├── test_story_glossary.py
+│       └── test_workflow_and_updates.py
 ├── trade_parser.py
 ├── update_prices.py
 └── vercel.json

@@ -25,3 +25,5 @@ test-results/
 playwright-report/
 .vercel
 .env*
+graphify-out/20??-??-??/
+stock_analysis/graphify-out/20??-??-??/
