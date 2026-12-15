@@ -198,9 +198,19 @@
   "196": "ResearchRequest",
   "197": "AccessTests",
   "198": "story-v2.schema.json",
+  "199": "IndexPulseRouteTests",
+  "200": "yn",
   "201": "kt",
   "202": "ti",
   "203": "research_as_of",
   "204": "blocks",
-  "206": "_make_commodity_v2"
+  "205": "build_fundamental_story",
+  "206": "_make_commodity_v2",
+  "207": "test_ledger.py",
+  "208": "on",
+  "209": "kpis",
+  "210": "datasets",
+  "211": "kpis",
+  "212": "blocks",
+  "213": "TestEquityStoryNewSections"
 }

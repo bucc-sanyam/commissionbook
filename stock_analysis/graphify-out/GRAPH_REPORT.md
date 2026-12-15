@@ -1,16 +1,16 @@
 # Graph Report - stock_analysis  (2026-12-15)
 
 ## Corpus Check
-- 55 files · ~42,096 words
+- 55 files · ~42,484 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 469 nodes · 827 edges · 29 communities (20 shown, 9 thin omitted)
-- Extraction: 82% EXTRACTED · 18% INFERRED · 0% AMBIGUOUS · INFERRED: 149 edges (avg confidence: 0.78)
+- 474 nodes · 844 edges · 29 communities (20 shown, 9 thin omitted)
+- Extraction: 82% EXTRACTED · 18% INFERRED · 0% AMBIGUOUS · INFERRED: 153 edges (avg confidence: 0.78)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `20b7149b`
+- Built from commit: `165a2583`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -46,7 +46,7 @@
 - run_bounded_daily_updates
 
 ## God Nodes (most connected - your core abstractions)
-1. `answer()` - 23 edges
+1. `answer()` - 27 edges
 2. `build_daily_briefing()` - 19 edges
 3. `Private market analysis and learning portal` - 18 edges
 4. `collect_news()` - 17 edges
@@ -79,12 +79,12 @@ Cohesion: 0.06
 Nodes (35): 10. Admin research and daily updates, 11. LangGraph workflow, 12. Forecast methodology and evaluation, 13. API and user flows, 14. Implementation phases and acceptance, 15. Costs and external dependencies, 16. Context-efficient implementation handoff, 17. Copy-and-paste implementation prompt (+27 more)
 
 ### Community 5 - "AnalysisStore"
-Cohesion: 0.11
-Nodes (12): Asset, Evidence, Forecast, LearningProgress, Any, Quote, Typed data contracts and validation shared at the stock_analysis boundary., Report (+4 more)
+Cohesion: 0.12
+Nodes (11): Asset, Evidence, Forecast, Any, Quote, Typed data contracts and validation shared at the stock_analysis boundary., Report, Series (+3 more)
 
 ### Community 6 - "answer"
 Cohesion: 0.09
-Nodes (29): AdminContext, Evidence, Research, Research-only retrieval and answer selection, independent of Flask., classify(), normalize(), _out_of_scope_shared(), Guardrails for user requests and evidence rendered verbatim. (+21 more)
+Nodes (32): AdminContext, Evidence, Research, Research-only retrieval and answer selection, independent of Flask., classify(), is_published_subscription_query(), is_subscription_query(), normalize() (+24 more)
 
 ### Community 7 - "main"
 Cohesion: 0.12
@@ -95,8 +95,8 @@ Cohesion: 0.17
 Nodes (13): adjust_for_split(), build_mcx_rolling_series(), compute_pb(), compute_pe(), compute_rsi(), Any, Reproducible financial ratios, technical indicators, corporate actions, and MCX, Adjust pre-ex_date prices by split_ratio (e.g. 2.0 for a 2-for-1 split). (+5 more)
 
 ### Community 9 - "datetime"
-Cohesion: 0.10
-Nodes (17): GlossaryEntry, datetime, evaluate_calculator(), evaluate_concept_check(), get_glossary_entry(), list_glossary_entries(), pick_daily_concept(), Any (+9 more)
+Cohesion: 0.09
+Nodes (18): GlossaryEntry, LearningProgress, datetime, evaluate_calculator(), evaluate_concept_check(), get_glossary_entry(), list_glossary_entries(), pick_daily_concept() (+10 more)
 
 ### Community 10 - "evaluator.py"
 Cohesion: 0.25
@@ -131,7 +131,7 @@ Cohesion: 0.14
 Nodes (15): canonical_url(), clean_text(), collect_news(), discover_gdelt(), fetch_feed(), _fetch_google_news_phrase(), google_topic_title(), parse_feed() (+7 more)
 
 ### Community 23 - "GeminiError"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (16): Exception, BriefingConfig, _number(), Configuration for the independently run news engine., A key is usable only as printable ASCII; anything else cannot go in an HTTP head, usable_key(), GeminiError, generate_json() (+8 more)
 
 ### Community 24 - "briefing.py"
@@ -162,17 +162,17 @@ Nodes (4): Any, Time-bounded incremental update entry point for Vercel., Claim d
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `GeminiError` connect `GeminiError` to `briefing.py`, `answer`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Why does `GeminiError` connect `GeminiError` to `briefing.py`?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+- **Why does `answer()` connect `answer` to `GeminiError`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Why does `historical_return_baseline()` connect `evaluator.py` to `answer`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
-- **Are the 10 inferred relationships involving `answer()` (e.g. with `.test_admin_returns_only_requested_market_fields()` and `.test_advice_and_personalization_bypass_model()`) actually correct?**
-  _`answer()` has 10 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+- **Are the 12 inferred relationships involving `answer()` (e.g. with `.test_admin_returns_only_requested_market_fields()` and `.test_advice_and_personalization_bypass_model()`) actually correct?**
+  _`answer()` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `build_daily_briefing()` (e.g. with `.call()` and `.build()`) actually correct?**
   _`build_daily_briefing()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 9 inferred relationships involving `collect_news()` (e.g. with `.test_collection_deadline_skips_late_feeds()` and `.test_google_topic_dedupes_against_later_direct_story()`) actually correct?**
   _`collect_news()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 4 inferred relationships involving `build_technical_snapshot()` (e.g. with `.test_missing_volume_skips_activity_sentence()` and `.test_short_history_is_limited_and_explained()`) actually correct?**
   _`build_technical_snapshot()` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `AnalysisConfig`, `Stock analysis`, `Publication defaults` to the rest of the system?**
-  _51 weakly-connected nodes found - possible documentation gaps or missing edges._

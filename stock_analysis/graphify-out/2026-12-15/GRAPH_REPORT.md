@@ -1,16 +1,16 @@
 # Graph Report - stock_analysis  (2026-12-15)
 
 ## Corpus Check
-- 53 files · ~40,162 words
+- 55 files · ~42,096 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 448 nodes · 766 edges · 31 communities (21 shown, 10 thin omitted)
-- Extraction: 83% EXTRACTED · 17% INFERRED · 0% AMBIGUOUS · INFERRED: 131 edges (avg confidence: 0.78)
+- 469 nodes · 827 edges · 29 communities (20 shown, 9 thin omitted)
+- Extraction: 82% EXTRACTED · 18% INFERRED · 0% AMBIGUOUS · INFERRED: 149 edges (avg confidence: 0.78)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `399c5a96`
+- Built from commit: `20b7149b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -40,24 +40,22 @@
 - collect_news
 - GeminiError
 - briefing.py
-- BriefingTests
 - TestContractsAndFixtures
 - main
 - TestWorkflowAndUpdates
 - run_bounded_daily_updates
-- prompts.py
 
 ## God Nodes (most connected - your core abstractions)
 1. `answer()` - 23 edges
-2. `Private market analysis and learning portal` - 18 edges
-3. `build_daily_briefing()` - 17 edges
+2. `build_daily_briefing()` - 19 edges
+3. `Private market analysis and learning portal` - 18 edges
 4. `collect_news()` - 17 edges
 5. `build_technical_snapshot()` - 16 edges
 6. `AnalysisStore` - 16 edges
-7. `BriefingTests` - 14 edges
-8. `NewsFeedTests` - 14 edges
-9. `GeminiError` - 13 edges
-10. `Feed` - 12 edges
+7. `NewsFeedTests` - 16 edges
+8. `index_eligible()` - 14 edges
+9. `BriefingTests` - 14 edges
+10. `distinct_facts()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `main()` --calls--> `discover_news()`  [INFERRED]
@@ -74,15 +72,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (31 total, 10 thin omitted)
+## Communities (29 total, 9 thin omitted)
 
 ### Community 4 - "Private market analysis and learning portal"
 Cohesion: 0.06
 Nodes (35): 10. Admin research and daily updates, 11. LangGraph workflow, 12. Forecast methodology and evaluation, 13. API and user flows, 14. Implementation phases and acceptance, 15. Costs and external dependencies, 16. Context-efficient implementation handoff, 17. Copy-and-paste implementation prompt (+27 more)
 
 ### Community 5 - "AnalysisStore"
-Cohesion: 0.14
-Nodes (9): Asset, Evidence, LearningProgress, Any, Typed data contracts and validation shared at the stock_analysis boundary., Report, ResearchRequest, ResearchRun (+1 more)
+Cohesion: 0.11
+Nodes (12): Asset, Evidence, Forecast, LearningProgress, Any, Quote, Typed data contracts and validation shared at the stock_analysis boundary., Report (+4 more)
 
 ### Community 6 - "answer"
 Cohesion: 0.09
@@ -105,8 +103,8 @@ Cohesion: 0.25
 Nodes (9): evaluate_forecast_outcome(), historical_return_baseline(), Any, Horizon target-date resolution, baseline quantile model, and outcome evaluation., Resolve 1w as 5 trading sessions (~7 calendar days) and others as calendar offse, Transparent historical-return baseline; exposes insufficient history., Evaluate a preserved forecast against actual observed outcome., resolve_target_date() (+1 more)
 
 ### Community 11 - "main"
-Cohesion: 0.29
-Nodes (4): Protocol, MarketDataProvider, Any, Provider adapter interfaces and fixture-backed fallback.
+Cohesion: 0.18
+Nodes (8): Staged research workflow with durable checkpoints., Run or resume staged initial research in the admin environment., run_initial_research(), Protocol, FixtureProvider, MarketDataProvider, Any, Provider adapter interfaces and fixture-backed fallback.
 
 ### Community 12 - "AnalysisStore"
 Cohesion: 0.47
@@ -130,19 +128,19 @@ Nodes (9): 1. High-Level Architecture, 2. Core Modules & Every Function, A. `sto
 
 ### Community 22 - "collect_news"
 Cohesion: 0.14
-Nodes (16): canonical_url(), clean_text(), collect_news(), discover_gdelt(), fetch_feed(), _fetch_google_news_phrase(), google_topic_title(), parse_feed() (+8 more)
+Nodes (15): canonical_url(), clean_text(), collect_news(), discover_gdelt(), fetch_feed(), _fetch_google_news_phrase(), google_topic_title(), parse_feed() (+7 more)
 
 ### Community 23 - "GeminiError"
-Cohesion: 0.14
-Nodes (8): BriefingConfig, _number(), Configuration for the independently run news engine., A key is usable only as printable ASCII; anything else cannot go in an HTTP head, usable_key(), AssetContext, assessment(), BriefingTests
+Cohesion: 0.09
+Nodes (16): Exception, BriefingConfig, _number(), Configuration for the independently run news engine., A key is usable only as printable ASCII; anything else cannot go in an HTTP head, usable_key(), GeminiError, generate_json() (+8 more)
 
 ### Community 24 - "briefing.py"
-Cohesion: 0.07
-Nodes (41): Exception, build_daily_briefing(), _clean_assessment(), _clean_text(), _distinct_ids(), _none(), Assemble, validate and resume a news-impact briefing., _unique_rows() (+33 more)
+Cohesion: 0.06
+Nodes (52): build_daily_briefing(), _clean_assessment(), _clean_text(), _distinct_ids(), _none(), Assemble, validate and resume a news-impact briefing., _unique_rows(), _adds_context() (+44 more)
 
-### Community 25 - "BriefingTests"
+### Community 26 - "TestContractsAndFixtures"
 Cohesion: 0.22
-Nodes (5): Forecast, Quote, _build_observed_quotes(), _make_forecasts(), Labeled pilot fixtures for BLS Polymers, Technocraft Ventures, and MCX GOLD.  Al
+Nodes (4): ResearchRequest, ResearchRun, Phase 1 unit tests for contracts and pilot fixtures., TestContractsAndFixtures
 
 ### Community 27 - "main"
 Cohesion: 0.29
@@ -153,25 +151,21 @@ Cohesion: 0.33
 Nodes (3): Path, Tests for Phase 6 (workflow/resume), Phase 7 (forecasting), and Phase 8 (daily u, TestWorkflowAndUpdates
 
 ### Community 29 - "run_bounded_daily_updates"
-Cohesion: 0.20
-Nodes (8): Any, Time-bounded incremental update entry point for Vercel., Claim due work for enabled assets within wall-clock budget and return counts., run_bounded_daily_updates(), Staged research workflow with durable checkpoints., Run or resume staged initial research in the admin environment., run_initial_research(), FixtureProvider
-
-### Community 30 - "prompts.py"
-Cohesion: 0.44
-Nodes (7): _header(), _ist(), _item(), Inline prompts and response schemas are included in serverless bundles., Render a UTC timestamp in IST so the model states Indian dates correctly., render_assets_input(), render_market_input()
+Cohesion: 0.40
+Nodes (4): Any, Time-bounded incremental update entry point for Vercel., Claim due work for enabled assets within wall-clock budget and return counts., run_bounded_daily_updates()
 
 ## Knowledge Gaps
 - **51 isolated node(s):** `AnalysisConfig`, `Stock analysis`, `Publication defaults`, `2. Approved page structure`, `Required behavior` (+46 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `GeminiError` connect `briefing.py` to `answer`, `GeminiError`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+- **Why does `GeminiError` connect `GeminiError` to `briefing.py`, `answer`?**
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **Why does `historical_return_baseline()` connect `evaluator.py` to `answer`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Are the 10 inferred relationships involving `answer()` (e.g. with `.test_admin_returns_only_requested_market_fields()` and `.test_advice_and_personalization_bypass_model()`) actually correct?**
   _`answer()` has 10 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `build_daily_briefing()` (e.g. with `.call()` and `.build()`) actually correct?**

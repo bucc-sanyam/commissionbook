@@ -5,7 +5,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis.css', v=8) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='analysis-story.css', v=19) }}">
-{% if research_chat %}<link rel="stylesheet" href="{{ url_for('static', filename='analysis-chat.css', v=2) }}">{% endif %}
+{% if research_chat %}<link rel="stylesheet" href="{{ url_for('static', filename='analysis-chat.css', v=3) }}">{% endif %}
 {% endblock %}
 
 {% macro money(value, currency='INR') -%}{%- set sym = {'INR': '₹', 'USD': '$', 'EUR': '€', 'GBP': '£'}.get((currency or
@@ -976,6 +976,42 @@ story.market.currency else asset.currency)) | default('INR', true) %}
             {% endif %}
       </section>
       {% endfor %}
+
+      {% if story.ipo_subscription %}
+      <section class="story-chapter story-ipo-subscription" id="subscription" aria-labelledby="subscription-title">
+        <span class="story-chapter-kicker">IPO Subscription</span>
+        <h3 id="subscription-title">Subscribers by investor category</h3>
+        {% if story.ipo_subscription.as_of %}
+        <p class="story-summary-note">Reported status as of {{ story.ipo_subscription.as_of }}.</p>
+        {% endif %}
+        <div class="story-table-wrap">
+          <table class="story-compare-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Subscribers</th>
+                <th>Subscription</th>
+                <th>Shares Offered</th>
+                <th>Shares Bid</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for sub in story.ipo_subscription.rows %}
+              <tr{% if sub.is_total %} class="story-row-highlight"{% endif %}>
+                <td><strong>{{ sub.category }}</strong></td>
+                <td>{{ sub.subscribers_display }}</td>
+                <td>{{ sub.times_display }}</td>
+                <td>{{ sub.offered_display }}</td>
+                <td>{{ sub.bid_display }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if story.ipo_subscription.basis %}<p class="story-summary-note">{{ story.ipo_subscription.basis }}</p>{% endif %}
+        {% if story.ipo_subscription.refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{ cite_sources(story.ipo_subscription.refs) }}</p>{% endif %}
+      </section>
+      {% endif %}
 
       <section class="story-sources" aria-labelledby="sources-title">
         <h2 id="sources-title">Sources and method</h2>

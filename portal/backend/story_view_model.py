@@ -594,6 +594,57 @@ def _safe_ipo_ownership(datasets: dict[str, Any]) -> tuple[Optional[dict[str, An
     }, chart_payload
 
 
+def _fmt_share_count(val: Any) -> str:
+    if isinstance(val, int) and not isinstance(val, bool):
+        return f"{val:,}"
+    if isinstance(val, float):
+        if val.is_integer():
+            return f"{int(val):,}"
+        return f"{val:,.2f}".rstrip("0").rstrip(".")
+    return "—"
+
+
+def _fmt_subscription_date(iso_str: Optional[str]) -> Optional[str]:
+    if not isinstance(iso_str, str) or len(iso_str) != 10:
+        return None
+    try:
+        dt = datetime.strptime(iso_str, "%Y-%m-%d")
+        return f"{dt.day} {_MONTHS[dt.month - 1]} {dt.year}"
+    except Exception:
+        return iso_str
+
+
+def _safe_ipo_subscription(datasets: dict[str, Any]) -> Optional[dict[str, Any]]:
+    sub = datasets.get("subscription")
+    if not isinstance(sub, dict) or not sub.get("rows"):
+        return None
+    rows_out = []
+    for r in sub["rows"]:
+        category = str(r.get("category") or "").strip()
+        if not category:
+            continue
+        cnt = r.get("subscribers_count")
+        times = r.get("subscription_times")
+        rows_out.append({
+            "category": category,
+            "subscribers_count": cnt,
+            "subscribers_display": f"{cnt:,}" if isinstance(cnt, int) and not isinstance(cnt, bool) else "—",
+            "subscription_times": times,
+            "times_display": f"{times:,.2f}x" if isinstance(times, (int, float)) and not isinstance(times, bool) else "—",
+            "offered_display": _fmt_share_count(r.get("shares_offered")),
+            "bid_display": _fmt_share_count(r.get("shares_bid")),
+            "is_total": category.casefold().startswith("total"),
+        })
+    if not rows_out:
+        return None
+    return {
+        "basis": sub.get("basis", ""),
+        "as_of": _fmt_subscription_date(sub.get("as_of")),
+        "refs": list(sub.get("refs") or []),
+        "rows": rows_out,
+    }
+
+
 def _lot_from_spec(spec: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
     if not spec:
         return None
@@ -721,6 +772,7 @@ def build_imported_story_view_model(
     )
     ipo_issue, objects_chart = _safe_ipo_issue(datasets, ipo_summary) if asset_type == "ipo" else (None, None)
     ipo_ownership, ipo_ownership_chart = _safe_ipo_ownership(datasets) if asset_type == "ipo" else (None, None)
+    ipo_subscription = _safe_ipo_subscription(datasets) if asset_type == "ipo" else None
 
     chapters = [{**ch, "blocks": [dict(b) for b in ch.get("blocks", [])]} for ch in imp_story.get("chapters", [])]
     if asset_type != "ipo" and not any(ch.get("id") == "outlook" for ch in chapters):
@@ -946,6 +998,7 @@ def build_imported_story_view_model(
         "ipo": ipo_summary,
         "ipo_issue": ipo_issue,
         "ipo_ownership": ipo_ownership,
+        "ipo_subscription": ipo_subscription,
         "objects": objects_chart,
         "ipo_ownership_chart": ipo_ownership_chart,
         "fundamentals": (

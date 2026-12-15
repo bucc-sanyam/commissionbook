@@ -367,9 +367,13 @@ def load_research(asset_id, *, include_news=False, include_admin=False):
     first_anchor = next(iter(chapters), "business")
     currency = story.get("currency", "INR")
     datasets = story.get("datasets") or {}
+    sub_ds = datasets.get("subscription") if asset_type == "ipo" else None
+    valid_anchors = set(chapters)
+    if isinstance(sub_ds, dict) and sub_ds.get("rows"):
+        valid_anchors.add("subscription")
 
     def add(anchor, label, kind, *, text="", refs=(), **typed):
-        if anchor not in chapters:
+        if anchor not in valid_anchors:
             return
         if not isinstance(text, str) or len(text) > 2400:
             return
@@ -405,6 +409,8 @@ def load_research(asset_id, *, include_news=False, include_admin=False):
     else:
         _add_v2_supplemental_evidence(add, story, datasets, chapters, first_anchor)
     _add_metric_evidence(add, story, datasets, currency, as_of, name)
+    if asset_type == "ipo":
+        _add_ipo_subscription_evidence(add, datasets, as_of)
 
     if not evidence:
         return None
@@ -415,6 +421,61 @@ def load_research(asset_id, *, include_news=False, include_admin=False):
         json.dumps([story, research, [vars(item) for item in evidence], sig_stamp], ensure_ascii=False, sort_keys=True).encode()
     ).hexdigest()
     return Research(asset_id, revision, name, str(as_of or ""), tuple(evidence), aliases, other_assets, asset_type, admin=admin_ctx)
+
+
+def _fmt_sub_count(val):
+    if isinstance(val, int) and not isinstance(val, bool):
+        return f"{val:,}"
+    if isinstance(val, float) and math.isfinite(val):
+        return f"{int(val):,}" if val.is_integer() else f"{val:,.2f}".rstrip("0").rstrip(".")
+    return "—"
+
+
+def _add_ipo_subscription_evidence(add, datasets, as_of):
+    sub = datasets.get("subscription")
+    if not isinstance(sub, dict) or not sub.get("rows"):
+        return
+    as_of_label = str(sub.get("as_of") or as_of or "").strip()
+    basis_parts = [sub.get("basis") or "IPO category subscription status"]
+    if as_of_label and as_of_label not in basis_parts[0]:
+        basis_parts.append(f"As of {as_of_label}")
+    basis = " · ".join(basis_parts)
+    refs = sub.get("refs") or ()
+    for row in sub["rows"]:
+        category = str(row.get("category") or "").strip()
+        if not category:
+            continue
+        subs_cnt = row.get("subscribers_count")
+        times = row.get("subscription_times")
+        offered = row.get("shares_offered")
+        bid = row.get("shares_bid")
+        subs_str = f"{subs_cnt:,}" if isinstance(subs_cnt, int) and not isinstance(subs_cnt, bool) else "—"
+        times_str = (
+            f"{times:,.2f}x"
+            if isinstance(times, (int, float)) and not isinstance(times, bool) and math.isfinite(times)
+            else "—"
+        )
+        offered_str = _fmt_sub_count(offered)
+        bid_str = _fmt_sub_count(bid)
+        bits = []
+        if subs_str != "—":
+            bits.append(f"{subs_str} subscribers")
+        if times_str != "—":
+            bits.append(f"{times_str} subscribed")
+        if offered_str != "—" or bid_str != "—":
+            bits.append(f"offered {offered_str} / bid {bid_str} shares")
+        detail = ", ".join(bits) if bits else "status not disclosed"
+        add(
+            "subscription",
+            category,
+            "metric",
+            text=f"{category} IPO subscription: {detail}",
+            refs=refs,
+            metric="ipo_subscription",
+            value=f"{subs_str}|{times_str}|{offered_str}|{bid_str}",
+            period=as_of_label,
+            basis=basis,
+        )
 
 
 def enabled(*, is_admin):
@@ -462,11 +523,15 @@ def _published_starters(research):
     }
     candidates = [
         specific.get(research.asset_type, "What does this business do?"),
+    ]
+    if research.asset_type == "ipo" and any(e.metric == "ipo_subscription" for e in research.evidence):
+        candidates.append("Show IPO subscribers by category")
+    candidates.extend([
         "What are the main risks?",
         "What factors does the research track?",
         "What does this business do?",
         "What are the key takeaways?",
-    ]
+    ])
     seen_labels = []
     for item in research.evidence:
         if item.label.endswith("?") and item.label not in seen_labels:

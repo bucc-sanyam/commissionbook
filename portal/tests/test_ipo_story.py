@@ -256,6 +256,17 @@ def _make_ipo_v1(name: str = "ACME SOLAR HOLDINGS") -> dict:
                     {"role": "peer", "name": "Adani Green", "symbol": "ADANIGREEN", "pe": 34.0, "pb": 5.1, "sales_growth_pct": 29.0, "op_margin_pct": 79.5, "roce_pct": 12.6},
                 ],
             },
+            "subscription": {
+                "basis": "BSE/NSE consolidated IPO subscription status at cutoff",
+                "as_of": "2026-05-10",
+                "refs": ["S1"],
+                "rows": [
+                    {"category": "QIB", "subscribers_count": 48, "subscription_times": 12.40, "shares_offered": 9000000, "shares_bid": 111600000},
+                    {"category": "NII (HNI)", "subscribers_count": 4120, "subscription_times": 6.25, "shares_offered": 4500000, "shares_bid": 28125000},
+                    {"category": "Retail (RII)", "subscribers_count": 148500, "subscription_times": 3.80, "shares_offered": 10500000, "shares_bid": 39900000},
+                    {"category": "Total", "subscribers_count": 152668, "subscription_times": 7.48, "shares_offered": 24000000, "shares_bid": 179625000},
+                ],
+            },
         },
     }
 
@@ -286,6 +297,9 @@ class TestIpoStory(unittest.TestCase):
         self.assertIsNotNone(vm["story"]["objects"])
         self.assertIsNotNone(vm["story"]["ipo_ownership_chart"])
         self.assertEqual(vm["peer_valuation"]["company"]["roce_pct"], 13.8)
+        self.assertEqual(len(vm["story"]["ipo_subscription"]["rows"]), 4)
+        self.assertEqual(vm["story"]["ipo_subscription"]["rows"][2]["subscribers_display"], "148,500")
+        self.assertEqual(vm["story"]["ipo_subscription"]["rows"][3]["times_display"], "7.48x")
 
     def test_sme_fixed_price_and_draft_pure_ofs_variants(self):
         # 1) SME fixed price
@@ -313,6 +327,7 @@ class TestIpoStory(unittest.TestCase):
         draft["asset"]["board"] = None
         draft["asset"]["icdr_route"] = None
         draft["datasets"].pop("objects_of_issue")
+        draft["datasets"].pop("subscription", None)
         draft["datasets"]["issue_terms"].update({
             "offer_stage": "draft",
             "pricing_method": None,
@@ -335,6 +350,7 @@ class TestIpoStory(unittest.TestCase):
         self.assertEqual(vm_draft["story"]["ipo"]["price_display"], "Price TBD")
         self.assertEqual(vm_draft["story"]["ipo"]["window_display"], "Dates TBD")
         self.assertTrue(vm_draft["story"]["ipo"]["is_pure_ofs"])
+        self.assertIsNone(vm_draft["story"]["ipo_subscription"])
 
     def test_ipo_validation_rejects_bad_inputs(self):
         bad_schema = _make_ipo_v1()
@@ -382,6 +398,21 @@ class TestIpoStory(unittest.TestCase):
         bad_verdict["chapters"][8]["blocks"][0]["optimism"] = [123]
         with self.assertRaises(StoryImportError):
             _validate(bad_verdict)
+
+        bad_sub_cnt = _make_ipo_v1()
+        bad_sub_cnt["datasets"]["subscription"]["rows"][0]["subscribers_count"] = -5
+        with self.assertRaises(StoryImportError):
+            _validate(bad_sub_cnt)
+
+        bad_sub_float = _make_ipo_v1()
+        bad_sub_float["datasets"]["subscription"]["rows"][0]["subscribers_count"] = 12.5
+        with self.assertRaises(StoryImportError):
+            _validate(bad_sub_float)
+
+        bad_sub_date = _make_ipo_v1()
+        bad_sub_date["datasets"]["subscription"]["as_of"] = "2026-05-11"
+        with self.assertRaises(StoryImportError):
+            _validate(bad_sub_date)
 
     def test_verdict_coerces_null_string_and_object_bullets(self):
         doc = _make_ipo_v1()
@@ -480,6 +511,13 @@ class TestIpoStory(unittest.TestCase):
         self.assertIn("13.8%", story_html)
         self.assertRegex(story_html, r"analysis-story\.js\?v=\d+")
         self.assertIn("analysis-story.css?v=19", story_html)
+        self.assertIn('id="subscription"', story_html)
+        self.assertIn("Subscribers by investor category", story_html)
+        self.assertIn("148,500", story_html)
+        self.assertIn("152,668", story_html)
+        self.assertIn("7.48x", story_html)
+        self.assertLess(story_html.index('id="takeaways"'), story_html.index('id="subscription"'))
+        self.assertLess(story_html.index('id="subscription"'), story_html.index('id="sources-title"'))
 
         lib = client.get("/analysis")
         self.assertEqual(lib.status_code, 200)

@@ -7,7 +7,7 @@ from statistics import pstdev
 from stock_analysis.forecasting import historical_return_baseline
 from stock_analysis.news import GeminiError
 
-from .policy import classify, normalize, safe_story_text, safe_text
+from .policy import classify, is_subscription_query, normalize, safe_story_text, safe_text
 
 
 METRICS = {
@@ -314,6 +314,25 @@ def _compute_horizon_baselines(mkt, question):
     return out, len(closes)
 
 
+def _ipo_subscription_answer(evidence):
+    subs = [e for e in evidence if e.kind == "metric" and e.metric == "ipo_subscription"]
+    if not subs:
+        return Result("insufficient_evidence", (Section(UNSUPPORTED),))
+    parsed = [(item.label, *(item.value.split("|") + ["—"] * 4)[:4]) for item in subs]
+    has_shares = any(offered != "—" or bid != "—" for _, _, _, offered, bid in parsed)
+    headers = (
+        ("Category", "Subscribers", "Subscription", "Shares Offered", "Shares Bid")
+        if has_shares
+        else ("Category", "Subscribers", "Subscription")
+    )
+    rows = tuple(
+        row if has_shares else row[:3]
+        for row in parsed
+    )
+    anchors = tuple(dict.fromkeys(anchor for item in subs for anchor in (item.anchor, *item.refs)))
+    return Result("answered", (_table_section(subs[0].basis, "IPO subscription by category", headers, rows, anchors),))
+
+
 def _table_section(lead, caption, headers, rows, anchors=(), *, links=(), note="", details=""):
     # Keep the plain text representation for older API clients.
     fallback = " · ".join(filter(None, (lead, *(" / ".join(row) for row in rows), note)))
@@ -511,6 +530,8 @@ def answer(research, question, *, topic=None, choose=None, is_admin=False):
             return Result("answered", (_table_section(terms[0].basis, "Published offer terms", ("Term", "Value"),
                           tuple((term.label, term.value) for term in terms),
                           tuple(dict.fromkeys(anchor for term in terms for anchor in (term.anchor, *term.refs)))),))
+    if research.asset_type == "ipo" and is_subscription_query(question):
+        return _ipo_subscription_answer(evidence)
     metrics = _metrics_of(question)
     if not metrics and re.search(r"\bprofit\b.*\b(?:changed?|trend|growth|compare)\b", question, re.I):
         return Result("clarify", (Section("Do you mean net profit or operating profit?"),))

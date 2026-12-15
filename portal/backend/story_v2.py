@@ -177,6 +177,7 @@ _IPO_DATASETS = {
     "ownership_transition",
     "lockin_schedule",
     "peers",
+    "subscription",
 }
 _ALLOWED_DATASETS = _EQUITY_DATASETS | _COMMODITY_DATASETS | _IPO_DATASETS | {"market"}
 _CHAPTER_IDS_BY_TYPE = {
@@ -812,6 +813,9 @@ def _validate_datasets(
             _require_nonempty_str(row["lockin_period"], f"{rp}.lockin_period")
             _require_optional_str(row["unlock_note"], f"{rp}.unlock_note")
 
+    if "subscription" in datasets:
+        _validate_ipo_subscription(datasets["subscription"], cutoff_date, valid_source_ids)
+
     if "ownership" in datasets:
         ds = datasets["ownership"]
         _validate_table_dataset(ds, {"quarter_end", "promoter_pct", "fii_pct", "dii_pct", "retail_pct"}, valid_source_ids, "datasets.ownership")
@@ -992,6 +996,38 @@ def _validate_issue_terms(it: Any, valid_source_ids: set[str]) -> None:
             dates[dk] = _parse_iso_date(it[dk], f"datasets.issue_terms.{dk}")
     if "open_date" in dates and "close_date" in dates and dates["open_date"] > dates["close_date"]:
         raise StoryImportError("datasets.issue_terms: open_date cannot be later than close_date.")
+
+
+def _validate_ipo_subscription(ds: Any, cutoff_date: date, valid_source_ids: set[str]) -> None:
+    path = "datasets.subscription"
+    required = {"basis", "refs", "rows"}
+    allowed = required | {"as_of"}
+    if not isinstance(ds, dict) or not required.issubset(ds.keys()) or not set(ds.keys()).issubset(allowed):
+        raise StoryImportError(f"{path}: must have keys basis, refs, rows (and optional as_of).")
+    _require_nonempty_str(ds["basis"], f"{path}.basis")
+    _validate_refs(ds["refs"], valid_source_ids, f"{path}.refs", allow_empty=False)
+    if ds.get("as_of") is not None:
+        sub_dt = _parse_iso_date(ds["as_of"], f"{path}.as_of")
+        if sub_dt > cutoff_date:
+            raise StoryImportError(
+                f"{path}.as_of ({ds['as_of']}) cannot be later than research_as_of ({cutoff_date.isoformat()})."
+            )
+    rows = ds["rows"]
+    if not isinstance(rows, list) or not rows:
+        raise StoryImportError(f"{path}.rows: expected a non-empty array of rows.")
+    row_keys = {"category", "subscribers_count", "subscription_times", "shares_offered", "shares_bid"}
+    for idx, row in enumerate(rows):
+        rp = f"{path}.rows[{idx}]"
+        if not isinstance(row, dict) or set(row.keys()) != row_keys:
+            raise StoryImportError(f"{rp}: must have exact keys {', '.join(sorted(row_keys))}.")
+        _require_nonempty_str(row["category"], f"{rp}.category")
+        sub_cnt = row["subscribers_count"]
+        if sub_cnt is not None and (not isinstance(sub_cnt, int) or isinstance(sub_cnt, bool) or sub_cnt < 0):
+            raise StoryImportError(f"{rp}.subscribers_count: must be a non-negative integer or null.")
+        for k in ("subscription_times", "shares_offered", "shares_bid"):
+            val = row[k]
+            if val is not None and (not _is_finite_number(val) or val < 0):
+                raise StoryImportError(f"{rp}.{k}: must be a non-negative finite number or null.")
 
 
 def _validate_table_dataset(ds: Any, row_keys: set[str], valid_source_ids: set[str], path: str) -> None:

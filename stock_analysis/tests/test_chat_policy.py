@@ -138,3 +138,20 @@ class ChatPolicyTests(unittest.TestCase):
         result = answer(self.research, "What factors does the research track?", choose=choose)
         self.assertEqual(result.kind, "answered")
         self.assertIn("Track quarterly margin", result.sections[0].text)
+
+    def test_ipo_subscription_policy_allows_factual_tables_and_blocks_advice_and_live_timing(self):
+        ipo = Research("demo-ipo", "v1", "Demo IPO", "2026-05-10", (
+            Evidence("E1", "subscription", "Total", "metric", "Total IPO subscription: 5,200 subscribers", ("source-1",),
+                     metric="ipo_subscription", value="5,200|3.10x|1,000,000|3,100,000", period="2026-05-10",
+                     basis="Exchange status · As of 2026-05-10"),
+        ), asset_type="ipo")
+        for q in (
+            "Can you make a table of how many people subscribed?",
+            "Could you show subscribers by category?",
+            "How many people have subscribed to this IPO?",
+        ):
+            self.assertEqual(answer(ipo, q).kind, "answered", q)
+            self.assertEqual(answer(ipo, q, is_admin=True).kind, "answered", q)
+        for q in ("Should I subscribe?", "Can I subscribe?", "Would you subscribe to this IPO?"):
+            self.assertEqual(answer(ipo, q).kind, "advice_redirect", q)
+        self.assertEqual(answer(ipo, "What is the current subscription?").kind, "insufficient_evidence")

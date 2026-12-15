@@ -30,3 +30,25 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(answer(rich, "What factors does the research track?").kind, "answered")
         self.assertEqual(answer(rich, "What is the bull case?").kind, "answered")
         self.assertEqual(answer(rich, "Who is buying gold right now?").kind, "answered")
+
+    def test_ipo_subscription_table_retrieval(self):
+        ipo = Research("acme-ipo", "v1", "Acme Solar", "2026-05-10", (
+            Evidence("E1", "subscription", "QIB", "metric", "QIB IPO subscription: 48 subscribers", ("source-1",),
+                     metric="ipo_subscription", value="48|12.40x|—|—", period="2026-05-10",
+                     basis="Exchange status · As of 2026-05-10"),
+            Evidence("E2", "subscription", "Retail (RII)", "metric", "Retail IPO subscription: 148,500 subscribers", ("source-1",),
+                     metric="ipo_subscription", value="148,500|3.80x|—|—", period="2026-05-10",
+                     basis="Exchange status · As of 2026-05-10"),
+        ), asset_type="ipo")
+        res = answer(ipo, "Make a table of how many people subscribed by category")
+        self.assertEqual(res.kind, "answered")
+        table = res.sections[0].table
+        self.assertEqual(table.headers, ("Category", "Subscribers", "Subscription"))
+        self.assertEqual(table.rows, (("QIB", "48", "12.40x"), ("Retail (RII)", "148,500", "3.80x")))
+        self.assertEqual(res.sections[0].anchors, ("subscription", "source-1"))
+
+        empty_ipo = Research("draft-ipo", "v1", "Draft Co", "2026-05-10", (
+            Evidence("E1", "verdict", "Does the IPO merit subscription?", "passage", "Watch valuation at the upper band."),
+        ), asset_type="ipo")
+        self.assertEqual(answer(empty_ipo, "How many people subscribed to this IPO?").kind, "insufficient_evidence")
+        self.assertEqual(answer(empty_ipo, "Does the IPO merit subscription?").kind, "answered")

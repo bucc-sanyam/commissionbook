@@ -168,9 +168,62 @@ class ResearchChatTests(unittest.TestCase):
             self.assertIsNone(load_research("acme-solar-holdings"))
         self.assertIn("37 shares", answer(ipo, "What is the lot size?").sections[0].text)
         self.assertIn("₹380–₹400", answer(ipo, "What is the offer price?").sections[0].text)
+        sub_res = answer(ipo, "Can you make a table of how many people subscribed by category?")
+        self.assertEqual(sub_res.kind, "answered")
+        self.assertEqual(sub_res.sections[0].table.caption, "IPO subscription by category")
+        self.assertEqual(sub_res.sections[0].table.headers, ("Category", "Subscribers", "Subscription", "Shares Offered", "Shares Bid"))
+        self.assertEqual(sub_res.sections[0].table.rows[2], ("Retail (RII)", "148,500", "3.80x", "10,500,000", "39,900,000"))
+        self.assertEqual(sub_res.sections[0].table.rows[3][:3], ("Total", "152,668", "7.48x"))
+        self.assertIn("subscription", sub_res.sections[0].anchors)
         self.assertIn("1,000 g", answer(gold, "What is the contract size?").sections[0].text)
         self.assertEqual(answer(gold, "What is the settlement price?").kind, "insufficient_evidence")
         self.assertNotIn("PrivateRawFixture", repr(ipo))
+
+    def test_ipo_subscription_table_endpoint_for_reader_and_admin(self):
+        from portal.backend.story_v2 import normalize_v2_story
+
+        story = normalize_v2_story(_make_ipo_v1())
+        with self.app.app_context():
+            repo.save_imported_story(
+                asset_id="ipo-acme-chat", stock_name=story["stock_name"], normalized_name="acme solar chat",
+                listing=story["listing"], raw_markdown="Raw", story_payload=story,
+                summary_payload={}, identity_key=story["identity_key"], asset_type="ipo",
+            )
+            get_db().commit()
+
+        self.login_reader()
+        ipo_page = self.client.get("/analysis/ipo-acme-chat")
+        self.assertEqual(ipo_page.status_code, 200)
+        reader_ctx = unescape(re.search(r'data-context="([^"]+)"', ipo_page.text)[1])
+        reader_csrf = re.search(r'name="csrf-token" content="([^"]+)"', ipo_page.text)[1]
+        r_chat = self.client.post(
+            "/analysis/api/stories/ipo-acme-chat/chat",
+            headers={"X-CSRF-Token": reader_csrf},
+            json={"question": "How many people have subscribed to this IPO?", "context": reader_ctx},
+        )
+        self.assertEqual(r_chat.status_code, 200, r_chat.text)
+        self.assertEqual(r_chat.json["kind"], "answered")
+        table = r_chat.json["sections"][0]["table"]
+        self.assertEqual(table["caption"], "IPO subscription by category")
+        self.assertEqual(table["rows"][3][1], "152,668")
+        self.assertTrue(any(c["href"].endswith("#subscription") for c in r_chat.json["sections"][0]["citations"]))
+
+        admin = self.app.test_client()
+        nonce = re.search(r'name="csrf-token" content="([^"]+)"', admin.get("/login").text)[1]
+        self.assertEqual(admin.post("/login", data={
+            "csrf_token": nonce, "login_type": "admin", "password": "admin-test-password",
+        }).status_code, 302)
+        admin_page = admin.get("/analysis/ipo-acme-chat")
+        admin_ctx = unescape(re.search(r'data-context="([^"]+)"', admin_page.text)[1])
+        admin_csrf = re.search(r'name="csrf-token" content="([^"]+)"', admin_page.text)[1]
+        a_chat = admin.post(
+            "/analysis/api/stories/ipo-acme-chat/chat",
+            headers={"X-CSRF-Token": admin_csrf},
+            json={"question": "Make a table of subscribers by category", "context": admin_ctx},
+        )
+        self.assertEqual(a_chat.status_code, 200, a_chat.text)
+        self.assertEqual(a_chat.json["kind"], "answered")
+        self.assertEqual(a_chat.json["sections"][0]["table"]["rows"][0][:3], ["QIB", "48", "12.40x"])
 
     def test_context_expiry_and_revoked_session(self):
         self.login_reader()

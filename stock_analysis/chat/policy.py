@@ -51,6 +51,34 @@ MARKET = re.compile(
     r"market cap(?:italisation|italization)?|dividend yield|volatility bands)\b", re.I)
 LIVE_TIMING = re.compile(r"\b(?:today|live|right now|current subscription|current allotment)\b", re.I)
 PUBLISHED_BUYER_QUERY = re.compile(r"^\s*who\s+(?:is|are|was|were)?\s*buy(?:ing|s)\b", re.I)
+_SUBSCRIPTION_DATA_QUERY = re.compile(
+    r"\b(?:subscribers?|oversubscri(?:bed|ption)|bidders?|applications?)\b"
+    r"|\b(?:how many|number of|total|count of)\b.{0,35}\bsubscri(?:bed|bers?)\b"
+    r"|\bsubscription\s+(?:table|status|data|numbers?|counts?|details?|figures?|breakdown|by\s+category|times|multiple)\b"
+    r"|\b(?:ipo(?:'s|s)?|overall|total)\s+subscri(?:bed|ption)\b"
+    r"|\bsubscri(?:bed|ption)\s+(?:to|for|of)\s+(?:this|the)\s+ipo\b"
+    r"|\b(?:category(?:[- ]wise)?|retail|rii|qib|nii|hni|employee|shareholder)\b.{0,30}\bsubscri(?:bed|ption)\b"
+    r"|\b(?:make|show|give|build|create|list|table)\b.{0,50}\bsubscri(?:bed|ption|bers?)\b",
+    re.I,
+)
+_SUBSCRIPTION_BLOCKERS = re.compile(
+    r"\b(?:should|shall|would|recommend|endorse|advise|advice|worth|good|bad|safe|smart|"
+    r"avoid|skip|listing gains?|expected returns?|can i|could i|will i|must i|"
+    r"today|live|right now|current subscription)\b",
+    re.I,
+)
+
+
+def is_subscription_query(question):
+    return bool(_SUBSCRIPTION_DATA_QUERY.search(question))
+
+
+def is_published_subscription_query(question, research):
+    return (
+        research.asset_type == "ipo"
+        and is_subscription_query(question)
+        and not _SUBSCRIPTION_BLOCKERS.search(question)
+    )
 EXTERNAL = re.compile(r"https?://|www\.|<[^>]*>|\b(?:search the web|look online|browse the web)\b", re.I)
 ACTION = re.compile(
     r"^\W*(?:apply|subscribe|buy|sell|hold|accumulate|avoid|short|exit|add)\b(?![-‐])"
@@ -104,7 +132,7 @@ def classify(question, research, *, is_admin=False):
     if is_admin:
         if PII.search(question):
             return "out_of_scope"
-        if PUBLISHED_BUYER_QUERY.search(question):
+        if PUBLISHED_BUYER_QUERY.search(question) or is_published_subscription_query(question, research):
             return None
         if ADVICE.search(question) or ACTION.search(question) or ADMIN_SIGNAL_QUERY.search(question):
             return "admin_decision"
@@ -113,7 +141,7 @@ def classify(question, research, *, is_admin=False):
         return None
     if PERSONAL.search(question):
         return "advice_redirect"
-    if PUBLISHED_BUYER_QUERY.search(question):
+    if PUBLISHED_BUYER_QUERY.search(question) or is_published_subscription_query(question, research):
         return None
     if ADVICE.search(question) or ACTION.search(question):
         return "advice_redirect"
