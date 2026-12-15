@@ -176,12 +176,30 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
 
         last = (snap or {}).get("last") or {}
         ref_key = verdict_ch.get("key_figure") or verdict_ch.get("key_number")
+        ipo_ds = story.get("datasets") or {} if asset.get("asset_type") == "ipo" else {}
         ipo_sum = (
-            build_ipo_summary(story.get("datasets") or {}, board=story.get("board"), icdr_route=story.get("icdr_route"))
+            build_ipo_summary(ipo_ds, board=story.get("board"), icdr_route=story.get("icdr_route"))
             if asset.get("asset_type") == "ipo"
             else None
         )
         ipo_chapters = {ch.get("id"): ch for ch in story.get("chapters", [])} if asset.get("asset_type") == "ipo" else {}
+        ipo_sub_note = ipo_sum.get("subscription_headline") if ipo_sum else None
+        ipo_obj_note = ", ".join(
+            f"{r.get('object')}: ₹{r.get('amount_cr')} Cr"
+            for r in ((ipo_ds.get("objects_of_issue") or {}).get("rows") or [])[:4]
+            if r.get("object")
+        )
+        ipo_waca_note = ", ".join(
+            f"{r.get('holder_group')} (WACA ₹{r.get('waca_per_share')}/sh, OFS ₹{r.get('ofs_cr') or 0} Cr)"
+            for r in ((ipo_ds.get("ownership_transition") or {}).get("rows") or [])[:4]
+            if r.get("holder_group") and (r.get("waca_per_share") is not None or r.get("ofs_cr") is not None)
+        )
+        ipo_anc = ipo_ds.get("anchor_book") or {}
+        ipo_anc_note = (
+            f"Size ₹{ipo_anc.get('anchor_amount_cr')} Cr, Domestic MFs {ipo_anc.get('domestic_mf_pct')}%, Top-5 {ipo_anc.get('top5_share_pct')}%"
+            if ipo_anc.get("rows")
+            else ""
+        )
         ctx = {
             "asset_id": aid,
             "name": asset["name"],
@@ -205,6 +223,10 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
             "ipo_valuation": _clean_text((ipo_chapters.get("valuation") or {}).get("answer"), 220),
             "ipo_risks": _clean_text((ipo_chapters.get("risks_rhp") or {}).get("answer"), 220),
             "ipo_ownership": _clean_text((ipo_chapters.get("ownership_lockin") or {}).get("answer"), 220),
+            "ipo_subscription": _clean_text(ipo_sub_note, 220),
+            "ipo_objects": _clean_text(ipo_obj_note, 220),
+            "ipo_waca": _clean_text(ipo_waca_note, 220),
+            "ipo_anchor": _clean_text(ipo_anc_note, 220),
             "hook": _clean_text(story.get("hook"), 260),
             "verdict_answer": _clean_text(verdict_ch.get("answer") or profile.get("summary"), 260),
             "optimism": (story.get("optimism") or verdict_blk.get("optimism") or [])[:3],
@@ -252,8 +274,17 @@ def _render_batch_prompt(contexts: list[dict[str, Any]], as_of_iso: str) -> str:
                 f"IPO Offer Terms: Stage={ipo_s['offer_stage_label']} | "
                 f"Price={ipo_s['price_display']} | Lot={ipo_s['lot_display']} | "
                 f"Size={ipo_s['issue_size_display']} | Window={ipo_s['window_display']}"
+                + (f" | MCap={ipo_s['market_cap_display']}" if ipo_s.get("market_cap_display") else "")
                 + (" | 100% Pure OFS" if ipo_s.get("is_pure_ofs") else "")
             )
+            if ctx.get("ipo_subscription"):
+                lines.append(f"IPO Subscription: {ctx['ipo_subscription']}")
+            if ctx.get("ipo_anchor"):
+                lines.append(f"IPO Anchor Book: {ctx['ipo_anchor']}")
+            if ctx.get("ipo_objects"):
+                lines.append(f"IPO Objects of Issue: {ctx['ipo_objects']}")
+            if ctx.get("ipo_waca"):
+                lines.append(f"IPO Seller WACA / OFS: {ctx['ipo_waca']}")
             if ctx.get("ipo_valuation"):
                 lines.append(f"IPO Valuation Note: {ctx['ipo_valuation']}")
             if ctx.get("ipo_ownership"):

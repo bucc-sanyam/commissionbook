@@ -225,6 +225,53 @@ class ResearchChatTests(unittest.TestCase):
         self.assertEqual(a_chat.json["kind"], "answered")
         self.assertEqual(a_chat.json["sections"][0]["table"]["rows"][0][:3], ["QIB", "48", "12.40x"])
 
+        for q, expected_caption, expected_cell in (
+            ("Show objects of issue as a table", "Objects of the Fresh Issue", "₹720"),
+            ("When do lock-in shares unlock?", "Statutory Lock-in & Unlock Calendar", "30 days"),
+            ("Show ownership transition and WACA", "Ownership Transition & WACA", "₹18.5"),
+        ):
+            resp = self.client.post(
+                "/analysis/api/stories/ipo-acme-chat/chat",
+                headers={"X-CSRF-Token": reader_csrf},
+                json={"question": q, "context": reader_ctx},
+            )
+            self.assertEqual(resp.status_code, 200, q)
+            self.assertEqual(resp.json["kind"], "answered", q)
+            self.assertEqual(resp.json["sections"][0]["table"]["caption"], expected_caption, q)
+            self.assertIn(expected_cell, str(resp.json["sections"][0]["table"]["rows"]), q)
+
+    def test_ipo_risk_timeline_events_are_extracted_for_chat(self):
+        from portal.backend.research_chat import load_research
+        from portal.backend.story_v2 import normalize_v2_story
+        from stock_analysis.chat import answer
+
+        doc = _make_ipo_v1("TIMELINE RISK IPO")
+        doc["chapters"][7]["blocks"].append({
+            "type": "timeline",
+            "events": [
+                {
+                    "when": "FY2025",
+                    "date": None,
+                    "title": "SEBI tax litigation notice",
+                    "text": "Pending ₹42 crore indirect tax dispute at appellate tribunal.",
+                    "label": "Tax Risk",
+                    "affects": ["risks_rhp"],
+                    "refs": ["S1"],
+                }
+            ],
+        })
+        story = normalize_v2_story(doc)
+        with self.app.app_context():
+            repo.save_imported_story(
+                asset_id="ipo-risk-timeline", stock_name=story["stock_name"], normalized_name="timeline risk ipo",
+                listing=story["listing"], raw_markdown="Raw", story_payload=story,
+                summary_payload={}, identity_key=story["identity_key"], asset_type="ipo",
+            )
+            research = load_research("ipo-risk-timeline")
+        res = answer(research, "What does the SEBI tax litigation notice flag?")
+        self.assertEqual(res.kind, "answered")
+        self.assertIn("₹42 crore indirect tax dispute", res.sections[0].text)
+
     def test_context_expiry_and_revoked_session(self):
         self.login_reader()
         with patch("itsdangerous.timed.TimestampSigner.get_timestamp", return_value=int(time.time()) + 1801):

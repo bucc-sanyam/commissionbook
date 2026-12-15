@@ -79,6 +79,39 @@ def is_published_subscription_query(question, research):
         and is_subscription_query(question)
         and not _SUBSCRIPTION_BLOCKERS.search(question)
     )
+
+
+_IPO_TABLE_PATTERNS = (
+    ("ipo_objects", re.compile(
+        r"\b(?:objects? of (?:the )?(?:issue|offer)|use of (?:net )?(?:proceeds|funds)|"
+        r"where will (?:the )?(?:money|proceeds|funds) go|how will (?:the )?(?:ipo )?(?:money|proceeds|funds) be used)\b", re.I)),
+    ("ipo_lockin", re.compile(
+        r"\b(?:lock[- ]?in|unlock(?:s|ed|ing)?\s*(?:dates?|schedule|calendar|period)?|anchor unlock)\b"
+        r"|\bwhen (?:can|do|will)\s+(?:anchor|promoters?|investors?|pe|pre[- ]ipo)\b.{0,30}\b(?:unlock|sell)\b", re.I)),
+    ("ipo_ownership", re.compile(
+        r"\b(?:waca|weighted average cost|ownership transition|pre[- ]?and[- ]?post|shareholding shift|"
+        r"selling shareholders?|who is selling|offer for sale breakdown)\b", re.I)),
+    ("ipo_anchor", re.compile(
+        r"\b(?:anchor book|anchor investors?|anchor allocation|domestic mutual funds? in anchor)\b", re.I)),
+    ("ipo_reservations", re.compile(
+        r"\b(?:reservations?|category quotas?|ipo quotas?|allotment (?:odds|chances?|probability)|"
+        r"s?nii|b?nii|retail quota|hni quota|qib quota|application limits?)\b", re.I)),
+)
+
+
+def ipo_table_kind(question):
+    for metric, pattern in _IPO_TABLE_PATTERNS:
+        if pattern.search(question):
+            return metric
+    return None
+
+
+def is_published_ipo_table_query(question, research):
+    return (
+        research.asset_type == "ipo"
+        and ipo_table_kind(question) is not None
+        and not _SUBSCRIPTION_BLOCKERS.search(question)
+    )
 EXTERNAL = re.compile(r"https?://|www\.|<[^>]*>|\b(?:search the web|look online|browse the web)\b", re.I)
 ACTION = re.compile(
     r"^\W*(?:apply|subscribe|buy|sell|hold|accumulate|avoid|short|exit|add)\b(?![-‐])"
@@ -132,7 +165,11 @@ def classify(question, research, *, is_admin=False):
     if is_admin:
         if PII.search(question):
             return "out_of_scope"
-        if PUBLISHED_BUYER_QUERY.search(question) or is_published_subscription_query(question, research):
+        if (
+            PUBLISHED_BUYER_QUERY.search(question)
+            or is_published_subscription_query(question, research)
+            or is_published_ipo_table_query(question, research)
+        ):
             return None
         if ADVICE.search(question) or ACTION.search(question) or ADMIN_SIGNAL_QUERY.search(question):
             return "admin_decision"
@@ -141,7 +178,11 @@ def classify(question, research, *, is_admin=False):
         return None
     if PERSONAL.search(question):
         return "advice_redirect"
-    if PUBLISHED_BUYER_QUERY.search(question) or is_published_subscription_query(question, research):
+    if (
+        PUBLISHED_BUYER_QUERY.search(question)
+        or is_published_subscription_query(question, research)
+        or is_published_ipo_table_query(question, research)
+    ):
         return None
     if ADVICE.search(question) or ACTION.search(question):
         return "advice_redirect"

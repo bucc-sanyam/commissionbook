@@ -66,7 +66,7 @@
     <div class="pulse-section pulse-news">
       <span class="pulse-label">{{ 'Today’s news briefing' if briefing_is_today else 'Latest news briefing' }}</span>
       {% if briefing and (briefing.market or briefing_highlights) %}
-        <p class="pulse-note"><strong>{{ briefing_slots.get(briefing.slot, 'Briefing') }}</strong> · {{ human_time(briefing.generated_at) }} IST</p>
+        <p class="pulse-note"><strong>{{ 'Market briefing' if (not is_admin and briefing.slot == 'manual') else briefing_slots.get(briefing.slot, 'Briefing') }}</strong> · {{ human_time(briefing.generated_at) }} IST</p>
         {% if briefing_summary %}
         <p style="margin:0.35rem 0;">{{ briefing_summary }}
           {% set source = (briefing.get('items') or {}).get((briefing.market or {}).get('summary_item_id')) %}
@@ -134,6 +134,9 @@
           <div><dt>Offer price</dt><dd class="tabular">{{ asset.ipo.price_display }}</dd></div>
           <div><dt>Issue size</dt><dd class="tabular">{{ asset.ipo.issue_size_display }}</dd></div>
           <div><dt>Window</dt><dd>{{ asset.ipo.window_display }}</dd></div>
+          {% if asset.ipo.subscription_display %}
+          <div><dt>Subscription</dt><dd class="tabular">{{ asset.ipo.subscription_display }}</dd></div>
+          {% endif %}
           {% endif %}
           {% if story or item.report %}<div><dt>Chapters</dt><dd>{{ story.chapters|length if story else (asset.chapter_count or (10 if asset.asset_type == 'ipo' else (9 if asset.asset_type == 'commodity' else 12))) }}</dd></div>{% endif %}
         </dl>

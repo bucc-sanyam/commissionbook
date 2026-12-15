@@ -443,10 +443,100 @@ class TestIpoStory(unittest.TestCase):
     def test_glossary_includes_ipo_terms(self):
         ipo_ids = {e.term_id for e in list_glossary_entries("ipo")}
         expected = {
-            "cagr", "cash_flow", "eps", "face_value", "operating_margin",
-            "order_book", "pb", "pe", "receivable_days", "volatility", "drawdown",
+            "anchor_lockin", "asba_allotment", "cagr", "cash_flow", "drawdown",
+            "eps", "ev_ebitda", "face_value", "free_float_mps", "ofs",
+            "operating_margin", "order_book", "pb", "pe", "receivable_days",
+            "roce", "volatility", "waca",
         }
         self.assertEqual(ipo_ids, expected)
+
+    def test_ipo_enriched_anchor_reservations_waca_ev_ebitda_and_visible_tables(self):
+        from portal.backend.admin_signals import _render_batch_prompt, build_signal_contexts
+        from portal.backend import analysis_repository as repo
+        from portal.backend.database import get_db
+        from portal.backend.story_view_model import build_summary_payload
+
+        doc = _make_ipo_v1("RICHER IPO SOLAR")
+        doc["datasets"]["issue_terms"].update({
+            "qib_pct": 50,
+            "nii_pct": 15,
+            "retail_pct": 35,
+            "retail_discount_rs": 10,
+            "employee_discount_rs": 15,
+            "registrar": "KFin Technologies",
+        })
+        doc["datasets"]["peers"]["rows"][0].update({"ev_ebitda": 18.2, "debt_to_equity": 0.9})
+        doc["datasets"]["peers"]["rows"][1].update({"ev_ebitda": 24.5, "debt_to_equity": 1.4})
+        doc["datasets"]["peers"]["rows"][2].update({"ev_ebitda": 20.1, "debt_to_equity": 1.1})
+        doc["datasets"]["anchor_book"] = {
+            "basis": "Anchor allotment notice dated 2026-05-10",
+            "as_of": "2026-05-10",
+            "refs": ["S1"],
+            "qib_anchor_pct": 60.0,
+            "anchor_amount_cr": 450.0,
+            "anchor_price": 400,
+            "top5_share_pct": 52.0,
+            "domestic_mf_pct": 64.0,
+            "rows": [
+                {"investor": "HDFC Mutual Fund", "category": "Mutual Fund", "allocation_cr": 120.0, "pct_of_anchor": 26.7},
+                {"investor": "Norges Bank", "category": "FPI / SWF", "allocation_cr": 90.0, "pct_of_anchor": 20.0},
+            ],
+        }
+        doc["datasets"]["reservations"] = {
+            "basis": "RHP Issue Structure quota and application matrix",
+            "refs": ["S1"],
+            "rows": [
+                {"category": "Retail (RII)", "quota_pct": 35, "min_lots": 1, "min_shares": 37, "min_amount_rs": 14800, "max_amount_rs": 200000, "note": "Cut-off permitted"},
+                {"category": "sNII (₹2L–10L)", "quota_pct": 5, "min_lots": 14, "min_shares": 518, "min_amount_rs": 207200, "max_amount_rs": 1000000, "note": "Allotment by lottery"},
+            ],
+        }
+        doc["chapters"][3]["blocks"].append({
+            "type": "table",
+            "caption": "9M FY2026 stub profitability bridge",
+            "columns": ["Period", "Revenue (₹ Cr)", "EBITDA Margin %"],
+            "rows": [["9M FY2026", 1240, 80.2]],
+        })
+        parsed = normalize_v2_story(_validate(doc), doc["asset"]["name"])
+        summary = build_summary_payload(parsed)
+        self.assertEqual(summary["ipo"]["market_cap_display"], "₹8,200 Cr")
+        self.assertEqual(summary["ipo"]["retail_odds_display"], "~1 in 4")
+
+        tmpdir = tempfile.TemporaryDirectory()
+        self.addCleanup(tmpdir.cleanup)
+        app = create_app({
+            "TESTING": True, "BACKEND_MODE": "local",
+            "DATABASE": str(Path(tmpdir.name) / "test.db"),
+            "SECRET_KEY": "s" * 48, "ADMIN_PASSWORD": "sample-admin-test-password", "ADMIN_PASSWORD_HASH": "",
+        })
+        client = app.test_client()
+        r_login = client.get("/login")
+        csrf_login = re.search(r'name="csrf_token" value="([^"]+)"', r_login.get_data(as_text=True)).group(1)
+        client.post("/login", data={"csrf_token": csrf_login, "login_type": "admin", "password": "sample-admin-test-password"})
+        with app.app_context():
+            repo.save_imported_story(
+                asset_id=parsed["asset_id"], stock_name=parsed["stock_name"], normalized_name="richer ipo solar",
+                listing=parsed["listing"], raw_markdown="{}", story_payload=parsed,
+                summary_payload=summary, identity_key=parsed["identity_key"], asset_type="ipo",
+            )
+            get_db().commit()
+            ctxs = build_signal_contexts([parsed["asset_id"]])
+            prompt = _render_batch_prompt(ctxs, "2026-05-10")
+            self.assertIn("IPO Subscription:", prompt)
+            self.assertIn("IPO Anchor Book:", prompt)
+            self.assertIn("IPO Objects of Issue:", prompt)
+            self.assertIn("IPO Seller WACA / OFS:", prompt)
+            self.assertIn("MCap=₹8,200 Cr", prompt)
+
+        html = client.get(f"/analysis/{parsed['asset_id']}").get_data(as_text=True)
+        for token in (
+            "₹8,200 Cr", "KFin Technologies", "Anchor book allocation", "HDFC Mutual Fund",
+            "Category quotas", "sNII", "<th>EV/EBITDA</th>", "18.2x",
+            "Offer ÷ WACA", "21.6x", "9M FY2026 stub profitability bridge",
+        ):
+            self.assertIn(token, html)
+
+        lib_html = client.get("/analysis").get_data(as_text=True)
+        self.assertIn("7.48x", lib_html)
 
     def test_single_quantified_object_skips_chart_and_keeps_table(self):
         doc = _make_ipo_v1("OYO ORAREL TEST")

@@ -24,8 +24,6 @@
   "22": "collect_news",
   "23": "GeminiError",
   "24": "briefing.py",
-  "26": "TestContractsAndFixtures",
-  "27": "main",
-  "28": "TestWorkflowAndUpdates",
-  "29": "run_bounded_daily_updates"
+  "25": "evaluate_calculator",
+  "26": "TestContractsAndFixtures"
 }

@@ -2,7 +2,10 @@ import unittest
 
 from stock_analysis.learning.glossary import GLOSSARY_ENTRIES, evaluate_calculator
 
-NEW_TERMS = ("operating_margin", "cagr", "moving_average", "volatility", "drawdown", "receivable_days", "real_yield")
+NEW_TERMS = (
+    "operating_margin", "cagr", "moving_average", "volatility", "drawdown", "receivable_days", "real_yield",
+    "ofs", "waca", "anchor_lockin", "asba_allotment", "ev_ebitda", "roce", "free_float_mps",
+)
 
 
 class StoryGlossaryTests(unittest.TestCase):
@@ -30,6 +33,8 @@ class StoryGlossaryTests(unittest.TestCase):
         self.assertEqual(growth["result"], 10.0)
         self.assertFalse(evaluate_calculator("cagr", {"start": 0, "end": 121, "years": 2})["ok"])
         self.assertFalse(evaluate_calculator("operating_margin", {"operating_profit": 1, "sales": 0})["ok"])
+        self.assertEqual(evaluate_calculator("ev_ebitda", {"ev_cr": 1200, "ebitda_cr": 150})["result"], 8.0)
+        self.assertEqual(evaluate_calculator("roce", {"ebit_cr": 30, "capital_employed_cr": 200})["result"], 15.0)
 
 
 if __name__ == "__main__":

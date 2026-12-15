@@ -2,7 +2,7 @@
   {% if note.headline %}<p>{{ note.headline }}</p>{% endif %}
   {% if note.summary %}<p class="briefing-card-summary">{{ note.summary }}</p>{% endif %}
   {% if note.href %}
-  <a class="briefing-meta" href="{{ note.href }}">{{ "See coverage ·" if note.href.startswith("#") else "—" }} {{ note.source }}</a>
+  <a class="briefing-meta" href="{{ note.href }}"{% if not note.href.startswith('#') %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ "See coverage ·" if note.href.startswith("#") else "—" }} {{ note.source }}</a>
   {% endif %}
 {% endmacro %}
 

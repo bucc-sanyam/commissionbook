@@ -161,3 +161,62 @@ class AccessTests(unittest.TestCase):
         expired_visit = self.client.get("/portal")
         self.assertEqual(expired_visit.status_code, 302)
         self.assertIn("/login", expired_visit.location)
+
+    def test_new_client_default_password_client1234_onboarding_and_change(self):
+        self.login(self.admin, "admin")
+        csrf = self.token(self.admin, "/clients")
+        add_resp = self.admin.post("/clients", data={
+            "csrf_token": csrf,
+            "name": "Fresh Default Client",
+            "phone": "9812345678",
+            "username": "freshdefault",
+        })
+        self.assertEqual(add_resp.status_code, 302)
+        row = self.execute("SELECT id, password_hash, password_plain, password_changed FROM clients WHERE username='freshdefault'")[0]
+        self.assertIsNone(row["password_plain"])
+        self.assertEqual(row["password_changed"], 0)
+        self.assertTrue(check_password_hash(row["password_hash"], "Client@1234"))
+
+        new_browser = self.app.test_client()
+        login_csrf = self.token(new_browser, "/login")
+        first_login = new_browser.post("/login", data={
+            "csrf_token": login_csrf,
+            "login_type": "client",
+            "identifier": "@freshdefault",
+            "client_password": "Client@1234",
+        })
+        self.assertEqual(first_login.status_code, 302)
+        portal_page = new_browser.get("/portal")
+        self.assertEqual(portal_page.status_code, 200)
+        self.assertIn("First Login: Update Your Password", portal_page.text)
+
+        # Client cannot keep Client@1234 as their permanent personal password
+        portal_csrf = self.token(new_browser, "/portal")
+        rejected = new_browser.post("/portal/password/update", data={
+            "csrf_token": portal_csrf,
+            "current_password": "Client@1234",
+            "new_password": "Client@1234",
+            "confirm_password": "Client@1234",
+        })
+        self.assertEqual(rejected.status_code, 302)
+        self.assertEqual(self.execute("SELECT password_changed FROM clients WHERE id=?", (row["id"],))[0]["password_changed"], 0)
+
+        # Updating to a personal passphrase completes onboarding and invalidates Client@1234
+        updated = new_browser.post("/portal/password/update", data={
+            "csrf_token": portal_csrf,
+            "current_password": "Client@1234",
+            "new_password": "PersonalClient#2026",
+            "confirm_password": "PersonalClient#2026",
+        })
+        self.assertEqual(updated.status_code, 302)
+        self.assertEqual(self.execute("SELECT password_changed FROM clients WHERE id=?", (row["id"],))[0]["password_changed"], 1)
+
+        logout_csrf = self.token(new_browser, "/portal")
+        new_browser.post("/logout", data={"csrf_token": logout_csrf})
+        stale_login = new_browser.post("/login", data={
+            "csrf_token": self.token(new_browser, "/login"),
+            "login_type": "client",
+            "identifier": "@freshdefault",
+            "client_password": "Client@1234",
+        })
+        self.assertEqual(stale_login.status_code, 401)

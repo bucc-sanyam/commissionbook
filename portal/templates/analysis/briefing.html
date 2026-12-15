@@ -37,9 +37,10 @@
   </section>
 
   <section class="briefing-news">
-    <h3>{{ "Today’s briefings and updates" if day.date == today else "Briefings and updates" }}</h3>
+    <h3>{{ (("Today’s briefings and updates" if day.date == today else "Briefings and updates") if is_admin else "Market outlook") }}</h3>
     {% if day.updates %}
       {{ snapshot(day.updates[0].briefing, assets, 'latest-' ~ day.date) }}
+      {% if is_admin %}
       <ul class="briefing-updates">
       {% for row in day.updates %}
         {% set brief = row.briefing %}
@@ -58,6 +59,7 @@
         </li>
       {% endfor %}
       </ul>
+      {% endif %}
     {% else %}
       <p class="briefing-meta">{{ "Today’s briefing hasn’t been published yet." if day.date == today else "No briefing updates were published on this date." }}</p>
     {% endif %}
@@ -79,8 +81,8 @@
 
   <article class="story-body briefing-body">
   {% if selected %}
-    <h2>{{ selected_label }}</h2>
-    <p class="briefing-meta">{{ human_time(selected_time.isoformat() if selected_time else selected.generated_at) }} IST{% if selected.status == 'partial' %} · Partial coverage{% endif %}</p>
+    <h2>{{ 'Market briefing' if (not is_admin and selected.slot == 'manual') else selected_label }}</h2>
+    <p class="briefing-meta">{{ human_time(selected_time.isoformat() if selected_time else selected.generated_at) }} IST{% if is_admin and selected.status == 'partial' %} · Partial coverage{% endif %}</p>
     {{ briefing_update(selected, selected_events, selected_items, assets, 'selected', categories) }}
   {% else %}
     {% for day in days %}
@@ -88,7 +90,7 @@
       <section class="briefing-day" aria-labelledby="briefing-today">
         <h2 id="briefing-today">Today · {{ day.date.strftime('%d %b %Y') }}</h2>
         {% if day.updates %}
-          <p class="briefing-meta">Last published {{ day.updates[0].stamp.strftime('%H:%M') }} IST{% if day.updates[0].briefing.status == 'partial' %} · Partial coverage{% endif %}</p>
+          <p class="briefing-meta">Last published {{ day.updates[0].stamp.strftime('%H:%M') }} IST{% if is_admin and day.updates[0].briefing.status == 'partial' %} · Partial coverage{% endif %}</p>
           {% if day.overview %}<p>{{ day.overview }}</p>{% endif %}
         {% endif %}
         {{ day_content(day) }}

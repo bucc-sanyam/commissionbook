@@ -101,11 +101,20 @@ class DailyBriefingTests(unittest.TestCase):
             get_db().commit()
         self.login_reader()
         page = self.client.get("/analysis/briefing")
-        self.assertIn("id=published-example", page.text)
+        self.assertIn("Published briefing", page.text)
+        self.assertNotIn("Pending briefing", page.text)
+        self.assertNotIn("Failed briefing", page.text)
         self.assertNotIn("id=staged-", page.text)
+        self.assertNotIn("Manual update", page.text)
         self.assertEqual(self.client.get("/analysis/briefing?id=published-example").status_code, 200)
         for hidden in ("staged-7", "failed-7", "discarded"):
             self.assertEqual(self.client.get(f"/analysis/briefing?id={hidden}").status_code, 404)
+        admin = self.app.test_client()
+        admin_csrf = re.search(r'name="csrf-token" content="([^"]+)"', admin.get("/login").text).group(1)
+        self.assertEqual(admin.post("/login", data={"csrf_token": admin_csrf, "login_type": "admin", "password": "sample-admin-test-password"}).status_code, 302)
+        admin_page = admin.get("/analysis/briefing")
+        self.assertIn("id=published-example", admin_page.text)
+        self.assertNotIn("id=staged-", admin_page.text)
 
     def test_newer_live_story_replaces_outdated_numbers_even_when_ranked_lower(self):
         from portal.backend.briefing_archive import briefing_events
@@ -481,18 +490,24 @@ class DailyBriefingTests(unittest.TestCase):
             self.assertIn(sec_label, index_html)
         self.assertIn("MCX silver hits a record high", index_html)
         self.assertNotIn("HDFC Bank shares fall 2%", index_html)
+        self.assertNotIn("Manual update", index_html)
 
         briefing_html = self.client.get("/analysis/briefing").text
         self.assertIn("analysis-story.css?v=23", briefing_html)
         self.assertIn('class="briefing-section-group"', briefing_html)
         self.assertIn('class="briefing-section-head"', briefing_html)
         self.assertIn("8 stories", briefing_html)
+        self.assertNotIn("Manual update", briefing_html)
+        self.assertNotIn("Partial coverage", briefing_html)
+        self.assertNotIn('class="briefing-updates"', briefing_html)
+        self.assertIn('href="https://example.org/silver" target="_blank" rel="noopener noreferrer"', briefing_html)
         for sec, label in (("india", "India"), ("world", "World"), ("markets", "Markets"), ("technology", "Technology")):
             for n in range(1, 9):
                 self.assertIn(f"{label} briefing story {n}", briefing_html)
         selected_html = self.client.get("/analysis/briefing?id=four-sec").text
         self.assertIn('class="briefing-section-group"', selected_html)
         self.assertIn("8 stories", selected_html)
+        self.assertNotIn("Manual update", selected_html)
         self.assertIn("MCX silver hits a record high", briefing_html)
         self.assertNotIn("HDFC Bank shares fall 2%", briefing_html)
         self.assertNotIn("What this means for covered stories", briefing_html)

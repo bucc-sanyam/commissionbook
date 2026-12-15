@@ -341,6 +341,152 @@ GLOSSARY_ENTRIES: dict[str, GlossaryEntry] = {
         applicability=["equity"],
         calculator_kind=None,
     ),
+    "ofs": GlossaryEntry(
+        term_id="ofs",
+        version=1,
+        term="Offer for Sale (OFS)",
+        short_definition="Existing promoters or pre-IPO investors selling their shares to the public; proceeds go to selling shareholders rather than the company.",
+        why_it_matters="Unlike a fresh issue, OFS capital does not expand plant, pay down company debt, or enter corporate cash reserves.",
+        formula="OFS Share (%) = OFS Amount ÷ Total Issue Size × 100",
+        example_inputs={"ofs_cr": 500, "total_issue_cr": 1500},
+        limitation="A 100% OFS is not automatically bad if the business is already self-funded, nor is a fresh issue automatically good without productive uses.",
+        check_question="When a company conducts a 100% Offer for Sale (OFS), where does the money raised go?",
+        check_options=[
+            "To the selling shareholders, leaving the company's cash balance unchanged",
+            "Into the company's bank account for capital expenditure",
+            "Half to employees and half to lenders",
+        ],
+        check_answer_index=0,
+        check_explanation="OFS is a secondary share transfer from existing holders to IPO investors; the company receives zero fresh proceeds.",
+        source_url="https://zerodha.com/varsity/chapter/the-ipo-markets-part-1/",
+        reviewed_at="2026-12-15",
+        applicability=["ipo"],
+        calculator_kind=None,
+    ),
+    "waca": GlossaryEntry(
+        term_id="waca",
+        version=1,
+        term="WACA (Weighted Average Cost of Acquisition)",
+        short_definition="The average split- and bonus-adjusted price per share paid by promoters and early investors before the IPO.",
+        why_it_matters="Comparing WACA to the IPO offer band shows how cheaply existing holders acquired shares they are now selling or holding.",
+        formula="Offer ÷ WACA Multiple = IPO Offer Price ÷ Disclosed WACA (₹/share)",
+        example_inputs={"offer_price": 400, "waca": 18.5},
+        limitation="Early founders take multi-year risk well before IPO readiness, so low WACA alone does not prove overvaluation without comparing cash flows and peers.",
+        check_question="An early investor's disclosed WACA is ₹25 per share and the IPO price is ₹250. What is the offer-to-WACA multiple?",
+        check_options=["5x", "10x", "25x"],
+        check_answer_index=1,
+        check_explanation="₹250 ÷ ₹25 = 10x pre-IPO cost basis.",
+        source_url="https://zerodha.com/varsity/chapter/the-ipo-markets-part-2/",
+        reviewed_at="2026-12-15",
+        applicability=["ipo"],
+        calculator_kind=None,
+    ),
+    "anchor_lockin": GlossaryEntry(
+        term_id="anchor_lockin",
+        version=1,
+        term="Anchor Book & Lock-in",
+        short_definition="Institutional shares allotted one day before public bidding; in India, 50% unlock after 30 days and 50% after 90 days from allotment.",
+        why_it_matters="Domestic mutual fund conviction supports the book, while the 30-day and 90-day unlock dates can trigger sudden secondary supply.",
+        formula="Anchor Tranches = 50% unlocked at Day 30 + 50% unlocked at Day 90",
+        example_inputs={"anchor_shares_cr": 3.38, "unlock_day_30_pct": 50, "unlock_day_90_pct": 50},
+        limitation="Even marquee anchor participation reflects entry near institutional terms and does not guarantee secondary-market returns after lock-in expiry.",
+        check_question="Under SEBI ICDR rules, when do mainboard IPO anchor investor shares unlock?",
+        check_options=[
+            "All shares trade freely on listing day",
+            "50% after 30 days and 50% after 90 days from allotment",
+            "100% locked in for 3 years",
+        ],
+        check_answer_index=1,
+        check_explanation="Anchor investors face split lock-ins: half unlocks 30 days after allotment and the remaining half 90 days after allotment.",
+        source_url="https://zerodha.com/varsity/chapter/the-ipo-process/",
+        reviewed_at="2026-12-15",
+        applicability=["ipo"],
+        calculator_kind=None,
+    ),
+    "asba_allotment": GlossaryEntry(
+        term_id="asba_allotment",
+        version=1,
+        term="ASBA & Allotment Odds",
+        short_definition="Application Supported by Blocked Amount keeps bid money blocked in your bank account until allotment, where oversubscribed retail quotas allocate by lottery.",
+        why_it_matters="Applying for multiple retail lots in one PAN does not raise allotment odds once retail subscription exceeds 1x—each unique PAN gets equal lottery weight for 1 lot.",
+        formula="Implied Retail Odds ≈ 1 ÷ Retail Subscription Multiple (when > 1x)",
+        example_inputs={"retail_times": 10.0},
+        limitation="Actual odds also depend on valid applications vs. technical UPI/bank rejections, not just bid volume.",
+        check_question="If the retail IPO category is subscribed 15x, how many lots should you bid under one PAN to maximize chances?",
+        check_options=[
+            "As many lots as possible under one PAN",
+            "One minimum lot at cut-off price (additional lots under the same PAN give no edge in retail lottery)",
+            "Bid below the floor price",
+        ],
+        check_answer_index=1,
+        check_explanation="In oversubscribed Indian retail quotas, SEBI allotment distributes 1 lot per selected applicant by lottery regardless of extra lots in the same retail PAN.",
+        source_url="https://zerodha.com/varsity/chapter/the-ipo-process/",
+        reviewed_at="2026-12-15",
+        applicability=["ipo"],
+        calculator_kind=None,
+    ),
+    "ev_ebitda": GlossaryEntry(
+        term_id="ev_ebitda",
+        version=1,
+        term="EV/EBITDA",
+        short_definition="Enterprise Value divided by operating profit before depreciation and amortisation; values both equity and net debt together.",
+        why_it_matters="Compare leveraged and debt-free IPO peers fairly without letting high interest expenses or non-operating tax effects disguise valuation.",
+        formula="EV/EBITDA = (Market Cap + Debt − Cash) ÷ EBITDA",
+        example_inputs={"ev_cr": 1200, "ebitda_cr": 150},
+        limitation="Ignores capital-expenditure intensity and working-capital drag; unsuitable for banks and insurers.",
+        check_question="Why check EV/EBITDA alongside P/E for a manufacturing IPO?",
+        check_options=[
+            "Because P/E ignores debt differences across companies",
+            "Because EV/EBITDA excludes revenue",
+            "Because EV/EBITDA replaces cash flow statements",
+        ],
+        check_answer_index=0,
+        check_explanation="Enterprise value accounts for net debt, preventing heavily indebted companies from looking artificially cheap on P/E alone.",
+        source_url="https://zerodha.com/varsity/chapter/financial-ratios-part-3/",
+        reviewed_at="2026-12-15",
+        applicability=["equity", "ipo"],
+        calculator_kind="ev_ebitda",
+    ),
+    "roce": GlossaryEntry(
+        term_id="roce",
+        version=1,
+        term="ROCE (Return on Capital Employed)",
+        short_definition="Pre-tax operating profit (EBIT) generated as a percentage of total equity plus debt employed in the business.",
+        why_it_matters="Reveals capital efficiency before leverage effects; fresh IPO cash temporarily dilutes ROCE until deployed into productive assets.",
+        formula="ROCE (%) = EBIT ÷ (Total Equity + Total Debt) × 100",
+        example_inputs={"ebit_cr": 140, "capital_employed_cr": 1000},
+        limitation="Not applicable to banks/NBFCs whose raw material is debt; check how unspent IPO cash lowers immediate post-issue ROCE.",
+        check_question="A business earns ₹30 crore EBIT on ₹200 crore capital employed. What is its ROCE?",
+        check_options=["6.7%", "15%", "30%"],
+        check_answer_index=1,
+        check_explanation="30 ÷ 200 × 100 = 15%.",
+        source_url="https://zerodha.com/varsity/chapter/financial-ratios-part-1/",
+        reviewed_at="2026-12-15",
+        applicability=["equity", "ipo"],
+        calculator_kind="roce",
+    ),
+    "free_float_mps": GlossaryEntry(
+        term_id="free_float_mps",
+        version=1,
+        term="Free Float & MPS Overhang",
+        short_definition="Shares available to trade publicly on listing; SEBI Minimum Public Shareholding (MPS) rules require listed companies to maintain at least 25% public float.",
+        why_it_matters="Small initial float amplifies volatility and short-term spikes, while >75% post-IPO promoter ownership creates future forced stake sales to reach 25% public holding.",
+        formula="Post-Issue Public Float (%) = 100% − Locked-in & Promoter Stake (%)",
+        example_inputs={"promoter_post_pct": 82.0, "mps_min_public_pct": 25.0},
+        limitation="Exemptions and timelines (typically up to 3 years) depend on SEBI rules and market-cap size at listing.",
+        check_question="If promoters retain 82% ownership after an IPO, what overhang exists post-listing?",
+        check_options=[
+            "Forced secondary stake dilution to meet SEBI's 25% minimum public shareholding rule",
+            "Automatic delisting within 30 days",
+            "Double dividend payout requirement",
+        ],
+        check_answer_index=0,
+        check_explanation="SEBI SCRR rules generally require at least 25% public shareholding within mandated timelines, meaning promoters above 75% face future supply overhang.",
+        source_url="https://zerodha.com/varsity/chapter/the-ipo-markets-part-2/",
+        reviewed_at="2026-12-15",
+        applicability=["ipo"],
+        calculator_kind=None,
+    ),
 }
 
 
@@ -405,6 +551,20 @@ def evaluate_calculator(kind: str, inputs: dict[str, Any]) -> dict[str, Any]:
             return {"ok": False, "error": "Start value, end value and years must all be positive."}
         growth = ((end / start) ** (1 / years) - 1) * 100
         return {"ok": True, "result": round(growth, 2), "unit": "% a year", "note": f"({end:,.2f} ÷ {start:,.2f})^(1/{years:g}) − 1 = {growth:.1f}% a year"}
+    if kind == "ev_ebitda":
+        ev = float(inputs.get("ev_cr", 0))
+        ebitda = float(inputs.get("ebitda_cr", 0))
+        if ebitda <= 0 or ev <= 0:
+            return {"ok": False, "error": "Enterprise value and EBITDA must both be positive."}
+        ratio = ev / ebitda
+        return {"ok": True, "result": round(ratio, 2), "unit": "x", "note": f"₹{ev:,.2f} Cr ÷ ₹{ebitda:,.2f} Cr = {ratio:.2f}x"}
+    if kind == "roce":
+        ebit = float(inputs.get("ebit_cr", 0))
+        cap = float(inputs.get("capital_employed_cr", 0))
+        if cap <= 0:
+            return {"ok": False, "error": "Capital employed must be positive."}
+        val = ebit / cap * 100
+        return {"ok": True, "result": round(val, 2), "unit": "%", "note": f"₹{ebit:,.2f} Cr ÷ ₹{cap:,.2f} Cr × 100 = {val:.1f}%"}
     return {"ok": False, "error": f"Unknown calculator kind: {kind}"}
 
 

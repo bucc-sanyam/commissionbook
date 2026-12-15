@@ -179,6 +179,18 @@ story.market.currency else asset.currency)) | default('INR', true) %}
           <dt>Issue window</dt>
           <dd>{{ story.ipo.window_display }}</dd><small>{% if story.ipo.listing_display %}Listing {{ story.ipo.listing_display }}{% elif story.ipo.allotment_display %}Allotment {{ story.ipo.allotment_display }}{% else %}Lot: {{ story.ipo.lot_display }}{% endif %}</small>
         </div>
+        {% if story.ipo.market_cap_display %}
+        <div>
+          <dt>Implied MCap</dt>
+          <dd class="tabular">{{ story.ipo.market_cap_display }}</dd><small>Post-issue at reference price</small>
+        </div>
+        {% endif %}
+        {% if story.ipo.subscription_display %}
+        <div>
+          <dt>Subscription</dt>
+          <dd class="tabular">{{ story.ipo.subscription_display }}</dd><small>{% if story.ipo.retail_odds_display %}Retail odds {{ story.ipo.retail_odds_display }}{% elif story.ipo.quota_display %}{{ story.ipo.quota_display }}{% else %}<a href="#subscription">Category breakdown ↓</a>{% endif %}</small>
+        </div>
+        {% endif %}
         {% endif %}
         {% for st in story.stats or [] if not asset.is_imported %}
         <div>
@@ -391,12 +403,12 @@ story.market.currency else asset.currency)) | default('INR', true) %}
           <div class="ipo-bp-cell">
             <span>Offer price</span>
             <strong class="tabular">{{ ipo.price_display }}</strong>
-            <small>{{ ipo.pricing_method_label }}{% if ipo.face_value %} · FV ₹{{ ipo.face_value }}{% endif %}</small>
+            <small>{{ ipo.pricing_method_label }}{% if ipo.face_value %} · FV ₹{{ ipo.face_value }}{% endif %}{% if ipo.discount_display %} · {{ ipo.discount_display }}{% endif %}</small>
           </div>
           <div class="ipo-bp-cell">
             <span>Issue mix</span>
             <strong class="tabular">{{ ipo.issue_size_display }}</strong>
-            <small>Fresh {{ ('₹' ~ ipo.fresh_issue_cr ~ ' Cr') if ipo.fresh_issue_cr is not none else 'TBD' }} · OFS {{ ('₹' ~ ipo.ofs_cr ~ ' Cr') if ipo.ofs_cr is not none else 'TBD' }}</small>
+            <small>Fresh {{ ('₹' ~ ipo.fresh_issue_cr ~ ' Cr') if ipo.fresh_issue_cr is not none else 'TBD' }} · OFS {{ ('₹' ~ ipo.ofs_cr ~ ' Cr') if ipo.ofs_cr is not none else 'TBD' }}{% if ipo.quota_display %} · {{ ipo.quota_display }}{% endif %}</small>
           </div>
           <div class="ipo-bp-cell">
             <span>Lot &amp; retail floor</span>
@@ -406,12 +418,12 @@ story.market.currency else asset.currency)) | default('INR', true) %}
           <div class="ipo-bp-cell">
             <span>Offer calendar</span>
             <strong>{{ ipo.window_display }}</strong>
-            <small>Allotment {{ ipo.allotment_display or 'TBD' }} · Listing {{ ipo.listing_display or 'TBD' }}</small>
+            <small>Allotment {{ ipo.allotment_display or 'TBD' }} · Listing {{ ipo.listing_display or 'TBD' }}{% if ipo.registrar %} · {{ ipo.registrar }}{% endif %}</small>
           </div>
           <div class="ipo-bp-cell">
-            <span>Share base (Cr)</span>
-            <strong class="tabular">{{ ipo.pre_issue_shares_cr if ipo.pre_issue_shares_cr is not none else '—' }} → {{ ipo.post_issue_shares_cr if ipo.post_issue_shares_cr is not none else '—' }}</strong>
-            <small>Pre-issue vs. post-issue shares</small>
+            <span>Share base &amp; MCap</span>
+            <strong class="tabular">{{ ipo.pre_issue_shares_cr if ipo.pre_issue_shares_cr is not none else '—' }} → {{ ipo.post_issue_shares_cr if ipo.post_issue_shares_cr is not none else '—' }} Cr</strong>
+            <small>{% if ipo.market_cap_display %}Implied MCap {{ ipo.market_cap_display }}{% else %}Pre-issue vs. post-issue shares{% endif %}</small>
           </div>
         </div>
         {% if story.ipo_issue.is_pure_ofs %}
@@ -450,11 +462,78 @@ story.market.currency else asset.currency)) | default('INR', true) %}
           </table>
         </div>
         {% endif %}
+        {% if story.ipo_issue.reservations %}
+        <h4 class="story-subhead">Category quotas &amp; application limits</h4>
+        <div class="story-table-wrap">
+          <table class="story-compare-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Quota %</th>
+                <th>Min lots</th>
+                <th>Min shares</th>
+                <th>Min ticket</th>
+                <th>Max ticket</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for res in story.ipo_issue.reservations.rows %}
+              <tr>
+                <td><strong>{{ res.category }}</strong></td>
+                <td class="tabular">{{ res.quota_display }}</td>
+                <td class="tabular">{{ res.lots_display }}</td>
+                <td class="tabular">{{ res.shares_display }}</td>
+                <td class="tabular">{{ res.min_amount_display }}</td>
+                <td class="tabular">{{ res.max_amount_display }}</td>
+                <td>{{ res.note }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if story.ipo_issue.reservations.basis %}<p class="story-summary-note">{{ story.ipo_issue.reservations.basis }}</p>{% endif %}
+        {% endif %}
+        {% if story.ipo_anchor %}
+        <h4 class="story-subhead">Anchor book allocation &amp; quality</h4>
+        <div class="story-signal-row">
+          {% if story.ipo_anchor.amount_display %}<span class="story-pill">Anchor size: {{ story.ipo_anchor.amount_display }}</span>{% endif %}
+          {% if story.ipo_anchor.qib_anchor_display %}<span class="story-pill">% of QIB: {{ story.ipo_anchor.qib_anchor_display }}</span>{% endif %}
+          {% if story.ipo_anchor.mf_display %}<span class="story-pill">Domestic MFs: {{ story.ipo_anchor.mf_display }}</span>{% endif %}
+          {% if story.ipo_anchor.top5_display %}<span class="story-pill">Top 5 anchors: {{ story.ipo_anchor.top5_display }}</span>{% endif %}
+          {% if story.ipo_anchor.price_display %}<span class="story-pill">Anchor price: {{ story.ipo_anchor.price_display }}</span>{% endif %}
+        </div>
+        <div class="story-table-wrap">
+          <table class="story-compare-table">
+            <thead>
+              <tr>
+                <th>Anchor investor</th>
+                <th>Category</th>
+                <th>Allocation</th>
+                <th>% of anchor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for anc in story.ipo_anchor.rows %}
+              <tr>
+                <td><strong>{{ anc.investor }}</strong></td>
+                <td>{{ anc.category }}</td>
+                <td class="tabular">{{ anc.allocation_display }}</td>
+                <td class="tabular">{{ anc.pct_display }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if story.ipo_anchor.basis %}<p class="story-summary-note">{{ story.ipo_anchor.basis }}{% if story.ipo_anchor.as_of %} ({{ story.ipo_anchor.as_of }}){% endif %}</p>{% endif %}
+        {% endif %}
         {% if story.ipo_issue.basis %}<p class="story-summary-note">{{ story.ipo_issue.basis }}</p>{% endif %}
         {% if ch.component_refs and asset.is_imported %}<p class="story-source story-component-refs">Sources: {{
           cite_sources(ch.component_refs) }}</p>{% endif %}
 
         {% elif ch.kind == 'valuation_lesson' and peer_valuation %}
+        {% set has_ev = (peer_valuation.company.ev_ebitda is defined and peer_valuation.company.ev_ebitda is not none) or (peer_valuation.peers|selectattr('ev_ebitda', 'defined')|rejectattr('ev_ebitda', 'none')|list|length > 0) %}
+        {% set has_de = (peer_valuation.company.debt_to_equity is defined and peer_valuation.company.debt_to_equity is not none) or (peer_valuation.peers|selectattr('debt_to_equity', 'defined')|rejectattr('debt_to_equity', 'none')|list|length > 0) %}
         {% set has_roce = (peer_valuation.company.roce_pct is defined and peer_valuation.company.roce_pct is not none) or (peer_valuation.peers|selectattr('roce_pct', 'defined')|rejectattr('roce_pct', 'none')|list|length > 0) %}
         <p class="story-summary-note">{{ peer_valuation.summary }}</p>
         <div class="story-table-wrap">
@@ -464,6 +543,8 @@ story.market.currency else asset.currency)) | default('INR', true) %}
                 <th>Company</th>
                 <th>P/E</th>
                 <th>P/B</th>
+                {% if has_ev %}<th>EV/EBITDA</th>{% endif %}
+                {% if has_de %}<th>D/E</th>{% endif %}
                 <th>Sales growth</th>
                 <th>Op. margin</th>
                 {% if has_roce %}<th>ROCE</th>{% endif %}
@@ -475,6 +556,8 @@ story.market.currency else asset.currency)) | default('INR', true) %}
                   peer_valuation.company.symbol }}){% endif %}</td>
                 <td>{{ peer_valuation.company.pe ~ 'x' if peer_valuation.company.pe is not none else 'N/A' }}</td>
                 <td>{{ peer_valuation.company.pb ~ 'x' if peer_valuation.company.pb is not none else 'N/A' }}</td>
+                {% if has_ev %}<td>{{ peer_valuation.company.ev_ebitda ~ 'x' if peer_valuation.company.ev_ebitda is defined and peer_valuation.company.ev_ebitda is not none else '—' }}</td>{% endif %}
+                {% if has_de %}<td>{{ peer_valuation.company.debt_to_equity ~ 'x' if peer_valuation.company.debt_to_equity is defined and peer_valuation.company.debt_to_equity is not none else '—' }}</td>{% endif %}
                 <td>{{ peer_valuation.company.sales_growth_pct ~ '%' if peer_valuation.company.sales_growth_pct is not
                   none else '—' }}</td>
                 <td>{{ peer_valuation.company.op_margin_pct ~ '%' if peer_valuation.company.op_margin_pct is not none
@@ -486,6 +569,8 @@ story.market.currency else asset.currency)) | default('INR', true) %}
                 <td>{{ p.name }}{% if p.symbol %} ({{ p.symbol }}){% endif %}</td>
                 <td>{{ p.pe ~ 'x' if p.pe is not none else 'N/A' }}</td>
                 <td>{{ p.pb ~ 'x' if p.pb is not none else 'N/A' }}</td>
+                {% if has_ev %}<td>{{ p.ev_ebitda ~ 'x' if p.ev_ebitda is defined and p.ev_ebitda is not none else '—' }}</td>{% endif %}
+                {% if has_de %}<td>{{ p.debt_to_equity ~ 'x' if p.debt_to_equity is defined and p.debt_to_equity is not none else '—' }}</td>{% endif %}
                 <td>{{ p.sales_growth_pct ~ '%' if p.sales_growth_pct is not none else 'N/A' }}</td>
                 <td>{{ p.op_margin_pct ~ '%' if p.op_margin_pct is not none else 'N/A' }}</td>
                 {% if has_roce %}<td>{{ p.roce_pct ~ '%' if p.roce_pct is defined and p.roce_pct is not none else 'N/A' }}</td>{% endif %}
@@ -497,6 +582,8 @@ story.market.currency else asset.currency)) | default('INR', true) %}
                 </td>
                 <td>{{ peer_valuation.peer_median_pb ~ 'x' if peer_valuation.peer_median_pb is not none else 'N/A' }}
                 </td>
+                {% if has_ev %}<td>{{ peer_valuation.peer_median_ev_ebitda ~ 'x' if peer_valuation.peer_median_ev_ebitda is defined and peer_valuation.peer_median_ev_ebitda is not none else '—' }}</td>{% endif %}
+                {% if has_de %}<td>—</td>{% endif %}
                 <td>—</td>
                 <td>—</td>
                 {% if has_roce %}<td>—</td>{% endif %}
@@ -525,6 +612,7 @@ story.market.currency else asset.currency)) | default('INR', true) %}
                 <th>OFS (₹ Cr)</th>
                 <th>Post-issue %</th>
                 <th>WACA / share (₹)</th>
+                <th>Offer ÷ WACA</th>
               </tr>
             </thead>
             <tbody>
@@ -535,11 +623,13 @@ story.market.currency else asset.currency)) | default('INR', true) %}
                 <td class="tabular">{{ r.ofs_cr if r.ofs_cr is not none else '—' }}</td>
                 <td class="tabular">{{ r.post_issue_pct ~ '%' if r.post_issue_pct is not none else '—' }}</td>
                 <td class="tabular">{{ r.waca_per_share if r.waca_per_share is not none else '—' }}</td>
+                <td class="tabular">{{ r.offer_vs_waca_display or '—' }}</td>
               </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
+        {% if story.ipo_ownership.transition.mps_note %}<aside class="story-caveat"><strong>SEBI MPS Overhang.</strong> {{ story.ipo_ownership.transition.mps_note }}</aside>{% endif %}
         {% if story.ipo_ownership.transition.basis %}<p class="story-summary-note">{{ story.ipo_ownership.transition.basis }}</p>{% endif %}
         {% endif %}
         {% if story.ipo_ownership.lockin %}
@@ -921,6 +1011,21 @@ story.market.currency else asset.currency)) | default('INR', true) %}
               cite_sources(ch.component_refs) }}</p>{% endif %}
             {% endif %}
 
+            {% if ch.visible_tables %}
+            {% for tbl in ch.visible_tables %}
+            <div class="story-table-wrap" tabindex="0">
+              <table class="story-compare-table">
+                <caption>{{ tbl.caption }}</caption>
+                <thead>
+                  <tr>{% for column in tbl.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>{% for row in tbl.rows %}<tr>{% for cell in row %}<td>{{ cell if cell is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+              </table>
+            </div>
+            {% if tbl.refs and asset.is_imported %}<p class="story-source">Sources: {{ cite_sources(tbl.refs) }}</p>{% endif %}
+            {% endfor %}
+            {% endif %}
+
             {% if ch.blocks or ch.key_figure and not ch.body_html %}
             <details class="story-more story-chapter-evidence">
               <summary>Evidence and details</summary>
@@ -981,8 +1086,8 @@ story.market.currency else asset.currency)) | default('INR', true) %}
       <section class="story-chapter story-ipo-subscription" id="subscription" aria-labelledby="subscription-title">
         <span class="story-chapter-kicker">IPO Subscription</span>
         <h3 id="subscription-title">Subscribers by investor category</h3>
-        {% if story.ipo_subscription.as_of %}
-        <p class="story-summary-note">Reported status as of {{ story.ipo_subscription.as_of }}.</p>
+        {% if story.ipo_subscription.as_of or (story.ipo and story.ipo.retail_odds_display) %}
+        <p class="story-summary-note">{% if story.ipo_subscription.as_of %}Reported status as of {{ story.ipo_subscription.as_of }}.{% endif %}{% if story.ipo and story.ipo.retail_odds_display %} Estimated retail lottery odds (before rejections): {{ story.ipo.retail_odds_display }}.{% endif %}</p>
         {% endif %}
         <div class="story-table-wrap">
           <table class="story-compare-table">

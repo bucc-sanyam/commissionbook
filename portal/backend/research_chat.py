@@ -69,6 +69,17 @@ def _issue_terms(terms, currency):
         key = {"issue_size": "total_issue_cr"}.get(field, f"{field}_cr")
         amount = _money(terms.get(key), currency)
         issue[field] = (label, f"{amount} crore" if amount else "")
+    ref_price = next((terms.get(k) for k in ("final_offer_price", "fixed_offer_price", "price_band_high", "price_band_low")
+                      if isinstance(terms.get(k), (int, float)) and not isinstance(terms.get(k), bool)), None)
+    post_shares = terms.get("post_issue_shares_cr")
+    if ref_price and isinstance(post_shares, (int, float)) and not isinstance(post_shares, bool) and post_shares > 0:
+        issue["market_cap"] = ("Implied post-issue market cap", f"{_money(round(ref_price * post_shares, 1), currency)} crore")
+    quota_parts = [f"{_number(terms[k])}% {lbl}" for k, lbl in (("qib_pct", "QIB"), ("nii_pct", "NII"), ("retail_pct", "Retail"))
+                   if isinstance(terms.get(k), (int, float)) and not isinstance(terms.get(k), bool)]
+    if quota_parts:
+        issue["quota_split"] = ("Category quotas", " · ".join(quota_parts))
+    if terms.get("registrar"):
+        issue["registrar"] = ("Registrar", str(terms["registrar"]).strip())
     if terms.get("open_date") and terms.get("close_date"):
         issue["offer_dates"] = ("Recorded offer window", f"{terms['open_date']} to {terms['close_date']}")
     return issue
@@ -106,8 +117,20 @@ def _v2_valuation_text(peers_ds, sector=""):
     for row in rows[:5]:
         pe = _number(row.get("pe"))
         pb = _number(row.get("pb"))
+        ev = _number(row.get("ev_ebitda"))
+        de = _number(row.get("debt_to_equity"))
+        sg = _number(row.get("sales_growth_pct"))
         opm = _number(row.get("op_margin_pct"))
-        bits = ", ".join(x for x in (f"P/E {pe}×" if pe else "", f"P/B {pb}×" if pb else "", f"OPM {opm}%" if opm else "") if x)
+        roce = _number(row.get("roce_pct"))
+        bits = ", ".join(x for x in (
+            f"P/E {pe}×" if pe else "",
+            f"P/B {pb}×" if pb else "",
+            f"EV/EBITDA {ev}×" if ev else "",
+            f"D/E {de}×" if de else "",
+            f"Sales growth {sg}%" if sg else "",
+            f"OPM {opm}%" if opm else "",
+            f"ROCE {roce}%" if roce else "",
+        ) if x)
         tag = "Subject" if row.get("role") == "subject" else "Peer"
         if row.get("name") and bits:
             parts.append(f"{tag} {row['name']} ({bits})")
@@ -148,9 +171,16 @@ def _add_chapter_evidence(add, chapters):
 def _add_block_evidence(add, anchor, label, kind, refs, blocks):
     for block in blocks:
         btype = block.get("type")
-        if btype == "timeline":
-            continue
         brefs = block.get("refs") or refs
+        if btype == "timeline":
+            if anchor != "risks_rhp":
+                continue
+            for ev in block.get("events") or ():
+                if isinstance(ev, dict) and ev.get("title") and ev.get("text"):
+                    when = str(ev.get("date") or ev.get("when") or "").strip()
+                    prefix = f"{when} · " if when else ""
+                    add(anchor, label, kind, text=f"{prefix}{ev['title']}: {ev['text']}", refs=ev.get("refs") or brefs)
+            continue
         for field, role in (("optimism", "strength"), ("caution", "risk"), ("watch", "watch")):
             b_label = "What the research tracks and watches" if role == "watch" else label
             for item in block.get(field) or ():
@@ -226,14 +256,21 @@ def _add_v2_supplemental_evidence(add, story, datasets, chapters, first_anchor):
         add("valuation", "Valuation and peers", "passage", text=v2_val, refs=(datasets.get("peers") or {}).get("refs") or ())
     for row in (datasets.get("ownership_transition") or {}).get("rows") or ():
         pre, post = _number(row.get("pre_issue_pct")), _number(row.get("post_issue_pct"))
+        ofs, waca = _number(row.get("ofs_cr")), _number(row.get("waca_per_share"))
         if row.get("holder_group"):
+            bits = [f"pre-issue {pre or '—'}%", f"post-issue {post or '—'}%"]
+            if ofs:
+                bits.append(f"OFS ₹{ofs} Cr")
+            if waca:
+                bits.append(f"WACA ₹{waca}/share")
             add("ownership_lockin", "Ownership transition", "passage",
-                text=f"{row['holder_group']}: pre-issue {pre or '—'}%, post-issue {post or '—'}%",
+                text=f"{row['holder_group']}: " + ", ".join(bits),
                 refs=(datasets.get("ownership_transition") or {}).get("refs") or ())
     for row in (datasets.get("lockin_schedule") or {}).get("rows") or ():
         if row.get("category") and row.get("lockin_period"):
+            note = f" ({row['unlock_note']})" if row.get("unlock_note") else ""
             add("ownership_lockin", "Lock-in schedule", "passage",
-                text=f"{row['category']} ({row.get('shares_or_pct', '')}): {row['lockin_period']}",
+                text=f"{row['category']} ({row.get('shares_or_pct', '')}): {row['lockin_period']}{note}",
                 refs=(datasets.get("lockin_schedule") or {}).get("refs") or ())
     bal_anchor = "demand" if "demand" in chapters else ("supply" if "supply" in chapters else first_anchor)
     for row in (datasets.get("balances") or {}).get("rows") or ():
@@ -411,6 +448,7 @@ def load_research(asset_id, *, include_news=False, include_admin=False):
     _add_metric_evidence(add, story, datasets, currency, as_of, name)
     if asset_type == "ipo":
         _add_ipo_subscription_evidence(add, datasets, as_of)
+        _add_ipo_structured_evidence(add, datasets, as_of, currency)
 
     if not evidence:
         return None
@@ -476,6 +514,86 @@ def _add_ipo_subscription_evidence(add, datasets, as_of):
             period=as_of_label,
             basis=basis,
         )
+
+
+def _add_ipo_structured_evidence(add, datasets, as_of, currency):
+    obj_ds = datasets.get("objects_of_issue") or {}
+    obj_basis = str(obj_ds.get("basis") or "Use of net fresh proceeds")
+    obj_refs = obj_ds.get("refs") or ()
+    for row in obj_ds.get("rows") or ():
+        obj_name = str(row.get("object") or "").strip()
+        if not obj_name:
+            continue
+        amt = f"₹{_fmt_sub_count(row.get('amount_cr'))}" if row.get("amount_cr") is not None else "—"
+        pct = f"{_number(row.get('pct_of_net_fresh'))}%" if row.get("pct_of_net_fresh") is not None else "—"
+        cat = str(row.get("category") or "other").replace("_", " ").title()
+        add("issue_structure", obj_name, "metric", text=f"Object: {obj_name} ({cat}) — {amt} Cr ({pct})",
+            refs=obj_refs, metric="ipo_objects", value=f"{cat}|{amt}|{pct}", period=str(as_of or ""), basis=obj_basis)
+
+    lock_ds = datasets.get("lockin_schedule") or {}
+    lock_basis = str(lock_ds.get("basis") or "SEBI ICDR lock-in schedule")
+    lock_refs = lock_ds.get("refs") or ()
+    for row in lock_ds.get("rows") or ():
+        cat = str(row.get("category") or "").strip()
+        if not cat:
+            continue
+        pool = str(row.get("shares_or_pct") or "—")
+        period = str(row.get("lockin_period") or "—")
+        note = str(row.get("unlock_note") or "—")
+        add("ownership_lockin", cat, "metric", text=f"Lock-in: {cat} ({pool}) for {period} — {note}",
+            refs=lock_refs, metric="ipo_lockin", value=f"{pool}|{period}|{note}", period=str(as_of or ""), basis=lock_basis)
+
+    own_ds = datasets.get("ownership_transition") or {}
+    own_basis = str(own_ds.get("basis") or "Pre and post-IPO shareholding & WACA")
+    own_refs = own_ds.get("refs") or ()
+    for row in own_ds.get("rows") or ():
+        grp = str(row.get("holder_group") or "").strip()
+        if not grp:
+            continue
+        pre = f"{_number(row.get('pre_issue_pct'))}%" if row.get("pre_issue_pct") is not None else "—"
+        ofs = f"₹{_fmt_sub_count(row.get('ofs_cr'))}" if row.get("ofs_cr") is not None else "—"
+        post = f"{_number(row.get('post_issue_pct'))}%" if row.get("post_issue_pct") is not None else "—"
+        waca = f"₹{_number(row.get('waca_per_share'))}" if row.get("waca_per_share") is not None else "—"
+        add("ownership_lockin", grp, "metric", text=f"Ownership {grp}: pre {pre}, OFS {ofs} Cr, post {post}, WACA {waca}",
+            refs=own_refs, metric="ipo_ownership", value=f"{pre}|{ofs}|{post}|{waca}", period=str(as_of or ""), basis=own_basis)
+
+    anc_ds = datasets.get("anchor_book") or {}
+    anc_refs = anc_ds.get("refs") or ()
+    if isinstance(anc_ds, dict) and anc_ds.get("rows"):
+        summary_bits = []
+        if anc_ds.get("anchor_amount_cr") is not None:
+            summary_bits.append(f"Anchor book ₹{_fmt_sub_count(anc_ds['anchor_amount_cr'])} Cr")
+        if anc_ds.get("qib_anchor_pct") is not None:
+            summary_bits.append(f"{_number(anc_ds['qib_anchor_pct'])}% of QIB")
+        if anc_ds.get("domestic_mf_pct") is not None:
+            summary_bits.append(f"{_number(anc_ds['domestic_mf_pct'])}% domestic MFs")
+        if anc_ds.get("top5_share_pct") is not None:
+            summary_bits.append(f"top-5 concentration {_number(anc_ds['top5_share_pct'])}%")
+        anc_basis = " · ".join(filter(None, [anc_ds.get("basis") or "Anchor book allotment", *summary_bits]))
+        for row in anc_ds["rows"]:
+            inv = str(row.get("investor") or "").strip()
+            if not inv:
+                continue
+            cat = str(row.get("category") or "—")
+            alloc = f"₹{_fmt_sub_count(row.get('allocation_cr'))}" if row.get("allocation_cr") is not None else "—"
+            pct = f"{_number(row.get('pct_of_anchor'))}%" if row.get("pct_of_anchor") is not None else "—"
+            add("issue_structure", inv, "metric", text=f"Anchor investor {inv} ({cat}): {alloc} Cr ({pct})",
+                refs=anc_refs, metric="ipo_anchor", value=f"{cat}|{alloc}|{pct}", period=str(anc_ds.get("as_of") or as_of or ""), basis=anc_basis)
+
+    res_ds = datasets.get("reservations") or {}
+    res_basis = str(res_ds.get("basis") or "IPO category quotas and ticket limits")
+    res_refs = res_ds.get("refs") or ()
+    for row in res_ds.get("rows") or ():
+        cat = str(row.get("category") or "").strip()
+        if not cat:
+            continue
+        q = f"{_number(row.get('quota_pct'))}%" if row.get("quota_pct") is not None else "—"
+        lots = f"{int(row['min_lots']):,}" if row.get("min_lots") is not None else "—"
+        sh = f"{int(row['min_shares']):,}" if row.get("min_shares") is not None else "—"
+        mn = _money(row.get("min_amount_rs"), currency) or "—"
+        mx = _money(row.get("max_amount_rs"), currency) or "—"
+        add("issue_structure", cat, "metric", text=f"Quota {cat}: {q}, min {lots} lots ({sh} shares, {mn})",
+            refs=res_refs, metric="ipo_reservations", value=f"{q}|{lots}|{sh}|{mn}|{mx}", period=str(as_of or ""), basis=res_basis)
 
 
 def enabled(*, is_admin):

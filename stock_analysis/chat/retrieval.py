@@ -7,7 +7,7 @@ from statistics import pstdev
 from stock_analysis.forecasting import historical_return_baseline
 from stock_analysis.news import GeminiError
 
-from .policy import classify, is_subscription_query, normalize, safe_story_text, safe_text
+from .policy import classify, ipo_table_kind, is_subscription_query, normalize, safe_story_text, safe_text
 
 
 METRICS = {
@@ -314,6 +314,25 @@ def _compute_horizon_baselines(mkt, question):
     return out, len(closes)
 
 
+_IPO_TABLE_SPECS = {
+    "ipo_objects": ("Objects of the Fresh Issue", ("Object", "Category", "Amount (₹ Cr)", "% Net Fresh"), 3),
+    "ipo_lockin": ("Statutory Lock-in & Unlock Calendar", ("Category", "Locked Pool", "Lock-in Period", "Unlock Note"), 3),
+    "ipo_ownership": ("Ownership Transition & WACA", ("Shareholder Group", "Pre-Issue %", "OFS (₹ Cr)", "Post-Issue %", "WACA (₹)"), 4),
+    "ipo_anchor": ("Anchor Book Allocation", ("Anchor Investor", "Category", "Allocation (₹ Cr)", "% of Anchor"), 3),
+    "ipo_reservations": ("Category Quotas & Ticket Limits", ("Category", "Quota %", "Min Lots", "Min Shares", "Min Ticket", "Max Ticket"), 5),
+}
+
+
+def _ipo_table_answer(evidence, kind):
+    items = [e for e in evidence if e.kind == "metric" and e.metric == kind]
+    if not items:
+        return None
+    caption, headers, width = _IPO_TABLE_SPECS[kind]
+    rows = tuple((item.label, *(item.value.split("|") + ["—"] * width)[:width]) for item in items)
+    anchors = tuple(dict.fromkeys(anchor for item in items for anchor in (item.anchor, *item.refs)))
+    return Result("answered", (_table_section(items[0].basis, caption, headers, rows, anchors),))
+
+
 def _ipo_subscription_answer(evidence):
     subs = [e for e in evidence if e.kind == "metric" and e.metric == "ipo_subscription"]
     if not subs:
@@ -525,13 +544,17 @@ def answer(research, question, *, topic=None, choose=None, is_admin=False):
         return Result(kind, (Section(UNSUPPORTED),))
     if research.asset_type == "ipo" and re.search(r"\b(?:offer|issue|ipo) terms\b", question, re.I):
         terms = [e for e in evidence if e.kind == "metric" and e.metric in
-                 {"price_band", "lot_size", "issue_size", "offer_dates", "fresh_issue", "ofs"}]
+                 {"price_band", "lot_size", "issue_size", "market_cap", "quota_split", "registrar", "offer_dates", "fresh_issue", "ofs"}]
         if terms:
             return Result("answered", (_table_section(terms[0].basis, "Published offer terms", ("Term", "Value"),
                           tuple((term.label, term.value) for term in terms),
                           tuple(dict.fromkeys(anchor for term in terms for anchor in (term.anchor, *term.refs)))),))
     if research.asset_type == "ipo" and is_subscription_query(question):
         return _ipo_subscription_answer(evidence)
+    if research.asset_type == "ipo":
+        if kind_key := ipo_table_kind(question):
+            if tabled := _ipo_table_answer(evidence, kind_key):
+                return tabled
     metrics = _metrics_of(question)
     if not metrics and re.search(r"\bprofit\b.*\b(?:changed?|trend|growth|compare)\b", question, re.I):
         return Result("clarify", (Section("Do you mean net profit or operating profit?"),))

@@ -444,6 +444,46 @@ def build_ipo_summary(
     board_label = "Mainboard" if board == "mainboard" else ("SME" if board == "sme" else None)
     pricing_method = it.get("pricing_method")
     is_pure_ofs = bool(fresh is not None and fresh == 0 and ofs is not None and ofs > 0)
+    post_shares = it.get("post_issue_shares_cr")
+    market_cap_cr = round(ref_price * post_shares, 1) if (ref_price is not None and post_shares is not None) else None
+    market_cap_display = f"₹{_fmt_comma(market_cap_cr)} Cr" if market_cap_cr is not None else None
+    qib_pct, nii_pct, retail_pct = it.get("qib_pct"), it.get("nii_pct"), it.get("retail_pct")
+    quota_parts = [
+        f"{_num(pct)}% {lbl}"
+        for lbl, pct in (("QIB", qib_pct), ("NII", nii_pct), ("Retail", retail_pct))
+        if pct is not None
+    ]
+    quota_display = " · ".join(quota_parts) if quota_parts else None
+    discount_parts = []
+    if it.get("retail_discount_rs"):
+        discount_parts.append(f"Retail -₹{_fmt_comma(it['retail_discount_rs'])}")
+    if it.get("employee_discount_rs"):
+        discount_parts.append(f"Emp -₹{_fmt_comma(it['employee_discount_rs'])}")
+    discount_display = " · ".join(discount_parts) if discount_parts else None
+
+    sub_ds = datasets.get("subscription") if isinstance(datasets, dict) else None
+    sub_display = None
+    sub_headline = None
+    retail_odds_display = None
+    if isinstance(sub_ds, dict) and sub_ds.get("rows"):
+        total_row = next((r for r in sub_ds["rows"] if str(r.get("category") or "").strip().casefold().startswith("total")), None)
+        pick = total_row or sub_ds["rows"][-1]
+        pick_times = pick.get("subscription_times")
+        pick_cnt = pick.get("subscribers_count")
+        if isinstance(pick_times, (int, float)) and not isinstance(pick_times, bool):
+            sub_display = f"{pick_times:,.2f}x"
+            sub_headline = f"{pick_times:,.2f}x subscribed" + (f" · {pick_cnt:,} subscribers" if isinstance(pick_cnt, int) and not isinstance(pick_cnt, bool) else "")
+        elif isinstance(pick_cnt, int) and not isinstance(pick_cnt, bool):
+            sub_display = f"{pick_cnt:,} bids"
+            sub_headline = f"{pick_cnt:,} subscribers"
+        retail_row = next(
+            (r for r in sub_ds["rows"] if any(tok in str(r.get("category") or "").casefold() for tok in ("retail", "rii"))),
+            None,
+        )
+        if retail_row:
+            rt = retail_row.get("subscription_times")
+            if isinstance(rt, (int, float)) and not isinstance(rt, bool) and rt > 0:
+                retail_odds_display = f"~1 in {max(1, round(rt)):,}" if rt > 1 else "Up to 100%"
 
     return {
         "offer_stage": stage,
@@ -466,7 +506,15 @@ def build_ipo_summary(
         "issue_size_display": size_display,
         "is_pure_ofs": is_pure_ofs,
         "pre_issue_shares_cr": it.get("pre_issue_shares_cr"),
-        "post_issue_shares_cr": it.get("post_issue_shares_cr"),
+        "post_issue_shares_cr": post_shares,
+        "market_cap_cr": market_cap_cr,
+        "market_cap_display": market_cap_display,
+        "quota_display": quota_display,
+        "discount_display": discount_display,
+        "registrar": it.get("registrar"),
+        "subscription_display": sub_display,
+        "subscription_headline": sub_headline,
+        "retail_odds_display": retail_odds_display,
         "open_date": it.get("open_date"),
         "close_date": it.get("close_date"),
         "allotment_date": it.get("allotment_date"),
@@ -543,16 +591,64 @@ def _safe_ipo_issue(
                 "source": ", ".join(obj_ds.get("refs") or []),
                 "caption": obj_ds.get("basis", ""),
             }
+    res_ds = datasets.get("reservations")
+    res_block = None
+    if isinstance(res_ds, dict) and res_ds.get("rows"):
+        res_block = {
+            "basis": res_ds.get("basis", ""),
+            "refs": list(res_ds.get("refs") or []),
+            "rows": [
+                {
+                    "category": r["category"],
+                    "quota_display": f"{_num(r['quota_pct'])}%" if r.get("quota_pct") is not None else "—",
+                    "lots_display": f"{int(r['min_lots']):,}" if r.get("min_lots") is not None else "—",
+                    "shares_display": f"{int(r['min_shares']):,}" if r.get("min_shares") is not None else "—",
+                    "min_amount_display": f"₹{_fmt_comma(r['min_amount_rs'])}" if r.get("min_amount_rs") is not None else "—",
+                    "max_amount_display": f"₹{_fmt_comma(r['max_amount_rs'])}" if r.get("max_amount_rs") is not None else "—",
+                    "note": r.get("note") or "—",
+                }
+                for r in res_ds["rows"]
+            ],
+        }
     return {
         "basis": it.get("basis", ""),
         "refs": list(it.get("refs") or []),
         "summary": ipo_summary,
         "is_pure_ofs": ipo_summary["is_pure_ofs"],
         "objects": obj_block,
+        "reservations": res_block,
     }, objects_chart
 
 
-def _safe_ipo_ownership(datasets: dict[str, Any]) -> tuple[Optional[dict[str, Any]], Optional[dict[str, Any]]]:
+def _safe_ipo_anchor(datasets: dict[str, Any]) -> Optional[dict[str, Any]]:
+    anc = datasets.get("anchor_book")
+    if not isinstance(anc, dict) or not anc.get("rows"):
+        return None
+    return {
+        "basis": anc.get("basis", ""),
+        "as_of": _fmt_subscription_date(anc.get("as_of")),
+        "refs": list(anc.get("refs") or []),
+        "qib_anchor_display": f"{_num(anc['qib_anchor_pct'])}%" if anc.get("qib_anchor_pct") is not None else None,
+        "amount_display": f"₹{_fmt_comma(anc['anchor_amount_cr'])} Cr" if anc.get("anchor_amount_cr") is not None else None,
+        "price_display": f"₹{_fmt_comma(anc['anchor_price'])}" if anc.get("anchor_price") is not None else None,
+        "top5_display": f"{_num(anc['top5_share_pct'])}%" if anc.get("top5_share_pct") is not None else None,
+        "mf_display": f"{_num(anc['domestic_mf_pct'])}%" if anc.get("domestic_mf_pct") is not None else None,
+        "rows": [
+            {
+                "investor": r["investor"],
+                "category": r["category"],
+                "allocation_display": f"₹{_fmt_comma(r['allocation_cr'])} Cr" if r.get("allocation_cr") is not None else "—",
+                "pct_display": f"{_num(r['pct_of_anchor'])}%" if r.get("pct_of_anchor") is not None else "—",
+            }
+            for r in anc["rows"]
+        ],
+    }
+
+
+def _safe_ipo_ownership(
+    datasets: dict[str, Any],
+    ref_price: Optional[float] = None,
+) -> tuple[Optional[dict[str, Any]], Optional[dict[str, Any]]]:
     trans = datasets.get("ownership_transition")
     lockin = datasets.get("lockin_schedule")
     if not (isinstance(trans, dict) and trans.get("rows")) and not (isinstance(lockin, dict) and lockin.get("rows")):
@@ -560,12 +656,27 @@ def _safe_ipo_ownership(datasets: dict[str, Any]) -> tuple[Optional[dict[str, An
 
     trans_block = None
     chart_payload = None
+    mps_note = None
     if isinstance(trans, dict) and trans.get("rows"):
         rows = trans["rows"]
+        enriched_rows = []
+        for r in rows:
+            waca = r.get("waca_per_share")
+            mult = (
+                f"{ref_price / waca:,.1f}x"
+                if (ref_price is not None and isinstance(waca, (int, float)) and not isinstance(waca, bool) and waca > 0)
+                else "—"
+            )
+            enriched_rows.append({**r, "offer_vs_waca_display": mult})
+            grp = str(r.get("holder_group") or "").casefold()
+            post_pct = r.get("post_issue_pct")
+            if "promoter" in grp and isinstance(post_pct, (int, float)) and post_pct > 75.0:
+                mps_note = "Promoter post-issue holding exceeds 75%; SEBI minimum public shareholding (MPS) rules require future public dilution to ≤75%."
         trans_block = {
             "basis": trans.get("basis", ""),
             "refs": list(trans.get("refs") or []),
-            "rows": rows,
+            "rows": enriched_rows,
+            "mps_note": mps_note,
         }
         groups = [r["holder_group"] for r in rows]
         pre_vals = [r.get("pre_issue_pct") for r in rows]
@@ -771,7 +882,12 @@ def build_imported_story_view_model(
         else None
     )
     ipo_issue, objects_chart = _safe_ipo_issue(datasets, ipo_summary) if asset_type == "ipo" else (None, None)
-    ipo_ownership, ipo_ownership_chart = _safe_ipo_ownership(datasets) if asset_type == "ipo" else (None, None)
+    ipo_anchor = _safe_ipo_anchor(datasets) if asset_type == "ipo" else None
+    ipo_ownership, ipo_ownership_chart = (
+        _safe_ipo_ownership(datasets, ipo_summary.get("reference_price") if ipo_summary else None)
+        if asset_type == "ipo"
+        else (None, None)
+    )
     ipo_subscription = _safe_ipo_subscription(datasets) if asset_type == "ipo" else None
 
     chapters = [{**ch, "blocks": [dict(b) for b in ch.get("blocks", [])]} for ch in imp_story.get("chapters", [])]
@@ -936,6 +1052,11 @@ def build_imported_story_view_model(
                 assigned = "outlook"
 
             ch["kind"] = assigned
+            if asset_type == "ipo":
+                tables = [b for b in ch.get("blocks", []) if b.get("type") == "table"]
+                if tables:
+                    ch["visible_tables"] = tables
+                    ch["blocks"] = [b for b in ch["blocks"] if b.get("type") != "table"]
 
     bundle = {
         "asset": {
@@ -989,7 +1110,7 @@ def build_imported_story_view_model(
         "optimism": optimism,
         "caution": caution,
         "scenarios": scenarios,
-        "scenarios_heading": "Three ways the story could unfold",
+        "scenarios_heading": "Three ways the IPO could play out" if asset_type == "ipo" else "Three ways the story could unfold",
         "watch": watch,
         "takeaways": takeaways,
         "lesson_term": lesson_term,
@@ -997,6 +1118,7 @@ def build_imported_story_view_model(
         "lot": lot,
         "ipo": ipo_summary,
         "ipo_issue": ipo_issue,
+        "ipo_anchor": ipo_anchor,
         "ipo_ownership": ipo_ownership,
         "ipo_subscription": ipo_subscription,
         "objects": objects_chart,

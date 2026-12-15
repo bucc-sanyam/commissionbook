@@ -258,6 +258,10 @@ def register_session():
     session.permanent = True
 
 
+def valid_onboarding_password(password):
+    return 8 <= len(password) <= 1024
+
+
 def valid_client_password(password):
     return 8 <= len(password) <= 1024 and password != "Client@1234"
 
@@ -2347,7 +2351,7 @@ def create_app(config=None):
                     flash("Enter your sign-in identifier and password.", "error")
                     return render_template("login.html", first_run=first_run, active_tab="client"), 400
                 candidates = get_db().execute(
-                    """SELECT id, name, password_hash FROM clients WHERE active=1 AND
+                    """SELECT id, name, password_hash, password_changed FROM clients WHERE active=1 AND
                        (phone=? OR phone=? OR lower(email)=lower(?) OR lower(username)=lower(?)
                         OR lower(name)=lower(?) OR CAST(id AS TEXT)=?) LIMIT 2""",
                     (identifier, clean_phone, identifier, clean_ident, identifier, identifier),
@@ -2357,7 +2361,7 @@ def create_app(config=None):
                 account_bucket = reserve_login_attempt("client:" + account_key, 10)
                 candidate_hash = client["password_hash"] if client and client["password_hash"] else app.config["DUMMY_LOGIN_HASH"]
                 valid = check_password_hash(candidate_hash, password)
-                if not valid or not client or not client["password_hash"] or password == "Client@1234":
+                if not valid or not client or not client["password_hash"] or (password == "Client@1234" and client["password_changed"]):
                     flash("The sign-in identifier or password is incorrect.", "error")
                     return render_template("login.html", first_run=first_run, active_tab="client"), 401
                 get_db().execute("DELETE FROM login_attempts WHERE bucket IN (?,?)", (address_bucket, account_bucket))
@@ -3558,12 +3562,13 @@ def create_app(config=None):
                     raise ValidationError("Username must be between 3 and 60 characters.")
                 if get_db().execute("SELECT id FROM clients WHERE lower(username)=lower(?)", (username,)).fetchone():
                     raise ValidationError("A client with that username already exists.")
-            portal_pwd = request.form.get("portal_password") or request.form.get("client_password") or ""
-            if portal_pwd and not valid_client_password(portal_pwd):
-                raise ValidationError("Choose a unique password between 8 and 1024 characters.")
+            raw_pwd = request.form.get("portal_password") or request.form.get("client_password") or ""
+            portal_pwd = raw_pwd if raw_pwd.strip() else "Client@1234"
+            if not valid_onboarding_password(portal_pwd):
+                raise ValidationError("Choose a password between 8 and 1024 characters.")
             get_db().execute(
                 "INSERT INTO clients(name,phone,email,commission_type,commission_rate,notes,portfolio_amount,password_hash,username,password_changed) VALUES (?,?,?,?,?,?,?,?,?,0)",
-                (*values, generate_password_hash(portal_pwd) if portal_pwd else None, username),
+                (*values, generate_password_hash(portal_pwd), username),
             )
             flash(f"Added {name}.", "success")
             return redirect(url_for("clients_list"))
@@ -3793,8 +3798,8 @@ def create_app(config=None):
         pwd = request.form.get("client_password", "")
         confirm = request.form.get("confirm_password", "")
         back = request.form.get("back")
-        if not valid_client_password(pwd):
-            flash("Choose a unique password between 8 and 1024 characters.", "error")
+        if not valid_onboarding_password(pwd):
+            flash("Choose a password between 8 and 1024 characters.", "error")
             return redirect(safe_redirect_target(back, url_for("client_detail", cid=cid)))
         if confirm and pwd != confirm:
             flash("Passwords do not match.", "error")

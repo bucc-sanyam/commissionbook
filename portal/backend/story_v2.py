@@ -178,6 +178,8 @@ _IPO_DATASETS = {
     "lockin_schedule",
     "peers",
     "subscription",
+    "anchor_book",
+    "reservations",
 }
 _ALLOWED_DATASETS = _EQUITY_DATASETS | _COMMODITY_DATASETS | _IPO_DATASETS | {"market"}
 _CHAPTER_IDS_BY_TYPE = {
@@ -751,11 +753,13 @@ def _validate_datasets(
     if "peers" in datasets:
         ds = datasets["peers"]
         peer_keys = {"role", "name", "symbol", "pe", "pb", "sales_growth_pct", "op_margin_pct"}
-        peer_num_keys = ("pe", "pb", "sales_growth_pct", "op_margin_pct")
+        peer_num_keys: tuple[str, ...] = ("pe", "pb", "sales_growth_pct", "op_margin_pct")
+        optional_peer_keys: set[str] | None = None
         if asset["type"] == "ipo":
             peer_keys = peer_keys | {"roce_pct"}
+            optional_peer_keys = {"ev_ebitda", "debt_to_equity"}
             peer_num_keys = peer_num_keys + ("roce_pct",)
-        _validate_table_dataset(ds, peer_keys, valid_source_ids, "datasets.peers")
+        _validate_table_dataset(ds, peer_keys, valid_source_ids, "datasets.peers", optional_row_keys=optional_peer_keys)
         subjects = 0
         for idx, row in enumerate(ds["rows"]):
             if row["role"] not in {"subject", "peer"}:
@@ -764,7 +768,8 @@ def _validate_datasets(
                 subjects += 1
             _require_nonempty_str(row["name"], f"datasets.peers.rows[{idx}].name")
             _require_optional_str(row["symbol"], f"datasets.peers.rows[{idx}].symbol")
-            for k in peer_num_keys:
+            check_num_keys = peer_num_keys + tuple(k for k in ("ev_ebitda", "debt_to_equity") if k in row)
+            for k in check_num_keys:
                 if row[k] is not None and not _is_finite_number(row[k]):
                     raise StoryImportError(f"datasets.peers.rows[{idx}].{k}: must be finite number or null.")
         if subjects != 1:
@@ -815,6 +820,12 @@ def _validate_datasets(
 
     if "subscription" in datasets:
         _validate_ipo_subscription(datasets["subscription"], cutoff_date, valid_source_ids)
+
+    if "anchor_book" in datasets:
+        _validate_anchor_book(datasets["anchor_book"], cutoff_date, valid_source_ids)
+
+    if "reservations" in datasets:
+        _validate_ipo_reservations(datasets["reservations"], valid_source_ids)
 
     if "ownership" in datasets:
         ds = datasets["ownership"]
@@ -950,9 +961,17 @@ def _validate_issue_terms(it: Any, valid_source_ids: set[str]) -> None:
         "allotment_date",
         "listing_date",
     }
-    if not isinstance(it, dict) or set(it.keys()) != expected:
+    optional = {
+        "qib_pct",
+        "nii_pct",
+        "retail_pct",
+        "retail_discount_rs",
+        "employee_discount_rs",
+        "registrar",
+    }
+    if not isinstance(it, dict) or not expected.issubset(it.keys()) or not set(it.keys()).issubset(expected | optional):
         raise StoryImportError(
-            "datasets.issue_terms: must have exact keys " + ", ".join(sorted(expected)) + "."
+            "datasets.issue_terms: must include keys " + ", ".join(sorted(expected)) + "."
         )
     _require_nonempty_str(it["basis"], "datasets.issue_terms.basis")
     _validate_refs(it["refs"], valid_source_ids, "datasets.issue_terms.refs", allow_empty=False)
@@ -986,10 +1005,20 @@ def _validate_issue_terms(it: Any, valid_source_ids: set[str]) -> None:
         ls = it["lot_size"]
         if not _is_finite_number(ls) or ls <= 0 or not float(ls).is_integer():
             raise StoryImportError("datasets.issue_terms.lot_size: must be a positive integer or null.")
-    for k in ("fresh_issue_cr", "ofs_cr", "total_issue_cr"):
+    for k in ("fresh_issue_cr", "ofs_cr", "total_issue_cr", "retail_discount_rs", "employee_discount_rs"):
+        if k not in it:
+            continue
         v = it[k]
         if v is not None and (not _is_finite_number(v) or v < 0):
             raise StoryImportError(f"datasets.issue_terms.{k}: must be a non-negative finite number or null.")
+    for k in ("qib_pct", "nii_pct", "retail_pct"):
+        if k not in it:
+            continue
+        v = it[k]
+        if v is not None and (not _is_finite_number(v) or v < 0 or v > 100):
+            raise StoryImportError(f"datasets.issue_terms.{k}: must be 0-100 or null.")
+    if "registrar" in it:
+        _require_optional_str(it["registrar"], "datasets.issue_terms.registrar")
     dates: dict[str, date] = {}
     for dk in ("open_date", "close_date", "allotment_date", "listing_date"):
         if it[dk] is not None:
@@ -1030,7 +1059,71 @@ def _validate_ipo_subscription(ds: Any, cutoff_date: date, valid_source_ids: set
                 raise StoryImportError(f"{rp}.{k}: must be a non-negative finite number or null.")
 
 
-def _validate_table_dataset(ds: Any, row_keys: set[str], valid_source_ids: set[str], path: str) -> None:
+def _validate_anchor_book(ds: Any, cutoff_date: date, valid_source_ids: set[str]) -> None:
+    path = "datasets.anchor_book"
+    required = {"basis", "refs", "rows"}
+    optional = {"as_of", "qib_anchor_pct", "anchor_amount_cr", "anchor_price", "top5_share_pct", "domestic_mf_pct"}
+    if not isinstance(ds, dict) or not required.issubset(ds.keys()) or not set(ds.keys()).issubset(required | optional):
+        raise StoryImportError(f"{path}: must have keys basis, refs, rows (and supported optional summary fields).")
+    _require_nonempty_str(ds["basis"], f"{path}.basis")
+    _validate_refs(ds["refs"], valid_source_ids, f"{path}.refs", allow_empty=False)
+    if ds.get("as_of") is not None:
+        anchor_dt = _parse_iso_date(ds["as_of"], f"{path}.as_of")
+        if anchor_dt > cutoff_date:
+            raise StoryImportError(
+                f"{path}.as_of ({ds['as_of']}) cannot be later than research_as_of ({cutoff_date.isoformat()})."
+            )
+    for pct_k in ("qib_anchor_pct", "top5_share_pct", "domestic_mf_pct"):
+        if pct_k in ds and ds[pct_k] is not None and (not _is_finite_number(ds[pct_k]) or ds[pct_k] < 0 or ds[pct_k] > 100):
+            raise StoryImportError(f"{path}.{pct_k}: must be 0-100 or null.")
+    for num_k in ("anchor_amount_cr", "anchor_price"):
+        if num_k in ds and ds[num_k] is not None and (not _is_finite_number(ds[num_k]) or ds[num_k] < 0):
+            raise StoryImportError(f"{path}.{num_k}: must be a non-negative finite number or null.")
+    rows = ds["rows"]
+    if not isinstance(rows, list) or not rows:
+        raise StoryImportError(f"{path}.rows: expected a non-empty array of rows.")
+    row_keys = {"investor", "category", "allocation_cr", "pct_of_anchor"}
+    for idx, row in enumerate(rows):
+        rp = f"{path}.rows[{idx}]"
+        if not isinstance(row, dict) or set(row.keys()) != row_keys:
+            raise StoryImportError(f"{rp}: must have exact keys {', '.join(sorted(row_keys))}.")
+        _require_nonempty_str(row["investor"], f"{rp}.investor")
+        _require_nonempty_str(row["category"], f"{rp}.category")
+        if row["allocation_cr"] is not None and (not _is_finite_number(row["allocation_cr"]) or row["allocation_cr"] < 0):
+            raise StoryImportError(f"{rp}.allocation_cr: must be a non-negative finite number or null.")
+        if row["pct_of_anchor"] is not None and (not _is_finite_number(row["pct_of_anchor"]) or row["pct_of_anchor"] < 0 or row["pct_of_anchor"] > 100):
+            raise StoryImportError(f"{rp}.pct_of_anchor: must be 0-100 or null.")
+
+
+def _validate_ipo_reservations(ds: Any, valid_source_ids: set[str]) -> None:
+    path = "datasets.reservations"
+    row_keys = {"category", "quota_pct", "min_lots", "min_shares", "min_amount_rs", "max_amount_rs", "note"}
+    _validate_table_dataset(ds, row_keys, valid_source_ids, path)
+    for idx, row in enumerate(ds["rows"]):
+        rp = f"{path}.rows[{idx}]"
+        _require_nonempty_str(row["category"], f"{rp}.category")
+        qp = row["quota_pct"]
+        if qp is not None and (not _is_finite_number(qp) or qp < 0 or qp > 100):
+            raise StoryImportError(f"{rp}.quota_pct: must be 0-100 or null.")
+        for ik in ("min_lots", "min_shares"):
+            iv = row[ik]
+            if iv is not None and (not isinstance(iv, int) or isinstance(iv, bool) or iv < 0):
+                raise StoryImportError(f"{rp}.{ik}: must be a non-negative integer or null.")
+        for ak in ("min_amount_rs", "max_amount_rs"):
+            av = row[ak]
+            if av is not None and (not _is_finite_number(av) or av < 0):
+                raise StoryImportError(f"{rp}.{ak}: must be a non-negative finite number or null.")
+        _require_optional_str(row["note"], f"{rp}.note")
+
+
+def _validate_table_dataset(
+    ds: Any,
+    row_keys: set[str],
+    valid_source_ids: set[str],
+    path: str,
+    *,
+    optional_row_keys: Optional[set[str]] = None,
+) -> None:
     if not isinstance(ds, dict) or set(ds.keys()) != {"basis", "refs", "rows"}:
         raise StoryImportError(f"{path}: must have exact keys basis, refs, rows.")
     _require_nonempty_str(ds["basis"], f"{path}.basis")
@@ -1038,9 +1131,10 @@ def _validate_table_dataset(ds: Any, row_keys: set[str], valid_source_ids: set[s
     rows = ds["rows"]
     if not isinstance(rows, list) or not rows:
         raise StoryImportError(f"{path}.rows: must be a non-empty array.")
+    allowed = row_keys | (optional_row_keys or set())
     for idx, row in enumerate(rows):
-        if not isinstance(row, dict) or set(row.keys()) != row_keys:
-            raise StoryImportError(f"{path}.rows[{idx}]: must have exact keys {sorted(row_keys)}.")
+        if not isinstance(row, dict) or not row_keys.issubset(row.keys()) or not set(row.keys()).issubset(allowed):
+            raise StoryImportError(f"{path}.rows[{idx}]: must include keys {sorted(row_keys)}.")
 
 
 def normalize_v2_story(doc: dict[str, Any], stock_name: Optional[str] = None) -> dict[str, Any]:

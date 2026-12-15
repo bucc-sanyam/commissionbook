@@ -52,3 +52,22 @@ class RetrievalTests(unittest.TestCase):
         ), asset_type="ipo")
         self.assertEqual(answer(empty_ipo, "How many people subscribed to this IPO?").kind, "insufficient_evidence")
         self.assertEqual(answer(empty_ipo, "Does the IPO merit subscription?").kind, "answered")
+
+    def test_ipo_objects_lockin_ownership_anchor_and_reservation_tables(self):
+        ipo = Research("acme-ipo", "v1", "Acme Solar", "2026-05-10", (
+            Evidence("E1", "issue_structure", "Debt repayment", "metric", "Object: Debt repayment", ("source-1",),
+                     metric="ipo_objects", value="Debt Repayment|₹720|75%", basis="RHP Objects"),
+            Evidence("E2", "ownership_lockin", "Anchor (50%)", "metric", "Lock-in 30 days", ("source-1",),
+                     metric="ipo_lockin", value="1.69 Cr|30 days|Unlocks Jun 2026", basis="SEBI ICDR"),
+            Evidence("E3", "ownership_lockin", "Promoters", "metric", "Promoters WACA", ("source-1",),
+                     metric="ipo_ownership", value="80%|₹0|70.2%|₹18.5", basis="Capital structure"),
+            Evidence("E4", "issue_structure", "HDFC MF", "metric", "Anchor investor", ("source-1",),
+                     metric="ipo_anchor", value="Mutual Fund|₹120|26.7%", basis="Anchor notice"),
+            Evidence("E5", "issue_structure", "Retail (RII)", "metric", "Quota", ("source-1",),
+                     metric="ipo_reservations", value="35%|1|37|₹14,800|₹200,000", basis="RHP Issue Structure"),
+        ), asset_type="ipo")
+        self.assertEqual(answer(ipo, "Show objects of the issue").sections[0].table.rows[0], ("Debt repayment", "Debt Repayment", "₹720", "75%"))
+        self.assertEqual(answer(ipo, "When can anchor investors unlock?").sections[0].table.rows[0][2], "30 days")
+        self.assertEqual(answer(ipo, "What is the promoter WACA?").sections[0].table.rows[0][4], "₹18.5")
+        self.assertEqual(answer(ipo, "Show anchor book allocation").sections[0].table.rows[0][0], "HDFC MF")
+        self.assertEqual(answer(ipo, "What are category quotas?").sections[0].table.rows[0][1], "35%")

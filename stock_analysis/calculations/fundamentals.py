@@ -109,6 +109,7 @@ def build_peer_valuation_summary(company: dict, peers: list[dict], *, sector: st
     """Compare company P/E and P/B against positive peer medians in the sector."""
     peer_median_pe = _median_positive([p.get("pe") for p in peers])
     peer_median_pb = _median_positive([p.get("pb") for p in peers])
+    peer_median_ev_ebitda = _median_positive([p.get("ev_ebitda") for p in peers])
     pe_vs_median_pct = _pct_vs_median(company.get("pe"), peer_median_pe)
     pb_vs_median_pct = _pct_vs_median(company.get("pb"), peer_median_pb)
     pe_position = _classify_position(pe_vs_median_pct)
@@ -127,6 +128,7 @@ def build_peer_valuation_summary(company: dict, peers: list[dict], *, sector: st
         "peers": peers,
         "peer_median_pe": peer_median_pe,
         "peer_median_pb": peer_median_pb,
+        "peer_median_ev_ebitda": peer_median_ev_ebitda,
         "pe_vs_median_pct": pe_vs_median_pct,
         "pb_vs_median_pct": pb_vs_median_pct,
         "pe_position": pe_position,
