@@ -67,7 +67,12 @@
       <span class="pulse-label">{{ 'Today’s market news' if briefing_is_today else 'Latest market briefing' }}</span>
       {% if briefing and briefing.market %}
         <p class="pulse-note"><strong>{{ briefing_slots.get(briefing.slot, 'Briefing') }}</strong> · {{ human_time(briefing.generated_at) }} IST</p>
-        <p style="margin:0.35rem 0;">{{ briefing_summary }}</p>
+        {% if briefing_summary %}
+        <p style="margin:0.35rem 0;">{{ briefing_summary }}
+          {% set source = (briefing.get('items') or {}).get(briefing.market.summary_item_id) %}
+          {% if source and source.url.startswith('https://') %}<a class="muted" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.source }} ↗</a>{% endif %}
+        </p>
+        {% endif %}
         {% if market_news %}
         <ul class="story-news-items">
           {% for it in market_news %}

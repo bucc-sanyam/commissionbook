@@ -13,6 +13,7 @@ from portal.backend.analysis_market import INDEX_FEEDS, IST, market_config_for
 from portal.backend.research_profiles import RESEARCH_PROFILES
 from portal.backend.research_stories import STORIES
 from stock_analysis.news import AssetContext, BriefingConfig, GeminiError, IndexContext, NewsItem, build_daily_briefing, collect_news
+from stock_analysis.news.editorial import distinct_facts, headline, same_event, title_and_source
 from stock_analysis.news.feeds import discover_gdelt
 from stock_analysis.news.sources import FEEDS
 
@@ -85,24 +86,36 @@ def index_contexts(*, snapshots=None):
 
 def _briefing_diff_and_sources(old_briefing: Optional[dict], new_briefing: dict) -> tuple[list[dict], list[dict]]:
     diff: list[dict] = []
-    old_mkt = ((old_briefing or {}).get("market") or {}).get("summary")
-    new_mkt = (new_briefing.get("market") or {}).get("summary")
-    if new_mkt:
+    old_mkt, new_mkt = summary_lead(old_briefing), summary_lead(new_briefing)
+    if new_mkt and not new_briefing["market"].get("summary_item_id"):
         diff.append({"field": "Market summary", "old": old_mkt, "new": new_mkt, "changed": old_mkt != new_mkt})
     old_assets = (old_briefing or {}).get("assets") or {}
     new_assets = new_briefing.get("assets") or {}
+    def impact(briefing, note):
+        if not note:
+            return None
+        view = assessment_view(briefing, note)
+        return " · ".join(filter(None, [note.get("label"), view["context"]]))
+
     for aid, assessment in new_assets.items():
-        prev = old_assets.get(aid) or {}
-        old_val = f"{prev.get('label', '')}: {prev.get('summary', '')}".strip(": ") if prev else None
-        new_val = f"{assessment.get('label', '')}: {assessment.get('summary', '')}".strip(": ")
+        old_val = impact(old_briefing, old_assets.get(aid))
+        new_val = impact(new_briefing, assessment)
         diff.append({"field": aid, "old": old_val, "new": new_val, "changed": old_val != new_val})
     items_map = new_briefing.get("items") or {}
     cited_ids: list[str] = []
     old_events = {event["key"]: event for event in ((old_briefing or {}).get("important_news") or {}).get("events", ())}
+
+    def event_note(briefing, row):
+        if not row:
+            return None
+        title, report = event_content(briefing, row)
+        return " — ".join([title, *(part["text"] for part in report)])
+
     for event in (new_briefing.get("important_news") or {}).get("events", ()):
-        previous = old_events.get(event["key"])
+        old = event_note(old_briefing, old_events.get(event["key"]))
+        new = event_note(new_briefing, event)
         diff.append({"field": event["category"].title() + " headline",
-                     "old": (previous or {}).get("title"), "new": event["title"], "changed": previous != event})
+                     "old": old, "new": new, "changed": old != new and not event.get("already_covered")})
         cited_ids.extend(event["item_ids"])
     for row in (new_briefing.get("market") or {}).get("key_items") or []:
         if row.get("item_id"):
@@ -115,7 +128,7 @@ def _briefing_diff_and_sources(old_briefing: Optional[dict], new_briefing: dict)
         if iid in seen or iid not in items_map:
             continue
         seen.add(iid)
-        it = items_map[iid]
+        it = _item(new_briefing, iid)
         if it.get("url"):
             sources.append({"title": it.get("title") or it["url"], "source": it.get("source") or "", "url": it["url"]})
     return diff, sources
@@ -225,7 +238,9 @@ def collect_briefing_inputs(assets, *, now, since, started, previous=None):
 def generate_briefing(slot, *, now, since, started, config, assets, indices, existing=None, collected=None):
     if collected is None:
         collected = collect_briefing_inputs(assets, now=now, since=since, started=started)
+    latest = repo.get_latest_daily_briefing() or {}
     result = build_daily_briefing(
+        previous_events=(latest.get("important_news") or {}).get("events", ()),
         slot=slot, now=now, since=since, items=[NewsItem(**item) for item in collected["items"]],
         source_status=collected["status"], assets=assets, indices=indices, config=config,
         deadline=started + BUDGET_SECONDS, existing=existing,
@@ -239,8 +254,20 @@ def latest_briefing():
 
 
 def summary_lead(briefing, sentences=2):
-    text = (((briefing or {}).get("market") or {}).get("summary") or "").strip()
-    return " ".join(re.split(r"(?<=[.!?])\s+", text)[:sentences]) if text else ""
+    market = (briefing or {}).get("market") or {}
+    text = (market.get("summary") or "").strip()
+    # Older payloads concatenated entire attributed headlines, already shown in the story list.
+    if not text:
+        return ""
+    if market.get("summary_item_id"):
+        source = _item(briefing, market["summary_item_id"])
+        return _extra_fact(source, text)
+    if re.search(r"\breported\s*:", text, re.I) and (market.get("key_items") or briefing.get("important_news")):
+        return ""
+    text = headline(text)
+    if any(same_event(text, item.get("title", "")) for item in top_market_items(briefing, 5)):
+        return ""
+    return " ".join(re.split(r"(?<=[.!?])\s+", text)[:sentences])
 
 
 def _human(value):
@@ -253,7 +280,53 @@ def _human(value):
 
 def _item(briefing, item_id):
     item = (briefing.get("items") or {}).get(item_id)
-    return {**item, "published_human": _human(item.get("published_at"))} if item else None
+    if not item:
+        return None
+    title, source = title_and_source(item.get("title"), item.get("source"), item.get("source_id"))
+    return {**item, "title": title, "source": source, "published_human": _human(item.get("published_at"))}
+
+
+def event_content(briefing, row):
+    """Read old and new event payloads without rewriting published records."""
+    items = briefing.get("items") or {}
+    ids = row.get("item_ids") or []
+    first = items.get(ids[0], {}) if ids else {}
+    title, _ = title_and_source(row["title"], first.get("source"), first.get("source_id"))
+    paragraphs = row.get("report") or [{"text": row.get("summary")}]
+    parts = []
+    for part in paragraphs:
+        item = items.get(part.get("item_id")) or first
+        publisher = part.get("publisher") or item.get("source")
+        # Older merged reports have publisher names but no per-paragraph IDs.
+        source_id = item.get("source_id") if publisher == item.get("source") else None
+        parts.append({**part, "source_id": source_id, "publisher": publisher})
+    return title, distinct_facts(title, parts)
+
+
+def _extra_fact(item, text):
+    if not item or not text:
+        return ""
+    facts = distinct_facts(item["title"], [{"text": text, "publisher": item["source"],
+                                            "source_id": item.get("source_id")}])
+    return facts[0]["text"] if facts else ""
+
+
+def assessment_view(briefing, note):
+    """Separate the article title, extra detail and credit for all briefing consumers."""
+    items = [item for iid in note.get("item_ids", ()) if (item := _item(briefing, iid))]
+    summary = note.get("summary") or ""
+    if not items:
+        summary = headline(summary)
+        return {**note, "summary": summary, "items": [], "context": summary}
+    first = items[0]
+    if note.get("evidence_format") == "attributed_headlines_v1" and not note.get("summary_item_id"):
+        # Legacy summaries joined one or more titles with publisher prefixes.
+        summary = ""
+    summary = _extra_fact(first, summary)
+    context = " · ".join(filter(None, [first["title"], summary]))
+    if first.get("source"):
+        context += " — " + first["source"]
+    return {**note, "items": items, "summary": summary, "context": context}
 
 
 def asset_news(asset_id, briefing=None):
@@ -276,7 +349,7 @@ def asset_news(asset_id, briefing=None):
             return None
         assessment = {"impact": "unclear", "label": "Coverage incomplete",
                       "summary": "A verified update is unavailable for this story."}
-    return {**assessment, "items": [x for i in assessment.get("item_ids", []) if (x := _item(briefing, i))],
+    return {**assessment_view(briefing, assessment),
             "slot_label": briefing_label(briefing), "generated_human": _human(briefing.get("generated_at")),
             "briefing_id": briefing.get("briefing_id"), "carried": carried,
             "disclaimer": briefing.get("disclaimer", "")}
@@ -300,11 +373,28 @@ def briefing_label(briefing):
 
 
 def index_impacts(briefing=None):
-    return ((briefing or {}).get("market") or {}).get("indices") or {}
+    market = (briefing or {}).get("market") or {}
+    seen = [item["title"] for item in top_market_items(briefing, 3)]
+    notes = {}
+    for key, note in (market.get("indices") or {}).items():
+        note = assessment_view(briefing, note)
+        if note["items"]:
+            title = note["items"][0]["title"]
+            duplicate = any(same_event(title, previous) for previous in seen)
+            note["summary"] = "" if duplicate or note["item_ids"][0] == market.get("summary_item_id") else note["context"]
+            seen.append(title)
+        notes[key] = note
+    return notes
 
 
 def top_market_items(briefing, limit=3):
     if not briefing:
         return []
-    return [{**item, "why": row.get("why", "")} for row in ((briefing.get("market") or {}).get("key_items") or [])[:limit]
-            if (item := _item(briefing, row.get("item_id")))]
+    rows = []
+    for row in (briefing.get("market") or {}).get("key_items") or ():
+        if len(rows) >= limit:
+            break
+        item = _item(briefing, row.get("item_id"))
+        if item and not any(same_event(item["title"], prior["title"]) for prior in rows):
+            rows.append({**item, "why": row.get("why", "")})
+    return rows

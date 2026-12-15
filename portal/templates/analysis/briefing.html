@@ -1,5 +1,5 @@
 {% extends "base.html" if is_admin else "analysis/_reader.html" %}
-{% from "analysis/_briefing_snapshot.html" import briefing_update, snapshot %}
+{% from "analysis/_briefing_snapshot.html" import briefing_update, snapshot, news_story %}
 {% block title %}Daily market briefing{% endblock %}
 {% block breadcrumb %}Daily market briefing{% endblock %}
 {% block extra_head %}
@@ -17,49 +17,19 @@
         {% if day.groups[key] and day.coverage.get(key) in ['partial', 'unavailable'] %}
         <p class="briefing-meta">Coverage incomplete</p>
         {% endif %}
-        <ul class="briefing-headlines">
-          {% for event in day.groups[key] %}
-          {% set first = event.sources.values() | first %}
-          <li>
-            <a href="#{{ event.anchor }}">{{ event.title }}</a>
-            {% if event.summary %}<p>{{ event.summary }}</p>{% endif %}
-            <p class="briefing-meta">{{ first.publisher }} · {{ event.stamp.strftime('%H:%M') }} IST</p>
-          </li>
-          {% else %}
-          <li class="briefing-meta">
+        {% for event in day.groups[key] %}
+          {{ news_story(event) }}
+        {% else %}
+          <p class="briefing-meta">
             {% if day.coverage.get(key) == 'complete' %}No significant {{ title | lower }} stories found.
             {% elif day.coverage.get(key) in ['unavailable', 'partial'] %}{{ title }} coverage is incomplete.
             {% else %}No {{ title | lower }} headlines in the available briefing.{% endif %}
-          </li>
-          {% endfor %}
-        </ul>
+          </p>
+        {% endfor %}
       </div>
       {% endfor %}
     </div>
   </section>
-
-  {% if day.groups.markets or day.groups.technology %}
-  <section class="briefing-news">
-    <h3>Full stories</h3>
-    {% for key, title in categories %}
-    {% for event in day.groups[key] %}
-    <article class="briefing-full-story" id="{{ event.anchor }}">
-      <h4>{{ event.title }}</h4>
-      <p class="briefing-meta">{{ event.stamp.strftime('%d %b %Y, %H:%M') }} IST{% if event.updated_at and event.updated_at != event.published_at %} · Updated {{ human_time(event.updated_at) }} IST{% endif %}</p>
-      {% for paragraph in event.report or () %}
-      <p>{{ paragraph.text }} <span class="briefing-meta">— {{ paragraph.publisher }}</span></p>
-      {% endfor %}
-      <div class="briefing-links">
-        {% for source in event.sources.values() %}
-        <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">Read original · {{ source.publisher }}</a>
-        {% endfor %}
-        <a href="#headlines-{{ day.date }}">Back to headlines ↑</a>
-      </div>
-    </article>
-    {% endfor %}
-    {% endfor %}
-  </section>
-  {% endif %}
 
   <section class="briefing-news">
     <h3>{{ "Today’s briefings and updates" if day.date == today else "Briefings and updates" }}</h3>
@@ -75,7 +45,7 @@
               {% if brief.refresh and brief.refresh.intended_at and brief.refresh.business_date != day.date|string %}
               <p class="briefing-meta">Intended slot {{ human_time(brief.refresh.intended_at) }} IST</p>
               {% endif %}
-              <p>{{ (brief.market or {}).get('summary', '') }}</p>
+              {% if brief.lead and (not loop.first or day.date != today) %}<p>{{ brief.lead }}</p>{% endif %}
               {% if not loop.first %}{{ snapshot(brief, assets, 'update-' ~ brief.briefing_id) }}{% endif %}
               <a href="{{ url_for('analysis.analysis_briefing', id=brief.briefing_id) }}">Open this briefing</a>
             </div>

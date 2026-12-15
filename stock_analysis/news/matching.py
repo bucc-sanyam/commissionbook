@@ -49,12 +49,14 @@ def market_items(items, *, limit):
 
 _TECH = keyword_pattern(("artificial intelligence", "AI", "semiconductor", "semiconductors",
                          "chips", "chipmaker", "data center", "data centre", "cloud", "antitrust",
-                         "technology", "cybersecurity", "software", "platform", "robotics"))
+                         "technology", "cybersecurity", "software", "robotics", "chip", "OpenAI"))
 _MARKET = keyword_pattern(MARKET_TERMS)
+_MACRO = keyword_pattern((*_DIRECT_INDEX_TERMS, "RBI", "SEBI", "rupee", "bond yields", "CPI",
+                          "inflation", "GDP", "Fed", "monetary policy", "repo rate", "FII", "FPI"))
 _INDIA = keyword_pattern((*_DIRECT_INDEX_TERMS, "India", "Indian", "rupee", "SEBI", "RBI"))
 _MATERIAL = re.compile(
     r"\b(?:earnings|acquir\w+|merger|launch\w*|invest\w*|funding|policy|regulat\w+|"
-    r"ban\w*|tariff\w*|rate\w*|outage\w*|breach\w*|surge\w*|rise\w*|drop\w*|"
+    r"ban(?:s|ned)?|tariff\w*|rate\w*|outage\w*|breach\w*|surge\w*|rise\w*|drop\w*|"
     r"fall\w*|record|approval|inflation|growth|profit\w*)\b", re.I)
 
 
@@ -66,15 +68,17 @@ def important_candidates(items, market_ids):
             continue
         text = f"{item.title} {item.summary}"
         material = bool(_MATERIAL.search(text))
-        tech = bool(_TECH.search(text)) and (material or item.source_id in TECH_SOURCE_IDS)
+        dedicated = item.source_id in TECH_SOURCE_IDS
+        tech = dedicated or (bool(_TECH.search(item.title)) and material
+                             and not re.search(r"\b(?:shares?|stock|share price)\b", item.title, re.I))
         market = (bool(_MARKET.search(text)) or item.item_id in market_ids) and (
             material or bool(_INDIA.search(text)) or item.kind == "official" or item.item_id in market_ids)
         if tech:
-            result["technology"].append((3 * material + 2 * (item.source_id in TECH_SOURCE_IDS)
+            result["technology"].append((3 * material + 3 * dedicated + bool(_TECH.search(item.title))
                                          + (item.kind == "official"), item))
         elif market:
-            result["markets"].append((3 * material + 2 * bool(_INDIA.search(text))
+            result["markets"].append((2 * material + 2 * bool(_INDIA.search(item.title)) + 4 * bool(_MACRO.search(item.title))
                                       + 2 * (item.source_id in MARKET_SOURCE_IDS)
-                                      + (item.item_id in market_ids), item))
+                                      + (item.item_id in market_ids) + bool(item.summary), item))
     return {category: sorted(ranked, key=lambda entry: (entry[0], entry[1].published_at), reverse=True)
             for category, ranked in result.items()}

@@ -5,7 +5,13 @@
     {% set briefing = preview.briefing %}
     <div class="review-overview">
       {% if briefing.status == 'partial' %}<span class="impact-chip impact-mixed">Partial coverage</span>{% endif %}
-      {% if preview.lead %}<p>{{ preview.lead }}</p>{% endif %}
+      {% set stories = preview.events.markets + preview.events.technology %}
+      {% if stories %}
+      <p>{{ preview.events.markets | length }} market · {{ preview.events.technology | length }} technology
+        {% set seen = stories | selectattr("already_covered") | list | length %}
+        {% if seen %} · {{ seen }} previously covered{% endif %}
+      </p>
+      {% endif %}
     </div>
     <details class="review-panel">
       <summary>Preview briefing</summary>

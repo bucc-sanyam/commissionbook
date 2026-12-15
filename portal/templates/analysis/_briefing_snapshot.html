@@ -1,3 +1,30 @@
+{% macro impact_note(note) %}
+  {% if note.headline %}<p>{{ note.headline }}</p>{% endif %}
+  {% if note.summary %}<p class="briefing-card-summary">{{ note.summary }}</p>{% endif %}
+  {% if note.href %}
+  <a class="briefing-meta" href="{{ note.href }}">{{ "See coverage ·" if note.href.startswith("#") else "—" }} {{ note.source }}</a>
+  {% endif %}
+{% endmacro %}
+
+{% macro news_story(event, single_update=false) %}
+  <article class="briefing-full-story" id="{{ event.anchor }}">
+    <strong>{{ event.title }}</strong>
+    {% if event.summary %}<p>{{ event.summary }}</p>{% endif %}
+    {% if event.details %}
+    <details class="story-more">
+      <summary>More context</summary>
+      {% for paragraph in event.details %}<p>{{ paragraph.text }}</p>{% endfor %}
+    </details>
+    {% endif %}
+    <div class="briefing-links briefing-meta">
+      <span>{{ event.stamp.strftime('%d %b, %H:%M' if single_update else '%H:%M') }} IST{% if event.updated_at and event.updated_at != event.published_at %} · Updated {{ event.update_stamp.strftime('%H:%M') }} IST{% endif %}</span>
+      {% for source in event.sources.values() %}
+      <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{% if loop.first %}— {% endif %}{{ source.publisher }} ↗</a>
+      {% endfor %}
+    </div>
+  </article>
+{% endmacro %}
+
 {% macro snapshot(briefing, assets, prefix, preview=false) %}
     <section class="story-chapter" id="{{ prefix }}-indices">
       <h3>Index outlook</h3>
@@ -8,7 +35,7 @@
             <span class="pulse-label">{{ 'Nifty 50' if id == 'idx_nifty50' else 'Bank Nifty' if id == 'idx_banknifty' else id }}</span>
             <span class="impact-chip impact-{{ imp.impact }}">{{ imp.label }}</span>
           </div>
-          <p class="briefing-card-summary">{{ imp.summary }}</p>
+          {{ impact_note(imp) }}
           {% if imp.why %}<p class="pulse-note">{{ imp.why }}</p>{% endif %}
         </div>
         {% else %}
@@ -31,7 +58,7 @@
                 <strong>{% if preview %}{{ assets[a.id].name }}{% else %}<a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">{{ assets[a.id].name }}</a>{% endif %}</strong>
                 {% if a.confidence %}<span class="muted" style="font-size:0.8rem;">{{ a.confidence }} confidence</span>{% endif %}
               </div>
-              <p>{{ a.summary }}</p>
+              {{ impact_note(a) }}
               {% if a.why %}<p class="story-text">{{ a.why }}</p>{% endif %}
               {% if not preview %}<p class="story-source"><a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">Read story impact →</a></p>{% endif %}
             </article>
@@ -47,7 +74,7 @@
         <summary>No material news · {{ none_list | length }} {{ 'story' if none_list|length == 1 else 'stories' }}</summary>
         <ul>
           {% for a in none_list %}
-          <li>{% if preview %}{{ assets[a.id].name }}{% else %}<a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">{{ assets[a.id].name }}</a>{% endif %} — {{ a.summary }}</li>
+          <li>{% if preview %}{{ assets[a.id].name }}{% else %}<a href="{{ url_for('analysis.analysis_detail', asset_id=a.id) }}#news">{{ assets[a.id].name }}</a>{% endif %}</li>
           {% endfor %}
         </ul>
       </details>
@@ -58,26 +85,25 @@
 {% endmacro %}
 
 {% macro briefing_update(briefing, events, items, assets, prefix, categories, preview=false) %}
-    <p>{{ (briefing.market or {}).get('summary', '') }}</p>
+    {% if briefing.lead %}<p>{{ briefing.lead }}</p>{% endif %}
     {% if events.markets or events.technology %}
     <h3>News in this update</h3>
     {% for key, title in categories %}
     {% if events[key] %}
     <h4>{{ title }}</h4>
-    {% for event in events[key] %}
-    <article class="briefing-full-story">
-      <strong>{{ event.title }}</strong>
-      {% for paragraph in event.report or () %}<p>{{ paragraph.text }} <span class="briefing-meta">— {{ paragraph.publisher }}</span></p>{% endfor %}
-      <div class="briefing-links">
-        {% for source in event.sources.values() %}
-        <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">Read original · {{ source.publisher }}</a>
-        {% endfor %}
-      </div>
-    </article>
+    {% for event in events[key] if not event.already_covered %}
+    {{ news_story(event, true) }}
     {% endfor %}
+    {% set repeats = events[key] | selectattr("already_covered") | list %}
+    {% if repeats %}
+    <details class="story-more">
+      <summary>Previously covered · {{ repeats | length }}</summary>
+      {% for event in repeats %}{{ news_story(event, true) }}{% endfor %}
+    </details>
+    {% endif %}
     {% endif %}
     {% endfor %}
-    {% elif items %}
+    {% elif items and not briefing.important_news %}
     <h3>Headlines in this update</h3>
     <ul class="briefing-headlines">
       {% for item in items if item.url and item.url.startswith(('https://', 'http://')) %}

@@ -131,7 +131,7 @@ def analysis_index():
 @admin_or_client_required
 def analysis_briefing():
     from datetime import date, datetime, timedelta
-    from portal.backend.briefing_archive import archive_page, briefing_events, publication_time
+    from portal.backend.briefing_archive import archive_page, briefing_events, briefing_view, publication_time
     from portal.backend.daily_briefing import IST, _human, briefing_label, top_market_items
 
     ptype, _ = _current_principal()
@@ -149,13 +149,14 @@ def analysis_briefing():
     selected = repo.get_daily_briefing(req_id) if req_id else None
     if req_id and selected is None:
         abort(404, description="Briefing not found.")
+    events = briefing_events(selected) if selected else {}
     days, next_before = archive_page(today=today, before=before) if not selected else ([], None)
     return render_template(
         "analysis/briefing.html", days=days, today=today, yesterday=today - timedelta(days=1),
         next_before=next_before, before=before, assets=assets, is_admin=ptype == "admin",
-        selected=selected, selected_label=briefing_label(selected) if selected else "",
+        selected=briefing_view(selected, events) if selected else None, selected_label=briefing_label(selected) if selected else "",
         selected_time=publication_time(selected) if selected else None, human_time=_human,
-        selected_events=briefing_events(selected) if selected else {}, selected_items=top_market_items(selected, 10),
+        selected_events=events, selected_items=top_market_items(selected, 10),
         active_nav="analysis",
         categories=(("markets", "Markets"), ("technology", "Technology")),
     )
@@ -746,14 +747,15 @@ def mark_admin_signal_outcome_route(signal_id: str):
 @analysis_bp.route("/admin/review", methods=["GET"])
 @admin_only_required
 def review_pending_updates():
-    from portal.backend.briefing_archive import briefing_events
-    from portal.backend.daily_briefing import SLOTS, _human, summary_lead, top_market_items
+    from portal.backend.briefing_archive import briefing_events, briefing_view
+    from portal.backend.daily_briefing import SLOTS, _briefing_diff_and_sources, _human, top_market_items
     from portal.backend.research_refresh import pending_runs
 
     def preview(briefing):
         if not briefing:
             return None
-        return {"briefing": briefing, "events": briefing_events(briefing), "lead": summary_lead(briefing, 1),
+        events = briefing_events(briefing)
+        return {"briefing": briefing_view(briefing, events), "events": events,
                 "items": top_market_items(briefing, 10)}
 
     pending = repo.list_pending_updates()
@@ -765,6 +767,8 @@ def review_pending_updates():
         briefing = repo.get_daily_briefing(legacy["briefing_id"], include_unpublished=True)
         if briefing and briefing["status"] == "staged":
             legacy_preview = preview({**briefing, "status": legacy["final_status"]})
+            # Re-render legacy cached comparisons with the same cleaned text as the preview.
+            legacy["diff"], legacy["sources"] = _briefing_diff_and_sources(repo.get_latest_daily_briefing(), briefing)
     return render_template(
         "analysis/review.html",
         pending=pending,

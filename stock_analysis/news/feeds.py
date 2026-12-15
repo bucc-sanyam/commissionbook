@@ -12,11 +12,15 @@ import httpx
 from defusedxml import ElementTree
 
 from .models import NewsItem
-from .sources import GOOGLE_NEWS_SEARCH_RSS
+from .sources import FEEDS, GOOGLE_NEWS_SEARCH_RSS
 
 USER_AGENT = "AlderVaneResearchBot/1.0 (+https://alder-vane.vercel.app)"
 MAX_BYTES = 2 * 1024 * 1024
 IST = timezone(timedelta(hours=5, minutes=30))
+_TOPIC_NAME = "Google News India Business"
+_PUBLISHERS = {feed.name.casefold() for feed in FEEDS if feed.kind == "publisher"} | {
+    "economic times", "business line", "reuters", "bloomberg", "moneycontrol",
+}
 
 
 def canonical_url(value):
@@ -36,6 +40,19 @@ def clean_text(value, limit):
     if len(text) > limit:
         text = text[:limit].rsplit(" ", 1)[0] or text[:limit]
     return text
+
+
+def google_topic_title(title, publisher=_TOPIC_NAME):
+    """Separate Google News outlet metadata, including conservative recovery for old topic rows."""
+    title = clean_text(title, 400)
+    publisher = clean_text(publisher, 100) or _TOPIC_NAME
+    if publisher in {_TOPIC_NAME, "Google News"} and re.search(r" [–—-] ", title):
+        # Older records retained only the aggregator name. A dash can also introduce a subtitle.
+        suffix = re.split(r" [–—-] ", title)[-1]
+        if suffix.casefold() in _PUBLISHERS or re.fullmatch(r"(?:[a-z0-9-]+\.)+(?:com|in|org|net|uk)", suffix, re.I):
+            publisher = suffix
+    title = re.sub(r" [–—-] " + re.escape(publisher) + r"$", "", title, flags=re.I)
+    return title, publisher
 
 
 def parse_published(value, naive_tz="IST"):
@@ -92,16 +109,21 @@ def parse_feed(xml_bytes, feed):
     root = ElementTree.fromstring(xml_bytes, forbid_dtd=True)
     rows = []
     for node in root.findall(".//item"):
-        rows.append({"title": node.findtext("title"), "url": node.findtext("link"),
-                     "summary": node.findtext("description"),
+        title, publisher, summary = node.findtext("title"), feed.name, node.findtext("description")
+        if feed.source_id == "gn_in_biz":
+            title, publisher = google_topic_title(title, node.findtext("source"))
+            summary = ""
+        rows.append({"title": title, "url": node.findtext("link"), "source_name": publisher,
+                     "summary": summary,
                      "published": node.findtext("pubDate") or node.findtext("{http://purl.org/dc/elements/1.1/}date")})
     ns = "{http://www.w3.org/2005/Atom}"
     for node in root.findall(".//" + ns + "entry"):
         link = node.find(ns + "link")
         rows.append({"title": node.findtext(ns + "title"), "url": link.get("href") if link is not None else None,
+                     "source_name": feed.name,
                      "summary": node.findtext(ns + "summary"),
                      "published": node.findtext(ns + "published") or node.findtext(ns + "updated")})
-    return [dict(row, source_id=feed.source_id, source_name=feed.name, kind=feed.kind, naive_tz=feed.naive_tz) for row in rows]
+    return [dict(row, source_id=feed.source_id, kind=feed.kind, naive_tz=feed.naive_tz) for row in rows]
 
 
 def collect_news(feeds, *, now, since, client=None, timeout=6.0, extra=(), deadline=None):
@@ -134,15 +156,23 @@ def collect_news(feeds, *, now, since, client=None, timeout=6.0, extra=(), deadl
             client.close()
     status = {feed.source_id: result[1] for feed, result in zip(feeds, collected)}
     candidates = []
-    for row in [r for result, _ in collected for r in result] + list(extra):
+    rows = [r for result, _ in collected for r in result]
+    for row in extra:
+        if row.get("source_id") == "gn_in_biz":
+            title, publisher = google_topic_title(row.get("title"), row.get("source_name"))
+            row = {**row, "title": title, "source_name": publisher}
+        rows.append(row)
+    for row in rows:
         url = canonical_url(row.get("url") or "")
         published = parse_published(row.get("published") or row.get("published_at") or "", row.get("naive_tz", "UTC"))
         title = clean_text(row.get("title"), 300)
         if not url or not title or not published or not since <= published <= now:
             continue
-        candidates.append((published, url, title, clean_text(row.get("summary"), 300), row))
-    # First choose official sources, then the earliest item for each duplicate.
-    candidates.sort(key=lambda c: (c[4].get("kind") != "official", c[0]))
+        # The Google topic description is a list of other headlines, not an article abstract.
+        summary = "" if row.get("source_id") == "gn_in_biz" else clean_text(row.get("summary"), 600)
+        candidates.append((published, url, title, summary, row))
+    # First choose official sources, then direct feeds before syndication and the earliest item for each duplicate.
+    candidates.sort(key=lambda c: (c[4].get("kind") != "official", c[4].get("source_id") == "gn_in_biz", c[0]))
     unique, urls, titles = [], set(), set()
     for entry in candidates:
         title_key = "".join(c for c in entry[2].casefold() if c.isalnum())

@@ -217,7 +217,7 @@ def build_signal_contexts(asset_ids: Optional[list[str]] = None) -> list[dict[st
                 if profile.get("watch")
                 else (story.get("watch") or verdict_blk.get("watch") or [])[:3]
             ),
-            "news_summary": _clean_text((news_ctx or {}).get("summary"), 220),
+            "news_summary": _clean_text((news_ctx or {}).get("context") or (news_ctx or {}).get("summary"), 220),
         }
         contexts.append(ctx)
     return contexts

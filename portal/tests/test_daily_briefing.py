@@ -107,6 +107,102 @@ class DailyBriefingTests(unittest.TestCase):
         for hidden in ("staged-7", "failed-7", "discarded"):
             self.assertEqual(self.client.get(f"/analysis/briefing?id={hidden}").status_code, 404)
 
+    def test_newer_live_story_replaces_outdated_numbers_even_when_ranked_lower(self):
+        from portal.backend.briefing_archive import briefing_events
+
+        rows = [{"key": str(n), "item_ids": ["N1"], "category": "markets", "title": f"Nifty falls {n}%",
+                 "priority": 10 - n, "published_at": f"2026-12-14T0{n}:00:00+00:00",
+                 "summary": f"Banks lost {n}% in the session."} for n in (1, 2)]
+        groups = briefing_events({"briefing_id": "test", "important_news": {"events": rows},
+                                  "items": {"N1": {"url": "https://example.org/live", "source": "Example"}}})
+        event, = groups["markets"]
+        self.assertEqual(event["title"], "Nifty falls 2%")
+        self.assertEqual(event["summary"], "Banks lost 2% in the session.")
+        self.assertFalse(event["details"])
+
+    def test_legacy_google_bundle_shows_original_credit_without_title_echo(self):
+        from portal.backend import analysis_repository as repo
+        from portal.backend.daily_briefing import _briefing_diff_and_sources, asset_news
+        from portal.backend.database import get_db
+        from portal.backend.research_chat import load_research
+        title = "Asia stocks rise as chipmakers rebound; AI concerns remain"
+        raw = title + " – Investing.com"
+        date = datetime.now(timezone.utc).isoformat()
+        note = {"id": "eq_bls_polymers", "summary": "BusinessLine reported: " + raw, "label": "Neutral",
+                "impact": "neutral", "item_ids": ["N1"], "evidence_format": "attributed_headlines_v1"}
+        source = {"title": raw, "url": "https://news.google.com/story", "source_id": "gn_in_biz",
+                  "source": "Google News India Business", "published_at": date}
+        event = {"key": "chips", "title": raw, "category": "markets", "item_ids": ["N1"], "published_at": date,
+                 "summary": title + " Investing.com Global stocks rise, euro stays near a 21-month low Reuters…"}
+        payload = {"briefing_id": "asia", "status": "complete", "generated_at": date, "items": {
+            "N1": source, "N2": {**source, "title": title, "source_id": "pub", "source": "Mint",
+                                 "url": "https://example.org/copy"}},
+            "market": {"summary": "Mint reported: " + raw, "key_items": [{"item_id": "N1"}],
+                       "indices": {"idx_nifty50": {**note, "item_ids": ["N2"]}}},
+            "assets": {"eq_bls_polymers": note}, "important_news": {"events": [event]}}
+        with self.app.app_context():
+            repo.save_daily_briefing("asia", "manual", "complete", payload)
+            get_db().commit()
+        self.login()
+        for url in ("/analysis", "/analysis/briefing?id=asia", "/analysis/briefing", "/analysis/eq_bls_polymers"):
+            html = self.client.get(url).text
+            self.assertEqual(html.count(title), 1, url)
+            self.assertIn("Investing.com", html)
+            self.assertNotIn("euro stays", html)
+            self.assertNotIn(raw, html)
+            self.assertNotIn("reported:", html)
+        diff, sources = _briefing_diff_and_sources(None, payload)
+        self.assertNotIn("reported:", str(diff))
+        self.assertNotIn("euro stays", str(diff))
+        self.assertEqual(sources[0]["source"], "Investing.com")
+        self.assertEqual(asset_news(note["id"], payload)["context"], title + " — Investing.com")
+        with self.app.test_request_context("/analysis"):
+            research = load_research(note["id"], include_news=True)
+            evidence = next(e for e in research.evidence if e.kind == "news")
+            self.assertIn(title + " — Investing.com", evidence.text)
+        self.assertEqual(source["title"], raw)
+
+    def test_review_and_archive_render_legacy_news_once_with_extra_context(self):
+        from portal.backend import analysis_repository as repo
+        from portal.backend.database import get_db
+        import json
+
+        title = "Nifty reverses opening gains"
+        raw = "Sensex today | Stock Market Live: " + title
+        fact = "Banks accounted for most of the index decline."
+        other = "Energy shares recovered in afternoon trading."
+        date = datetime.now(timezone.utc).isoformat()
+        event = {"key": "market", "item_ids": ["N1", "N2"], "category": "markets",
+                 "published_at": date, "title": raw, "summary": fact, "report": [
+                     {"publisher": "Example", "text": fact}, {"publisher": "Example", "text": other},
+                     {"publisher": "Google News India Business", "text": raw + " Repeated ticker feed…"}]}
+        old = "Example reported: " + raw
+        payload = {"status": "complete", "generated_at": date, "market": {"summary": old,
+                   "key_items": [{"item_id": "N1"}], "indices": {"idx_nifty50": {
+                       "summary": old, "item_ids": ["N1"], "impact": "neutral", "label": "Neutral",
+                       "evidence_format": "attributed_headlines_v1"}}},
+                   "items": {"N1": {"url": "https://example.org/news", "title": raw, "source": "Example"},
+                             "N2": {"url": "https://example.com/other", "title": raw, "source": "Other"}},
+                   "important_news": {"events": [event]}, "assets": {}}
+        with self.app.app_context():
+            repo.save_daily_briefing("test-pub", "manual", "complete", payload)
+            if repo.refresh_ledger_available():
+                db = get_db()
+                data = {"briefing": payload, "candidates": {}, "base": {}}
+                db.execute("INSERT INTO analysis_refresh_runs(run_id,trigger,slot,created_at,updated_at,publication,payload) "
+                           "VALUES (?, 'admin', 'manual', ?, ?, 'awaiting_review', ?)",
+                           ("a" * 32, date, date, json.dumps(data)))
+            get_db().commit()
+        self.login()
+        review = self.client.get("/analysis/admin/review").text.split("Unpublished preview")[1].split("Index outlook")[0]
+        for html in (review, self.client.get("/analysis/briefing?id=test-pub").text,
+                     self.client.get("/analysis/briefing").text):
+            for value in (title, fact, other, "More context", "https://example.org/news", "https://example.com/other"):
+                self.assertEqual(html.count(value), 1, value)
+            self.assertNotIn("reported:", html)
+            self.assertNotIn("Repeated ticker", html)
+            self.assertNotIn("Stock Market Live", html)
+
     def test_archive_handles_ist_midnight_more_than_14_runs_and_publication(self):
         from datetime import timedelta
         from portal.backend import analysis_repository as repo

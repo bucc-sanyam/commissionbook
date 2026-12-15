@@ -128,7 +128,7 @@ def _news_payload(asset_id):
         url = canonical_url(item.get("url", ""))
         if url and url.startswith("https://"):
             links.append((item.get("source") or "Original report", url))
-    return {**update, "links": tuple(links)}
+    return {**update, "summary": update.get("context") or update.get("summary"), "links": tuple(links)}
 
 
 def _add_chapter_evidence(add, chapters):
@@ -443,7 +443,7 @@ def load_research(asset_id, *, include_news=False, include_admin=False):
                 ("Original report", url),
             ) if x)
             add("news", "Published news", "news",
-                text=f"{item['source']} reported {item['title']} · {item['published_human']} IST", links=links)
+                text=f"{item['title']} — {item['source']} · {item['published_human']} IST", links=links)
 
     if not evidence:
         return None

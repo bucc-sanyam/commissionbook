@@ -39,6 +39,48 @@ class BriefingTests(unittest.TestCase):
         args.update(overrides)
         return build_daily_briefing(**args)
 
+    def test_editor_picks_only_verified_context_and_ignores_syndicated_text(self):
+        from dataclasses import replace
+        fact = "Bank lending grew 6.2% in the last quarter."
+        item = replace(ITEM, title="RBI policy unchanged", summary="Banks received new guidance on capital buffers. " + fact)
+        syndication = replace(item, item_id="N2", source_id="gn_in_biz", url="https://example.org/copy",
+                              kind="publisher", summary="Unrelated headline list.")
+        promo = replace(item, item_id="N3", title="Which AI stock is a better buy for 2027?")
+        def generate(**kw):
+            self.assertIn("STORY CANDIDATES", kw["prompt"])
+            self.assertNotIn("Unrelated headline list", kw["prompt"])
+            self.assertNotIn("better buy", kw["prompt"])
+            return {"key_items": [{"item_id": "N1"}, {"item_id": "N2"}], "indices": [assessment("idx_nifty50")],
+                    "summary": "Invented 54% gain", "stories": [{"id": "N1", "facts": [1, 0]}]}
+        result = self.build(generate, items=[item, syndication, promo], assets=[])
+        self.assertEqual(result["market"]["summary"], fact)
+        self.assertEqual(result["market"]["summary_item_id"], "N1")
+        self.assertEqual(len(result["market"]["key_items"]), 1)
+        self.assertNotIn("Invented", str(result))
+        self.assertEqual(result["important_news"]["events"][0]["summary"], fact)
+
+    def test_assessment_summary_is_a_new_fact_from_the_first_validated_citation(self):
+        from dataclasses import replace
+        fact = "Lenders have until June to implement the new rules."
+        item = replace(ITEM, title="RBI policy changes", summary="RBI policy changes. Mint reported: " + fact)
+
+        def generate(**kwargs):
+            self.assertIn("The headline already tells", kwargs["system_instruction"])
+            self.assertIn("The portal credits the source separately", kwargs["system_instruction"])
+            self.assertIn(f'"facts": ["{fact}"]', kwargs["prompt"])
+            if "indices" in kwargs["schema"]["properties"]:
+                return {"indices": [assessment("idx_nifty50", fact_index=0)], "key_items": [{"item_id": "N1"}]}
+            return {"assets": [assessment("asset", fact_index=0)]}
+
+        result = self.build(generate, items=[item])
+        for note in [result["market"]["indices"]["idx_nifty50"], result["assets"]["asset"]]:
+            self.assertEqual(note["summary"], fact)
+            self.assertEqual(note["summary_item_id"], "N1")
+        from stock_analysis.news.briefing import _clean_assessment
+        for ids, index in [(["bad", "N1"], 0), (["N1"], False), (["N1"], -1), (["N1"], 8), (["N1"], None)]:
+            note = _clean_assessment(assessment("asset", item_ids=ids, fact_index=index), {"N1": item})
+            self.assertEqual(note["summary"], "")
+
     def test_happy_path_and_safety(self):
         def generate(**kw):
             if kw["schema"].get("properties", {}).get("indices"):

@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import httpx
 
-from stock_analysis.news.feeds import collect_news, parse_feed, parse_published
+from stock_analysis.news.feeds import collect_news, google_topic_title, parse_feed, parse_published
 from stock_analysis.news.sources import Feed
 
 NOW = datetime(2026, 12, 10, 7, tzinfo=timezone.utc)
@@ -14,6 +14,37 @@ ATOM = b'''<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Another news<
 
 
 class NewsFeedTests(unittest.TestCase):
+    def test_google_topic_uses_publisher_and_ignores_aggregated_description(self):
+        topic = Feed("gn_in_biz", "Google News India Business", "https://news.google.com/rss", "publisher")
+        title = "Asia stocks rise as chipmakers rebound; AI concerns remain"
+        rss = f"""<rss><channel><item><title>{title} – Investing.com</title>
+            <source url="https://www.investing.com">Investing.com</source>
+            <link>https://news.google.com/rss/articles/one</link>
+            <description>{title} Investing.com Global stocks rise Reuters</description>
+            <pubDate>Wed, 09 Dec 2026 18:30:00 GMT</pubDate></item></channel></rss>""".encode()
+        with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, content=rss))) as client:
+            items, _ = collect_news([topic], now=NOW, since=NOW - timedelta(days=1), client=client)
+        item, = items
+        self.assertEqual((item.title, item.source_name, item.summary), (title, "Investing.com", ""))
+        self.assertEqual((item.source_id, item.url), ("gn_in_biz", "https://news.google.com/rss/articles/one"))
+
+    def test_google_topic_only_removes_identifiable_publisher_suffixes(self):
+        self.assertEqual(google_topic_title("Chip stocks rebound - Investing.com"), ("Chip stocks rebound", "Investing.com"))
+        self.assertEqual(google_topic_title("Bank news — BusinessLine"), ("Bank news", "BusinessLine"))
+        self.assertEqual(google_topic_title("Bank news - Mint", "Reuters"), ("Bank news - Mint", "Reuters"))
+        self.assertEqual(google_topic_title("Bank news - what changed"), ("Bank news - what changed", "Google News India Business"))
+
+    def test_google_topic_dedupes_against_later_direct_story(self):
+        row = {"title": "Bank news - Mint", "source_name": "Mint", "source_id": "gn_in_biz",
+               "published_at": (NOW - timedelta(hours=2)).isoformat(), "url": "https://news.google.com/rss/articles/bank",
+               "summary": "Bank news Mint Other headlines", "kind": "publisher"}
+        direct = {**row, "title": "Bank news", "source_id": "mint_markets", "url": "https://example.com/bank",
+                  "published_at": NOW.isoformat(), "summary": "The central bank raised reserve requirements."}
+        with httpx.Client() as client:
+            items, _ = collect_news([], now=NOW, since=NOW - timedelta(days=1), extra=[row, direct], client=client)
+        item, = items
+        self.assertEqual((item.source_id, item.summary), ("mint_markets", direct["summary"]))
+
     def test_discovery_retries_only_unsearched_phrases_across_large_batches(self):
         from stock_analysis.news.feeds import discover_gdelt
         phrases = [f"Company {number}" for number in range(25)]
