@@ -4,7 +4,7 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time as dt_time, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 import httpx
@@ -432,13 +432,154 @@ def _candles_from_result(result) -> list[dict]:
     return [candles[ts] for ts in sorted(candles)[-2500:]]
 
 
+def _valid_chart_symbol(result, ticker: str) -> bool:
+    if not isinstance(result, dict):
+        return False
+    meta = result.get("meta")
+    meta_symbol = ((meta.get("symbol") if isinstance(meta, dict) else None) or ticker).upper()
+    return meta_symbol == ticker.upper()
+
+
+def _valid_price(value) -> bool:
+    return type(value) in (int, float) and 0 < value < 1e12
+
+
+def _ist_day(ts: int):
+    return datetime.fromtimestamp(ts, timezone.utc).astimezone(IST).date()
+
+
+def _needs_daily_backfill(result: dict, candles: list[dict], interval: str) -> bool:
+    """Return True when a 1d chart skipped recent daily bars or lags behind regularMarketTime."""
+    if interval != "1d":
+        return False
+    timestamps = result.get("timestamp")
+    if not isinstance(timestamps, list) or not timestamps:
+        return False
+    if not candles:
+        return True
+    valid_times = {c["time"] for c in candles}
+    if any(type(ts) is int and ts > 0 and ts not in valid_times for ts in timestamps[-7:]):
+        return True
+    meta = result.get("meta") if isinstance(result.get("meta"), dict) else {}
+    reg_time = meta.get("regularMarketTime")
+    if type(reg_time) is int and reg_time > 0:
+        last_day = _ist_day(candles[-1]["time"])
+        if _ist_day(reg_time) > last_day:
+            return True
+        if len(candles) >= 2:
+            prev_day = _ist_day(candles[-2]["time"])
+            if (last_day - prev_day).days <= 7:
+                day = prev_day + timedelta(days=1)
+                while day < last_day:
+                    if day.weekday() < 5:
+                        return True
+                    day += timedelta(days=1)
+    return False
+
+
+def _synthesize_daily_from_intraday(intraday_result: dict, daily_timestamps: list | None = None) -> dict:
+    """Aggregate recent intraday bars by IST date, applying official closes from chart metadata."""
+    quotes = (intraday_result.get("indicators") or {}).get("quote") or []
+    if not quotes or not isinstance(quotes[0], dict):
+        return {}
+    bars = quotes[0]
+    timestamps = intraday_result.get("timestamp")
+    opens, highs, lows, closes = bars.get("open"), bars.get("high"), bars.get("low"), bars.get("close")
+    if not all(isinstance(col, list) for col in (timestamps, opens, highs, lows, closes)):
+        return {}
+    volumes = bars.get("volume") or []
+
+    preferred_ts = {}
+    for ts in daily_timestamps or ():
+        if type(ts) is int and ts > 0:
+            preferred_ts.setdefault(_ist_day(ts), ts)
+
+    grouped: dict = {}
+    for i, (ts, op, high, low, close) in enumerate(zip(timestamps, opens, highs, lows, closes)):
+        if type(ts) is not int or ts <= 0:
+            continue
+        if not all(_valid_price(v) for v in (op, high, low, close)):
+            continue
+        if low > min(op, close) or high < max(op, close):
+            continue
+        day = _ist_day(ts)
+        vol = volumes[i] if isinstance(volumes, list) and i < len(volumes) else 0
+        vol = vol if type(vol) is int and vol >= 0 else 0
+        rec = grouped.get(day)
+        if rec is None:
+            grouped[day] = {
+                "time": preferred_ts.get(day, ts),
+                "open": float(op),
+                "high": float(high),
+                "low": float(low),
+                "close": float(close),
+                "volume": vol,
+            }
+        else:
+            rec["high"] = max(rec["high"], float(high))
+            rec["low"] = min(rec["low"], float(low))
+            rec["close"] = float(close)
+            rec["volume"] += vol
+
+    if not grouped:
+        return {}
+
+    meta = intraday_result.get("meta") if isinstance(intraday_result.get("meta"), dict) else {}
+    reg_ts = meta.get("regularMarketTime")
+    market_dt = datetime.fromtimestamp(reg_ts, timezone.utc).astimezone(IST) if type(reg_ts) is int and reg_ts > 0 else None
+    market_day = market_dt.date() if market_dt else None
+    days = sorted(grouped)
+    prev_close = meta.get("previousClose")
+    reg_price = meta.get("regularMarketPrice")
+    if market_day:
+        if days[-1] == market_day:
+            if _valid_price(prev_close) and len(days) >= 2:
+                grouped[days[-2]]["close"] = float(prev_close)
+            if market_dt.time() >= dt_time(15, 29) and _valid_price(reg_price):
+                grouped[days[-1]]["close"] = float(reg_price)
+        elif days[-1] < market_day and _valid_price(prev_close):
+            grouped[days[-1]]["close"] = float(prev_close)
+
+    for bar in grouped.values():
+        bar["high"] = round(max(bar["high"], bar["open"], bar["close"]), 2)
+        bar["low"] = round(min(bar["low"], bar["open"], bar["close"]), 2)
+        bar["open"] = round(bar["open"], 2)
+        bar["close"] = round(bar["close"], 2)
+    return grouped
+
+
+def _extract_chart_candles(ticker: str, range_str: str, interval: str, result: dict | None) -> list[dict]:
+    """Parse chart candles and backfill missing recent daily bars from 5d/15m intraday data."""
+    if not _valid_chart_symbol(result, ticker):
+        return []
+    candles = _candles_from_result(result)
+    if not _needs_daily_backfill(result, candles, interval):
+        return candles
+    intraday = _chart_result(ticker, "5d", "15m")
+    if not _valid_chart_symbol(intraday, ticker):
+        return candles
+    repaired = _synthesize_daily_from_intraday(intraday, result.get("timestamp"))
+    if not repaired:
+        return candles
+    merged = {_ist_day(c["time"]): c for c in candles}
+    allowed_days = None
+    if range_str == "1d":
+        meta = result.get("meta") if isinstance(result.get("meta"), dict) else {}
+        reg_ts = meta.get("regularMarketTime")
+        allowed_days = {_ist_day(ts) for ts in (result.get("timestamp") or ()) if type(ts) is int and ts > 0}
+        if type(reg_ts) is int and reg_ts > 0:
+            allowed_days.add(_ist_day(reg_ts))
+    for day, bar in repaired.items():
+        if day not in merged and (allowed_days is None or day in allowed_days):
+            merged[day] = bar
+    return [merged[day] for day in sorted(merged)][-2500:]
+
+
 @lru_cache(maxsize=64)
 def _provider_candles(ticker, range_str, interval, minute):
     # The minute is part of the cache key. Only provider data enters this shared cache.
     result = _chart_result(ticker, range_str, interval)
-    if result and ((result.get("meta") or {}).get("symbol") or ticker).upper() != ticker.upper():
-        return []
-    return _candles_from_result(result) if result else []
+    return _extract_chart_candles(ticker, range_str, interval, result)
 
 
 INDEX_SYMBOLS = {"^NSEI": "Nifty 50", "^NSEBANK": "Bank Nifty"}
@@ -447,13 +588,11 @@ INDEX_SYMBOLS = {"^NSEI": "Nifty 50", "^NSEBANK": "Bank Nifty"}
 @lru_cache(maxsize=160)
 def _tracked_stock_market(symbol: str, minute: int) -> dict:
     result = _chart_result(symbol, "5d", "1d")
-    if not result:
+    if not _valid_chart_symbol(result, symbol):
         return {}
-    meta = result["meta"]
-    if (meta.get("symbol") or "").upper() != symbol:
-        return {}
+    meta = result.get("meta") if isinstance(result.get("meta"), dict) else {}
     return {
-        "candles": _candles_from_result(result),
+        "candles": _extract_chart_candles(symbol, "5d", "1d", result),
         "quote": {"price": meta.get("regularMarketPrice"), "time": meta.get("regularMarketTime")},
     }
 
@@ -474,9 +613,9 @@ def fetch_index_chart(symbol: str, range_str: str = "1y", interval: str = "1d") 
     if symbol not in INDEX_SYMBOLS or range_str not in RANGES or interval not in INTERVALS:
         return {"status": "unavailable", "symbol": symbol, "candles": [], "quote": None}
     result = _chart_result(symbol, range_str, interval)
-    if result and ((result.get("meta") or {}).get("symbol") or symbol).upper() != symbol.upper():
+    if not _valid_chart_symbol(result, symbol):
         result = None
-    candles = _candles_from_result(result) if result else []
+    candles = _extract_chart_candles(symbol, range_str, interval, result) if result else []
     meta = (result or {}).get("meta") or {}
     price, ts = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
     quote = ({"price": float(price), "time": int(ts)}

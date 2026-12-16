@@ -164,7 +164,7 @@ def build_technical_snapshot(candles: list[dict[str, Any]], *, subject: str, uni
                            f"({_human(times[hi_i])}) and {_pct(last, closes[lo_i]):.1f}% above the lowest close of "
                            f"{_money(closes[lo_i])} ({_human(times[lo_i])}).")})
     trend_text = {
-        "uptrend": f"The price is above its 20-day average ({_money(s20[-1])}), which is above its 50-day average "
+        "uptrend": f"The price is above its 20-day average ({_money(s20[-1] or 0)}), which is above its 50-day average "
                    f"({_money(s50[-1] or 0)}). Analysts usually describe that arrangement as an uptrend.",
         "downtrend": f"The price is below its 20-day average ({_money(s20[-1] or 0)}), which is below its 50-day average "
                      f"({_money(s50[-1] or 0)}). Analysts usually describe that arrangement as a downtrend.",

@@ -77,6 +77,39 @@ class FetchIndexChartTests(unittest.TestCase):
         self.assertEqual(result["status"], "unavailable")
         self.assertEqual(result["candles"], [])
 
+    def test_index_chart_backfills_missing_daily_session_from_intraday(self):
+        from portal.backend import prices
+        candles = index_candles(29)[:-1]  # 28 bars ending 2026-12-07
+        ts_08_open = int(datetime(2026, 12, 8, 9, 15, tzinfo=IST).timestamp())
+        ts_08_close = int(datetime(2026, 12, 8, 15, 15, tzinfo=IST).timestamp())
+        ts_09_open = int(datetime(2026, 12, 9, 9, 15, tzinfo=IST).timestamp())
+        daily = yahoo_result(candles)
+        daily["timestamp"].extend([ts_08_open, ts_09_open])
+        bars = daily["indicators"]["quote"][0]
+        bars["open"].extend([None, 24080.0])
+        bars["high"].extend([None, 24120.0])
+        bars["low"].extend([None, 24050.0])
+        bars["close"].extend([None, 24100.0])
+        bars["volume"].extend([None, 1000])
+
+        intraday = {
+            "meta": {"symbol": "^NSEI", "regularMarketPrice": 24100.0, "previousClose": 24055.25,
+                     "regularMarketTime": int(NOW_UTC.timestamp())},
+            "timestamp": [ts_08_open, ts_08_close, ts_09_open],
+            "indicators": {"quote": [{
+                "open": [24010.0, 24040.0, 24080.0],
+                "high": [24065.0, 24060.0, 24120.0],
+                "low": [24005.0, 24035.0, 24050.0],
+                "close": [24045.0, 24058.0, 24100.0],
+                "volume": [500, 600, 1000],
+            }]},
+        }
+        with patch.object(prices, "_chart_result", side_effect=lambda sym, rng, iv: intraday if iv == "15m" else daily):
+            result = prices.fetch_index_chart("^NSEI")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(len(result["candles"]), 30)
+        self.assertEqual(result["candles"][-2]["close"], 24055.25)
+
 
 class IntradayQuoteTests(unittest.TestCase):
     """_intraday_quote: same-day, 09:15–15:30 IST, never in the future."""
